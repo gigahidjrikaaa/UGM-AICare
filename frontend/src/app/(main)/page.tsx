@@ -42,36 +42,36 @@ export default function Home() {
 
   return (
     <main className="min-h-screen w-full bg-transparent text-white selection:bg-[#FFCA40] selection:text-[#001D58]">
-      {/* 
+      {/*
         Landing Page Structure:
         1. Hero - First impression, main CTA
-        2. Trust Section - Logos, stats, credibility
+        2. Trust - UGM partner logos
         3. Benefits - Core value for UGM students
-        4. How It Works - Simple 3-step process
-        5. Testimonials - Social proof from students
-        6. FAQ - Address common concerns
-        7. Final CTA - Last push to convert + emergency resources
+        4. How It Works - 3-step process with escalation flow
+        5. Capabilities - What Aika actually does today
+        6. FAQ - Common concerns answered
+        7. Final CTA - Last call to start
       */}
-      
+
       {/* Hero Section - Main landing area with CTA */}
       <HeroSection />
-      
-      {/* Trust Section - Partner logos and key stats */}
+
+      {/* Trust Section - Partner logos */}
       <TrustSection />
-      
+
       {/* Benefits Section - 3 core benefits of using UGM-AICare */}
       <BenefitsSection />
-      
-      {/* How It Works - Simple step-by-step guide */}
+
+      {/* How It Works - Step-by-step guide */}
       <HowItWorksSection />
-      
-      {/* Testimonials - Student success stories */}
+
+      {/* Capabilities - What Aika does today */}
       <TestimonialsSection />
-      
+
       {/* FAQ Section - Common questions answered */}
       <FAQSection />
-      
-      {/* Final CTA - Last conversion push with emergency resources */}
+
+      {/* Final CTA */}
       <FinalCTASection />
     </main>
   );

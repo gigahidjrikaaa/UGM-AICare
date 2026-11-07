@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from 'framer-motion';
-import { FiShield, FiLock, FiEye, FiEyeOff, FiCheck, FiUserCheck } from 'react-icons/fi';
+import { FiShield, FiLock, FiEye, FiEyeOff, FiCheck, FiUserCheck, FiGlobe, FiClipboard, FiAlertTriangle } from 'react-icons/fi';
 import { FaUserShield } from 'react-icons/fa';
 import Link from 'next/link';
 import ParticleBackground from '@/components/ui/ParticleBackground';
@@ -166,13 +166,13 @@ export default function AboutPrivacyPage() {
               </div>
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="bg-white/5 rounded-lg p-4 border border-white/10">
-                  <p className="text-red-400 text-sm font-semibold mb-2">❌ Before Redaction:</p>
+                  <p className="text-red-400 text-sm font-semibold mb-2">Before redaction:</p>
                   <p className="text-white/60 text-sm font-mono">
                     "My name is Budi and I live at Jl. Kaliurang 123..."
                   </p>
                 </div>
                 <div className="bg-white/5 rounded-lg p-4 border border-white/10">
-                  <p className="text-green-400 text-sm font-semibold mb-2">✅ After Redaction:</p>
+                  <p className="text-green-400 text-sm font-semibold mb-2">After redaction:</p>
                   <p className="text-white/60 text-sm font-mono">
                     "My name is [NAME] and I live at [ADDRESS]..."
                   </p>
@@ -192,7 +192,7 @@ export default function AboutPrivacyPage() {
                   <FiLock className="text-[#FFCA40] text-2xl" />
                 </div>
                 <div>
-                  <h3 className="text-2xl font-bold text-white mb-2">End-to-End Encryption</h3>
+                  <h3 className="text-2xl font-bold text-white mb-2">Encryption at Rest and in Transit</h3>
                   <p className="text-white/70">
                     All conversations, affective check-ins, and journal data are encrypted at rest (AES-256) and in transit (TLS 1.3).
                   </p>
@@ -361,22 +361,22 @@ export default function AboutPrivacyPage() {
               {
                 title: "GDPR-Inspired Design",
                 description: "While Indonesia doesn't have GDPR, we follow its principles for data protection, consent, and user rights.",
-                icon: "🇪🇺"
+                icon: <FiGlobe />
               },
               {
-                title: "Ethics Board Approval",
-                description: "Our research protocols are reviewed and approved by UGM's Institutional Review Board (IRB).",
-                icon: "✅"
+                title: "Research Ethics Guidelines",
+                description: "The study follows UGM's research ethics guidelines: participation is voluntary, and consent is collected before any data use.",
+                icon: <FiClipboard />
               },
               {
-                title: "Regular Security Audits",
-                description: "Third-party penetration testing and security audits conducted quarterly to identify vulnerabilities.",
-                icon: "🔍"
+                title: "Security Practices",
+                description: "Encryption, least-privilege access, and dependency updates are part of the development process.",
+                icon: <FiShield />
               },
               {
                 title: "Incident Response Plan",
-                description: "In the unlikely event of a breach, we'll notify affected users within 72 hours with clear remediation steps.",
-                icon: "🚨"
+                description: "If a breach ever affects this platform, the goal is to notify affected users within 72 hours with clear remediation steps.",
+                icon: <FiAlertTriangle />
               }
             ].map((item, idx) => (
               <motion.div
@@ -386,7 +386,9 @@ export default function AboutPrivacyPage() {
                 transition={{ delay: 0.6 + idx * 0.1 }}
                 className="bg-white/5 rounded-xl p-6 border border-white/10"
               >
-                <div className="text-4xl mb-4">{item.icon}</div>
+                <div className="w-12 h-12 mb-4 bg-[#FFCA40]/20 rounded-lg flex items-center justify-center text-[#FFCA40] text-xl">
+                  {item.icon}
+                </div>
                 <h3 className="text-xl font-bold text-white mb-3">{item.title}</h3>
                 <p className="text-white/70">{item.description}</p>
               </motion.div>
@@ -405,23 +407,14 @@ export default function AboutPrivacyPage() {
             Questions About Privacy?
           </h2>
           <p className="text-white/80 mb-6 max-w-2xl mx-auto">
-            We're committed to transparency. Read our full privacy policy or contact our data protection officer for detailed answers.
+            The sections above describe how data is handled today. If anything is unclear, ask Aika in the app or bring it up with the team behind your deployment.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/privacy-policy">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.98 }}
-                className="px-8 py-3 bg-linear-to-r from-[#FFCA40] to-[#FFB700] text-[#001D58] rounded-full font-bold shadow-lg"
-              >
-                Read Full Privacy Policy
-              </motion.button>
-            </Link>
             <Link href="/about">
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.98 }}
-                className="px-8 py-3 bg-white/10 backdrop-blur-md text-white rounded-full font-semibold border border-white/20 hover:bg-white/20 transition-all"
+                className="px-8 py-3 bg-linear-to-r from-[#FFCA40] to-[#FFB700] text-[#001D58] rounded-full font-bold shadow-lg"
               >
                 Back to About
               </motion.button>

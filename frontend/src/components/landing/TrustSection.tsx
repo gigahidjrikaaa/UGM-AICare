@@ -41,12 +41,8 @@ export default function TrustSection() {
 
            <div className="hidden md:flex items-center gap-6">
               <div className="pl-6 border-l border-white/10">
-                 <div className="text-2xl font-bold text-white">100%</div>
-                 <div className="text-xs text-slate-400">Privacy First</div>
-              </div>
-              <div className="pl-6 border-l border-white/10">
-                 <div className="text-2xl font-bold text-white">UGM</div>
-                 <div className="text-xs text-slate-400">Exclusive</div>
+                 <div className="text-2xl font-bold text-white">{t('landing.trust.kpi.private', 'Privacy-first')}</div>
+                 <div className="text-xs text-slate-400">{t('landing.trust.kpi.free', 'For UGM students')}</div>
               </div>
            </div>
 

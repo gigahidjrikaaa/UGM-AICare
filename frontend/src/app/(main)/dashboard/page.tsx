@@ -13,11 +13,16 @@ import {
   FiArrowRight,
   FiAward,
   FiCalendar,
+  FiCheck,
   FiClock,
-  FiMessageSquare,
+  FiEdit,
+  FiFrown,
   FiHeart,
+  FiMeh,
+  FiMessageSquare,
   FiRefreshCw,
   FiShield,
+  FiSmile,
   FiTrendingUp,
   FiPlus,
 } from "@/icons";
@@ -111,13 +116,13 @@ function StreakCard({ type, value }: { type: "current" | "longest"; value: numbe
     <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/3 p-4 shadow-lg backdrop-blur-sm transition-all duration-300 hover:border-[#FFCA40]/30 hover:bg-white/5">
       <div className="flex items-center gap-4">
         <span
-          className={`inline-flex h-12 w-12 items-center justify-center rounded-xl text-2xl ${
+          className={`inline-flex h-12 w-12 items-center justify-center rounded-xl text-xl ${
             isCurrent
-              ? "bg-orange-500/20 shadow-lg shadow-orange-500/10"
-              : "bg-purple-500/20 shadow-lg shadow-purple-500/10"
+              ? "bg-orange-500/20 text-orange-400 shadow-lg shadow-orange-500/10"
+              : "bg-purple-500/20 text-purple-400 shadow-lg shadow-purple-500/10"
           }`}
         >
-          {isCurrent ? "🔥" : "🏆"}
+          {isCurrent ? <FiTrendingUp /> : <FiAward />}
         </span>
         <div>
           <p className="text-xs uppercase tracking-wide text-white/60">
@@ -129,11 +134,11 @@ function StreakCard({ type, value }: { type: "current" | "longest"; value: numbe
           <p className={`text-xs font-medium ${isCurrent ? "text-orange-400" : "text-purple-400"}`}>
             {isCurrent
               ? value > 0
-                ? "Keep the fire going!"
-                : "Start your streak today!"
+                ? "Keep your streak going."
+                : "Check in today to start one."
               : value > 0
-                ? "Your all-time record!"
-                : "Set your first record!"}
+                ? "Your longest streak so far."
+                : "Check in daily to set one."}
           </p>
         </div>
       </div>
@@ -145,11 +150,11 @@ function WellnessTrendCard({ score }: { score: number }) {
   const percentage = Math.round(score * 100);
 
   const getWellnessBand = (s: number) => {
-    if (s >= 80) return { emoji: "😊", label: "Thriving", color: "emerald" };
-    if (s >= 60) return { emoji: "🙂", label: "Doing Well", color: "green" };
-    if (s >= 40) return { emoji: "😐", label: "Balanced", color: "yellow" };
-    if (s >= 20) return { emoji: "😔", label: "Could Be Better", color: "orange" };
-    return { emoji: "😢", label: "Need Support", color: "rose" };
+    if (s >= 80) return { Icon: FiSmile, label: "Thriving", color: "emerald" };
+    if (s >= 60) return { Icon: FiSmile, label: "Doing Well", color: "green" };
+    if (s >= 40) return { Icon: FiMeh, label: "Balanced", color: "yellow" };
+    if (s >= 20) return { Icon: FiFrown, label: "Could Be Better", color: "orange" };
+    return { Icon: FiHeart, label: "Need Support", color: "rose" };
   };
 
   const wellnessBand = getWellnessBand(percentage);
@@ -169,8 +174,8 @@ function WellnessTrendCard({ score }: { score: number }) {
           <p className="text-xs uppercase tracking-wide text-white/60">Wellness Trend</p>
           <p className={`mt-1 text-lg font-bold ${colors.text}`}>{wellnessBand.label}</p>
         </div>
-        <span className={`inline-flex h-12 w-12 items-center justify-center rounded-xl text-2xl ${colors.bg}`}>
-          {wellnessBand.emoji}
+        <span className={`inline-flex h-12 w-12 items-center justify-center rounded-xl text-xl ${colors.bg} ${colors.text}`}>
+          <wellnessBand.Icon />
         </span>
       </div>
       <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
@@ -193,8 +198,8 @@ function BadgesCard({ count }: { count: number | null }) {
   return (
     <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/3 p-4 shadow-lg backdrop-blur-sm transition-all duration-300 hover:border-[#FFCA40]/30 hover:bg-white/5">
       <div className="flex items-center gap-4">
-        <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[#FFCA40]/20 text-2xl shadow-lg shadow-[#FFCA40]/10">
-          🎖️
+        <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[#FFCA40]/20 text-[#FFCA40] shadow-lg shadow-[#FFCA40]/10">
+          <FiAward className="h-6 w-6" />
         </span>
         <div>
           <p className="text-xs uppercase tracking-wide text-white/60">Badges Earned</p>
@@ -202,11 +207,10 @@ function BadgesCard({ count }: { count: number | null }) {
             {count !== null ? displayCount : "--"} {displayCount ===1 ? "badge" : "badges"}
           </p>
           <p className="text-xs font-medium text-[#FFCA40]">
-            {displayCount > 0 ? "🎉 Keep achieving!" : "Unlock your first badge!"}
+            {displayCount > 0 ? "Keep earning them." : "Earn your first badge."}
           </p>
         </div>
       </div>
-      <div className="absolute right-3 top-3 text-lg opacity-20">✨</div>
     </div>
   );
 }
@@ -233,12 +237,12 @@ function JournalWidget({ stats }: { stats: JournalStats | null }) {
       <div className="relative">
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className={`h-14 w-14 rounded-xl flex items-center justify-center text-2xl shadow-lg ${
+            <div className={`h-14 w-14 rounded-xl flex items-center justify-center text-xl shadow-lg ${
                 stats.todayHasEntry
                   ? 'bg-green-500/30 text-green-400'
                   : 'bg-[#FFCA40]/30 text-[#FFCA40]'
             }`}>
-              {stats.todayHasEntry ? '✓' : '📝'}
+              {stats.todayHasEntry ? <FiCheck className="h-6 w-6" /> : <FiEdit className="h-6 w-6" />}
             </div>
             <div>
               <p className="text-xs uppercase tracking-wide text-white/60">Today&apos;s Journal</p>
@@ -728,7 +732,7 @@ export default function DashboardPage() {
               </div>
               <p className="mt-2 text-sm text-white/60">
                 {badgeCount != null
-                  ? `You have unlocked ${badgeCount} badge${badgeCount === 1 ? "" : "s"}.`
+                  ? `You have earned ${badgeCount} badge${badgeCount === 1 ? "" : "s"}.`
                   : "We're loading your achievements."}
               </p>
               {latestBadgeDate && (

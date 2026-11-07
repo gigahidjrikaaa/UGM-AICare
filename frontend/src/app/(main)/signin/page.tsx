@@ -6,14 +6,19 @@ import { useSession, signIn } from "next-auth/react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { 
-  FiMail, 
-  FiLock, 
-  FiEye, 
-  FiEyeOff, 
-  FiAlertCircle, 
-  FiLogIn, 
-  FiShield 
+import {
+  FiMail,
+  FiLock,
+  FiEye,
+  FiEyeOff,
+  FiAlertCircle,
+  FiAlertTriangle,
+  FiInfo,
+  FiLogIn,
+  FiMessageSquare,
+  FiShield,
+  FiTrash2,
+  FiUsers,
 } from "@/icons";
 
 export default function SignIn() {
@@ -26,36 +31,40 @@ export default function SignIn() {
   const [error, setError] = useState<string | null>(null);
   const [tipIndex, setTipIndex] = useState(0);
   
-  const mentalHealthTips = [
+  const mentalHealthTips: Array<{
+    icon: React.ComponentType<{ className?: string }>;
+    title: string;
+    message: string;
+  }> = [
     {
-      icon: "🌱",
-      title: "Growth Mindset",
-      message: "Every challenge is an opportunity to learn and grow stronger."
+      icon: FiMessageSquare,
+      title: "What Aika does",
+      message: "Aika helps you sort out what's on your mind and pick one practical next step."
     },
     {
-      icon: "🧘‍♀️",
-      title: "Mindful Moments",
-      message: "Take a deep breath. Your mental health journey starts with small, mindful moments."
+      icon: FiShield,
+      title: "Privacy",
+      message: "Conversations are encrypted in transit. Sharing anything with a counselor is opt-in."
     },
     {
-      icon: "💪",
-      title: "Inner Strength",
-      message: "You are stronger than you think. Trust your ability to overcome difficulties."
+      icon: FiUsers,
+      title: "Bridge to campus care",
+      message: "When you want professional support, Aika helps you reach UGM services (GMC/HPU)."
     },
     {
-      icon: "🌟",
-      title: "Self-Compassion",
-      message: "Be kind to yourself. Treat yourself with the same compassion you'd show a good friend."
+      icon: FiAlertTriangle,
+      title: "In a crisis",
+      message: "Call 112 or SEJIWA (119) right away. Aika can surface crisis resources, but it is not emergency care."
     },
     {
-      icon: "🌈",
-      title: "Hope & Healing",
-      message: "Healing isn't linear. Every step forward, no matter how small, is progress."
+      icon: FiTrash2,
+      title: "Your data",
+      message: "You control what you share, and you can request deletion of your data."
     },
     {
-      icon: "🤝",
-      title: "Connection Matters",
-      message: "You're not alone in this journey. Seeking help is a sign of strength, not weakness."
+      icon: FiInfo,
+      title: "What Aika isn't",
+      message: "A first step, not a substitute for professional or emergency care."
     }
   ];
 
@@ -131,7 +140,7 @@ export default function SignIn() {
 
   return (
     <div className="min-h-screen bg-transparent flex relative pt-24">
-      {/* Left Side - Mindful Journey Panel */}
+      {/* Left Side - Product Info Panel */}
       <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden z-10">
         <div className="flex flex-col justify-between px-12 py-12 w-full">
           {/* Brand Header */}
@@ -155,11 +164,11 @@ export default function SignIn() {
           <div className="mt-10 space-y-6">
             <div className="rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl p-8 shadow-[0_25px_80px_rgba(0,0,0,0.35)]">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center text-2xl">
-                  {mentalHealthTips[tipIndex].icon}
+                <div className="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center text-[#FFCA40]">
+                  {(() => { const ActiveIcon = mentalHealthTips[tipIndex].icon; return <ActiveIcon className="w-5 h-5" />; })()}
                 </div>
                 <div>
-                  <p className="text-xs text-white/60 uppercase tracking-widest">Daily Reflection</p>
+                  <p className="text-xs text-white/60 uppercase tracking-widest">Good to know</p>
                   <h3 className="text-xl font-semibold text-white">{mentalHealthTips[tipIndex].title}</h3>
                 </div>
               </div>
@@ -171,7 +180,7 @@ export default function SignIn() {
                 transition={{ duration: 0.6, ease: "easeOut" }}
                 className="text-white/80 text-base leading-relaxed mt-4"
               >
-                “{mentalHealthTips[tipIndex].message}”
+                {mentalHealthTips[tipIndex].message}
               </motion.p>
 
               <div className="flex gap-2 mt-6">
@@ -190,15 +199,15 @@ export default function SignIn() {
 
             <div className="grid grid-cols-3 gap-4">
               {[
-                { label: "Active students", value: "2,1k" },
-                { label: "Check-ins", value: "Daily" },
-                { label: "Availability", value: "24/7" }
+                { label: "Availability", value: "Open anytime" },
+                { label: "Crisis lines", value: "112 · 119" },
+                { label: "Sharing", value: "Opt-in only" }
               ].map((stat) => (
                 <div
                   key={stat.label}
                   className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-center backdrop-blur"
                 >
-                  <p className="text-lg font-bold text-white">{stat.value}</p>
+                  <p className="text-sm font-bold text-white">{stat.value}</p>
                   <p className="text-xs text-white/60 uppercase tracking-wider">{stat.label}</p>
                 </div>
               ))}
@@ -234,13 +243,13 @@ export default function SignIn() {
               />
             </div>
             <h1 className="text-xl font-bold text-white mb-1">Welcome Back</h1>
-            <p className="text-white/70 text-sm">Sign in to continue your wellness journey</p>
+            <p className="text-white/70 text-sm">Sign in to your account</p>
           </div>
 
           {/* Desktop Header */}
           <div className="text-center mb-5 hidden lg:block">
             <h1 className="text-2xl font-bold text-white mb-2">Welcome Back</h1>
-            <p className="text-white/70 text-base">Sign in to continue your wellness journey</p>
+            <p className="text-white/70 text-base">Sign in to your account</p>
           </div>
           
           {/* Error Message with Suspense */}

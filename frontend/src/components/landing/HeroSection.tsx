@@ -66,24 +66,24 @@ export default function HeroSection() {
             
             {/* Headline */}
             <div className="space-y-4">
-              <motion.h1 
+              <motion.h1
                 variants={itemVariants}
                 className="text-4xl sm:text-5xl lg:text-7xl font-bold text-white leading-[1.1] tracking-tight"
               >
-                {t('landing.hero.title_line1', 'Your mental health,')}
+                {t('landing.hero.title_line1', 'When campus feels heavy,')}
                 <br />
                 <span className="text-[#FFCA40]">
-                  {t('landing.hero.title_highlight', 'proactively managed.')}
+                  {t('landing.hero.title_highlight', 'talk to Aika.')}
                 </span>
               </motion.h1>
-              
-              <motion.p 
+
+              <motion.p
                 variants={itemVariants}
                 className="text-lg sm:text-xl text-slate-300 leading-relaxed max-w-lg mx-auto lg:mx-0 font-light"
               >
                 {t(
                   'landing.hero.description',
-                  "Aika is an intelligent agent designed for UGM students. It helps you unpack your thoughts, find coping mechanisms, and connect with professional help when you're ready."
+                  "Aika helps you slow down, sort what's going on, and choose a next step. When you want professional support, Aika can help you reach UGM services."
                 )}
               </motion.p>
             </div>
@@ -99,7 +99,7 @@ export default function HeroSection() {
                   whileTap={{ scale: 0.98 }}
                   className="w-full sm:w-auto px-8 py-4 bg-[#FFCA40] text-[#000B1F] rounded-xl font-bold text-lg shadow-[0_0_20px_rgba(255,202,64,0.3)] hover:shadow-[0_0_30px_rgba(255,202,64,0.5)] transition-all flex items-center justify-center gap-2"
                 >
-                  {t('landing.hero.cta_primary', 'Chat with Aika')}
+                  {t('landing.hero.cta_primary', 'Start a conversation')}
                   <ArrowScribbleGlyph className="w-5 h-5" />
                 </motion.button>
               </Link>
@@ -110,21 +110,18 @@ export default function HeroSection() {
                   whileTap={{ scale: 0.98 }}
                   className="w-full sm:w-auto px-8 py-4 bg-transparent border border-white/20 text-white rounded-xl font-semibold text-lg hover:bg-white/5 transition-all"
                 >
-                  {t('landing.hero.cta_secondary', 'How it works')}
+                  {t('landing.hero.cta_secondary', 'Learn how it works')}
                 </motion.button>
               </Link>
             </motion.div>
 
-            {/* Trust Signal Mini */}
-            <motion.div variants={itemVariants} className="pt-4 flex items-center justify-center lg:justify-start gap-4 text-sm text-slate-400">
-               <div className="flex -space-x-2">
-                  {[1,2,3].map(i => (
-                    <div key={i} className="w-8 h-8 rounded-full border-2 border-[#000B1F] bg-slate-700 overflow-hidden relative">
-                       <Image src={`https://randomuser.me/api/portraits/thumb/men/${i+10}.jpg`} alt="User" fill className="object-cover" />
-                    </div>
-                  ))}
-               </div>
-               <p>{t('landing.hero.social_proof', 'Trusted by 500+ UGM Students')}</p>
+            {/* Trust signals */}
+            <motion.div variants={itemVariants} className="pt-4 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-2 sm:gap-4 text-sm text-slate-400">
+               <span>{t('landing.hero.trust.anytime', 'Open anytime')}</span>
+               <span className="hidden sm:inline text-slate-600" aria-hidden="true">·</span>
+               <span>{t('landing.hero.trust.privacy', 'Privacy-first by design')}</span>
+               <span className="hidden sm:inline text-slate-600" aria-hidden="true">·</span>
+               <span>{t('landing.hero.trust.ugm', 'Connected to UGM support services')}</span>
             </motion.div>
 
           </div>
@@ -137,21 +134,16 @@ export default function HeroSection() {
              {/* Column 1 */}
              <div className="flex flex-col gap-4 mt-8">
                 {/* Image Card */}
-                <motion.div 
+                <motion.div
                   whileHover={{ y: -5 }}
-                  className="relative h-64 rounded-3xl overflow-hidden border border-white/10 group"
+                  className="relative h-64 rounded-3xl overflow-hidden border border-white/10"
                 >
-                   <Image 
-                     src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=400&auto=format&fit=crop" 
-                     alt="Sarah" 
-                     fill 
-                     className="object-cover transition-transform duration-700 group-hover:scale-110" 
+                   <Image
+                     src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=400&auto=format&fit=crop"
+                     alt="Student taking a quiet moment outdoors"
+                     fill
+                     className="object-cover"
                    />
-                   <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-full flex items-center gap-2 shadow-lg">
-                      <span className="font-bold text-[#000B1F] text-xs">Sarah</span>
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#000B1F]"></span>
-                      <span className="text-[#000B1F]/70 text-[10px] font-medium">Psychology</span>
-                   </div>
                 </motion.div>
 
                 {/* Text Card (Yellow) */}
@@ -174,47 +166,37 @@ export default function HeroSection() {
                   whileHover={{ y: -5 }}
                   className="bg-white p-6 rounded-3xl flex flex-col justify-center h-40 relative overflow-hidden"
                 >
-                   <h3 className="text-[#001D58] font-bold text-lg leading-tight mb-2">Quick & Adaptive</h3>
-                   <p className="text-[#001D58]/80 text-xs">Personalized care plans generated in seconds.</p>
+                   <h3 className="text-[#001D58] font-bold text-lg leading-tight mb-2">Quick to start</h3>
+                   <p className="text-[#001D58]/80 text-xs">Write a few sentences and get one practical next step.</p>
                 </motion.div>
 
                 {/* Image Card */}
-                <motion.div 
+                <motion.div
                   whileHover={{ y: -5 }}
-                  className="relative h-72 rounded-3xl overflow-hidden border border-white/10 group"
+                  className="relative h-72 rounded-3xl overflow-hidden border border-white/10"
                 >
-                   <Image 
-                     src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=400&auto=format&fit=crop" 
-                     alt="Budi" 
-                     fill 
-                     className="object-cover transition-transform duration-700 group-hover:scale-110" 
+                   <Image
+                     src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=400&auto=format&fit=crop"
+                     alt="Student pausing to think between classes"
+                     fill
+                     className="object-cover"
                    />
-                   <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-full flex items-center gap-2 shadow-lg">
-                      <span className="font-bold text-[#000B1F] text-xs">Budi</span>
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#000B1F]"></span>
-                      <span className="text-[#000B1F]/70 text-[10px] font-medium">Engineering</span>
-                   </div>
                 </motion.div>
              </div>
 
              {/* Column 3 */}
              <div className="flex flex-col gap-4 mt-4">
                 {/* Image Card */}
-                <motion.div 
+                <motion.div
                   whileHover={{ y: -5 }}
-                  className="relative h-56 rounded-3xl overflow-hidden border border-white/10 group"
+                  className="relative h-56 rounded-3xl overflow-hidden border border-white/10"
                 >
-                   <Image 
-                     src="https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?q=80&w=400&auto=format&fit=crop" 
-                     alt="Maya" 
-                     fill 
-                     className="object-cover transition-transform duration-700 group-hover:scale-110" 
+                   <Image
+                     src="https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?q=80&w=400&auto=format&fit=crop"
+                     alt="Students talking together on campus"
+                     fill
+                     className="object-cover"
                    />
-                   <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-full flex items-center gap-2 shadow-lg">
-                      <span className="font-bold text-[#000B1F] text-xs">Maya</span>
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#000B1F]"></span>
-                      <span className="text-[#000B1F]/70 text-[10px] font-medium">Economics</span>
-                   </div>
                 </motion.div>
 
                 {/* Text Card (Yellow/Orange) */}
@@ -225,9 +207,9 @@ export default function HeroSection() {
                    <div className="absolute -bottom-4 -right-4 p-4 opacity-20">
                       <svg width="80" height="80" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
                    </div>
-                   <h3 className="text-[#000B1F] font-bold text-lg leading-tight mb-2">Rest Assured.</h3>
+                   <h3 className="text-[#000B1F] font-bold text-lg leading-tight mb-2">Private by default</h3>
                    <p className="text-[#000B1F]/80 text-xs leading-relaxed">
-                     No judgment, no fees for students, and complete privacy for your peace of mind.
+                     No judgment, no fees for students, and sharing controls that stay yours.
                    </p>
                 </motion.div>
              </div>

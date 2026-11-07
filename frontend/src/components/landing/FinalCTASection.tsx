@@ -38,33 +38,34 @@ export default function FinalCTASection() {
              </div>
 
              <h2 className="text-4xl lg:text-7xl font-bold text-white tracking-tight mb-8">
-               {t('landing.final.title', 'Ready to start?')}
+               {t('landing.final.title_line1', 'You are not alone.')}
+               <br />
+               <span className="text-[#FFCA40]">{t('landing.final.title_line2', 'Start with one message.')}</span>
              </h2>
              <p className="text-slate-400 text-xl max-w-2xl mx-auto mb-10 leading-relaxed">
-               {t('landing.final.subtitle', 'No forms. No waiting lists. Just a safe place to clear your mind.')}
+               {t('landing.final.subtitle', 'If student life has been weighing on you, Aika can help you slow down, reflect, and choose a next step. When you want professional support, it can guide you toward campus resources.')}
              </p>
-             
+
              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                 <Link href="/aika" className="group relative px-8 py-4 bg-white text-[#000B1F] rounded-full font-bold text-lg flex items-center justify-center hover:bg-slate-200 transition-colors w-full sm:w-auto">
-                   {t('landing.cta.primary', 'Chat with Aika')}
+                   {t('landing.final.cta', 'Start a conversation')}
                    <ArrowScribbleGlyph className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
                 </Link>
                 <Link href="/resources" className="px-8 py-4 bg-[#000B1F]/70 border border-white/20 text-white rounded-full font-bold text-lg hover:bg-white/5 transition-colors w-full sm:w-auto">
-                   {t('landing.cta.secondary', 'Browse Resources')}
+                   {t('landing.final.cta_secondary', 'Browse resources')}
                 </Link>
              </div>
         </motion.div>
 
         <div className="pt-16 border-t border-white/5 grid grid-cols-2 md:grid-cols-4 gap-8">
             {[
-                { label: 'Anonymous', value: '100%' },
-                { label: 'Available', value: '24/7' },
-                { label: 'Wait time', value: '0s' },
-                { label: 'Cost', value: 'Free' },
-            ].map((stat, idx) => (
-                <div key={idx}>
-                    <div className="text-2xl font-bold text-white mb-1">{stat.value}</div>
-                    <div className="text-slate-500 text-sm uppercase tracking-wider">{stat.label}</div>
+                { key: 'landing.final.trust.anytime', fallback: 'Open anytime' },
+                { key: 'landing.final.trust.free', fallback: 'Free for eligible students' },
+                { key: 'landing.final.trust.privacy', fallback: 'Privacy-first' },
+                { key: 'landing.final.trust.ugm', fallback: 'UGM-linked pathways' },
+            ].map((item, idx) => (
+                <div key={idx} className="text-slate-400 text-sm">
+                    {t(item.key, item.fallback)}
                 </div>
             ))}
         </div>

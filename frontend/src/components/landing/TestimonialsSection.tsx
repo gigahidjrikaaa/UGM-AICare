@@ -36,13 +36,13 @@ export default function TestimonialsSection() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-16 gap-8">
             <div className="max-w-2xl">
                 <h2 className="text-4xl lg:text-6xl font-black text-white mb-6 leading-tight">
-                    {t('landing.stories.title', 'Built to keep you ahead of')} <br/>
+                    {t('landing.stories.title', 'What Aika')} <br/>
                     <span className="text-transparent bg-clip-text bg-linear-to-r from-[#FFCA40] to-[#FFD770]">
-                        {t('landing.stories.highlight', 'campus stress.')}
+                        {t('landing.stories.highlight', 'actually does')}
                     </span>
                 </h2>
                 <p className="text-slate-400 text-lg leading-relaxed max-w-lg">
-                    {t('landing.stories.subtitle', "Here's honestly what Aika does today — no inflated claims, just the features your student wellness fee is going toward.")}
+                    {t('landing.stories.subtitle', 'Safety handling, everyday coping tools, and privacy — the specifics behind each.')}
                 </p>
             </div>
 

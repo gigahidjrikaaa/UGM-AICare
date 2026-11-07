@@ -260,7 +260,7 @@ export function AppointmentCard({ appointment, onCancel, onReschedule }: Appoint
 
         {/* Emergency Contact Info */}
         <div className="bg-ugm-blue/5 border border-ugm-blue/20 rounded-xl p-4 mt-4">
-          <p className="text-xs font-semibold text-ugm-blue mb-2">📞 Kontak Darurat</p>
+          <p className="text-xs font-semibold text-ugm-blue mb-2">Kontak Darurat</p>
           <div className="space-y-1">
             <p className="text-xs text-gray-600 flex items-center gap-2">
               <Phone className="w-3 h-3" />

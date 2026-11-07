@@ -4,7 +4,15 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import { FiUser } from "@/icons";
+import {
+  FiUser,
+  FiMessageSquare,
+  FiShield,
+  FiUsers,
+  FiAlertTriangle,
+  FiInfo,
+  FiTrash2,
+} from "@/icons";
 import ParticleBackground from "@/components/ui/ParticleBackground";
 import SignupProgress from "@/components/signup/SignupProgress";
 import SignupStep1 from "@/components/signup/SignupStep1";
@@ -45,53 +53,52 @@ export default function SignUp() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  const [testimonialIndex, setTestimonialIndex] = useState(0);
+  const [factIndex, setFactIndex] = useState(0);
 
-  const studentTestimonials = [
+  const platformFacts: Array<{
+    icon: React.ComponentType<{ className?: string }>;
+    title: string;
+    message: string;
+  }> = [
     {
-      name: "Sari Dewi",
-      image: "/images/student-testimonials/sari.jpg",
-      university: "Universitas Gadjah Mada",
-      major: "Psychology",
-      review: "Aika telah membantu saya mengatasi kecemasan akademik. Fitur journaling dan sesi CBT-nya sangat membantu dalam perjalanan mental health saya."
+      icon: FiMessageSquare,
+      title: "What Aika does",
+      message: "Aika helps you sort out what's on your mind and pick one practical next step."
     },
     {
-      name: "Budi Santoso",
-      image: "/images/student-testimonials/budi.jpg",
-      university: "Institut Teknologi Bandung",
-      major: "Computer Science",
-      review: "Sebagai mahasiswa teknik yang sering stress, Aika memberikan dukungan 24/7 yang saya butuhkan. AI companion yang sangat understanding dan supportive."
+      icon: FiShield,
+      title: "Privacy",
+      message: "Conversations are encrypted in transit. Sharing anything with a counselor is opt-in."
     },
     {
-      name: "Maya Kusuma",
-      image: "/images/student-testimonials/maya.jpg",
-      university: "Universitas Indonesia",
-      major: "Medical Student",
-      review: "Platform yang luar biasa! Aika membantu saya manage burnout selama masa koass. Fitur affective tracking berbasis PAD dan mindfulness exercises sangat efektif."
+      icon: FiUsers,
+      title: "Bridge to campus care",
+      message: "When you want professional support, Aika helps you reach UGM services (GMC/HPU)."
     },
     {
-      name: "Rian Pratama",
-      image: "/images/student-testimonials/rian.jpg",
-      university: "Universitas Padjadjaran",
-      major: "Business Administration",
-      review: "UGM-AICare bukan hanya aplikasi, tapi teman yang selalu ada. Aika membantu saya develop self-awareness dan coping strategies yang lebih baik."
+      icon: FiAlertTriangle,
+      title: "In a crisis",
+      message: "Call 112 or SEJIWA (119) right away. Aika can surface crisis resources, but it is not emergency care."
     },
     {
-      name: "Indira Sari",
-      image: "/images/student-testimonials/indira.jpg",
-      university: "Universitas Airlangga",
-      major: "Public Health",
-      review: "Sangat impressed dengan kualitas therapeutic modules di platform ini. Aika memberikan guidance yang personal dan evidence-based untuk mental wellness."
+      icon: FiTrash2,
+      title: "Your data",
+      message: "You control what you share, and you can request deletion of your data."
+    },
+    {
+      icon: FiInfo,
+      title: "What Aika isn't",
+      message: "A first step, not a substitute for professional or emergency care."
     }
   ];
 
-  // Rotate testimonials every 6 seconds
+  // Rotate facts every 6 seconds
   useEffect(() => {
     const interval = setInterval(() => {
-      setTestimonialIndex((prev) => (prev + 1) % studentTestimonials.length);
+      setFactIndex((prev) => (prev + 1) % platformFacts.length);
     }, 6000);
     return () => clearInterval(interval);
-  }, [studentTestimonials.length]);
+  }, [platformFacts.length]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
@@ -227,82 +234,56 @@ export default function SignUp() {
         <ParticleBackground count={60} colors={["#FFCA40", "#B8A4FF", "#50E3C2"]} minSize={2} maxSize={8} speed={0.8} />
       </div>
 
-      {/* Left Side - Student Testimonials Carousel */}
+      {/* Left Side - Platform Facts */}
       <div className="hidden lg:flex lg:w-1/3 flex-col justify-center relative overflow-hidden z-10">
         {/* Content */}
         <div className="relative z-10 h-full flex flex-col justify-center p-8">
           <div className="text-center mb-8">
             <h2 className="text-2xl font-bold text-white mb-3">
-              Trusted by Students Across Indonesia
+              Made for UGM students
             </h2>
             <p className="text-white/70 text-sm">
-              Join thousands of students who found support through UGM-AICare
+              What UGM-AICare does, and what it doesn&apos;t.
             </p>
           </div>
 
-          {/* Large Square Picture Carousel */}
+          {/* Rotating fact card */}
           <motion.div
-            key={testimonialIndex}
+            key={factIndex}
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
             transition={{ duration: 0.7 }}
             className="relative flex flex-col items-center"
           >
-            {/* Large Square Profile Image with Overlay */}
-            <div className="relative w-80 h-80 rounded-2xl overflow-hidden shadow-2xl group">
-              {/* Background placeholder with gradient */}
-              <div className="w-full h-full bg-linear-to-br from-[#FFCA40]/20 to-[#001d58]/60 flex items-center justify-center">
-                {/* Using initials as placeholder for student photos */}
-                <span className="text-white/40 font-bold text-8xl">
-                  {studentTestimonials[testimonialIndex].name.charAt(0)}
+            <div className="w-80 rounded-2xl overflow-hidden shadow-2xl border border-white/15 bg-white/8 backdrop-blur-md">
+              <div className="w-full bg-linear-to-br from-[#FFCA40]/20 to-[#001d58]/60 flex items-center justify-center py-12">
+                <span className="w-20 h-20 rounded-2xl bg-white/10 flex items-center justify-center text-[#FFCA40]">
+                  {(() => { const ActiveIcon = platformFacts[factIndex].icon; return <ActiveIcon className="w-10 h-10" />; })()}
                 </span>
               </div>
-              
-              {/* Bottom gradient overlay for text readability */}
-              <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/40 to-transparent"></div>
-              
-              {/* Overlay content */}
-              <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-                {/* Student Name */}
-                <h3 className="text-2xl font-bold mb-2 drop-shadow-lg">
-                  {studentTestimonials[testimonialIndex].name}
+
+              <div className="p-6 text-white">
+                <p className="text-xs text-white/60 uppercase tracking-widest mb-1">Good to know</p>
+                <h3 className="text-xl font-bold mb-2">
+                  {platformFacts[factIndex].title}
                 </h3>
-                
-                {/* Academic Info */}
-                <div className="mb-3">
-                  <p className="text-[#FFCA40] font-semibold text-sm mb-1 drop-shadow">
-                    {studentTestimonials[testimonialIndex].major}
-                  </p>
-                  <p className="text-white/90 text-xs drop-shadow">
-                    {studentTestimonials[testimonialIndex].university}
-                  </p>
-                </div>
-                
-                {/* Testimonial Quote */}
-                <div className="relative">
-                  <div className="text-[#FFCA40] text-2xl leading-none">&ldquo;</div>
-                  <p className="text-white/95 text-sm leading-relaxed italic px-4 drop-shadow">
-                    {studentTestimonials[testimonialIndex].review}
-                  </p>
-                  <div className="text-[#FFCA40] text-2xl leading-none text-right rotate-180">&ldquo;</div>
-                </div>
+                <p className="text-white/80 text-sm leading-relaxed">
+                  {platformFacts[factIndex].message}
+                </p>
               </div>
-              
-              {/* Subtle border glow */}
-              <div className="absolute inset-0 rounded-2xl border border-[#FFCA40]/20 group-hover:border-[#FFCA40]/40 transition-all duration-300"></div>
             </div>
           </motion.div>
 
-          {/* Testimonial Indicators */}
+          {/* Indicators */}
           <div className="flex justify-center mt-8 space-x-2">
-            {studentTestimonials.map((_, index) => (
+            {platformFacts.map((_, index) => (
               <button
                 key={index}
-                onClick={() => setTestimonialIndex(index)}
-                aria-label={`View testimonial ${index + 1}`}
+                onClick={() => setFactIndex(index)}
+                aria-label={`View fact ${index + 1}`}
                 className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                  index === testimonialIndex
+                  index === factIndex
                     ? "bg-[#FFCA40] scale-125"
                     : "bg-white/30 hover:bg-white/50"
                 }`}
@@ -313,23 +294,23 @@ export default function SignUp() {
           {/* Navigation Arrows */}
           <div className="flex justify-between items-center mt-6 px-4">
             <button
-              onClick={() => setTestimonialIndex((prev) => 
-                prev === 0 ? studentTestimonials.length - 1 : prev - 1
+              onClick={() => setFactIndex((prev) =>
+                prev === 0 ? platformFacts.length - 1 : prev - 1
               )}
               className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center transition-all duration-200"
-              aria-label="Previous testimonial"
+              aria-label="Previous fact"
             >
               <span className="text-white text-sm">‹</span>
             </button>
             <span className="text-white/50 text-xs">
-              {testimonialIndex + 1} / {studentTestimonials.length}
+              {factIndex + 1} / {platformFacts.length}
             </span>
             <button
-              onClick={() => setTestimonialIndex((prev) => 
-                prev === studentTestimonials.length - 1 ? 0 : prev + 1
+              onClick={() => setFactIndex((prev) =>
+                prev === platformFacts.length - 1 ? 0 : prev + 1
               )}
               className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center transition-all duration-200"
-              aria-label="Next testimonial"
+              aria-label="Next fact"
             >
               <span className="text-white text-sm">›</span>
             </button>

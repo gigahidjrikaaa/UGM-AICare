@@ -12,6 +12,7 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
+import { FiActivity as FiActivityIcon } from 'react-icons/fi';
 import { ActivityPlayer, ActivityBrowser, activityRegistry, ActivityMetadata } from '@/components/activities';
 
 export default function ActivitiesPage() {
@@ -90,8 +91,9 @@ export default function ActivitiesPage() {
             >
               {/* Header */}
               <div className="text-center mb-8">
-                <h1 className="text-3xl font-bold text-foreground mb-2">
-                  🧘 Therapeutic Activities
+                <h1 className="text-3xl font-bold text-foreground mb-2 flex items-center justify-center gap-2">
+                  <FiActivityIcon className="text-primary" aria-hidden="true" />
+                  Therapeutic Activities
                 </h1>
                 <p className="text-muted-foreground max-w-xl mx-auto">
                   Interactive exercises for stress relief, grounding, and mindfulness. 
@@ -125,10 +127,10 @@ export default function ActivitiesPage() {
               {completedActivities.length === 0 && (
                 <div className="mb-8 p-6 bg-gradient-to-r from-primary/10 to-primary/5 rounded-2xl border border-primary/20">
                   <h2 className="text-lg font-semibold text-foreground mb-2">
-                    ✨ Recommended for beginners
+                    Recommended for beginners
                   </h2>
                   <p className="text-sm text-muted-foreground mb-4">
-                    Start with Box Breathing - a simple technique used by Navy SEALs to reduce stress.
+                    Start with Box Breathing, a simple four-count pattern for slowing down.
                   </p>
                   <button
                     onClick={() => {

@@ -23,7 +23,9 @@ import {
   FiPlus,
   FiCalendar,
   FiDownload,
-  FiArrowRight
+  FiArrowRight,
+  FiCheck,
+  FiEdit
 } from 'react-icons/fi';
 import type { JournalEntryItem } from '@/types/api';
 
@@ -238,9 +240,9 @@ export default function JournalingPage() {
                     : 'bg-[#FFCA40]/30'
                 }`}>
                   {todayHasEntry ? (
-                    <span className="text-4xl">🎉</span>
+                    <FiCheck className="text-3xl" aria-hidden="true" />
                   ) : (
-                    <span className="text-4xl">✍️</span>
+                    <FiEdit className="text-3xl" aria-hidden="true" />
                   )}
                 </div>
                 <div>

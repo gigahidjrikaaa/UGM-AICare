@@ -17,6 +17,7 @@ export {
   FiGlobe, FiAlertTriangle, FiUserPlus, FiFilter,
   FiDownload, FiMoreHorizontal, FiEdit, FiPlayCircle,
   FiRefreshCcw, FiPlay, FiPause, FiLayers, FiSmile,
+  FiMeh, FiFrown, FiTrash2,
   FiZap, FiCompass, FiTarget, FiGift, FiDollarSign
 } from 'react-icons/fi';
 

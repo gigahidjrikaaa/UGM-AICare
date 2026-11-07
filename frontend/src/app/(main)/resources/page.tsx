@@ -5,7 +5,6 @@ import {
   FiAlertTriangle,
   FiHeart,
   FiPhone,
-  FiSearch,
   FiArrowRight,
   FiBookOpen,
   FiCheckCircle,
@@ -194,24 +193,8 @@ export default function SupportHubPage() {
           </div>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white">UGM Mental Health Resources</h1>
           <p className="text-base sm:text-lg text-gray-300 max-w-2xl mx-auto">
-            Find trusted campus contacts, national hotlines, and self-guided practices to support your wellbeing journey.
+            Trusted campus contacts, national hotlines, and self-guided practices, in one place.
           </p>
-          <div className="max-w-xl mx-auto">
-            <label className="relative block">
-              <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
-                type="search"
-                placeholder="Search resources (e.g., counseling, workshops, crisis line)"
-                className="w-full pl-10 pr-4 py-3 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-transparent"
-              />
-            </label>
-            <p className="text-xs text-gray-400 text-left mt-2">
-              Quick links:
-              <span className="text-[#FFCA40]"> #counseling</span>
-              <span className="text-[#FFCA40]"> #workshops</span>
-              <span className="text-[#FFCA40]"> #hotlines</span>
-            </p>
-          </div>
         </header>
 
         {/* TCA Integration Banner */}
@@ -230,12 +213,8 @@ export default function SupportHubPage() {
                 <FiMessageCircle className="text-[#FFCA40]" />
                 Need Help Right Now?
               </h2>
-              <p className="text-gray-200 text-sm sm:text-base leading-relaxed mb-4">
-                Talk to <span className="font-semibold text-[#FFCA40]">Aika</span> for personalized support and contextual intervention plans. 
-                Our AI companion can assess your situation and provide immediate guidance tailored to your needs.
-              </p>
-              <p className="text-xs text-gray-300 italic">
-                ✨ Aika uses our Therapeutic Coach Agent (TCA) to generate personalized intervention plans with step-by-step actions and relevant resources.
+              <p className="text-gray-200 text-sm sm:text-base leading-relaxed">
+                Talk to <span className="font-semibold text-[#FFCA40]">Aika</span> to sort out what's going on, and get suggestions for next steps and resources that fit your situation.
               </p>
             </div>
             <div className="flex-shrink-0">

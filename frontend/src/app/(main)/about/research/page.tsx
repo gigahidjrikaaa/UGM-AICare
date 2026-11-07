@@ -430,16 +430,16 @@ export default function AboutResearchPage() {
             Interested in Collaborating?
           </h2>
           <p className="text-white/80 mb-6 max-w-2xl mx-auto">
-            We welcome partnerships with researchers, universities, and mental health organizations. Get in touch to discuss collaboration opportunities.
+            We welcome partnerships with researchers, universities, and mental health organizations. The source code is public on GitHub.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/contact">
+            <Link href="https://github.com/gigahidjrikaaa/UGM-AICare" target="_blank" rel="noopener noreferrer">
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.98 }}
                 className="px-8 py-3 bg-gradient-to-r from-[#FFCA40] to-[#FFB700] text-[#001D58] rounded-full font-bold shadow-lg"
               >
-                Contact Research Team
+                View on GitHub
               </motion.button>
             </Link>
             <Link href="/about">

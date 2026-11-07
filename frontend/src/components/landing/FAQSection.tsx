@@ -11,25 +11,31 @@ const faqs = [
     qKey: 'landing.faq.q1',
     qDefault: 'Does Aika replace professional counselors?',
     aKey: 'landing.faq.a1',
-    aDefault: "No. Aika is trained to provide immediate coping support and risk assessment. For clinical issues, it explicitly guides you to connect with UGM's counselors via our integrated booking system."
+    aDefault: 'No. Aika is a first step: a place to reflect, try coping tools, and prepare to talk to a human counselor. If you want professional help, Aika can guide you toward campus services.'
   },
   {
     qKey: 'landing.faq.q2',
-    qDefault: "Is my conversation private?",
+    qDefault: "What if I'm in crisis?",
     aKey: 'landing.faq.a2',
-    aDefault: 'Yes. Your chats are end-to-end encrypted. Counselors only receive a structured clinical summary if you explicitly agree to escalate the case or book a session.'
+    aDefault: 'If you feel at risk of harming yourself or others, please treat it as urgent. Use emergency services (112), SEJIWA (119), or contact UGM support resources. Aika can surface crisis resources and grounding steps, but it is not a substitute for emergency care.'
   },
   {
     qKey: 'landing.faq.q3',
-    qDefault: 'How does the "active intervention" work?',
+    qDefault: 'What about privacy and data?',
     aKey: 'landing.faq.a3',
-    aDefault: 'Unlike standard chatbots that just listen, Aika recognizes distress patterns and proactively suggests grounding exercises (like CBT or Box Breathing) in real-time to help stabilize your mood.'
+    aDefault: 'UGM-AICare is designed with privacy in mind. We minimize data collection and aim to protect conversations with standard security practices. If you choose to share information for counseling or follow-up, that is opt-in. You can request deletion of your data.'
   },
   {
     qKey: 'landing.faq.q4',
-    qDefault: 'Is it free for all students?',
+    qDefault: 'Is it free for students?',
     aKey: 'landing.faq.a4',
-    aDefault: 'Yes, UGM-AICare is fully funded by the university as part of the student welfare initiative. There are no hidden costs.'
+    aDefault: 'UGM-AICare is intended as a student support platform. Access and eligibility depend on the current UGM program or deployment. The product should not require payment to start a conversation.'
+  },
+  {
+    qKey: 'landing.faq.q5',
+    qDefault: 'What makes Aika different?',
+    aKey: 'landing.faq.a5',
+    aDefault: 'It is built around UGM student life: it focuses on practical next steps, supports journaling and check-ins, and helps you reach campus support services when you want to talk to a professional.'
   }
 ];
 
@@ -50,11 +56,11 @@ export default function FAQSection() {
                     viewport={{ once: true }}
                 >
                     <h2 className="text-4xl lg:text-5xl font-black text-white mb-6 leading-tight">
-                        {t('landing.faq.title', 'Questions?')} <br/>
-                        <span className="text-[#FFCA40]">{t('landing.faq.subtitle', 'We have answers.')}</span>
+                        {t('landing.faq.title_line1', 'Got questions?')} <br/>
+                        <span className="text-[#FFCA40]">{t('landing.faq.title_line2', 'Here are quick answers.')}</span>
                     </h2>
                     <p className="text-slate-400 text-lg leading-relaxed mb-8">
-                        Everything you need to know about how Aika protects your privacy and helps you manage your mental health.
+                        {t('landing.faq.subtitle', 'A few things students often ask before trying Aika.')}
                     </p>
                 </motion.div>
 
@@ -70,13 +76,13 @@ export default function FAQSection() {
                         <CompassGlyph className="w-24 h-24 text-white" />
                     </div>
                     
-                    <h3 className="text-xl font-bold text-white mb-2 relative z-10">Still curious?</h3>
+                    <h3 className="text-xl font-bold text-white mb-2 relative z-10">{t('landing.faq.more_title', 'Still have questions?')}</h3>
                     <p className="text-slate-400 text-sm mb-6 relative z-10">
-                        Our support team is available to explain more about the platform&apos;s safety protocols.
+                        {t('landing.faq.more_subtitle', 'Talk to Aika or reach out to the support team.')}
                     </p>
-                    
-                    <Link href="/contact" className="inline-flex items-center text-[#FFCA40] font-bold text-sm hover:underline relative z-10">
-                        Contact UGM-AICare Support &rarr;
+
+                    <Link href="/aika" className="inline-flex items-center text-[#FFCA40] font-bold text-sm hover:underline relative z-10">
+                        {t('landing.final.cta', 'Start a conversation')} &rarr;
                     </Link>
                 </motion.div>
             </div>

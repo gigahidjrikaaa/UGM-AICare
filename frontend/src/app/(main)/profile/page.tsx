@@ -576,7 +576,7 @@ export default function ProfilePage() {
 
   const academicSummary = useMemo(() => {
     if (!profile) {
-      return "Here is your wellbeing journey overview.";
+      return "Your year and study program will appear here.";
     }
     const source = isEditing && form ? form : null;
     const year = (source ? source.year_of_study : profile.header.year_of_study)?.trim();
@@ -588,7 +588,7 @@ export default function ProfilePage() {
     if (major) {
       parts.push(major);
     }
-    return parts.length ? parts.join(' \u2022 ') : 'Here is your wellbeing journey overview.';
+    return parts.length ? parts.join(' \u2022 ') : 'Your year and study program will appear here.';
   }, [form, isEditing, profile]);
 
   const headerMetrics = useMemo(() => {

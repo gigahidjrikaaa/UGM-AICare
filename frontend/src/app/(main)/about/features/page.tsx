@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from 'framer-motion';
-import { FiMessageCircle, FiTrendingUp, FiBookOpen, FiCalendar, FiShield, FiHeart, FiUsers, FiZap } from 'react-icons/fi';
+import { FiMessageCircle, FiMessageSquare, FiTrendingUp, FiBookOpen, FiCalendar, FiShield, FiFolder, FiSearch, FiHeart, FiUsers, FiZap } from 'react-icons/fi';
 import { FaStar, FaTrophy } from 'react-icons/fa';
 import Link from 'next/link';
 import ParticleBackground from '@/components/ui/ParticleBackground';
@@ -59,7 +59,7 @@ export default function AboutFeaturesPage() {
           <div className="grid md:grid-cols-2 gap-6 mb-8">
             {[
               {
-                emoji: "🛡️",
+                icon: <FiShield />,
                 title: "Safety Triage Agent (STA)",
                 description: "Real-time risk detection and assessment",
                 features: [
@@ -70,7 +70,7 @@ export default function AboutFeaturesPage() {
                 ]
               },
               {
-                emoji: "💬",
+                icon: <FiMessageSquare />,
                 title: "Therapeutic Coach Agent (TCA)",
                 description: "CBT-informed therapeutic coaching",
                 features: [
@@ -81,7 +81,7 @@ export default function AboutFeaturesPage() {
                 ]
               },
               {
-                emoji: "🗂️",
+                icon: <FiFolder />,
                 title: "Case Management Agent (CMA)",
                 description: "Professional case management",
                 features: [
@@ -92,7 +92,7 @@ export default function AboutFeaturesPage() {
                 ]
               },
               {
-                emoji: "🔍",
+                icon: <FiSearch />,
                 title: "Insights Agent (IA)",
                 description: "Privacy-preserving analytics",
                 features: [
@@ -111,7 +111,9 @@ export default function AboutFeaturesPage() {
                 className="bg-white/5 rounded-xl p-6 border border-white/10 hover:bg-white/10 transition-all"
               >
                 <div className="flex items-center gap-3 mb-4">
-                  <span className="text-4xl">{agent.emoji}</span>
+                  <span className="w-12 h-12 bg-[#FFCA40]/20 rounded-lg flex items-center justify-center text-[#FFCA40] text-xl shrink-0">
+                    {agent.icon}
+                  </span>
                   <div>
                     <h3 className="text-xl font-bold text-white">{agent.title}</h3>
                     <p className="text-white/60 text-sm">{agent.description}</p>
@@ -137,11 +139,11 @@ export default function AboutFeaturesPage() {
               </div>
               <div className="text-[#FFCA40] text-2xl">→</div>
               <div className="bg-white/10 px-4 py-2 rounded-lg">
-                <p className="text-white font-semibold">🛡️ STA (Triage)</p>
+                <p className="text-white font-semibold">STA (Triage)</p>
               </div>
               <div className="text-[#FFCA40] text-2xl">→</div>
               <div className="bg-white/10 px-4 py-2 rounded-lg">
-                <p className="text-white font-semibold">💬 TCA / 🗂️ CMA</p>
+                <p className="text-white font-semibold">TCA / CMA</p>
               </div>
               <div className="text-[#FFCA40] text-2xl">→</div>
               <div className="bg-white/10 px-4 py-2 rounded-lg">
@@ -323,31 +325,13 @@ export default function AboutFeaturesPage() {
             <div className="bg-white/5 rounded-xl p-6 border border-white/10">
               <h3 className="text-2xl font-bold text-white mb-4">Harmony System</h3>
               <p className="text-white/70 mb-4">
-                Maintain balance across five dimensions of wellness:
+                Track balance across five dimensions of wellness:
               </p>
-              <div className="space-y-3">
-                {[
-                  { name: "Mental", color: "#FFCA40" },
-                  { name: "Physical", color: "#6A98F0" },
-                  { name: "Social", color: "#FF6B9D" },
-                  { name: "Academic", color: "#50E3C2" },
-                  { name: "Spiritual", color: "#B8A4FF" }
-                ].map((dimension, idx) => (
-                  <div key={idx}>
-                    <div className="flex justify-between text-sm mb-1">
-                      <span className="text-white/70">{dimension.name}</span>
-                      <span className="text-white/70">Level {idx + 1}</span>
-                    </div>
-                    <div className="h-2 bg-white/10 rounded-full overflow-hidden">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${(idx + 1) * 20}%` }}
-                        transition={{ delay: 0.5 + idx * 0.1, duration: 0.8 }}
-                        className="h-full rounded-full"
-                        style={{ backgroundColor: dimension.color }}
-                      />
-                    </div>
-                  </div>
+              <div className="flex flex-wrap gap-2">
+                {["Mental", "Physical", "Social", "Academic", "Spiritual"].map((dimension) => (
+                  <span key={dimension} className="px-3 py-1.5 bg-white/10 text-white/80 rounded-lg text-sm">
+                    {dimension}
+                  </span>
                 ))}
               </div>
             </div>
@@ -364,29 +348,21 @@ export default function AboutFeaturesPage() {
           <div className="text-center mb-6">
             <h2 className="text-3xl font-bold text-white mb-4">Earn $CARE Tokens</h2>
             <p className="text-white/80 max-w-2xl mx-auto">
-              Get rewarded for taking care of your mental health. Use tokens to unlock premium features, donate to mental health initiatives, or trade on the blockchain.
+              Daily check-ins, quests, and journaling earn $CARE tokens and achievement badges you can mint on-chain as a record of your progress.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6 mt-8">
+          <div className="flex flex-wrap justify-center gap-2">
             {[
-              { activity: "Daily Check-in", reward: "10 $CARE" },
-              { activity: "Complete Quest", reward: "25 $CARE" },
-              { activity: "Journal Entry", reward: "15 $CARE" },
-              { activity: "Affective Tracking (7 days)", reward: "100 $CARE" },
-              { activity: "Help Others", reward: "50 $CARE" },
-              { activity: "Achievements", reward: "Up to 500 $CARE" }
-            ].map((item, idx) => (
-              <motion.div
-                key={idx}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.6 + idx * 0.05 }}
-                className="bg-white/10 backdrop-blur-md rounded-xl p-4 border border-[#FFCA40]/20 text-center"
-              >
-                <p className="text-white font-semibold mb-2">{item.activity}</p>
-                <p className="text-[#FFCA40] font-bold text-xl">{item.reward}</p>
-              </motion.div>
+              "Daily check-in",
+              "Complete a quest",
+              "Journal entry",
+              "Affective tracking streaks",
+              "Achievements and badges"
+            ].map((activity) => (
+              <span key={activity} className="px-4 py-2 bg-white/10 text-white/80 rounded-lg text-sm">
+                {activity}
+              </span>
             ))}
           </div>
         </motion.section>
@@ -399,16 +375,16 @@ export default function AboutFeaturesPage() {
           className="text-center"
         >
           <h2 className="text-3xl font-bold text-white mb-6">
-            Experience All Features
+            Try it in the app
           </h2>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/auth/register">
+            <Link href="/signup">
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.98 }}
                 className="px-10 py-4 bg-linear-to-r from-[#FFCA40] to-[#FFB700] text-[#001D58] rounded-full font-bold text-lg shadow-2xl shadow-[#FFCA40]/50"
               >
-                Get Started Free
+                Create an account
               </motion.button>
             </Link>
             <Link href="/about">

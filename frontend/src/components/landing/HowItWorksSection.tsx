@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from 'framer-motion';
+import { FiAlertTriangle } from 'react-icons/fi';
 import { useI18n } from '@/i18n/I18nProvider';
 import { ArrowScribbleGlyph, CompassGlyph } from '@/components/landing/CustomGlyphs';
 import { StarburstGlyph } from '@/components/landing/CustomGlyphs';
@@ -17,10 +18,11 @@ export default function HowItWorksSection() {
         
         <div className="mb-20 text-center">
            <h2 className="text-3xl lg:text-5xl font-bold text-white mb-6 leading-tight">
-             {t('landing.how.title', 'Intelligent Intervention Flow')}
+             {t('landing.how.title_line1', 'Simple.')}{' '}
+             <span className="text-[#FFCA40]">{t('landing.how.title_line2', 'Three steps.')}</span>
            </h2>
            <p className="text-slate-400 text-lg max-w-2xl mx-auto">
-             {t('landing.how.subtitle', 'Unlike generic chatbots, Aika actively assesses risk and routes you to the right care.')}
+             {t('landing.how.subtitle', 'Start small. You can stop anytime, or keep going.')}
            </p>
         </div>
 
@@ -59,17 +61,17 @@ export default function HowItWorksSection() {
                      <div className="absolute left-4 top-4 bottom-4 w-0.5 bg-gradient-to-b from-[#FFCA40]/50 to-transparent" />
                      
                      {[{
-                        title: "1. Distress Detection",
-                        desc: "Analyzes clinical keywords (e.g., 'hopeless', 'overwhelmed') in real-time.",
+                        title: "1. It notices distress",
+                        desc: "Reads what you write and estimates how urgent it looks.",
                         icon: StarburstGlyph
                      }, {
-                         title: "2. Active Intervention",
-                         desc: "Immediately deploys CBT-based grounding tools to stabilize emotion.",
+                         title: "2. It offers a grounding step",
+                         desc: "Suggests a coping exercise, like box breathing, that you can try right away.",
                          icon: CompassGlyph
                      }, {
-                         title: "3. Professional Handoff",
-                         desc: "Summarizes the session and securely forwards it to UGM Counselors.",
-                         icon: ArrowScribbleGlyph
+                        title: "3. It can hand off to a counselor",
+                        desc: "Prepares a session summary for UGM counselors, and only with your consent.",
+                        icon: ArrowScribbleGlyph
                      }].map((step, idx) => (
                         <div key={idx} className="relative flex gap-4">
                            <div className="w-8 h-8 rounded-full bg-[#000B1F] border border-[#FFCA40] flex items-center justify-center shrink-0 z-10">
@@ -109,10 +111,13 @@ export default function HowItWorksSection() {
                   {/* Body */}
                   <div className="p-8 space-y-6">
                      <div className="flex items-start justify-between">
-                        <div>
-                           <div className="text-2xl font-bold text-white mb-1">Student #8492</div>
-                           <div className="text-[#FFCA40] text-sm font-medium">⚠️ Priority: High Risk Detected</div>
+                     <div>
+                        <div className="text-2xl font-bold text-white mb-1">Student (anonymized)</div>
+                        <div className="text-[#FFCA40] text-sm font-medium flex items-center gap-1.5">
+                           <FiAlertTriangle className="w-4 h-4" aria-hidden="true" />
+                           Priority: high risk flagged
                         </div>
+                     </div>
                         <div className="px-3 py-1 bg-[#4ADE80]/10 text-[#4ADE80] rounded-full text-xs font-bold border border-[#4ADE80]/20">
                            Awaiting Review
                         </div>

@@ -19,9 +19,9 @@ interface AgentActivityLogProps {
 }
 
 const AGENT_LABELS: Record<string, string> = {
-  STA: '🧠 Suicide & Threat Assessment',
-  TCA: '🤝 Support & Care Agent',
-  CMA: '🚨 Case Management Agent',
+  STA: 'Suicide & Threat Assessment',
+  TCA: 'Support & Care Agent',
+  CMA: 'Case Management Agent',
 };
 
 const INTENT_LABELS: Record<string, { label: string; icon: React.ReactNode; color: string }> = {
@@ -232,7 +232,7 @@ export function AgentActivityLog({ agentActivity }: AgentActivityLogProps) {
           <div className="flex items-center justify-between rounded-lg border border-white/10 bg-white/5 px-3 py-2">
             <span className="text-xs text-white/70">Sumber Respons:</span>
             <span className="rounded-full bg-ugm-gold/20 px-3 py-1 text-xs font-medium text-ugm-gold">
-              {agentActivity.response_source === 'aika_direct' ? '🤖 Aika Direct' : '🔗 Sintesis Agen'}
+              {agentActivity.response_source === 'aika_direct' ? 'Aika Direct' : 'Sintesis Agen'}
             </span>
           </div>
         </div>

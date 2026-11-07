@@ -594,7 +594,7 @@ export default function AikaEnhancedPage() {
 
                 <div className="border-t border-white/10 px-3 py-3 text-center">
                   <p className="text-[10px] text-white/40">Disclaimer: Aika adalah AI dan bukan pengganti profesional medis.</p>
-                  <p className="text-[10px] text-white/30 mt-1">Built with ❤️ by UGM AICare Team • Powered by LangGraph</p>
+                  <p className="text-[10px] text-white/30 mt-1">UGM AICare Team</p>
                 </div>
               </motion.aside>
             )}

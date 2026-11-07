@@ -2,31 +2,31 @@
 
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { CheckGlyph, CompassGlyph, BridgeGlyph, ShieldWaveGlyph } from '@/components/landing/CustomGlyphs';
+import { CompassGlyph, BridgeGlyph, ShieldWaveGlyph } from '@/components/landing/CustomGlyphs';
 import { useI18n } from '@/i18n/I18nProvider';
 
 const features = [
   {
     titleKey: 'landing.benefits.card1.title',
-    titleFallback: 'Safety Monitoring',
+    titleFallback: 'Safety-minded support',
     descKey: 'landing.benefits.card1.desc',
-    descFallback: 'Active monitoring for crisis patterns with instant escalation protocols.',
+    descFallback: 'If your messages suggest you may be in danger, Aika prioritizes safety: it can surface crisis resources and encourage reaching out to real people.',
     icon: ShieldWaveGlyph,
     span: "md:col-span-4 lg:col-span-4"
   },
   {
     titleKey: 'landing.benefits.card2.title',
-    titleFallback: 'Interactive Exercises',
+    titleFallback: 'Small steps, tailored to you',
     descKey: 'landing.benefits.card2.desc',
-    descFallback: 'Not just advice—Aika guides you through breathing, journaling, and grounding in real-time.',
+    descFallback: 'You can ask for practical coping techniques and a plan you can actually try today, not a generic list of advice.',
     icon: CompassGlyph,
     span: "md:col-span-4 lg:col-span-4"
   },
   {
     titleKey: 'landing.benefits.card3.title',
-    titleFallback: 'Human-in-the-Loop',
+    titleFallback: 'Bridge to campus support',
     descKey: 'landing.benefits.card3.desc',
-    descFallback: 'Future active integration with UGM Counselors ensures that help reaches you proactively when high-risk patterns are detected.',
+    descFallback: 'When it is time to talk with a professional, Aika can guide you toward UGM services and help you prepare what to say.',
     icon: BridgeGlyph,
     span: "md:col-span-4 lg:col-span-4"
   }
@@ -42,10 +42,11 @@ export default function BenefitsSection() {
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
           <h2 className="text-3xl lg:text-5xl font-bold text-white mb-6">
-            {t('landing.benefits.title', 'More than just a chatbot.')}
+            {t('landing.benefits.title_line1', 'Not a lecture.')}{' '}
+            <span className="text-[#FFCA40]">{t('landing.benefits.title_line2', 'A place to start.')}</span>
           </h2>
           <p className="text-slate-400 text-lg leading-relaxed">
-            {t('landing.benefits.subtitle', 'Our vision is simple: Getting real humans to reach out before you even know you need them. UGM-AICare bridges the gap between AI triage and professional counselor intervention.')}
+            {t('landing.benefits.subtitle', 'Designed for UGM students: practical support now, and a clear path to professional help when you want it.')}
           </p>
         </div>
 
@@ -67,15 +68,14 @@ export default function BenefitsSection() {
                   <CompassGlyph className="w-6 h-6 text-[#FFCA40]" />
                 </div>
                 <h3 className="text-2xl font-bold text-white mb-4">
-                  {t('landing.benefits.main.title', 'Personalized Coping Strategies')}
+                  {t('landing.benefits.main.title', "Coping tools for what you're feeling")}
                 </h3>
                 <p className="text-slate-400 mb-8 max-w-lg">
-                  {t('landing.benefits.main.desc', 'Aika doesn\'t just listen; it suggests actionable steps based on how you\'re feeling right now. From guided breathing to reframing negative thoughts.')}
+                  {t('landing.benefits.main.desc', 'Aika suggests concrete steps you can try right away: guided breathing, grounding, and ways to reframe a thought.')}
                 </p>
                 <div className="grid grid-cols-2 gap-4">
                    {['Anxiety Management', 'Academic Stress', 'Sleep Hygiene', 'Social Connection'].map((tag) => (
                       <div key={tag} className="flex items-center gap-2 text-sm text-slate-300 bg-[#000B1F]/50 p-3 rounded-lg border border-white/5">
-                        <CheckGlyph className="w-4 h-4 text-[#4ADE80]" />
                         {tag}
                       </div>
                    ))}
@@ -99,8 +99,8 @@ export default function BenefitsSection() {
              />
              <div className="absolute inset-0 bg-gradient-to-t from-[#021029]/80 to-transparent" />
              <div className="absolute bottom-0 left-0 p-8">
-                <h3 className="text-xl font-bold text-white mb-2">{t('landing.benefits.side.title', 'Always there')}</h3>
-                <p className="text-slate-400 text-sm">{t('landing.benefits.side.desc', 'Support that fits into your schedule, 24/7.')}</p>
+                <h3 className="text-xl font-bold text-white mb-2">{t('landing.benefits.side.title', 'Open anytime')}</h3>
+                <p className="text-slate-400 text-sm">{t('landing.benefits.side.desc', 'Support that fits between classes, on your schedule.')}</p>
              </div>
           </motion.div>
 
