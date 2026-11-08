@@ -260,7 +260,6 @@ export default function SignUp() {
               </div>
 
               <div className="p-6 text-white">
-                <p className="text-xs text-white/60 uppercase tracking-widest mb-1">Perlu diketahui</p>
                 <h3 className="text-xl font-bold mb-2">
                   {platformFacts[factIndex].title}
                 </h3>

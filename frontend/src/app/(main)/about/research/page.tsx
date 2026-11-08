@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { FiTrendingUp, FiUsers, FiAward, FiBookOpen, FiTarget, FiCheckCircle } from 'react-icons/fi';
-import { FaGraduationCap, FaMicroscope } from 'react-icons/fa';
+import { FaGraduationCap } from 'react-icons/fa';
 import Link from 'next/link';
 
 export default function AboutResearchPage() {
@@ -17,18 +17,8 @@ export default function AboutResearchPage() {
           transition={{ duration: 0.5 }}
           className="text-center mb-16"
         >
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.2, type: "spring" }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FFCA40]/20 backdrop-blur-xl rounded-full border border-[#FFCA40]/30 shadow-lg mb-6"
-          >
-            <FaMicroscope className="text-[#FFCA40]" />
-            <span className="text-white font-medium text-sm">Research & Team</span>
-          </motion.div>
-          
           <h1 className="text-4xl md:text-6xl font-bold text-white mb-6">
-            Evidence-Based <span className="text-[#FFCA40]">Research</span>
+            Research <span className="text-[#FFCA40]">& Team</span>
           </h1>
           <p className="text-xl text-white/80 max-w-3xl mx-auto">
             How the platform is built, evaluated, and measured

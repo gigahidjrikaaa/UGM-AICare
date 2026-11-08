@@ -109,8 +109,7 @@ export default function AppSidebar({ isOpen, onClose, onOpenFeedback }: AppSideb
             aria-label="Main navigation"
           >
             {/* Sidebar Header (with Close button for mobile) */}
-            <div className="flex justify-between items-center p-4 border-b border-white/10">
-              <h2 className="text-lg font-semibold text-white">Menu</h2>
+            <div className="flex justify-end items-center p-4 border-b border-white/10">
               <button
                 onClick={onClose}
                 className="p-2 rounded-full text-gray-300 hover:bg-white/10 hover:text-white transition-colors"

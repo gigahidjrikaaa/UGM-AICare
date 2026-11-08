@@ -95,10 +95,6 @@ export default function ActivitiesPage() {
                   <FiActivityIcon className="text-primary" aria-hidden="true" />
                   Therapeutic Activities
                 </h1>
-                <p className="text-muted-foreground max-w-xl mx-auto">
-                  Interactive exercises for stress relief, grounding, and mindfulness. 
-                  Each activity is designed to help you feel calmer and more present.
-                </p>
               </div>
               
               {/* Quick stats */}

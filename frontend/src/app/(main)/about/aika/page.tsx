@@ -2,7 +2,6 @@
 
 import { motion } from 'framer-motion';
 import { FiHeart, FiMessageCircle, FiSmile, FiClock } from 'react-icons/fi';
-import { FaStar } from 'react-icons/fa';
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -18,16 +17,6 @@ export default function AboutAikaPage() {
           transition={{ duration: 0.5 }}
           className="text-center mb-16"
         >
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.2, type: "spring" }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FFCA40]/20 backdrop-blur-xl rounded-full border border-[#FFCA40]/30 shadow-lg mb-6"
-          >
-            <FiHeart className="text-[#FFCA40]" />
-            <span className="text-white font-medium text-sm">Meet Aika</span>
-          </motion.div>
-          
           <h1 className="text-4xl md:text-6xl font-bold text-white mb-6">
             Meet <span className="text-[#FFCA40]">Aika</span>
           </h1>

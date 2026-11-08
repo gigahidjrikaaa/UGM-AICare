@@ -131,7 +131,7 @@ export default function ForgotPassword() {
           </div>
           <h1 className="text-2xl font-bold text-center mb-2">Lupa Kata Sandi?</h1>
           <p className="text-gray-300 text-center mb-8">
-            Tenang! Masukkan alamat email kamu dan kami akan mengirim tautan untuk mengatur ulang kata sandi.
+            Masukkan alamat email kamu dan kami akan mengirim tautan untuk mengatur ulang kata sandi.
           </p>
           
           {error && (

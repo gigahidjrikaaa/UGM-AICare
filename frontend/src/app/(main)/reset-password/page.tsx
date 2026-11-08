@@ -251,9 +251,11 @@ export default function ResetPassword() {
               </div>
             </div>
             <h1 className="text-2xl font-bold mb-2">Atur Ulang Kata Sandi</h1>
-            <p className="text-gray-300">
-              {email ? `Atur ulang kata sandi untuk ${email}` : "Masukkan kata sandi baru kamu di bawah"}
-            </p>
+            {email && (
+              <p className="text-gray-300">
+                Atur ulang kata sandi untuk {email}
+              </p>
+            )}
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">

@@ -25,10 +25,7 @@ export default function SignupStep4({ formData, onChange, onSubmit, onBack, isLo
       transition={{ duration: 0.3 }}
     >
       <div className="text-center mb-6">
-        <h2 className="text-2xl font-bold text-white mb-2">Hampir Selesai!</h2>
-        <p className="text-white/70 text-sm">
-          Atur preferensi dan selesaikan pendaftaran
-        </p>
+        <h2 className="text-2xl font-bold text-white">Hampir Selesai</h2>
       </div>
 
       <form onSubmit={onSubmit} className="space-y-5">

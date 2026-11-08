@@ -183,14 +183,12 @@ export default function SupportHubPage() {
   const hasPlan = plans.length > 0;
 
   return (
-    <div className="relative min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white">      <main className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 sm:pb-16 space-y-16">
+    <div className="relative min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white">
+      <main className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 sm:pb-16 space-y-16">
         <header className="space-y-6 text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm text-[#FFCA40] uppercase tracking-[0.3em]">
-            <FiBookOpen /> Community Support Hub
-          </div>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white">UGM Mental Health Resources</h1>
           <p className="text-base sm:text-lg text-gray-300 max-w-2xl mx-auto">
-            Trusted campus contacts, national hotlines, and self-guided practices, in one place.
+            Trusted campus contacts, national hotlines, and self-guided practices.
           </p>
         </header>
 

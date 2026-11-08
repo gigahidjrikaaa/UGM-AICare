@@ -55,22 +55,10 @@ type QuickAction = {
 
 const quickActions: QuickAction[] = [
   {
-    href: "/aika",
-    label: "Talk with Aika now",
-    description: "Get immediate emotional support and grounding.",
-    icon: <BsChatDots className="h-5 w-5" />,
-  },
-  {
     href: "/appointments",
     label: "Book counselling",
     description: "Reserve a slot with UGM support team.",
     icon: <FiCalendar className="h-5 w-5" />,
-  },
-  {
-    href: "/journaling",
-    label: "Journal check-in",
-    description: "Write down what you feel, in a space only you can see.",
-    icon: <FiActivity className="h-5 w-5" />,
   },
   {
     href: "/peer-support",
@@ -606,7 +594,6 @@ export default function DashboardPage() {
           <div className="pointer-events-none absolute -left-10 -top-14 h-40 w-40 rounded-full bg-[#FFCA40]/10 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-12 right-10 h-48 w-48 rounded-full bg-cyan-400/10 blur-3xl" />
           <div className="space-y-6">
-            <p className="text-xs uppercase tracking-wide text-white/60">Welcome back</p>
             <h1 className="text-3xl font-semibold text-white">Ready for your next check-in, {firstName}?</h1>
             <p className="text-sm text-white/70">
               Aika is available anytime. Start a session to sort through what&apos;s on your mind.

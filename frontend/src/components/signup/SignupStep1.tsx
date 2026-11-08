@@ -31,10 +31,7 @@ export default function SignupStep1({ formData, onChange, onNext }: SignupStep1P
       transition={{ duration: 0.3 }}
     >
       <div className="text-center mb-6">
-        <h2 className="text-2xl font-bold text-white mb-2">Buat Akun Kamu</h2>
-        <p className="text-white/70 text-sm">
-          Mulai dengan email dan kata sandi
-        </p>
+        <h2 className="text-2xl font-bold text-white">Buat Akun Kamu</h2>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5">

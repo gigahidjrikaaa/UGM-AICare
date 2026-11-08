@@ -155,7 +155,6 @@ export default function SignIn() {
               />
             </div>
             <div>
-              <p className="text-xs uppercase tracking-[0.3em] text-white/50">UGM-AICare • Aika</p>
               <h2 className="text-2xl font-bold text-white">Dukungan yang stabil, untuk kehidupan kampus</h2>
             </div>
           </div>
@@ -168,7 +167,6 @@ export default function SignIn() {
                   {(() => { const ActiveIcon = mentalHealthTips[tipIndex].icon; return <ActiveIcon className="w-5 h-5" />; })()}
                 </div>
                 <div>
-                  <p className="text-xs text-white/60 uppercase tracking-widest">Perlu diketahui</p>
                   <h3 className="text-xl font-semibold text-white">{mentalHealthTips[tipIndex].title}</h3>
                 </div>
               </div>
@@ -214,12 +212,6 @@ export default function SignIn() {
             </div>
           </div>
 
-          {/* Trust Strip */}
-          <div className="flex items-center justify-between text-xs text-white/50">
-            <span>Rahasia sejak desain</span>
-            <span>Dukungan selaras UGM</span>
-            <span>Alat coping terpandu</span>
-          </div>
         </div>
       </div>
 
@@ -243,13 +235,11 @@ export default function SignIn() {
               />
             </div>
             <h1 className="text-xl font-bold text-white mb-1">Selamat Datang Kembali</h1>
-            <p className="text-white/70 text-sm">Masuk ke akun kamu</p>
           </div>
 
           {/* Desktop Header */}
           <div className="text-center mb-5 hidden lg:block">
             <h1 className="text-2xl font-bold text-white mb-2">Selamat Datang Kembali</h1>
-            <p className="text-white/70 text-base">Masuk ke akun kamu</p>
           </div>
           
           {/* Error Message with Suspense */}

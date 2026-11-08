@@ -62,18 +62,16 @@ export default function MobileNavMenu({ isOpen, onClose }: MobileNavMenuProps) {
             aria-modal="true"
             aria-label="Main menu"
           >
-            {/* Header within the sidebar - Enhanced */}
-            <div className="flex justify-between items-center p-6 border-b border-white/10 bg-white/5">
-              <h2 className="text-xl font-semibold text-white">Navigasi</h2>
+            {/* Header within the sidebar */}
+            <div className="flex justify-end items-center p-6 border-b border-white/10 bg-white/5">
               <motion.button
                 onClick={onClose}
-                whileHover={{ 
-                  scale: 1.1, 
-                  backgroundColor: "rgba(255,255,255,0.15)",
-                  boxShadow: "0 0 20px rgba(255,202,64,0.3), 0 0 40px rgba(255,202,64,0.1)"
+                whileHover={{
+                  scale: 1.1,
+                  backgroundColor: "rgba(255,255,255,0.15)"
                 }}
                 whileTap={{ scale: 0.9 }}
-                className="p-3 rounded-2xl bg-white/5 text-white/70 hover:text-white hover:bg-white/10 backdrop-blur-sm border border-white/10 hover:border-white/20 transition-all duration-300 shadow-lg hover:shadow-xl"
+                className="p-3 rounded-2xl bg-white/5 text-white/70 hover:text-white hover:bg-white/10 border border-white/10 transition-colors"
                 aria-label="Close menu"
               >
                 <HiX size={18} />

@@ -7,7 +7,7 @@ import Link from 'next/link';
 
 export default function AboutPrivacyPage() {
   return (
-    <div className="min-h-screen bg-linear-to-b from-[#001D58] to-[#00308F] pt-24 pb-10 px-4 sm:px-6 relative">
+    <div className="min-h-screen bg-linear-to-b from-[#001D58] to-[#00308F] pt-24 pb-10 px-4 sm:px-6 relative">
 
       <div className="max-w-5xl mx-auto relative z-10">
         {/* Page Header */}
@@ -17,18 +17,8 @@ export default function AboutPrivacyPage() {
           transition={{ duration: 0.5 }}
           className="text-center mb-16"
         >
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.2, type: "spring" }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FFCA40]/20 backdrop-blur-xl rounded-full border border-[#FFCA40]/30 shadow-lg mb-6"
-          >
-            <FiShield className="text-[#FFCA40]" />
-            <span className="text-white font-medium text-sm">Privacy & Security</span>
-          </motion.div>
-          
           <h1 className="text-4xl md:text-6xl font-bold text-white mb-6">
-            Your Privacy is <span className="text-[#FFCA40]">Non-Negotiable</span>
+            How your <span className="text-[#FFCA40]">data</span> is protected
           </h1>
           <p className="text-xl text-white/80 max-w-3xl mx-auto">
             We implement industry-leading privacy technologies to protect your mental health data

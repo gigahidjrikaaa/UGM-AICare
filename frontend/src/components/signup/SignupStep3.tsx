@@ -29,10 +29,7 @@ export default function SignupStep3({ formData, onChange, onNext, onBack }: Sign
       transition={{ duration: 0.3 }}
     >
       <div className="text-center mb-6">
-        <h2 className="text-2xl font-bold text-white mb-2">Profil Akademikmu</h2>
-        <p className="text-white/70 text-sm">
-          Ceritakan kuliah dan domisili kamu
-        </p>
+        <h2 className="text-2xl font-bold text-white">Profil Akademikmu</h2>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5">

@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { FiHeart, FiShield, FiUsers, FiZap, FiBookOpen } from "react-icons/fi";
-import { FaGraduationCap, FaStar } from "react-icons/fa";
+import { FaGraduationCap } from "react-icons/fa";
 
 export default function AboutPage() {
   return (
@@ -20,16 +20,6 @@ export default function AboutPage() {
               transition={{ duration: 0.45 }}
               className="md:col-span-7"
             >
-              <motion.div
-                initial={{ scale: 0.96, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: 0.1, duration: 0.35 }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FFCA40]/20 backdrop-blur-xl rounded-full border border-[#FFCA40]/30 shadow-lg mb-6"
-              >
-                <FaStar className="text-[#FFCA40]" />
-                <span className="text-white font-medium text-sm">About UGM-AICare</span>
-              </motion.div>
-
               <h1 className="text-4xl md:text-6xl font-bold text-white leading-tight mb-6">
                 A student-first framework for <span className="text-[#FFCA40]">university mental health support</span>
               </h1>
@@ -264,56 +254,48 @@ export default function AboutPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.4 }}
         >
-          <h2 className="text-3xl font-bold text-white mb-8 text-center">Explore More</h2>
-
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
               {
                 href: "/about/aika",
                 icon: <FiHeart />,
                 title: "Meet Aika",
-                description: "Learn about your AI companion",
                 color: "from-[#FFCA40] to-[#FFB700]"
               },
               {
                 href: "/about/instruments",
                 icon: <FiBookOpen />,
                 title: "Clinical Instruments",
-                description: "The screening instruments we use",
                 color: "from-[#FF6B9D] to-[#B8A4FF]"
               },
               {
                 href: "/about/features",
                 icon: <FiZap />,
                 title: "Features & Services",
-                description: "What the platform includes",
                 color: "from-[#6A98F0] to-[#00308F]"
               },
               {
                 href: "/about/privacy",
                 icon: <FiShield />,
                 title: "Privacy & Security",
-                description: "How we protect your data",
                 color: "from-[#FFCA40] to-[#6A98F0]"
               },
               {
                 href: "/about/research",
                 icon: <FaGraduationCap />,
                 title: "Research & Team",
-                description: "Our methodology and team",
                 color: "from-[#6A98F0] to-[#FFCA40]"
               }
             ].map((card, idx) => (
               <Link key={idx} href={card.href}>
                 <motion.div
-                  whileHover={{ y: -10, scale: 1.02 }}
-                  className="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 hover:border-[#FFCA40]/50 transition-all h-full cursor-pointer"
+                  whileHover={{ y: -6 }}
+                  className="bg-white/10 rounded-xl p-6 border border-white/20 hover:border-[#FFCA40]/50 transition-colors h-full cursor-pointer"
                 >
                   <div className={`w-14 h-14 bg-linear-to-br ${card.color} rounded-xl flex items-center justify-center mb-4 text-white text-2xl`}>
                     {card.icon}
                   </div>
-                  <h3 className="text-xl font-bold text-white mb-2">{card.title}</h3>
-                  <p className="text-white/70 text-sm">{card.description}</p>
+                  <h3 className="text-xl font-bold text-white">{card.title}</h3>
                 </motion.div>
               </Link>
             ))}
@@ -327,12 +309,9 @@ export default function AboutPage() {
           transition={{ duration: 0.6, delay: 0.5 }}
           className="mt-16 text-center bg-linear-to-r from-[#FFCA40]/20 to-[#FFB700]/20 backdrop-blur-xl rounded-2xl p-12 border border-[#FFCA40]/30"
         >
-          <h2 className="text-3xl font-bold text-white mb-4">
+          <h2 className="text-3xl font-bold text-white mb-8">
             Want to explore the workflow?
           </h2>
-          <p className="text-white/80 text-lg mb-8 max-w-2xl mx-auto">
-            Try a guided conversation with Aika, or read how privacy and escalation are handled.
-          </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/aika">
               <motion.button

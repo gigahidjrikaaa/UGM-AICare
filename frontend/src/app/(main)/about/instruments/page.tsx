@@ -18,16 +18,6 @@ export default function AboutInstrumentsPage() {
                     transition={{ duration: 0.5 }}
                     className="text-center mb-16"
                 >
-                    <motion.div
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        transition={{ delay: 0.2, type: "spring" }}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FFCA40]/20 backdrop-blur-xl rounded-full border border-[#FFCA40]/30 shadow-lg mb-6"
-                    >
-                        <FiBookOpen className="text-[#FFCA40]" />
-                        <span className="text-white font-medium text-sm">Clinical Instruments</span>
-                    </motion.div>
-
                     <h1 className="text-4xl md:text-6xl font-bold text-white mb-6">
                         Validated Psychological <span className="text-[#FFCA40]">Instruments</span>
                     </h1>
