@@ -16,7 +16,6 @@ import {
   FiBookmark,
 } from "react-icons/fi";
 import { HiOutlineAcademicCap } from "react-icons/hi2";
-import ParticleBackground from "@/components/ui/ParticleBackground";
 import apiClient from "@/services/api";
 
 interface SimasterImportData {
@@ -114,9 +113,7 @@ export default function SimasterImportPage() {
   }
 
   return (
-    <div className="relative min-h-screen bg-gradient-to-br from-[#232946] via-[#1a1f35] to-[#0d0f1a]">
-      <ParticleBackground />
-
+    <div className="relative min-h-screen bg-gradient-to-br from-[#232946] via-[#1a1f35] to-[#0d0f1a]">
       <div className="relative z-10 mx-auto max-w-xl px-4 py-12">
         <div className="rounded-2xl border border-white/10 bg-white/5 p-8 backdrop-blur-lg">
           {/* Header */}

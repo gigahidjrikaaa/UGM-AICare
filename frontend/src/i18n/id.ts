@@ -34,6 +34,13 @@ export const id = {
   'landing.hero.trust.anytime': 'Tersedia kapan saja',
   'landing.hero.trust.privacy': 'Mengutamakan privasi',
   'landing.hero.trust.ugm': 'Terhubung ke layanan dukungan UGM',
+  'landing.hero.preview.status': 'Siap ngobrol',
+  'landing.hero.preview.msg1': 'Hai, aku Aika. Mau cerita apa yang belakangan ini ada di pikiranmu?',
+  'landing.hero.preview.user_msg': 'Akhir-akhir ini aku kewalahan dengan skripsi...',
+  'landing.hero.preview.msg2':
+    'Terdengar melelahkan. Sebelum kita mencari solusi, boleh kita beri nama dulu hal yang paling membebani kamu sekarang?',
+  'landing.hero.preview.input_placeholder': 'Tulis pesan kamu...',
+  'landing.hero.preview.caption': 'Ilustrasi percakapan dengan Aika',
 
   'landing.trust.title': 'Bersama UGM',
   'landing.trust.kpi.anytime': 'Tersedia kapan saja',

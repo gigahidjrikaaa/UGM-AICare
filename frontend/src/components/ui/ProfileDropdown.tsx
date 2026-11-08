@@ -47,17 +47,17 @@ export default function ProfileDropdown({ isOpen, user, onClose, onSignOut, well
   const menuItems = [
     {
       href: dashboardHref,
-      label: "Dashboard",
+      label: "Dasbor",
       icon: <FiUser className="w-4 h-4" />,
     },
     {
       href: profileHref,
-      label: "My Profile",
+      label: "Profil Saya",
       icon: <FiUser className="w-4 h-4" />,
     },
     {
       href: "/quests",
-      label: "Quest Board",
+      label: "Misi",
       icon: <FiZap className="w-4 h-4" />,
     },
     ...(settingsHref
@@ -71,7 +71,7 @@ export default function ProfileDropdown({ isOpen, user, onClose, onSignOut, well
       : []),
     {
       href: "/resources",
-      label: "Resources",
+      label: "Sumber Daya",
       icon: <FiHelpCircle className="w-4 h-4" />,
     },
   ];
@@ -127,7 +127,7 @@ export default function ProfileDropdown({ isOpen, user, onClose, onSignOut, well
 
             {/* Wellness Points */}
             <div className="p-4 border-b border-white/10">
-              <p className="text-[10px] uppercase tracking-widest text-white/50 mb-2">Wellness Points</p>
+              <p className="text-[10px] uppercase tracking-widest text-white/50 mb-2">Poin Kesehatan</p>
               <div className="grid grid-cols-3 gap-2">
                 <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-center">
                   <p className="text-[10px] uppercase tracking-wide text-white/50">JOY</p>
@@ -173,7 +173,7 @@ export default function ProfileDropdown({ isOpen, user, onClose, onSignOut, well
                 className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-red-300 hover:text-red-200 hover:bg-red-500/10 rounded-xl transition-colors duration-200"
               >
                 <FiLogOut className="w-4 h-4" />
-                Sign Out
+                Keluar
               </button>
             </div>
           </motion.div>

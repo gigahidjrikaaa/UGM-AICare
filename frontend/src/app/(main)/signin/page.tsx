@@ -38,33 +38,33 @@ export default function SignIn() {
   }> = [
     {
       icon: FiMessageSquare,
-      title: "What Aika does",
-      message: "Aika helps you sort out what's on your mind and pick one practical next step."
+      title: "Apa yang Aika lakukan",
+      message: "Aika membantu kamu merapikan apa yang ada di pikiranmu dan memilih satu langkah praktis berikutnya."
     },
     {
       icon: FiShield,
-      title: "Privacy",
-      message: "Conversations are encrypted in transit. Sharing anything with a counselor is opt-in."
+      title: "Privasi",
+      message: "Percakapan terenkripsi saat dikirim. Membagikan apa pun ke konselor bersifat opt-in."
     },
     {
       icon: FiUsers,
-      title: "Bridge to campus care",
-      message: "When you want professional support, Aika helps you reach UGM services (GMC/HPU)."
+      title: "Jembatan ke layanan kampus",
+      message: "Saat kamu ingin dukungan profesional, Aika membantumu menjangkau layanan UGM (GMC/HPU)."
     },
     {
       icon: FiAlertTriangle,
-      title: "In a crisis",
-      message: "Call 112 or SEJIWA (119) right away. Aika can surface crisis resources, but it is not emergency care."
+      title: "Saat krisis",
+      message: "Hubungi 112 atau SEJIWA (119) segera. Aika bisa menampilkan sumber daya krisis, tetapi bukan penanganan darurat."
     },
     {
       icon: FiTrash2,
-      title: "Your data",
-      message: "You control what you share, and you can request deletion of your data."
+      title: "Datamu",
+      message: "Kamu mengatur apa yang dibagikan, dan bisa meminta penghapusan datamu."
     },
     {
       icon: FiInfo,
-      title: "What Aika isn't",
-      message: "A first step, not a substitute for professional or emergency care."
+      title: "Yang bukan Aika",
+      message: "Langkah awal, bukan pengganti perawatan profesional atau darurat."
     }
   ];
 
@@ -93,7 +93,7 @@ export default function SignIn() {
 
     // Basic client-side validation
     if (!email || !password) {
-      setError("Please fill in all fields.");
+      setError("Mohon isi semua kolom.");
       setIsLoading(false);
       return;
     }
@@ -101,14 +101,14 @@ export default function SignIn() {
     // Email format validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      setError("Please enter a valid email address.");
+      setError("Masukkan alamat email yang valid.");
       setIsLoading(false);
       return;
     }
 
     // Password strength validation (minimum 8 characters)
     if (password.length < 8) {
-      setError("Password must be at least 8 characters long.");
+      setError("Kata sandi minimal 8 karakter.");
       setIsLoading(false);
       return;
     }
@@ -122,16 +122,16 @@ export default function SignIn() {
 
       if (result?.error) {
         if (result.error === "CredentialsSignin") {
-          setError("Invalid email or password. Please try again.");
+          setError("Email atau kata sandi salah. Coba lagi.");
         } else {
-          setError(`Sign in failed: ${result.error}`);
+          setError(`Masuk gagal: ${result.error}`);
         }
       } else if (!result?.ok) {
-        setError("Sign in failed. Please try again.");
+        setError("Masuk gagal. Coba lagi.");
       }
       // On success, the useEffect for status change will handle the redirect.
     } catch (err: unknown) {
-      setError("An unexpected error occurred. Please try again.");
+      setError("Terjadi kesalahan tak terduga. Coba lagi.");
       console.error("Sign in error:", err);
     } finally {
       setIsLoading(false);
@@ -156,7 +156,7 @@ export default function SignIn() {
             </div>
             <div>
               <p className="text-xs uppercase tracking-[0.3em] text-white/50">UGM-AICare • Aika</p>
-              <h2 className="text-2xl font-bold text-white">Steady support, built for campus life</h2>
+              <h2 className="text-2xl font-bold text-white">Dukungan yang stabil, untuk kehidupan kampus</h2>
             </div>
           </div>
 
@@ -168,7 +168,7 @@ export default function SignIn() {
                   {(() => { const ActiveIcon = mentalHealthTips[tipIndex].icon; return <ActiveIcon className="w-5 h-5" />; })()}
                 </div>
                 <div>
-                  <p className="text-xs text-white/60 uppercase tracking-widest">Good to know</p>
+                  <p className="text-xs text-white/60 uppercase tracking-widest">Perlu diketahui</p>
                   <h3 className="text-xl font-semibold text-white">{mentalHealthTips[tipIndex].title}</h3>
                 </div>
               </div>
@@ -188,7 +188,7 @@ export default function SignIn() {
                   <button
                     key={index}
                     onClick={() => setTipIndex(index)}
-                    aria-label={`View tip ${index + 1}: ${mentalHealthTips[index].title}`}
+                    aria-label={`Lihat info ${index + 1}: ${mentalHealthTips[index].title}`}
                     className={`h-1.5 rounded-full transition-all duration-300 ${
                       index === tipIndex ? "w-8 bg-[#FFCA40]" : "w-2 bg-white/20 hover:bg-white/40"
                     }`}
@@ -199,9 +199,9 @@ export default function SignIn() {
 
             <div className="grid grid-cols-3 gap-4">
               {[
-                { label: "Availability", value: "Open anytime" },
-                { label: "Crisis lines", value: "112 · 119" },
-                { label: "Sharing", value: "Opt-in only" }
+                { label: "Ketersediaan", value: "Kapan saja" },
+                { label: "Nomor krisis", value: "112 · 119" },
+                { label: "Berbagi data", value: "Hanya dengan izin" }
               ].map((stat) => (
                 <div
                   key={stat.label}
@@ -216,9 +216,9 @@ export default function SignIn() {
 
           {/* Trust Strip */}
           <div className="flex items-center justify-between text-xs text-white/50">
-            <span>Confidential by design</span>
-            <span>UGM-aligned support</span>
-            <span>Guided coping tools</span>
+            <span>Rahasia sejak desain</span>
+            <span>Dukungan selaras UGM</span>
+            <span>Alat coping terpandu</span>
           </div>
         </div>
       </div>
@@ -242,14 +242,14 @@ export default function SignIn() {
                 className="w-6 h-6"
               />
             </div>
-            <h1 className="text-xl font-bold text-white mb-1">Welcome Back</h1>
-            <p className="text-white/70 text-sm">Sign in to your account</p>
+            <h1 className="text-xl font-bold text-white mb-1">Selamat Datang Kembali</h1>
+            <p className="text-white/70 text-sm">Masuk ke akun kamu</p>
           </div>
 
           {/* Desktop Header */}
           <div className="text-center mb-5 hidden lg:block">
-            <h1 className="text-2xl font-bold text-white mb-2">Welcome Back</h1>
-            <p className="text-white/70 text-base">Sign in to your account</p>
+            <h1 className="text-2xl font-bold text-white mb-2">Selamat Datang Kembali</h1>
+            <p className="text-white/70 text-base">Masuk ke akun kamu</p>
           </div>
           
           {/* Error Message with Suspense */}
@@ -273,7 +273,7 @@ export default function SignIn() {
             {/* Email Input - Modern Style */}
             <div className="space-y-1">
               <label htmlFor="email" className="block text-sm font-medium text-white/90">
-                Email Address
+                Alamat Email
               </label>
               <div className="relative group">
                 <FiMail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/40 w-4 h-4 group-focus-within:text-[#FFCA40] transition-colors" />
@@ -286,7 +286,7 @@ export default function SignIn() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full pl-10 pr-3 py-3 bg-white/8 border border-white/15 rounded-xl text-white placeholder-white/40 focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50 outline-none transition-all duration-300 backdrop-blur-sm hover:bg-white/10"
-                  placeholder="Enter your email address"
+                  placeholder="Masukkan alamat email kamu"
                 />
               </div>
             </div>
@@ -294,7 +294,7 @@ export default function SignIn() {
             {/* Password Input - Modern Style */}
             <div className="space-y-1">
               <label htmlFor="password" className="block text-sm font-medium text-white/90">
-                Password
+                Kata Sandi
               </label>
               <div className="relative group">
                 <FiLock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/40 w-4 h-4 group-focus-within:text-[#FFCA40] transition-colors" />
@@ -307,7 +307,7 @@ export default function SignIn() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full pl-10 pr-10 py-3 bg-white/8 border border-white/15 rounded-xl text-white placeholder-white/40 focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50 outline-none transition-all duration-300 backdrop-blur-sm hover:bg-white/10"
-                  placeholder="Enter your password"
+                  placeholder="Masukkan kata sandi kamu"
                 />
                 <button
                   type="button"
@@ -322,7 +322,7 @@ export default function SignIn() {
             {/* Forgot Password Link */}
             <div className="text-right">
               <Link href="/forgot-password" className="text-sm text-[#FFCA40] hover:text-[#FFCA40]/80 transition-colors font-medium">
-                Forgot your password?
+                Lupa kata sandi?
               </Link>
             </div>
 
@@ -337,7 +337,7 @@ export default function SignIn() {
               ) : (
                 <>
                   <FiLogIn className="mr-2 h-4 w-4 transform transition-transform duration-300 group-hover:translate-x-1" />
-                  Sign In
+                  Masuk
                 </>
               )}
             </button>
@@ -351,7 +351,7 @@ export default function SignIn() {
                 <div className="w-full border-t border-white/20" />
               </div>
               <div className="relative flex justify-center text-sm">
-                <span className="px-3 bg-linear-to-br from-[#001d58] via-[#0a2a6e] to-[#173a7a] text-white/60 text-xs">or continue with</span>
+                <span className="px-3 bg-linear-to-br from-[#001d58] via-[#0a2a6e] to-[#173a7a] text-white/60 text-xs">atau lanjutkan dengan</span>
               </div>
             </div>
 
@@ -362,16 +362,16 @@ export default function SignIn() {
                 className="inline-flex items-center justify-center w-full px-3 py-2.5 bg-white/10 border border-white/20 rounded-xl text-white hover:bg-white/15 transition-all duration-300 group backdrop-blur-sm"
               >
                 <FiShield className="mr-2 w-4 h-4 text-[#FFCA40]" />
-                <span className="font-medium text-sm">UGM Students - Continue with Google</span>
+                <span className="font-medium text-sm">Mahasiswa UGM - Lanjutkan dengan Google</span>
               </Link>
             </div>
 
             {/* Sign Up Link */}
             <div className="text-center">
               <div className="text-white/60 text-sm">
-                Don&apos;t have an account?{' '}
+                Belum punya akun?{' '}
                 <Link href="/signup" className="text-[#FFCA40] hover:text-[#FFCA40]/80 transition-colors font-medium">
-                  Create one here
+                  Daftar di sini
                 </Link>
               </div>
             </div>

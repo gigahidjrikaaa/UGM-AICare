@@ -33,7 +33,6 @@ import clsx from "clsx";
 import { format } from "date-fns";
 
 import GlobalSkeleton from "@/components/ui/GlobalSkeleton";
-import ParticleBackground from "@/components/ui/ParticleBackground";
 import EarnedBadgesDisplay from "@/components/ui/EarnedBadgesDisplay";
 import WalletLinkButton from "@/components/ui/WalletLinkButton";
 import SafeAvatar from "@/components/ui/profile/SafeAvatar";
@@ -625,9 +624,7 @@ export default function ProfilePage() {
 
   if (status === "loading" || profileLoading) {
     return (
-      <div className="relative min-h-screen pt-16">
-        <ParticleBackground />
-        <div className="relative z-10">
+      <div className="relative min-h-screen pt-16">        <div className="relative z-10">
           <GlobalSkeleton />
         </div>
       </div>
@@ -662,9 +659,7 @@ export default function ProfilePage() {
   const firstName = (isEditing ? form.preferred_name : profile.header.preferred_name) ?? profile.header.full_name ?? "Friend";
 
   return (
-    <div className="relative min-h-screen">
-      <ParticleBackground />
-      <div className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-24">
+    <div className="relative min-h-screen">      <div className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-24">
         {/* ============ Header: identity, metrics, check-in, wallet ============ */}
         <header className="rounded-3xl border border-white/10 bg-linear-to-br from-white/10 to-white/5 p-8 shadow-2xl backdrop-blur">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">

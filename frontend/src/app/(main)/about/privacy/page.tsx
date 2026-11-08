@@ -4,14 +4,10 @@ import { motion } from 'framer-motion';
 import { FiShield, FiLock, FiEye, FiEyeOff, FiCheck, FiUserCheck, FiGlobe, FiClipboard, FiAlertTriangle } from 'react-icons/fi';
 import { FaUserShield } from 'react-icons/fa';
 import Link from 'next/link';
-import ParticleBackground from '@/components/ui/ParticleBackground';
 
 export default function AboutPrivacyPage() {
   return (
-    <div className="min-h-screen bg-linear-to-b from-[#001D58] to-[#00308F] pt-24 pb-10 px-4 sm:px-6 relative">
-      <div className="absolute inset-0 z-0 opacity-40">
-        <ParticleBackground count={60} colors={["#FFCA40", "#6A98F0", "#ffffff"]} minSize={2} maxSize={8} speed={0.8} />
-      </div>
+    <div className="min-h-screen bg-linear-to-b from-[#001D58] to-[#00308F] pt-24 pb-10 px-4 sm:px-6 relative">
 
       <div className="max-w-5xl mx-auto relative z-10">
         {/* Page Header */}

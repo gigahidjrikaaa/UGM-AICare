@@ -64,7 +64,7 @@ export default function MobileNavMenu({ isOpen, onClose }: MobileNavMenuProps) {
           >
             {/* Header within the sidebar - Enhanced */}
             <div className="flex justify-between items-center p-6 border-b border-white/10 bg-white/5">
-              <h2 className="text-xl font-semibold text-white">Navigation</h2>
+              <h2 className="text-xl font-semibold text-white">Navigasi</h2>
               <motion.button
                 onClick={onClose}
                 whileHover={{ 

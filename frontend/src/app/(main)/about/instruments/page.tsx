@@ -4,15 +4,11 @@ import { motion } from 'framer-motion';
 import { FiBookOpen } from 'react-icons/fi';
 import { InformationCircleIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
-import ParticleBackground from '@/components/ui/ParticleBackground';
 import { INSTRUMENT_CONFIG, DIMENSION_LABELS } from '@/types/admin/screening';
 
 export default function AboutInstrumentsPage() {
     return (
-        <div className="min-h-screen bg-gradient-to-b from-[#001D58] to-[#00308F] pt-24 pb-14 px-4 sm:px-6 relative">
-            <div className="absolute inset-0 z-0 opacity-40">
-                <ParticleBackground count={60} colors={["#FFCA40", "#6A98F0", "#ffffff"]} minSize={2} maxSize={8} speed={0.8} />
-            </div>
+        <div className="min-h-screen bg-gradient-to-b from-[#001D58] to-[#00308F] pt-24 pb-14 px-4 sm:px-6 relative">
 
             <div className="max-w-6xl mx-auto relative z-10">
                 {/* Page Header */}

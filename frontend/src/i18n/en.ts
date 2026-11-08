@@ -34,6 +34,13 @@ export const en = {
   'landing.hero.trust.anytime': 'Open anytime',
   'landing.hero.trust.privacy': 'Privacy-first by design',
   'landing.hero.trust.ugm': 'Connected to UGM support services',
+  'landing.hero.preview.status': 'Ready to chat',
+  'landing.hero.preview.msg1': "Hi, I'm Aika. Want to tell me what's been on your mind lately?",
+  'landing.hero.preview.user_msg': "I've been feeling overwhelmed with my thesis lately...",
+  'landing.hero.preview.msg2':
+    "That sounds exhausting. Before we solve it, can we name what's weighing on you the most right now?",
+  'landing.hero.preview.input_placeholder': 'Type your message...',
+  'landing.hero.preview.caption': 'An illustration of a conversation with Aika',
 
   'landing.trust.title': 'Built with UGM',
   'landing.trust.kpi.anytime': 'Open anytime',

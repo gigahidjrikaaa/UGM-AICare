@@ -28,11 +28,11 @@ function CompactWalletSection() {
     <div className="rounded-lg bg-white/5 border border-white/10 p-3">
       <div className="flex items-center gap-2 mb-2">
         <FiLink className="w-4 h-4 text-[#FFCA40]" />
-        <span className="text-xs font-medium text-white/70">Wallet</span>
+        <span className="text-xs font-medium text-white/70">Dompet</span>
         {linkedAddress && (
           <span className="ml-auto flex items-center gap-1 text-[10px] text-emerald-400">
             <FiCheckCircle className="w-3 h-3" />
-            Linked
+            Terhubung
           </span>
         )}
       </div>
@@ -50,7 +50,7 @@ function CompactWalletSection() {
                 disabled={connectModalOpen}
                 className="w-full text-xs font-medium py-2 px-3 rounded-md bg-[#FFCA40]/10 text-[#FFCA40] border border-[#FFCA40]/20 hover:bg-[#FFCA40]/20 hover:border-[#FFCA40]/40 transition-all disabled:opacity-50"
               >
-                Connect Wallet
+                Hubungkan Dompet
               </button>
             )}
           </ConnectButton.Custom>
@@ -193,7 +193,7 @@ export default function AppSidebar({ isOpen, onClose, onOpenFeedback }: AppSideb
                     <FiMessageSquare className="w-4 h-4" aria-hidden="true" />
                   </span>
                   <span className="text-sm font-medium text-white/90 group-hover:text-white">
-                    Share Feedback
+                    Beri Masukan
                   </span>
                   <span className="ml-auto text-white/40 group-hover:text-[#FFCA40] transition-colors">
                     →

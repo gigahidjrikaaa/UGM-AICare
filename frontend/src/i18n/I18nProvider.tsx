@@ -24,13 +24,17 @@ type I18nProviderProps = {
   storageKey?: string;
 };
 
+// Indonesian-first: UGM students are the audience and Aika converses in
+// Indonesian. English remains available via the locale dictionaries.
+const DEFAULT_LOCALE: Locale = 'id';
+
 function readStoredLocale(storageKey: string): Locale {
-  if (typeof window === 'undefined') return 'en';
+  if (typeof window === 'undefined') return DEFAULT_LOCALE;
   try {
     const saved = localStorage.getItem(storageKey);
-    return saved === 'en' || saved === 'id' ? saved : 'en';
+    return saved === 'en' || saved === 'id' ? saved : DEFAULT_LOCALE;
   } catch {
-    return 'en';
+    return DEFAULT_LOCALE;
   }
 }
 

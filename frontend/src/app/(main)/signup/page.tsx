@@ -13,7 +13,6 @@ import {
   FiInfo,
   FiTrash2,
 } from "@/icons";
-import ParticleBackground from "@/components/ui/ParticleBackground";
 import SignupProgress from "@/components/signup/SignupProgress";
 import SignupStep1 from "@/components/signup/SignupStep1";
 import SignupStep2 from "@/components/signup/SignupStep2";
@@ -62,33 +61,33 @@ export default function SignUp() {
   }> = [
     {
       icon: FiMessageSquare,
-      title: "What Aika does",
-      message: "Aika helps you sort out what's on your mind and pick one practical next step."
+      title: "Apa yang Aika lakukan",
+      message: "Aika membantu kamu merapikan apa yang ada di pikiranmu dan memilih satu langkah praktis berikutnya."
     },
     {
       icon: FiShield,
-      title: "Privacy",
-      message: "Conversations are encrypted in transit. Sharing anything with a counselor is opt-in."
+      title: "Privasi",
+      message: "Percakapan terenkripsi saat dikirim. Membagikan apa pun ke konselor bersifat opt-in."
     },
     {
       icon: FiUsers,
-      title: "Bridge to campus care",
-      message: "When you want professional support, Aika helps you reach UGM services (GMC/HPU)."
+      title: "Jembatan ke layanan kampus",
+      message: "Saat kamu ingin dukungan profesional, Aika membantumu menjangkau layanan UGM (GMC/HPU)."
     },
     {
       icon: FiAlertTriangle,
-      title: "In a crisis",
-      message: "Call 112 or SEJIWA (119) right away. Aika can surface crisis resources, but it is not emergency care."
+      title: "Saat krisis",
+      message: "Hubungi 112 atau SEJIWA (119) segera. Aika bisa menampilkan sumber daya krisis, tetapi bukan penanganan darurat."
     },
     {
       icon: FiTrash2,
-      title: "Your data",
-      message: "You control what you share, and you can request deletion of your data."
+      title: "Datamu",
+      message: "Kamu mengatur apa yang dibagikan, dan bisa meminta penghapusan datamu."
     },
     {
       icon: FiInfo,
-      title: "What Aika isn't",
-      message: "A first step, not a substitute for professional or emergency care."
+      title: "Yang bukan Aika",
+      message: "Langkah awal, bukan pengganti perawatan profesional atau darurat."
     }
   ];
 
@@ -230,9 +229,6 @@ export default function SignUp() {
   return (
     <div className="min-h-screen bg-linear-to-br from-[#001D58] via-[#00308F] to-[#002A7A] flex relative pt-24">
       {/* Background Particles */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <ParticleBackground count={60} colors={["#FFCA40", "#B8A4FF", "#50E3C2"]} minSize={2} maxSize={8} speed={0.8} />
-      </div>
 
       {/* Left Side - Platform Facts */}
       <div className="hidden lg:flex lg:w-1/3 flex-col justify-center relative overflow-hidden z-10">
@@ -240,10 +236,10 @@ export default function SignUp() {
         <div className="relative z-10 h-full flex flex-col justify-center p-8">
           <div className="text-center mb-8">
             <h2 className="text-2xl font-bold text-white mb-3">
-              Made for UGM students
+              Dibuat untuk mahasiswa UGM
             </h2>
             <p className="text-white/70 text-sm">
-              What UGM-AICare does, and what it doesn&apos;t.
+              Apa yang dilakukan UGM-AICare — dan apa yang bukan.
             </p>
           </div>
 
@@ -264,7 +260,7 @@ export default function SignUp() {
               </div>
 
               <div className="p-6 text-white">
-                <p className="text-xs text-white/60 uppercase tracking-widest mb-1">Good to know</p>
+                <p className="text-xs text-white/60 uppercase tracking-widest mb-1">Perlu diketahui</p>
                 <h3 className="text-xl font-bold mb-2">
                   {platformFacts[factIndex].title}
                 </h3>
@@ -281,7 +277,7 @@ export default function SignUp() {
               <button
                 key={index}
                 onClick={() => setFactIndex(index)}
-                aria-label={`View fact ${index + 1}`}
+                aria-label={`Lihat info ${index + 1}`}
                 className={`w-2 h-2 rounded-full transition-all duration-300 ${
                   index === factIndex
                     ? "bg-[#FFCA40] scale-125"
@@ -298,7 +294,7 @@ export default function SignUp() {
                 prev === 0 ? platformFacts.length - 1 : prev - 1
               )}
               className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center transition-all duration-200"
-              aria-label="Previous fact"
+              aria-label="Info sebelumnya"
             >
               <span className="text-white text-sm">‹</span>
             </button>
@@ -310,7 +306,7 @@ export default function SignUp() {
                 prev === platformFacts.length - 1 ? 0 : prev + 1
               )}
               className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center transition-all duration-200"
-              aria-label="Next fact"
+              aria-label="Info berikutnya"
             >
               <span className="text-white text-sm">›</span>
             </button>

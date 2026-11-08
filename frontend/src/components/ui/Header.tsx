@@ -118,7 +118,7 @@ export default function Header({ onToggleSidebar, isSidebarOpen = false }: Heade
                     UGM-AICare
                   </span>
                   <span className="text-[9px] uppercase tracking-widest text-white/60 font-medium mt-0.5">
-                    Mental Health
+                    Kesehatan Mental
                   </span>
                 </div>
               </Link>
@@ -154,7 +154,7 @@ export default function Header({ onToggleSidebar, isSidebarOpen = false }: Heade
                     className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 hover:border-white/20 transition-all duration-200 text-white/80 group"
                   >
                     <HiViewGrid className="w-4 h-4 group-hover:text-[#FFCA40] transition-colors" />
-                    <span className="text-xs font-medium uppercase tracking-wider">Dashboard</span>
+                    <span className="text-xs font-medium uppercase tracking-wider">Dasbor</span>
                   </Link>
 
                   {/* Proof Timeline Button (Desktop) */}
@@ -163,7 +163,7 @@ export default function Header({ onToggleSidebar, isSidebarOpen = false }: Heade
                     className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 hover:border-white/20 transition-all duration-200 text-white/80 group"
                   >
                     <FiShield className="w-4 h-4 group-hover:text-emerald-400 transition-colors" />
-                    <span className="text-xs font-medium uppercase tracking-wider">Proof</span>
+                    <span className="text-xs font-medium uppercase tracking-wider">Bukti</span>
                   </Link>
 
                   {/* Profile Dropdown Trigger */}
@@ -201,13 +201,13 @@ export default function Header({ onToggleSidebar, isSidebarOpen = false }: Heade
                     href="/signin"
                     className="text-sm font-medium text-white/80 hover:text-white transition-colors"
                   >
-                    Sign In
+                    Masuk
                   </Link>
                   <Link
                     href="/signup"
                     className="px-5 py-2 bg-white text-[#001D58] rounded-full text-sm font-bold hover:bg-[#FFCA40] transition-colors duration-300 shadow-lg shadow-black/10"
                   >
-                    Get Started
+                    Mulai
                   </Link>
                 </div>
               )}

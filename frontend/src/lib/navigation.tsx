@@ -36,32 +36,32 @@ export interface NavItem {
 }
 
 export const navGroups: Array<{ id: NavGroupId; title: string }> = [
-  { id: "core", title: "Core Support" },
-  { id: "space", title: "My Space" },
-  { id: "explore", title: "Explore" },
-  { id: "admin", title: "Admin Tools" },
+  { id: "core", title: "Dukungan Inti" },
+  { id: "space", title: "Ruangku" },
+  { id: "explore", title: "Jelajahi" },
+  { id: "admin", title: "Alat Admin" },
 ];
 
 export const navItems: NavItem[] = [
-  // Core Support
-  { href: "/aika", label: "Talk to Aika", icon: <BsChatDots size={18} />, group: "core", featured: true, header: true },
-  { href: "/journaling", label: "Journaling", icon: <FiActivity size={18} />, group: "core", featured: true },
-  { href: "/peer-support", label: "Peer Support", icon: <FiUsers size={18} />, group: "core", featured: true },
-  { href: "/appointments", label: "Appointments", icon: <BsCalendar size={18} />, group: "core", featured: true },
-  { href: "/quests", label: "Quest Board", icon: <FiZap size={18} />, group: "core", featured: true },
-  // My Space
-  { href: "/dashboard", label: "Dashboard", icon: <FiGrid size={18} />, group: "space" },
-  { href: "/insights", label: "Insights", icon: <FiActivity size={18} />, group: "space" },
-  { href: "/proof", label: "Proof Timeline", icon: <FiCheckCircle size={18} />, group: "space" },
-  { href: "/profile", label: "Profile", icon: <FiUser size={18} />, group: "space" },
-  { href: "/resources", label: "Resources", icon: <FiBookOpen size={18} />, group: "space", header: true },
-  // Explore
+  // Dukungan Inti
+  { href: "/aika", label: "Bicara dengan Aika", icon: <BsChatDots size={18} />, group: "core", featured: true, header: true },
+  { href: "/journaling", label: "Jurnal", icon: <FiActivity size={18} />, group: "core", featured: true },
+  { href: "/peer-support", label: "Dukungan Sebaya", icon: <FiUsers size={18} />, group: "core", featured: true },
+  { href: "/appointments", label: "Janji Temu", icon: <BsCalendar size={18} />, group: "core", featured: true },
+  { href: "/quests", label: "Misi", icon: <FiZap size={18} />, group: "core", featured: true },
+  // Ruangku
+  { href: "/dashboard", label: "Dasbor", icon: <FiGrid size={18} />, group: "space" },
+  { href: "/insights", label: "Wawasan", icon: <FiActivity size={18} />, group: "space" },
+  { href: "/proof", label: "Lini Masa Bukti", icon: <FiCheckCircle size={18} />, group: "space" },
+  { href: "/profile", label: "Profil", icon: <FiUser size={18} />, group: "space" },
+  { href: "/resources", label: "Sumber Daya", icon: <FiBookOpen size={18} />, group: "space", header: true },
+  // Jelajahi
   { href: "/carequest/game", label: "CareQuest", icon: <FiMapPin size={18} />, group: "explore" },
-  { href: "/about", label: "About", icon: <FiInfo size={18} />, group: "explore", header: true },
-  { href: "/about/features", label: "Features", icon: <FiBookOpen size={18} />, group: "explore", header: true },
-  // Admin Tools
-  { href: "/admin/dashboard", label: "Admin Dashboard", icon: <FiPieChart size={18} />, group: "admin", adminOnly: true },
-  { href: "/admin/users", label: "Manage Users", icon: <FiUsers size={18} />, group: "admin", adminOnly: true },
+  { href: "/about", label: "Tentang", icon: <FiInfo size={18} />, group: "explore", header: true },
+  { href: "/about/features", label: "Fitur", icon: <FiBookOpen size={18} />, group: "explore", header: true },
+  // Alat Admin
+  { href: "/admin/dashboard", label: "Dasbor Admin", icon: <FiPieChart size={18} />, group: "admin", adminOnly: true },
+  { href: "/admin/users", label: "Kelola Pengguna", icon: <FiUsers size={18} />, group: "admin", adminOnly: true },
 ];
 
 /** Items for one drawer group, with role gating applied. */

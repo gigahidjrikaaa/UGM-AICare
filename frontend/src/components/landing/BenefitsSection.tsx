@@ -1,32 +1,30 @@
 "use client";
 
-import Image from 'next/image';
-import { motion } from 'framer-motion';
 import { CompassGlyph, BridgeGlyph, ShieldWaveGlyph } from '@/components/landing/CustomGlyphs';
 import { useI18n } from '@/i18n/I18nProvider';
 
 const features = [
   {
     titleKey: 'landing.benefits.card1.title',
-    titleFallback: 'Safety-minded support',
+    titleFallback: 'Dukungan yang mengutamakan keselamatan',
     descKey: 'landing.benefits.card1.desc',
-    descFallback: 'If your messages suggest you may be in danger, Aika prioritizes safety: it can surface crisis resources and encourage reaching out to real people.',
+    descFallback: 'Jika pesanmu mengindikasikan kamu mungkin berada dalam bahaya, Aika memprioritaskan keselamatan: menampilkan sumber daya krisis dan mendorongmu untuk menghubungi orang sungguhan.',
     icon: ShieldWaveGlyph,
     span: "md:col-span-4 lg:col-span-4"
   },
   {
     titleKey: 'landing.benefits.card2.title',
-    titleFallback: 'Small steps, tailored to you',
+    titleFallback: 'Langkah kecil, sesuai kebutuhanmu',
     descKey: 'landing.benefits.card2.desc',
-    descFallback: 'You can ask for practical coping techniques and a plan you can actually try today, not a generic list of advice.',
+    descFallback: 'Kamu bisa minta teknik coping yang praktis dan rencana yang benar-benar bisa dicoba hari ini, bukan daftar saran yang terlalu umum.',
     icon: CompassGlyph,
     span: "md:col-span-4 lg:col-span-4"
   },
   {
     titleKey: 'landing.benefits.card3.title',
-    titleFallback: 'Bridge to campus support',
+    titleFallback: 'Jembatan ke dukungan kampus',
     descKey: 'landing.benefits.card3.desc',
-    descFallback: 'When it is time to talk with a professional, Aika can guide you toward UGM services and help you prepare what to say.',
+    descFallback: 'Saat kamu ingin bicara dengan profesional, Aika bisa mengarahkanmu ke layanan UGM dan membantu menyiapkan apa yang ingin kamu sampaikan.',
     icon: BridgeGlyph,
     span: "md:col-span-4 lg:col-span-4"
   }
@@ -36,88 +34,64 @@ export default function BenefitsSection() {
   const { t } = useI18n();
 
   return (
-    <section className="min-h-screen flex flex-col justify-center py-20 bg-transparent relative">
+    <section className="py-24 bg-transparent relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
+        <div className="text-center max-w-3xl mx-auto mb-14">
           <h2 className="text-3xl lg:text-5xl font-bold text-white mb-6">
-            {t('landing.benefits.title_line1', 'Not a lecture.')}{' '}
-            <span className="text-[#FFCA40]">{t('landing.benefits.title_line2', 'A place to start.')}</span>
+            {t('landing.benefits.title_line1', 'Bukan ceramah.')}{' '}
+            <span className="text-[#FFCA40]">{t('landing.benefits.title_line2', 'Tempat untuk memulai.')}</span>
           </h2>
           <p className="text-slate-400 text-lg leading-relaxed">
-            {t('landing.benefits.subtitle', 'Designed for UGM students: practical support now, and a clear path to professional help when you want it.')}
+            {t('landing.benefits.subtitle', 'Dirancang untuk mahasiswa UGM: dukungan praktis sekarang, dan jalur yang jelas ke bantuan profesional saat kamu menginginkannya.')}
           </p>
         </div>
 
-        {/* Bento Grid */}
+        {/* Content grid */}
         <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-12 gap-6">
-          
-          {/* Main Large Feature */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="md:col-span-8 lg:col-span-8 bg-[#021029]/70 backdrop-blur-md rounded-3xl p-8 border border-white/5 relative overflow-hidden group"
-          >
-             <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition-opacity">
-                <CompassGlyph className="w-32 h-32 text-[#FFCA40]" />
-             </div>
-             <div className="relative z-10">
-                <div className="w-12 h-12 rounded-xl bg-[#000B1F] flex items-center justify-center mb-6 border border-white/10">
-                  <CompassGlyph className="w-6 h-6 text-[#FFCA40]" />
-                </div>
-                <h3 className="text-2xl font-bold text-white mb-4">
-                  {t('landing.benefits.main.title', "Coping tools for what you're feeling")}
-                </h3>
-                <p className="text-slate-400 mb-8 max-w-lg">
-                  {t('landing.benefits.main.desc', 'Aika suggests concrete steps you can try right away: guided breathing, grounding, and ways to reframe a thought.')}
-                </p>
-                <div className="grid grid-cols-2 gap-4">
-                   {['Anxiety Management', 'Academic Stress', 'Sleep Hygiene', 'Social Connection'].map((tag) => (
-                      <div key={tag} className="flex items-center gap-2 text-sm text-slate-300 bg-[#000B1F]/50 p-3 rounded-lg border border-white/5">
-                        {tag}
-                      </div>
-                   ))}
-                </div>
-             </div>
-          </motion.div>
 
-          {/* Side Tall Feature - Image */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="md:col-span-4 lg:col-span-4 bg-[#021029]/70 backdrop-blur-md rounded-3xl border border-white/5 relative overflow-hidden min-h-[400px]"
-          >
-             <Image 
-               src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=800&auto=format&fit=crop" 
-               alt="Students" 
-               fill 
-               className="object-cover opacity-60 group-hover:opacity-80 transition-opacity" 
-             />
-             <div className="absolute inset-0 bg-gradient-to-t from-[#021029]/80 to-transparent" />
-             <div className="absolute bottom-0 left-0 p-8">
-                <h3 className="text-xl font-bold text-white mb-2">{t('landing.benefits.side.title', 'Open anytime')}</h3>
-                <p className="text-slate-400 text-sm">{t('landing.benefits.side.desc', 'Support that fits between classes, on your schedule.')}</p>
-             </div>
-          </motion.div>
+          {/* Main feature */}
+          <div className="md:col-span-8 lg:col-span-8 bg-[#021029]/70 rounded-3xl p-8 border border-white/10 relative overflow-hidden">
+            <div className="relative z-10">
+              <div className="w-12 h-12 rounded-xl bg-[#000B1F] flex items-center justify-center mb-6 border border-white/10">
+                <CompassGlyph className="w-6 h-6 text-[#FFCA40]" />
+              </div>
+              <h3 className="text-2xl font-bold text-white mb-4">
+                {t('landing.benefits.main.title', 'Alat coping untuk yang kamu rasakan')}
+              </h3>
+              <p className="text-slate-400 mb-8 max-w-lg">
+                {t('landing.benefits.main.desc', 'Aika menyarankan langkah konkret yang bisa langsung dicoba: napas terpandu, grounding, dan cara mengubah cara pandang.')}
+              </p>
+              <div className="grid grid-cols-2 gap-4">
+                {['Manajemen Kecemasan', 'Stres Akademik', 'Higiene Tidur', 'Koneksi Sosial'].map((tag) => (
+                  <div key={tag} className="flex items-center gap-2 text-sm text-slate-300 bg-[#000B1F]/50 p-3 rounded-lg border border-white/5">
+                    {tag}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
 
-          {/* Bottom Row - Three Columns */}
-          {features.map((feature, idx) => (
-            <motion.div
-              key={idx}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2 + (idx * 0.1) }}
-              className={`${feature.span} bg-[#021029]/70 backdrop-blur-md rounded-3xl p-6 border border-white/5 hover:border-white/10 transition-colors`}
+          {/* Side panel */}
+          <div className="md:col-span-4 lg:col-span-4 bg-[#FFCA40] text-[#000B1F] rounded-3xl border border-white/10 relative overflow-hidden p-8 flex flex-col justify-center min-h-[280px]">
+            <div className="absolute top-0 right-0 p-6 opacity-10">
+              <CompassGlyph className="w-28 h-28" />
+            </div>
+            <h3 className="text-xl font-bold mb-2 relative z-10">{t('landing.benefits.side.title', 'Tersedia kapan saja')}</h3>
+            <p className="text-sm text-[#000B1F]/80 relative z-10">{t('landing.benefits.side.desc', 'Dukungan yang muat di sela kuliah, sesuai jadwalmu.')}</p>
+          </div>
+
+          {/* Bottom row */}
+          {features.map((feature) => (
+            <div
+              key={feature.titleKey}
+              className={`${feature.span} bg-[#021029]/70 rounded-3xl p-6 border border-white/10 hover:border-white/20 transition-colors`}
             >
-               <feature.icon className="w-8 h-8 text-[#4ADE80] mb-4" />
-               <h4 className="text-lg font-bold text-white mb-2">{t(feature.titleKey, feature.titleFallback)}</h4>
-               <p className="text-sm text-slate-400">{t(feature.descKey, feature.descFallback)}</p>
-            </motion.div>
+              <feature.icon className="w-8 h-8 text-[#4ADE80] mb-4" />
+              <h4 className="text-lg font-bold text-white mb-2">{t(feature.titleKey, feature.titleFallback)}</h4>
+              <p className="text-sm text-slate-400 leading-relaxed">{t(feature.descKey, feature.descFallback)}</p>
+            </div>
           ))}
 
         </div>
