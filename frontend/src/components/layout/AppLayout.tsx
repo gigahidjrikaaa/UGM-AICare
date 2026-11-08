@@ -72,7 +72,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
         >
         {/* Header */}
         <NoSsr>
-          <Header onToggleSidebar={toggleSidebar}/>
+          <Header onToggleSidebar={toggleSidebar} isSidebarOpen={isSidebarOpen} />
         </NoSsr>
 
         {/* Content area */}

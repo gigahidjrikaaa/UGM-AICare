@@ -1,26 +1,16 @@
 // frontend/src/components/ui/AppSidebar.tsx
 "use client";
 
+import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { useAccount } from 'wagmi';
 import { ConnectButton } from '@rainbow-me/rainbowkit';
-import {
-  BsChatDots, 
-  BsCalendar, 
-  BsQuestionCircle,
-  FiActivity, 
-  FiUsers, 
-  FiPieChart, 
-  FiBookOpen, 
-  FiUser,
-  FiGrid,
-  FiZap,
-  HiX
-} from '@/icons';
-import { FiLink, FiCheckCircle, FiTrendingUp } from 'react-icons/fi';
+import { FiMessageSquare, HiX } from '@/icons';
+import { FiLink, FiCheckCircle } from 'react-icons/fi';
+import { navGroups, navItemsForGroup, Z, type NavGroupId } from '@/lib/navigation';
 
 // Compact Wallet Section Component for Sidebar
 function CompactWalletSection() {
@@ -70,51 +60,6 @@ function CompactWalletSection() {
   );
 }
 
-// Interface for navigation items, adding optional admin flag
-interface NavItem {
-  href: string;
-  label: string;
-  icon: React.ReactNode;
-  adminOnly?: boolean; // Flag for admin-specific links
-  featured?: boolean;
-}
-
-type NavGroup = {
-  title: string;
-  items: NavItem[];
-};
-
-const sidebarNavGroups: NavGroup[] = [
-  {
-    title: "Core Support",
-    items: [
-      { href: "/aika", label: "Talk to Aika", icon: <BsChatDots size={18} />, featured: true },
-      { href: "/journaling", label: "Journaling", icon: <FiActivity size={18} />, featured: true },
-      { href: "/peer-support", label: "Peer Support", icon: <FiUsers size={18} />, featured: true },
-      { href: "/appointments", label: "Appointments", icon: <BsCalendar size={18} />, featured: true },
-      { href: "/quests", label: "Quest Board", icon: <FiZap size={18} />, featured: true },
-    ],
-  },
-  {
-    title: "My Space",
-    items: [
-      { href: "/dashboard", label: "Dashboard", icon: <FiGrid size={18} /> },
-      { href: "/insights", label: "Insights", icon: <FiTrendingUp size={18} /> },
-      { href: "/proof", label: "Proof Timeline", icon: <FiCheckCircle size={18} /> },
-      { href: "/profile", label: "Profile", icon: <FiUser size={18} /> },
-      { href: "/resources", label: "Resources", icon: <FiBookOpen size={18} /> },
-    ],
-  },
-  {
-    title: "Admin Tools",
-    items: [
-      { href: "/admin/dashboard", label: "Admin Dashboard", icon: <FiPieChart size={18} />, adminOnly: true },
-      { href: "/admin/users", label: "Manage Users", icon: <FiUsers size={18} />, adminOnly: true },
-    ],
-  },
-];
-
-
 interface AppSidebarProps {
   isOpen: boolean;
   onClose: () => void;
@@ -126,18 +71,28 @@ export default function AppSidebar({ isOpen, onClose, onOpenFeedback }: AppSideb
   const { data: session } = useSession(); // Get session to check role
   const isAdmin = session?.user?.role === 'admin' || session?.user?.role === 'admin_viewer' || session?.user?.role === 'therapist';
 
+  // Close on Escape, matching ProfileDropdown's behavior
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
   return (
     <AnimatePresence>
       {isOpen && (
         <>
-          {/* Backdrop for closing */}
+          {/* Backdrop for closing — above the header so the whole page dims */}
           <motion.div
             key="sidebar-backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-80" // z-80 is below sidebar (z-90)
+            className={`fixed inset-0 bg-black/50 backdrop-blur-sm ${Z.drawerBackdrop}`}
             aria-hidden="true"
           />
 
@@ -148,10 +103,9 @@ export default function AppSidebar({ isOpen, onClose, onOpenFeedback }: AppSideb
             animate={{ x: 0 }}
             exit={{ x: '-100%' }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            // --- CHANGE HERE: Use 'fixed' positioning, remove lg:sticky ---
-            className="fixed top-0 left-0 bottom-0 z-90 w-[85%] max-w-70 bg-linear-to-b from-[#001a4f]/95 to-[#00112e]/95 backdrop-blur-xl border-r border-white/10 shadow-xl flex flex-col"
-            // --- No more lg:sticky, lg:translate-x-0, etc. ---
-            role="navigation"
+            className={`fixed top-0 left-0 bottom-0 ${Z.drawer} w-[85%] max-w-70 bg-linear-to-b from-[#001a4f]/95 to-[#00112e]/95 backdrop-blur-xl border-r border-white/10 shadow-xl flex flex-col`}
+            role="dialog"
+            aria-modal="true"
             aria-label="Main navigation"
           >
             {/* Sidebar Header (with Close button for mobile) */}
@@ -167,16 +121,16 @@ export default function AppSidebar({ isOpen, onClose, onOpenFeedback }: AppSideb
             </div>
 
             {/* Navigation Links */}
-            <nav className="flex-1 p-4 overflow-y-auto">
+            <nav className="flex-1 p-4 overflow-y-auto" aria-label="Main navigation">
               <div className="space-y-5">
-                {sidebarNavGroups.map((group) => {
-                  const visibleItems = group.items.filter((item) => !item.adminOnly || isAdmin);
+                {navGroups.map((group) => {
+                  const visibleItems = navItemsForGroup(group.id as NavGroupId, isAdmin);
                   if (visibleItems.length === 0) {
                     return null;
                   }
 
                   return (
-                    <section key={group.title} aria-label={group.title}>
+                    <section key={group.id} aria-label={group.title}>
                       <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-wider text-white/40">
                         {group.title}
                       </p>
@@ -189,6 +143,7 @@ export default function AppSidebar({ isOpen, onClose, onOpenFeedback }: AppSideb
                               <Link
                                 href={item.href}
                                 onClick={onClose}
+                                aria-current={isActive ? "page" : undefined}
                                 className={`relative flex items-center px-3 py-3 rounded-lg transition-colors duration-150 ${
                                   isActive
                                     ? item.featured
@@ -235,7 +190,7 @@ export default function AppSidebar({ isOpen, onClose, onOpenFeedback }: AppSideb
                   whileTap={{ scale: 0.99 }}
                 >
                   <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#FFCA40]/20 text-[#FFCA40]">
-                    💬
+                    <FiMessageSquare className="w-4 h-4" aria-hidden="true" />
                   </span>
                   <span className="text-sm font-medium text-white/90 group-hover:text-white">
                     Share Feedback

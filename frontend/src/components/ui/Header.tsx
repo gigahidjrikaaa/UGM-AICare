@@ -4,21 +4,25 @@ import { useState, useEffect } from "react";
 import { useSession, signOut } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { HiMenu, HiViewGrid } from "react-icons/hi"; // Added HiViewGrid for Dashboard icon
 import { FiShield } from "react-icons/fi";
 import { useWellnessState } from "@/hooks/useQuests";
 import { useProfilePicture } from "@/hooks/useProfilePicture";
+import { headerNavItems, Z } from "@/lib/navigation";
 import MobileNavMenu from "./MobileNavMenu";
 import ProfileDropdown from "./ProfileDropdown";
 
 interface HeaderProps {
   onToggleSidebar: () => void;
+  isSidebarOpen?: boolean;
 }
 
-export default function Header({ onToggleSidebar }: HeaderProps) {
+export default function Header({ onToggleSidebar, isSidebarOpen = false }: HeaderProps) {
   const { data: session, status } = useSession();
   const { data: wellness } = useWellnessState();
   const { src: profilePictureSrc } = useProfilePicture();
+  const pathname = usePathname();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -56,17 +60,12 @@ export default function Header({ onToggleSidebar }: HeaderProps) {
     signOut({ callbackUrl: "/" });
   };
 
-  const navLinks = [
-    { href: "/aika", label: "Talk to Aika" }, // Added Talk to Aika
-    { href: "/about", label: "About" },
-    { href: "/features", label: "Features" },
-    { href: "/resources", label: "Resources" },
-  ];
+  const navLinks = headerNavItems();
 
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-100 transition-all duration-500 ease-in-out ${scrolled
+        className={`fixed top-0 left-0 right-0 ${Z.header} transition-all duration-500 ease-in-out ${scrolled
           ? "bg-[#001D58]/70 backdrop-blur-md border-b border-white/10 py-3 shadow-lg supports-backdrop-filter:bg-[#001D58]/60"
           : "bg-transparent py-5"
           }`}
@@ -83,6 +82,8 @@ export default function Header({ onToggleSidebar }: HeaderProps) {
                     onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                     className="md:hidden inline-flex items-center gap-2 px-3 py-2 rounded-full border border-[#FFCA40]/30 bg-[#FFCA40]/10 text-[#FFCA40] hover:bg-[#FFCA40]/20 transition-all duration-200"
                     aria-label="Open menu"
+                    aria-expanded={isMobileMenuOpen}
+                    aria-haspopup="dialog"
                   >
                     <HiMenu className="w-5 h-5" />
                     <span className="text-xs font-semibold uppercase tracking-wider">Menu</span>
@@ -92,6 +93,8 @@ export default function Header({ onToggleSidebar }: HeaderProps) {
                     onClick={onToggleSidebar}
                     className="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#FFCA40]/30 bg-[#FFCA40]/10 text-[#FFCA40] hover:bg-[#FFCA40]/20 hover:border-[#FFCA40]/50 transition-all duration-200"
                     aria-label="Open sidebar menu"
+                    aria-expanded={isSidebarOpen}
+                    aria-haspopup="dialog"
                   >
                     <HiMenu className="w-4 h-4" />
                     <span className="text-xs font-semibold uppercase tracking-wider">Menu</span>
@@ -121,19 +124,23 @@ export default function Header({ onToggleSidebar }: HeaderProps) {
               </Link>
 
               {/* Desktop Nav Links */}
-              <nav className="hidden md:flex items-center gap-6">
-                {navLinks.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`text-sm font-medium transition-colors duration-200 relative group ${item.href === '/aika' ? 'text-[#FFCA40] hover:text-[#FFCA40]/80' : 'text-white/70 hover:text-white'
-                      }`}
-                  >
-                    {item.label}
-                    <span className={`absolute -bottom-1 left-0 w-0 h-0.5 transition-all duration-300 group-hover:w-full opacity-0 group-hover:opacity-100 ${item.href === '/aika' ? 'bg-[#FFCA40]' : 'bg-white'
-                      }`} />
-                  </Link>
-                ))}
+              <nav className="hidden md:flex items-center gap-6" aria-label="Primary">
+                {navLinks.map((item) => {
+                  const isActive = pathname === item.href;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`text-sm font-medium transition-colors duration-200 relative group ${isActive ? 'text-[#FFCA40]' : 'text-white/70 hover:text-white'
+                        }`}
+                    >
+                      {item.label}
+                      <span className={`absolute -bottom-1 left-0 h-0.5 transition-all duration-300 ${isActive ? 'w-full bg-[#FFCA40]' : 'w-0 bg-white opacity-0 group-hover:w-full group-hover:opacity-100'
+                        }`} />
+                    </Link>
+                  );
+                })}
               </nav>
             </div>
 
