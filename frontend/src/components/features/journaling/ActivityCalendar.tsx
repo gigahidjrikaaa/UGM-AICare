@@ -111,7 +111,7 @@ export default function ActivityCalendar({
         const clickedDay = startOfDay(date);
 
         if (isAfter(clickedDay, today)) {
-            toast.error("⏳ Oops! Looks like you're trying to write in the future. Please select today or a past date.", {
+            toast.error("You can write a journal for today or a past date.", {
                 duration: 4000,
                 position: 'bottom-center',
             });

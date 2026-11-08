@@ -247,11 +247,11 @@ export default function JournalingPage() {
                 </div>
                 <div>
                   <h2 className="text-2xl font-bold text-white mb-1">
-                    {todayHasEntry ? "Great job today!" : "Ready to write?"}
+                    {todayHasEntry ? "Already written today" : "Ready to write?"}
                   </h2>
                   <p className="text-white/70">
                     {todayHasEntry
-                      ? "You've completed your journal entry for today."
+                      ? "Your journal entry for today is saved."
                       : "Take a moment to reflect on your day."
                     }
                   </p>

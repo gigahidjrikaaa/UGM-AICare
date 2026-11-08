@@ -511,7 +511,7 @@ export default function PeerSupportPage() {
                         currentUserId={currentUserId}
                         onSend={sendToCounselor}
                         emptyTitle="Mulai percakapan dengan konselor"
-                        emptyHint="Tulis apa yang sedang kamu alami — konselor akan membalas di sini."
+                        emptyHint="Tulis apa yang sedang kamu alami. Konselor akan membalas di sini."
                         composerPlaceholder="Tulis pesan untuk konselor…"
                         showCrisisBanner={crisisFlagged}
                       />

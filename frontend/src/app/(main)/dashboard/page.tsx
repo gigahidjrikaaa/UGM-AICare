@@ -69,7 +69,7 @@ const quickActions: QuickAction[] = [
   {
     href: "/journaling",
     label: "Journal check-in",
-    description: "Capture thoughts and affective state in a private space.",
+    description: "Write down what you feel, in a space only you can see.",
     icon: <FiActivity className="h-5 w-5" />,
   },
   {
@@ -246,7 +246,7 @@ function JournalWidget({ stats }: { stats: JournalStats | null }) {
             <div>
               <p className="text-xs uppercase tracking-wide text-white/60">Today&apos;s Journal</p>
               <h3 className="text-lg font-bold text-white">
-                {stats.todayHasEntry ? "Completed!" : "Not yet"}
+                {stats.todayHasEntry ? "Done for today" : "Not yet"}
               </h3>
             </div>
           </div>

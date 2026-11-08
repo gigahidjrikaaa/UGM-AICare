@@ -60,7 +60,7 @@ export default function JournalEntryModal({
                 setValence(null);
                 setArousal(null);
                 setTags([]); // Clear tags
-                toast("Journal is empty. Remember what you felt this day?", { duration: 4000, icon: '🤔', position: 'bottom-center' });
+                toast("No entry for this date yet. How did the day feel?", { duration: 4000, position: 'bottom-center' });
             } else if (response.status >= 200 && response.status < 300) {
                 setContent(response.data.content);
                 setSelectedPromptId(response.data.prompt?.id || null);
