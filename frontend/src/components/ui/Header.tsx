@@ -117,7 +117,7 @@ export default function Header({ onToggleSidebar, isSidebarOpen = false }: Heade
                   <span className="text-base font-bold leading-none text-white tracking-wide group-hover:text-[#FFCA40] transition-colors">
                     UGM-AICare
                   </span>
-                  <span className="text-[9px] uppercase tracking-widest text-white/60 font-medium mt-0.5">
+                  <span className="text-[10px] uppercase tracking-widest text-white/60 font-medium mt-0.5">
                     Kesehatan Mental
                   </span>
                 </div>

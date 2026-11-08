@@ -131,7 +131,7 @@ export default function AppSidebar({ isOpen, onClose, onOpenFeedback }: AppSideb
 
                   return (
                     <section key={group.id} aria-label={group.title}>
-                      <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-wider text-white/40">
+                      <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-wider text-white/40">
                         {group.title}
                       </p>
                       <ul className="space-y-1.5">
@@ -159,9 +159,6 @@ export default function AppSidebar({ isOpen, onClose, onOpenFeedback }: AppSideb
                                 )}
                                 <span className={`mr-3 shrink-0 w-5 ${item.featured ? 'text-[#FFCA40]' : ''}`}>{item.icon}</span>
                                 <span className="truncate">{item.label}</span>
-                                {item.featured && !isActive && (
-                                  <span className="ml-auto text-[10px] uppercase bg-[#FFCA40]/20 text-[#FFCA40] px-1.5 py-0.5 rounded">Main</span>
-                                )}
                                 {item.adminOnly && (
                                   <span className="ml-auto text-[10px] uppercase bg-blue-500/30 text-blue-300 px-1.5 py-0.5 rounded">Admin</span>
                                 )}

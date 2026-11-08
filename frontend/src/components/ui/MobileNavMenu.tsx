@@ -91,7 +91,7 @@ export default function MobileNavMenu({ isOpen, onClose }: MobileNavMenuProps) {
 
                   return (
                     <section key={group.id} aria-label={group.title}>
-                      <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-wider text-white/40">
+                      <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-wider text-white/40">
                         {group.title}
                       </p>
                       <ul className="space-y-2">
@@ -136,9 +136,6 @@ export default function MobileNavMenu({ isOpen, onClose }: MobileNavMenuProps) {
                                       {item.icon}
                                     </motion.span>
                                     <span className="truncate font-medium relative z-10">{item.label}</span>
-                                    {item.featured && !isActive && (
-                                      <span className="ml-2 text-[10px] uppercase bg-[#FFCA40]/20 text-[#FFCA40] px-1.5 py-0.5 rounded relative z-10">Main</span>
-                                    )}
                                     {item.adminOnly && (
                                       <span className="ml-2 text-[10px] uppercase bg-blue-500/30 text-blue-300 px-1.5 py-0.5 rounded relative z-10">Admin</span>
                                     )}

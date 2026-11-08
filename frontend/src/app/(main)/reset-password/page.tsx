@@ -32,7 +32,7 @@ export default function ResetPassword() {
   useEffect(() => {
     const tokenParam = searchParams.get("token");
     if (!tokenParam) {
-      setError("No reset token provided");
+      setError("Tautan atur ulang tidak ditemukan");
       setIsValidatingToken(false);
       return;
     }
@@ -58,11 +58,11 @@ export default function ResetPassword() {
         setTokenValid(true);
         setEmail(data.email || "");
       } else {
-        setError(data.message || "Invalid or expired reset token");
+        setError(data.message || "Tautan atur ulang tidak valid atau kedaluwarsa");
         setTokenValid(false);
       }
     } catch {
-      setError("Failed to validate reset token");
+      setError("Gagal memvalidasi tautan atur ulang");
       setTokenValid(false);
     } finally {
       setIsValidatingToken(false);
@@ -76,19 +76,19 @@ export default function ResetPassword() {
 
     // Client-side validation
     if (!newPassword || !confirmPassword) {
-      setError("Please fill in all fields.");
+      setError("Mohon isi semua kolom.");
       setIsLoading(false);
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setError("Passwords do not match.");
+      setError("Kata sandi tidak sama.");
       setIsLoading(false);
       return;
     }
 
     if (newPassword.length < 8) {
-      setError("Password must be at least 8 characters long.");
+      setError("Kata sandi minimal 8 karakter.");
       setIsLoading(false);
       return;
     }
@@ -99,7 +99,7 @@ export default function ResetPassword() {
     const hasNumbers = /\d/.test(newPassword);
 
     if (!hasUpperCase || !hasLowerCase || !hasNumbers) {
-      setError("Password must contain at least one uppercase letter, one lowercase letter, and one number.");
+      setError("Kata sandi harus memuat minimal satu huruf besar, satu huruf kecil, dan satu angka.");
       setIsLoading(false);
       return;
     }
@@ -123,10 +123,10 @@ export default function ResetPassword() {
       if (response.ok && data.success) {
         setSuccess(true);
       } else {
-        setError(data.message || "Failed to reset password. Please try again.");
+        setError(data.message || "Gagal mengatur ulang kata sandi. Coba lagi.");
       }
     } catch (err: unknown) {
-      setError("An unexpected error occurred. Please try again.");
+      setError("Terjadi kesalahan tak terduga. Coba lagi.");
       console.error("Password reset error:", err);
     } finally {
       setIsLoading(false);
@@ -144,8 +144,8 @@ export default function ResetPassword() {
             className="bg-white/10 backdrop-blur-md p-8 rounded-2xl border border-white/20 shadow-lg max-w-md w-full text-center"
           >
             <FiLoader className="w-8 h-8 text-[#FFCA40] animate-spin mx-auto mb-4" />
-            <h2 className="text-xl font-semibold mb-2">Validating Reset Token</h2>
-            <p className="text-gray-300">Please wait while we verify your reset token...</p>
+            <h2 className="text-xl font-semibold mb-2">Memeriksa Tautan</h2>
+            <p className="text-gray-300">Mohon tunggu, kami memeriksa tautan atur ulangmu...</p>
           </motion.div>
         </div>
       </div>
@@ -168,15 +168,15 @@ export default function ResetPassword() {
                 <FiCheckCircle className="w-10 h-10 text-green-400" />
               </div>
             </div>
-            <h1 className="text-2xl font-bold mb-4">Password Reset Successful</h1>
+            <h1 className="text-2xl font-bold mb-4">Kata Sandi Berhasil Diatur Ulang</h1>
             <p className="text-gray-300 mb-8">
-              Your password has been successfully reset. You can now sign in with your new password.
+              Kata sandi berhasil diatur ulang. Kamu bisa masuk dengan kata sandi baru.
             </p>
             <Link
               href="/signin"
               className="w-full flex items-center justify-center px-4 py-3 bg-[#FFCA40] text-[#001D58] font-semibold rounded-lg hover:bg-opacity-90 transition-all duration-150"
             >
-              Continue to Sign In
+              Lanjut ke Masuk
             </Link>
           </motion.div>
         </div>
@@ -200,23 +200,23 @@ export default function ResetPassword() {
                 <FiAlertCircle className="w-10 h-10 text-red-400" />
               </div>
             </div>
-            <h1 className="text-2xl font-bold mb-4">Invalid Reset Link</h1>
+            <h1 className="text-2xl font-bold mb-4">Tautan Tidak Valid</h1>
             <p className="text-gray-300 mb-8">
-              {error || "This password reset link is invalid or has expired. Please request a new one."}
+              {error || "Tautan atur ulang ini tidak valid atau sudah kedaluwarsa. Minta tautan baru."}
             </p>
             <div className="space-y-4">
               <Link
                 href="/forgot-password"
                 className="w-full flex items-center justify-center px-4 py-3 bg-[#FFCA40] text-[#001D58] font-semibold rounded-lg hover:bg-opacity-90 transition-all duration-150"
               >
-                Request New Reset Link
+                Minta Tautan Baru
               </Link>
               <Link
                 href="/signin"
                 className="w-full px-4 py-3 text-white/70 hover:text-white border border-white/20 hover:border-white/40 rounded-lg transition-all duration-150"
               >
                 <FiArrowLeft className="inline mr-2" />
-                Back to Sign In
+                Kembali ke Masuk
               </Link>
             </div>
           </motion.div>
@@ -232,7 +232,7 @@ export default function ResetPassword() {
       <div className="p-6">
         <Link href="/signin" className="inline-flex items-center text-white/70 hover:text-white transition-colors">
           <FiArrowLeft className="mr-2" />
-          Back to Sign In
+          Kembali ke Masuk
         </Link>
       </div>
 
@@ -250,9 +250,9 @@ export default function ResetPassword() {
                 <FiLock className="w-8 h-8 text-[#FFCA40]" />
               </div>
             </div>
-            <h1 className="text-2xl font-bold mb-2">Reset Your Password</h1>
+            <h1 className="text-2xl font-bold mb-2">Atur Ulang Kata Sandi</h1>
             <p className="text-gray-300">
-              {email ? `Resetting password for ${email}` : "Enter your new password below"}
+              {email ? `Atur ulang kata sandi untuk ${email}` : "Masukkan kata sandi baru kamu di bawah"}
             </p>
           </div>
 
@@ -260,7 +260,7 @@ export default function ResetPassword() {
             {/* New Password */}
             <div>
               <label htmlFor="newPassword" className="block text-sm font-medium mb-2">
-                New Password
+                Kata Sandi Baru
               </label>
               <div className="relative">
                 <FiLock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
@@ -270,7 +270,7 @@ export default function ResetPassword() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   className="w-full pl-12 pr-12 py-3 bg-white/5 border border-white/20 rounded-lg focus:outline-none focus:border-[#FFCA40] focus:ring-2 focus:ring-[#FFCA40]/20 transition-all duration-150 text-white placeholder-gray-400"
-                  placeholder="Enter new password"
+                  placeholder="Masukkan kata sandi baru"
                   required
                 />
                 <button
@@ -286,7 +286,7 @@ export default function ResetPassword() {
             {/* Confirm Password */}
             <div>
               <label htmlFor="confirmPassword" className="block text-sm font-medium mb-2">
-                Confirm Password
+                Konfirmasi Kata Sandi
               </label>
               <div className="relative">
                 <FiLock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
@@ -296,7 +296,7 @@ export default function ResetPassword() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   className="w-full pl-12 pr-12 py-3 bg-white/5 border border-white/20 rounded-lg focus:outline-none focus:border-[#FFCA40] focus:ring-2 focus:ring-[#FFCA40]/20 transition-all duration-150 text-white placeholder-gray-400"
-                  placeholder="Confirm new password"
+                  placeholder="Ulangi kata sandi baru"
                   required
                 />
                 <button
@@ -311,23 +311,23 @@ export default function ResetPassword() {
 
             {/* Password Requirements */}
             <div className="bg-white/5 border border-white/10 rounded-lg p-4">
-              <h3 className="text-sm font-medium mb-2">Password Requirements:</h3>
+              <h3 className="text-sm font-medium mb-2">Persyaratan Kata Sandi:</h3>
               <ul className="text-xs text-gray-300 space-y-1">
                 <li className="flex items-center">
                   <div className={`w-2 h-2 rounded-full mr-2 ${newPassword.length >= 8 ? 'bg-green-400' : 'bg-gray-500'}`} />
-                  At least 8 characters
+                  Minimal 8 karakter
                 </li>
                 <li className="flex items-center">
                   <div className={`w-2 h-2 rounded-full mr-2 ${/[A-Z]/.test(newPassword) ? 'bg-green-400' : 'bg-gray-500'}`} />
-                  One uppercase letter
+                  Satu huruf besar
                 </li>
                 <li className="flex items-center">
                   <div className={`w-2 h-2 rounded-full mr-2 ${/[a-z]/.test(newPassword) ? 'bg-green-400' : 'bg-gray-500'}`} />
-                  One lowercase letter
+                  Satu huruf kecil
                 </li>
                 <li className="flex items-center">
                   <div className={`w-2 h-2 rounded-full mr-2 ${/\d/.test(newPassword) ? 'bg-green-400' : 'bg-gray-500'}`} />
-                  One number
+                  Satu angka
                 </li>
               </ul>
             </div>
@@ -353,10 +353,10 @@ export default function ResetPassword() {
               {isLoading ? (
                 <>
                   <FiLoader className="w-5 h-5 mr-2 animate-spin" />
-                  Resetting Password...
+                  Mengatur ulang...
                 </>
               ) : (
-                "Reset Password"
+                "Atur Ulang Kata Sandi"
               )}
             </button>
           </form>

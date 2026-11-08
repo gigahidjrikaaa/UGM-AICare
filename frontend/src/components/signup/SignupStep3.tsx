@@ -29,9 +29,9 @@ export default function SignupStep3({ formData, onChange, onNext, onBack }: Sign
       transition={{ duration: 0.3 }}
     >
       <div className="text-center mb-6">
-        <h2 className="text-2xl font-bold text-white mb-2">Your Academic Profile</h2>
+        <h2 className="text-2xl font-bold text-white mb-2">Profil Akademikmu</h2>
         <p className="text-white/70 text-sm">
-          Tell us about your studies and location
+          Ceritakan kuliah dan domisili kamu
         </p>
       </div>
 
@@ -41,7 +41,7 @@ export default function SignupStep3({ formData, onChange, onNext, onBack }: Sign
           <div>
             <label htmlFor="university" className="block text-sm font-medium text-white/90 mb-2">
               <FiBook className="inline mr-1" />
-              University
+              Universitas
             </label>
             <input
               type="text"
@@ -50,12 +50,12 @@ export default function SignupStep3({ formData, onChange, onNext, onBack }: Sign
               value={formData.university}
               onChange={onChange}
               className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-all duration-200"
-              placeholder="e.g., Universitas Gadjah Mada"
+              placeholder="cth. Universitas Gadjah Mada"
             />
           </div>
           <div>
             <label htmlFor="major" className="block text-sm font-medium text-white/90 mb-2">
-              Major/Field of Study
+              Program Studi
             </label>
             <input
               type="text"
@@ -64,7 +64,7 @@ export default function SignupStep3({ formData, onChange, onNext, onBack }: Sign
               value={formData.major}
               onChange={onChange}
               className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-all duration-200"
-              placeholder="e.g., Psychology"
+              placeholder="cth. Psikologi"
             />
           </div>
         </div>
@@ -72,7 +72,7 @@ export default function SignupStep3({ formData, onChange, onNext, onBack }: Sign
         {/* Year of Study */}
         <div>
           <label htmlFor="yearOfStudy" className="block text-sm font-medium text-white/90 mb-2">
-            Year of Study
+            Tahun Angkatan
           </label>
           <select
             id="yearOfStudy"
@@ -81,14 +81,14 @@ export default function SignupStep3({ formData, onChange, onNext, onBack }: Sign
             onChange={onChange}
             className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-all duration-200"
           >
-            <option value="" className="bg-[#001d58] text-white">Select Year</option>
-            <option value="1" className="bg-[#001d58] text-white">1st Year</option>
-            <option value="2" className="bg-[#001d58] text-white">2nd Year</option>
-            <option value="3" className="bg-[#001d58] text-white">3rd Year</option>
-            <option value="4" className="bg-[#001d58] text-white">4th Year</option>
-            <option value="5" className="bg-[#001d58] text-white">5th Year</option>
-            <option value="6" className="bg-[#001d58] text-white">6th Year</option>
-            <option value="graduate" className="bg-[#001d58] text-white">Graduate Student</option>
+            <option value="" className="bg-[#001d58] text-white">Pilih angkatan</option>
+            <option value="1" className="bg-[#001d58] text-white">Angkatan 1</option>
+            <option value="2" className="bg-[#001d58] text-white">Angkatan 2</option>
+            <option value="3" className="bg-[#001d58] text-white">Angkatan 3</option>
+            <option value="4" className="bg-[#001d58] text-white">Angkatan 4</option>
+            <option value="5" className="bg-[#001d58] text-white">Angkatan 5</option>
+            <option value="6" className="bg-[#001d58] text-white">Angkatan 6</option>
+            <option value="graduate" className="bg-[#001d58] text-white">Pascasarjana</option>
           </select>
         </div>
 
@@ -96,7 +96,7 @@ export default function SignupStep3({ formData, onChange, onNext, onBack }: Sign
         <div>
           <label htmlFor="city" className="block text-sm font-medium text-white/90 mb-2">
             <FiMapPin className="inline mr-1" />
-            City
+            Kota
           </label>
           <input
             type="text"
@@ -105,7 +105,7 @@ export default function SignupStep3({ formData, onChange, onNext, onBack }: Sign
             value={formData.city}
             onChange={onChange}
             className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-all duration-200"
-            placeholder="e.g., Yogyakarta"
+            placeholder="cth. Yogyakarta"
           />
         </div>
 
@@ -114,20 +114,16 @@ export default function SignupStep3({ formData, onChange, onNext, onBack }: Sign
           <motion.button
             type="button"
             onClick={onBack}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="flex-1 bg-white/10 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-200 border border-white/20 hover:bg-white/20"
+            className="flex-1 bg-white/10 text-white font-semibold py-4 px-6 rounded-xl transition-colors duration-200 border border-white/20 hover:bg-white/20"
           >
             <FiArrowLeft className="inline mr-2" />
-            Back
+            Kembali
           </motion.button>
           <motion.button
             type="submit"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="flex-1 bg-linear-to-r from-[#FFCA40] to-[#FFD700] text-[#001D58] font-semibold py-4 px-6 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl hover:from-[#FFD700] hover:to-[#FFCA40]"
+            className="flex-1 bg-linear-to-r from-[#FFCA40] to-[#FFD700] text-[#001D58] font-semibold py-4 px-6 rounded-xl transition-colors duration-200 shadow-lg hover:from-[#FFD700] hover:to-[#FFCA40]"
           >
-            Continue →
+            Lanjut →
           </motion.button>
         </div>
       </form>

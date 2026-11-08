@@ -25,7 +25,7 @@ export default function ForgotPassword() {
 
     // Client-side validation
     if (!email) {
-      setError("Please enter your email address.");
+      setError("Mohon masukkan alamat email kamu.");
       setIsLoading(false);
       return;
     }
@@ -33,7 +33,7 @@ export default function ForgotPassword() {
     // Email format validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      setError("Please enter a valid email address.");
+      setError("Masukkan alamat email yang valid.");
       setIsLoading(false);
       return;
     }
@@ -53,10 +53,10 @@ export default function ForgotPassword() {
       if (response.ok) {
         setSuccess(true);
       } else {
-        setError(data.detail || "Failed to send reset email. Please try again.");
+        setError(data.detail || "Gagal mengirim email atur ulang. Coba lagi.");
       }
     } catch (err: unknown) {
-      setError("An unexpected error occurred. Please try again.");
+      setError("Terjadi kesalahan tak terduga. Coba lagi.");
       console.error("Forgot password error:", err);
     } finally {
       setIsLoading(false);
@@ -78,10 +78,10 @@ export default function ForgotPassword() {
                 <FiCheckCircle className="w-10 h-10 text-green-400" />
               </div>
             </div>
-            <h1 className="text-2xl font-bold mb-4">Check Your Email</h1>
+            <h1 className="text-2xl font-bold mb-4">Cek Email Kamu</h1>
             <p className="text-gray-300 mb-8">
-              We&apos;ve sent a password reset link to <span className="text-[#FFCA40] font-medium">{email}</span>. 
-              Please check your email and follow the instructions to reset your password.
+              Tautan atur ulang kata sandi sudah dikirim ke <span className="text-[#FFCA40] font-medium">{email}</span>.
+              Cek email kamu dan ikuti instruksinya untuk mengatur ulang kata sandi.
             </p>
             <div className="space-y-4">
               <Link
@@ -89,7 +89,7 @@ export default function ForgotPassword() {
                 className="w-full flex items-center justify-center px-4 py-3 bg-[#FFCA40] text-[#001D58] font-semibold rounded-lg hover:bg-opacity-90 transition-all duration-150"
               >
                 <FiArrowLeft className="mr-2" />
-                Back to Sign In
+                Kembali ke Masuk
               </Link>
               <button
                 onClick={() => {
@@ -98,13 +98,13 @@ export default function ForgotPassword() {
                 }}
                 className="w-full px-4 py-3 text-white/70 hover:text-white border border-white/20 hover:border-white/40 rounded-lg transition-all duration-150"
               >
-                Send Another Email
+                Kirim Email Lagi
               </button>
             </div>
           </motion.div>
         </div>
         <footer className="py-4 px-6 text-center text-sm text-gray-400 border-t border-white/10">
-          <p>© 2025 UGM-AICare Team. All rights reserved.</p>
+          <p>© UGM-AICare Team</p>
         </footer>
       </div>
     );
@@ -129,9 +129,9 @@ export default function ForgotPassword() {
               className="rounded-full bg-[#FFCA40]/20 p-2"
             />
           </div>
-          <h1 className="text-2xl font-bold text-center mb-2">Forgot Password?</h1>
+          <h1 className="text-2xl font-bold text-center mb-2">Lupa Kata Sandi?</h1>
           <p className="text-gray-300 text-center mb-8">
-            No worries! Enter your email address and we&apos;ll send you a link to reset your password.
+            Tenang! Masukkan alamat email kamu dan kami akan mengirim tautan untuk mengatur ulang kata sandi.
           </p>
           
           {error && (
@@ -148,7 +148,7 @@ export default function ForgotPassword() {
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-white/80 mb-1">
-                Email Address
+                Alamat Email
               </label>
               <div className="relative">
                 <FiMail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/50" />
@@ -161,7 +161,7 @@ export default function ForgotPassword() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full pl-10 pr-3 py-2.5 bg-white/5 border border-white/20 rounded-lg text-white placeholder-white/50 focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] outline-none transition-colors"
-                  placeholder="your-email@example.com"
+                  placeholder="nama@email.com"
                 />
               </div>
             </div>
@@ -177,7 +177,7 @@ export default function ForgotPassword() {
                 ) : (
                   <FiSend className="mr-2 h-5 w-5 transform transition-transform duration-150 group-hover:translate-x-1" />
                 )}
-                {isLoading ? "Sending..." : "Send Reset Link"}
+                {isLoading ? "Mengirim..." : "Kirim Tautan Atur Ulang"}
               </button>
             </div>
           </form>
@@ -188,19 +188,19 @@ export default function ForgotPassword() {
               className="inline-flex items-center text-sm text-white/70 hover:text-white transition-colors"
             >
               <FiArrowLeft className="mr-2" size={16} />
-              Back to Sign In
+              Kembali ke Masuk
             </Link>
           </div>
-          
+
           <p className="text-xs text-center text-gray-400 mt-8">
-            Remember your password? <Link href="/signin" className="text-[#FFCA40] hover:underline">Sign in here</Link>
+            Sudah ingat kata sandi? <Link href="/signin" className="text-[#FFCA40] hover:underline">Masuk di sini</Link>
           </p>
         </motion.div>
       </div>
       
       {/* Footer */}
       <footer className="py-4 px-6 text-center text-sm text-gray-400 border-t border-white/10">
-        <p>© 2025 UGM-AICare Team. All rights reserved.</p>
+        <p>© UGM-AICare Team</p>
       </footer>
     </div>
   );

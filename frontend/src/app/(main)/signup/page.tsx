@@ -150,7 +150,7 @@ export default function SignUp() {
         
       case 2:
         if (!formData.firstName || !formData.lastName) {
-          setError("Please enter your first and last name.");
+          setError("Mohon isi nama depan dan nama belakang.");
           return false;
         }
         break;
@@ -161,7 +161,7 @@ export default function SignUp() {
         
       case 4:
         if (!formData.agreeToTerms) {
-          setError("Please agree to the Terms of Service and Privacy Policy.");
+          setError("Mohon setujui Ketentuan Layanan dan Kebijakan Privasi.");
           return false;
         }
         break;
@@ -209,7 +209,7 @@ export default function SignUp() {
         allowEmailCheckins: formData.allowEmailCheckins
       });
 
-      setSuccess("Account created successfully! Redirecting to sign in...");
+      setSuccess("Akun berhasil dibuat! Mengalihkan ke halaman masuk...");
       
       // Redirect after 2 seconds
       setTimeout(() => {
@@ -218,7 +218,7 @@ export default function SignUp() {
     } catch (err: unknown) {
       setError(
         (err instanceof Error && err.message) ||
-          "An unexpected error occurred. Please try again."
+          "Terjadi kesalahan tak terduga. Coba lagi."
       );
       console.error("Registration error:", err);
     } finally {

@@ -29,9 +29,9 @@ export default function SignupStep2({ formData, onChange, onNext, onBack }: Sign
       transition={{ duration: 0.3 }}
     >
       <div className="text-center mb-6">
-        <h2 className="text-2xl font-bold text-white mb-2">Tell Us About Yourself</h2>
+        <h2 className="text-2xl font-bold text-white mb-2">Kenalan Dulu</h2>
         <p className="text-white/70 text-sm">
-          Help us personalize your experience
+          Agar pengalamanmu lebih personal
         </p>
       </div>
 
@@ -41,7 +41,7 @@ export default function SignupStep2({ formData, onChange, onNext, onBack }: Sign
           <div>
             <label htmlFor="firstName" className="block text-sm font-medium text-white/90 mb-2">
               <FiUser className="inline mr-1" />
-              First Name *
+              Nama Depan *
             </label>
             <input
               type="text"
@@ -51,13 +51,13 @@ export default function SignupStep2({ formData, onChange, onNext, onBack }: Sign
               onChange={onChange}
               required
               className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-all duration-200"
-              placeholder="Enter your first name"
+              placeholder="Nama depan kamu"
             />
           </div>
           <div>
             <label htmlFor="lastName" className="block text-sm font-medium text-white/90 mb-2">
               <FiUser className="inline mr-1" />
-              Last Name *
+              Nama Belakang *
             </label>
             <input
               type="text"
@@ -67,7 +67,7 @@ export default function SignupStep2({ formData, onChange, onNext, onBack }: Sign
               onChange={onChange}
               required
               className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-all duration-200"
-              placeholder="Enter your last name"
+              placeholder="Nama belakang kamu"
             />
           </div>
         </div>
@@ -76,7 +76,7 @@ export default function SignupStep2({ formData, onChange, onNext, onBack }: Sign
         <div>
           <label htmlFor="dateOfBirth" className="block text-sm font-medium text-white/90 mb-2">
             <FiCalendar className="inline mr-1" />
-            Date of Birth
+            Tanggal Lahir
           </label>
           <input
             type="date"
@@ -91,7 +91,7 @@ export default function SignupStep2({ formData, onChange, onNext, onBack }: Sign
         {/* Gender */}
         <div>
           <label htmlFor="gender" className="block text-sm font-medium text-white/90 mb-2">
-            Gender
+            Jenis Kelamin
           </label>
           <select
             id="gender"
@@ -100,11 +100,11 @@ export default function SignupStep2({ formData, onChange, onNext, onBack }: Sign
             onChange={onChange}
             className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-all duration-200"
           >
-            <option value="" className="bg-[#001d58] text-white">Select Gender</option>
-            <option value="male" className="bg-[#001d58] text-white">Male</option>
-            <option value="female" className="bg-[#001d58] text-white">Female</option>
-            <option value="other" className="bg-[#001d58] text-white">Other</option>
-            <option value="prefer_not_to_say" className="bg-[#001d58] text-white">Prefer not to say</option>
+            <option value="" className="bg-[#001d58] text-white">Pilih jenis kelamin</option>
+            <option value="male" className="bg-[#001d58] text-white">Laki-laki</option>
+            <option value="female" className="bg-[#001d58] text-white">Perempuan</option>
+            <option value="other" className="bg-[#001d58] text-white">Lainnya</option>
+            <option value="prefer_not_to_say" className="bg-[#001d58] text-white">Tidak ingin menyebutkan</option>
           </select>
         </div>
 
@@ -113,20 +113,16 @@ export default function SignupStep2({ formData, onChange, onNext, onBack }: Sign
           <motion.button
             type="button"
             onClick={onBack}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="flex-1 bg-white/10 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-200 border border-white/20 hover:bg-white/20"
+            className="flex-1 bg-white/10 text-white font-semibold py-4 px-6 rounded-xl transition-colors duration-200 border border-white/20 hover:bg-white/20"
           >
             <FiArrowLeft className="inline mr-2" />
-            Back
+            Kembali
           </motion.button>
           <motion.button
             type="submit"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="flex-1 bg-linear-to-r from-[#FFCA40] to-[#FFD700] text-[#001D58] font-semibold py-4 px-6 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl hover:from-[#FFD700] hover:to-[#FFCA40]"
+            className="flex-1 bg-linear-to-r from-[#FFCA40] to-[#FFD700] text-[#001D58] font-semibold py-4 px-6 rounded-xl transition-colors duration-200 shadow-lg hover:from-[#FFD700] hover:to-[#FFCA40]"
           >
-            Continue →
+            Lanjut →
           </motion.button>
         </div>
       </form>

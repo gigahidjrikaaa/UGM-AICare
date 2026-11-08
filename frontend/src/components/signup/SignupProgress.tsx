@@ -12,7 +12,7 @@ interface SignupProgressProps {
 export default function SignupProgress({ 
   currentStep, 
   totalSteps, 
-  stepLabels = ["Account", "Personal", "Academic", "Preferences"] 
+  stepLabels = ["Akun", "Pribadi", "Akademik", "Preferensi"] 
 }: SignupProgressProps) {
   return (
     <div className="w-full mb-8">
@@ -92,7 +92,7 @@ export default function SignupProgress({
       {/* Mobile Step Counter */}
       <div className="text-center mt-4 sm:hidden">
         <p className="text-white/70 text-sm">
-          Step <span className="text-[#FFCA40] font-bold">{currentStep}</span> of {totalSteps}:{" "}
+          Langkah <span className="text-[#FFCA40] font-bold">{currentStep}</span> dari {totalSteps}:{" "}
           <span className="text-white font-medium">{stepLabels[currentStep - 1]}</span>
         </p>
       </div>

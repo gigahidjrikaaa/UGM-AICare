@@ -25,9 +25,9 @@ export default function SignupStep4({ formData, onChange, onSubmit, onBack, isLo
       transition={{ duration: 0.3 }}
     >
       <div className="text-center mb-6">
-        <h2 className="text-2xl font-bold text-white mb-2">Almost There!</h2>
+        <h2 className="text-2xl font-bold text-white mb-2">Hampir Selesai!</h2>
         <p className="text-white/70 text-sm">
-          Set your preferences and complete your registration
+          Atur preferensi dan selesaikan pendaftaran
         </p>
       </div>
 
@@ -36,7 +36,7 @@ export default function SignupStep4({ formData, onChange, onSubmit, onBack, isLo
         <div>
           <label htmlFor="phone" className="block text-sm font-medium text-white/90 mb-2">
             <FiPhone className="inline mr-1" />
-            Phone Number <span className="text-white/50 text-xs">(Optional)</span>
+            Nomor Telepon <span className="text-white/50 text-xs">(Opsional)</span>
           </label>
           <input
             type="tel"
@@ -45,17 +45,17 @@ export default function SignupStep4({ formData, onChange, onSubmit, onBack, isLo
             value={formData.phone}
             onChange={onChange}
             className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-all duration-200"
-            placeholder="+62 123 4567 8900"
+            placeholder="+62 812 3456 7890"
           />
           <p className="text-xs text-white/60 mt-1">
-            We&apos;ll only use this for emergency contacts and important updates
+            Hanya digunakan untuk kontak darurat dan pemberitahuan penting
           </p>
         </div>
 
         {/* Preferences */}
         <div className="space-y-4 bg-white/5 p-4 rounded-xl border border-white/10">
-          <p className="text-sm font-medium text-white/90 mb-3">Communication Preferences</p>
-          
+          <p className="text-sm font-medium text-white/90 mb-3">Preferensi Komunikasi</p>
+
           <div className="flex items-start">
             <input
               type="checkbox"
@@ -66,9 +66,9 @@ export default function SignupStep4({ formData, onChange, onSubmit, onBack, isLo
               className="mt-1 w-4 h-4 text-[#FFCA40] bg-white/10 border-white/20 rounded focus:ring-[#FFCA40] focus:ring-2"
             />
             <label htmlFor="allowEmailCheckins" className="ml-3 text-sm text-white/80">
-              <span className="font-medium text-white">Email Check-ins</span>
+              <span className="font-medium text-white">Check-in via Email</span>
               <p className="text-white/60 text-xs mt-1">
-                Receive periodic mental wellness check-ins, tips, and supportive content via email
+                Terima check-in kesehatan mental, tips, dan konten pendukung secara berkala lewat email
               </p>
             </label>
           </div>
@@ -87,13 +87,13 @@ export default function SignupStep4({ formData, onChange, onSubmit, onBack, isLo
               className="mt-1 w-4 h-4 text-[#FFCA40] bg-white/10 border-white/20 rounded focus:ring-[#FFCA40] focus:ring-2"
             />
             <label htmlFor="agreeToTerms" className="ml-3 text-sm text-white/80">
-              I agree to the{" "}
+              Saya menyetujui{" "}
               <Link href="/terms" className="text-[#FFCA40] hover:text-[#FFAB00] underline font-medium">
-                Terms of Service
+                Ketentuan Layanan
               </Link>{" "}
-              and{" "}
+              dan{" "}
               <Link href="/privacy" className="text-[#FFCA40] hover:text-[#FFAB00] underline font-medium">
-                Privacy Policy
+                Kebijakan Privasi
               </Link>
               {" "}*
             </label>
@@ -106,29 +106,25 @@ export default function SignupStep4({ formData, onChange, onSubmit, onBack, isLo
             type="button"
             onClick={onBack}
             disabled={isLoading}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="flex-1 bg-white/10 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-200 border border-white/20 hover:bg-white/20 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 bg-white/10 text-white font-semibold py-4 px-6 rounded-xl transition-colors duration-200 border border-white/20 hover:bg-white/20 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <FiArrowLeft className="inline mr-2" />
-            Back
+            Kembali
           </motion.button>
           <motion.button
             type="submit"
             disabled={isLoading || !formData.agreeToTerms}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="flex-1 bg-linear-to-r from-[#FFCA40] to-[#FFD700] text-[#001D58] font-semibold py-4 px-6 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl hover:from-[#FFD700] hover:to-[#FFCA40] disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 bg-linear-to-r from-[#FFCA40] to-[#FFD700] text-[#001D58] font-semibold py-4 px-6 rounded-xl transition-colors duration-200 shadow-lg hover:from-[#FFD700] hover:to-[#FFCA40] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isLoading ? (
               <div className="flex items-center justify-center">
                 <div className="animate-spin rounded-full h-5 w-5 border-2 border-[#001D58] border-t-transparent mr-2"></div>
-                Creating Account...
+                Membuat akun...
               </div>
             ) : (
               <>
                 <FiCheck className="inline mr-2" />
-                Create Account
+                Buat Akun
               </>
             )}
           </motion.button>

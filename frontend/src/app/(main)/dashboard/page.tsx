@@ -26,7 +26,6 @@ import {
   FiTrendingUp,
   FiPlus,
 } from "@/icons";
-import WalletLinkButton from "@/components/ui/WalletLinkButton";
 import QuestBoard from "@/components/quests/QuestBoard";
 import apiClient, { fetchUserProfileOverview } from "@/services/api";
 import type { JournalEntryItem } from "@/types/api";
@@ -625,13 +624,6 @@ export default function DashboardPage() {
                   <FiActivity className="h-4 w-4" />
                 </span>
               </Link>
-            </div>
-            <div className="mt-4 flex items-center gap-4 rounded-2xl border border-white/10 bg-white/2 p-4">
-              <div className="flex-1">
-                <p className="text-sm font-medium text-white">Open Campus ID</p>
-                <p className="mt-1 text-xs text-white/60">Link your wallet to mint achievement badges on-chain</p>
-              </div>
-              <WalletLinkButton />
             </div>
           </div>
         </motion.header>
