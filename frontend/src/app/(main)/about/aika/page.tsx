@@ -32,7 +32,7 @@ export default function AboutAikaPage() {
             Meet <span className="text-[#FFCA40]">Aika</span>
           </h1>
           <p className="text-xl text-white/80 max-w-3xl mx-auto">
-            Your AI-powered mental health companion, designed to support you around the clock
+            An AI companion for UGM students, available anytime
           </p>
         </motion.div>
 
@@ -47,13 +47,13 @@ export default function AboutAikaPage() {
             <div className="md:w-2/3">
               <h2 className="text-3xl font-bold text-white mb-6">Who is Aika?</h2>
               <p className="text-white/90 text-lg mb-4 leading-relaxed">
-                Aika is an AI-powered mental health companion designed specifically for Indonesian university students. Named after the Japanese word for <span className="text-[#FFCA40] font-semibold">&quot;love song,&quot;</span> Aika represents our commitment to care and support for the UGM community.
+                Aika is an AI companion for Indonesian university students. The name comes from the Japanese word for <span className="text-[#FFCA40] font-semibold">&quot;love song.&quot;</span>
               </p>
               <p className="text-white/90 text-lg mb-4 leading-relaxed">
-                With a focus on accessibility and privacy, Aika provides a safe space for students to discuss their feelings, get support during stressful periods, and access resources that promote mental wellbeing.
+                Students use Aika to talk through what they feel during stressful periods, and to find campus resources when they need more than a conversation. Conversations stay private.
               </p>
               <p className="text-white/90 text-lg leading-relaxed">
-                Whether you&apos;re dealing with academic pressure, relationship issues, or just need someone to talk to, Aika is here for you 24/7, offering judgment-free support and guidance whenever you need it.
+                Academic pressure, relationship trouble, or just a bad week. Aika is available anytime, and it does not judge what you bring.
               </p>
             </div>
             <div className="md:w-1/3 relative">

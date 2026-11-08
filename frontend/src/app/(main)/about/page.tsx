@@ -279,14 +279,14 @@ export default function AboutPage() {
                 href: "/about/instruments",
                 icon: <FiBookOpen />,
                 title: "Clinical Instruments",
-                description: "Our validated methodologies",
+                description: "The screening instruments we use",
                 color: "from-[#FF6B9D] to-[#B8A4FF]"
               },
               {
                 href: "/about/features",
                 icon: <FiZap />,
                 title: "Features & Services",
-                description: "Explore our comprehensive tools",
+                description: "What the platform includes",
                 color: "from-[#6A98F0] to-[#00308F]"
               },
               {

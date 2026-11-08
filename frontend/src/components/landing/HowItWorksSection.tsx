@@ -50,7 +50,7 @@ export default function HowItWorksSection() {
                         icon: StarburstGlyph
                      }, {
                         title: "2. Menawarkan langkah grounding",
-                        desc: "Menyarankan latihan coping — misalnya napas kotak — yang bisa langsung dicoba.",
+                        desc: "Menyarankan latihan coping seperti napas kotak yang bisa langsung dicoba.",
                         icon: CompassGlyph
                      }, {
                         title: "3. Bisa meneruskan ke konselor",

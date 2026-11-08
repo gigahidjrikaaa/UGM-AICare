@@ -51,8 +51,8 @@ export default function TermsPage() {
             <h2 className="text-xl font-semibold text-white mb-3">Token dan lencana</h2>
             <p>
               Misi, token $CARE, dan lencana on-chain adalah fitur motivasi, bukan instrumen finansial. Token tidak
-              dapat ditukar dengan uang dan tidak menjanjikan keuntungan apa pun. Fitur ini opsional — dukungan
-              inti platform berfungsi tanpa menghubungkan dompet.
+              dapat ditukar dengan uang dan tidak menjanjikan keuntungan apa pun. Fitur ini opsional; dukungan
+              inti platform tetap berfungsi tanpa menghubungkan dompet.
             </p>
           </section>
 

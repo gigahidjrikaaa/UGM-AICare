@@ -609,7 +609,7 @@ export default function DashboardPage() {
             <p className="text-xs uppercase tracking-wide text-white/60">Welcome back</p>
             <h1 className="text-3xl font-semibold text-white">Ready for your next check-in, {firstName}?</h1>
             <p className="text-sm text-white/70">
-              Aika is available anytime. Start a session to reflect, release, and get support tailored to you.
+              Aika is available anytime. Start a session to sort through what&apos;s on your mind.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
               <Link href="/aika" className="w-full sm:w-auto">

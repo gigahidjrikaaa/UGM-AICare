@@ -8,13 +8,13 @@ const capabilities = [
     tag: "Deteksi dini",
     color: "bg-blue-500/10 text-blue-400 border-blue-500/20",
     title: "Menyadari perubahan sejak dini",
-    text: "Aika membaca pola dari percakapan dan check-in kamu. Saat sinyal risiko terlihat serius, konselor kampus menerima pemberitahuan lewat alur eskalasi yang ditinjau — kamu tidak sendirian dengan itu.",
+    text: "Aika membaca pola dari percakapan dan check-in kamu. Saat sinyal risiko terlihat serius, konselor kampus menerima pemberitahuan lewat alur eskalasi yang ditinjau. Kamu tidak sendirian dengan itu.",
   },
   {
     tag: "Alat sehari-hari",
     color: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
     title: "Praktik kecil yang menumpuk",
-    text: "Latihan napas terpandu, jurnal dengan analisis mood, misi harian, dan tindak lanjut rencana yang kamu buat bersama Aika — langkah kecil dan konsisten, muat di sela kuliah.",
+    text: "Latihan napas terpandu, jurnal dengan analisis mood, misi harian, dan tindak lanjut rencana yang kamu buat bersama Aika: langkah kecil dan konsisten, muat di sela kuliah.",
   },
   {
     tag: "Privasi sejak desain",
@@ -41,7 +41,7 @@ export default function TestimonialsSection() {
                     </span>
                 </h2>
                 <p className="text-slate-400 text-lg leading-relaxed max-w-lg">
-                    {t('landing.stories.subtitle', 'Penanganan keselamatan, alat coping sehari-hari, dan privasi — rinciannya di tiap kartu.')}
+                    {t('landing.stories.subtitle', 'Penanganan keselamatan, alat coping sehari-hari, dan privasi. Rinciannya ada di tiap kartu.')}
                 </p>
             </div>
 

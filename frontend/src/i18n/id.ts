@@ -106,7 +106,7 @@ export const id = {
   'landing.stories.title': 'Yang Aika',
   'landing.stories.highlight': 'lakukan hari ini',
   'landing.stories.subtitle':
-    'Penanganan keselamatan, alat coping sehari-hari, dan privasi — rinciannya di tiap kartu.',
+    'Penanganan keselamatan, alat coping sehari-hari, dan privasi. Rinciannya ada di tiap kartu.',
 
   'landing.faq.eyebrow': 'FAQ',
   'landing.faq.title_line1': 'Punya pertanyaan?',

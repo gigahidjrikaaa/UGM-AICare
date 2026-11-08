@@ -8,7 +8,7 @@ import { INSTRUMENT_CONFIG, DIMENSION_LABELS } from '@/types/admin/screening';
 
 export default function AboutInstrumentsPage() {
     return (
-        <div className="min-h-screen bg-gradient-to-b from-[#001D58] to-[#00308F] pt-24 pb-14 px-4 sm:px-6 relative">
+        <div className="min-h-screen bg-gradient-to-b from-[#001D58] to-[#00308F] pt-24 pb-14 px-4 sm:px-6 relative">
 
             <div className="max-w-6xl mx-auto relative z-10">
                 {/* Page Header */}
@@ -32,7 +32,7 @@ export default function AboutInstrumentsPage() {
                         Validated Psychological <span className="text-[#FFCA40]">Instruments</span>
                     </h1>
                     <p className="text-xl text-white/80 max-w-3xl mx-auto">
-                        Our AI screening is strictly mapped to parameters from established clinical tools to ensure reliability and evidence-based assessment.
+                        The AI screening maps what it finds in conversations to established clinical scales. Each scale is listed below with its reference.
                     </p>
                 </motion.div>
 

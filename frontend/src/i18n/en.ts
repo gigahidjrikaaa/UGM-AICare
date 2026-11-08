@@ -107,7 +107,7 @@ export const en = {
   'landing.stories.title': 'What Aika',
   'landing.stories.highlight': 'actually does',
   'landing.stories.subtitle':
-    'Safety handling, everyday coping tools, and privacy — the specifics behind each.',
+    'Safety handling, everyday coping tools, and privacy. The specifics are on each card.',
 
   'landing.faq.eyebrow': 'FAQ',
   'landing.faq.title_line1': 'Got questions?',

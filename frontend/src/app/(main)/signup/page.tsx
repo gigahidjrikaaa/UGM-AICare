@@ -239,7 +239,7 @@ export default function SignUp() {
               Dibuat untuk mahasiswa UGM
             </h2>
             <p className="text-white/70 text-sm">
-              Apa yang dilakukan UGM-AICare — dan apa yang bukan.
+              Apa yang dilakukan UGM-AICare, dan apa yang bukan.
             </p>
           </div>
 

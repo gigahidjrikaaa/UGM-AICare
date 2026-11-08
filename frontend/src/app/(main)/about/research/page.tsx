@@ -31,7 +31,7 @@ export default function AboutResearchPage() {
             Evidence-Based <span className="text-[#FFCA40]">Research</span>
           </h1>
           <p className="text-xl text-white/80 max-w-3xl mx-auto">
-            Rigorous research methodology and clinical oversight to advance university mental health care
+            How the platform is built, evaluated, and measured
           </p>
         </motion.div>
 
@@ -87,7 +87,7 @@ export default function AboutResearchPage() {
               {
                 stage: "6",
                 title: "Communication",
-                description: "Publish findings, open-source code, present at conferences, share learnings with community.",
+                description: "Publish findings, open-source the code, and present at conferences.",
                 color: "#FFB700"
               }
             ].map((stage, idx) => (
