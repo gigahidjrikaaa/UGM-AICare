@@ -10,8 +10,8 @@ UGM-AICare is a mental health AI platform for Indonesian university students (UG
 
 ### Safety Agent Suite (Four Agents)
 1. **Safety Triage Agent (STA)** - `backend/app/agents/sta/` - Crisis detection and risk classification
-2. **Support Coach Agent (SCA)** - `backend/app/agents/sca/` - CBT-informed coaching and intervention plans
-3. **Service Desk Agent (SDA)** - `backend/app/agents/sda/` - Clinical case management and SLA tracking
+2. **Therapeutic Coach Agent (TCA)** - `backend/app/agents/tca/` - CBT-informed coaching and intervention plans
+3. **Case Management Agent (CMA)** - `backend/app/agents/cma/` - Clinical case management and SLA tracking
 4. **Insights Agent (IA)** - `backend/app/agents/ia/` - Privacy-preserving analytics with differential privacy
 
 All agents orchestrated via **LangGraph** with specifications in `backend/app/agents/safety_graph_specs.py`.
@@ -110,13 +110,13 @@ npm run build
 - **All agent routing via LangGraph** - No direct agent-to-agent calls
 - **State management via Redis** - Keys: `agent_state:{agent_name}`
 - **Graph specs:** Define nodes, edges, and conditionals in `safety_graph_specs.py`
-- **Orchestration:** Use `orchestrator.py` for intent classification
+- **Orchestration:** Use `backend/app/agents/aika/decision_node.py` (`aika_decision_node`) for intent classification
 
 ### Agent Coordination Pattern
 ```python
-# Workflow: STA → (SCA | SDA) → IA
+# Workflow: STA → (TCA | CMA) → IA
 # 1. STA classifies messages and emits TriageAssessment
-# 2. SCA provides coaching or SDA escalates to clinical staff
+# 2. TCA provides coaching or CMA escalates to clinical staff
 # 3. IA aggregates anonymized metrics with differential privacy
 ```
 
@@ -246,7 +246,7 @@ npm test
 ## Important Notes
 
 ### What NOT to Do
-- ❌ Don't create standalone agent files outside `backend/app/agents/{sta,sca,sda,ia}/`
+- ❌ Don't create standalone agent files outside `backend/app/agents/{sta,tca,cma,ia}/`
 - ❌ Don't use n8n references (migrated to pure LangGraph)
 - ❌ Don't reference legacy agents: `analytics_agent.py`, `intervention_agent.py`, `triage_agent.py` (deleted)
 - ❌ Don't bypass LangGraph for agent coordination
@@ -260,7 +260,7 @@ npm test
 5. **Research Integrity** - Design Science Research (DSR) methodology
 
 ### Current Focus (October 2025)
-- Migrating from legacy three-agent to Safety Agent Suite (STA/SCA/SDA/IA)
+- Migrating from legacy three-agent to Safety Agent Suite (STA/TCA/CMA/IA)
 - Implementing LangGraph orchestration specifications
 - Building Service Desk and Insights dashboards
 - Expanding CBT module library
