@@ -1,8 +1,9 @@
 // frontend/src/components/layout/AppLayout.tsx
 "use client";
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
+import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'react-hot-toast';
 import Header from '@/components/ui/Header';
@@ -12,6 +13,10 @@ import FeedbackForm from '@/components/features/feedback/FeedBackForm';
 import { cn } from '@/lib/utils';
 import NoSsr from '@/components/layout/NoSsr';
 import { useIsGrammarlyActive } from '@/hooks/useIsGrammarlyActive';
+import { getOnboardingStatus } from '@/services/onboardingApi';
+
+// Roles that see the student onboarding/consent wizard (staff never do).
+const ONBOARDING_ELIGIBLE_ROLES = new Set(['user', 'guest', 'peer_supporter']);
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -30,10 +35,36 @@ const AppLoadingIndicator = () => (
 );
 
 export default function AppLayout({ children }: AppLayoutProps) {
-  const { status } = useSession();
+  const { status, data: session } = useSession();
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [isFeedbackOpen, setFeedbackOpen] = useState(false);
   const isGrammarlyActive = useIsGrammarlyActive();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  // One-time onboarding gate: every student page renders inside this layout,
+  // so this is the single choke point that can send an un-onboarded user to
+  // the consent wizard regardless of entry path (password, Google SSO, deep
+  // link). Checked once per tab; server guard in proxy.ts requires auth.
+  useEffect(() => {
+    if (status !== 'authenticated') return;
+    const role = session?.user?.role as string | undefined;
+    if (!role || !ONBOARDING_ELIGIBLE_ROLES.has(role)) return;
+    if (pathname.startsWith('/onboarding')) return;
+    try {
+      if (sessionStorage.getItem('onboarding-checked') === '1') return;
+      sessionStorage.setItem('onboarding-checked', '1');
+    } catch {
+      // storage unavailable — still run the check
+    }
+    getOnboardingStatus()
+      .then((s) => {
+        if (s.needs_onboarding) router.replace('/onboarding');
+      })
+      .catch(() => {
+        // fail open: never lock users out over a status check
+      });
+  }, [status, session, pathname, router]);
 
   const toggleSidebar = () => {
     setSidebarOpen(!isSidebarOpen);

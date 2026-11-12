@@ -14,6 +14,7 @@ from app.routes import (
     link_ocid,
     internal,
     profile,
+    onboarding,
     admin,
     proof,
     system,
@@ -377,6 +378,7 @@ app.include_router(session_events.session_event_router) # This will have prefix 
 app.include_router(summary.activity_router) # This will have prefix /api/v1/activity-summary
 app.include_router(summary.user_data_router)  # This will have prefix /api/v1/user
 app.include_router(profile.router)
+app.include_router(onboarding.router)
 app.include_router(proof.router)
 app.include_router(quests.router)
 app.include_router(admin_counselors.router, prefix="/api/v1")  # Admin counselor management (MUST be before admin.router to avoid route conflicts)

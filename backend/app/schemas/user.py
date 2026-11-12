@@ -155,6 +155,7 @@ class UserProfileOverviewUpdate(BaseModel):
     consent_emergency_contact: Optional[bool] = None
     consent_marketing: Optional[bool] = None
     consent_ai_memory: Optional[bool] = None
+    consent_proactive_chat: Optional[bool] = None
     consent_peer_support: Optional[bool] = None
     preferred_language: Optional[str] = None
     preferred_timezone: Optional[str] = None
@@ -188,6 +189,34 @@ class CheckinSettingsUpdate(BaseModel):
 class CheckinSettingsResponse(BaseModel):
     allow_email_checkins: bool
     message: str = "Settings updated successfully"
+
+
+class OnboardingConsentCurrent(BaseModel):
+    consent_ai_memory: bool = False
+    consent_proactive_chat: bool = False
+    consent_peer_support: bool = False
+    consent_research: bool = False
+    consent_data_sharing: bool = False
+    allow_email_checkins: bool = True
+
+
+class OnboardingStatusResponse(BaseModel):
+    needs_onboarding: bool
+    current: OnboardingConsentCurrent
+
+
+class OnboardingCompleteRequest(BaseModel):
+    consent_ai_memory: bool = False
+    consent_proactive_chat: bool = False
+    consent_peer_support: bool = False
+    consent_research: bool = False
+    consent_data_sharing: bool = False
+    allow_email_checkins: bool = False
+
+
+class OnboardingCompleteResponse(BaseModel):
+    message: str = "Onboarding selesai. Terima kasih!"
+    current: OnboardingConsentCurrent
 
 
 class TestEmailPayload(BaseModel):

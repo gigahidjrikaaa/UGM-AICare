@@ -35,6 +35,7 @@ export async function proxy(request: NextRequest) {
     '/proof',
     '/insights',
     '/activities',
+    '/onboarding',
   ];
   const isStudentRoute = studentPrefixes.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
@@ -62,5 +63,6 @@ export const config = {
     '/proof/:path*',
     '/insights/:path*',
     '/activities/:path*',
+    '/onboarding/:path*',
   ],
 };
