@@ -22,6 +22,7 @@ from app.dependencies import get_current_active_user
 from app.domains.mental_health.models import ScreeningDimensionSample
 from app.models import User
 from app.services.self_report_service import record_self_report
+from app.services.screening_trajectory_service import build_trajectory_series
 
 router = APIRouter(prefix="/api/v1/screening", tags=["Screening"])
 
@@ -77,6 +78,27 @@ class PersonalizationConsentResponse(BaseModel):
     consent_personalization: bool
 
 
+class TrajectoryPointOut(BaseModel):
+    date: str
+    value: float = Field(..., description="0-4 risk scale (conversation level or 4*total/max)")
+    kind: str = Field(..., description="'conversation_risk' or 'formal_screening'")
+    label: str
+    severity_band: Optional[str] = None
+    instrument: Optional[str] = None
+
+
+class TrajectoryAggregateOut(BaseModel):
+    direction: str
+    delta: float
+    slope_per_week: float
+    n: int
+
+
+class TrajectoryResponse(BaseModel):
+    points: List[TrajectoryPointOut]
+    trajectory: TrajectoryAggregateOut
+
+
 @router.get("/samples", response_model=List[DimensionSampleOut])
 async def get_my_screening_samples(
     dimension: Optional[str] = Query(None, description="Filter to a single dimension"),
@@ -111,6 +133,21 @@ async def get_my_screening_samples(
         )
         for row in rows
     ]
+
+
+@router.get("/trajectory", response_model=TrajectoryResponse)
+async def get_my_trajectory(
+    days: int = Query(90, ge=14, le=180, description="Trailing window in days"),
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_async_db),
+) -> TrajectoryResponse:
+    """The user's own wellbeing trajectory: per-point conversation risk
+    levels and formal instrument scores on a shared 0-4 scale, plus the
+    same aggregate direction the early-warning job computes.
+
+    Self-reflection data — not a diagnosis.
+    """
+    return await build_trajectory_series(db, user_id=current_user.id, days=days)
 
 
 @router.post("/self-report", response_model=SelfReportResponse)

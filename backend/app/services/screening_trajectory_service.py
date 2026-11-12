@@ -184,6 +184,82 @@ async def _collect_points(
     return points
 
 
+async def build_trajectory_series(
+    db: AsyncSession, *, user_id: int, days: int = WINDOW_DAYS
+) -> Dict[str, Any]:
+    """Per-point risk/screening time series plus the aggregate trajectory.
+
+    Shared projection for the student and counselor trajectory endpoints:
+    every point carries its ISO date, 0-4 value, source ``kind``, and a
+    human-readable ``label`` (risk level, or instrument score with its
+    severity band) so the UI can annotate the chart without a second query.
+    """
+    since = datetime.now(timezone.utc) - timedelta(days=days)
+
+    assessments = (
+        await db.execute(
+            select(ConversationRiskAssessment)
+            .where(
+                ConversationRiskAssessment.user_id == user_id,
+                ConversationRiskAssessment.created_at >= since,
+            )
+            .order_by(ConversationRiskAssessment.created_at.asc())
+        )
+    ).scalars().all()
+
+    submissions = (
+        await db.execute(
+            select(FormalScreeningSubmission)
+            .where(
+                FormalScreeningSubmission.user_id == user_id,
+                FormalScreeningSubmission.created_at >= since,
+            )
+        )
+    ).scalars().all()
+
+    points: List[Dict[str, Any]] = []
+    for row in assessments:
+        level = (row.overall_risk_level or "").lower()
+        value = RISK_LEVEL_VALUES.get(level)
+        if value is None or row.created_at is None:
+            continue
+        created = row.created_at
+        if created.tzinfo is None:
+            created = created.replace(tzinfo=timezone.utc)
+        points.append(
+            {
+                "date": created.isoformat(),
+                "value": value,
+                "kind": "conversation_risk",
+                "label": level,
+            }
+        )
+
+    for row in submissions:
+        if not row.max_score or row.created_at is None:
+            continue
+        created = row.created_at
+        if created.tzinfo is None:
+            created = created.replace(tzinfo=timezone.utc)
+        label = f"{row.instrument} {row.total_score}/{row.max_score}"
+        if row.severity_label:
+            label = f"{label} {row.severity_label}"
+        points.append(
+            {
+                "date": created.isoformat(),
+                "value": 4.0 * (row.total_score / row.max_score),
+                "kind": "formal_screening",
+                "label": label,
+                "severity_band": row.severity_band,
+                "instrument": row.instrument,
+            }
+        )
+
+    points.sort(key=lambda p: p["date"])
+    series = [(datetime.fromisoformat(p["date"]), p["value"]) for p in points]
+    return {"points": points, "trajectory": compute_trajectory(series)}
+
+
 def _has_recent_alert(trend_record: Optional[Dict[str, Any]]) -> bool:
     if not trend_record:
         return False

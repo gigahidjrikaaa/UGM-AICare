@@ -24,6 +24,8 @@ import {
   CounselorEmailComposeModal,
   CounselorEmailHistory,
 } from '@/components/counselor/CounselorEmailCompose';
+import PatientTrajectoryCard from '@/components/counselor/PatientTrajectoryCard';
+import type { TrajectoryData } from '@/services/trajectoryApi';
 
 // Interfaces based on actual pages
 interface CaseItem {
@@ -221,6 +223,11 @@ export default function PatientDetailPage() {
   const [plansState, setPlansState] = useState<{ loading: boolean; error: string | null; data: TreatmentPlan[] }>({ loading: true, error: null, data: [] });
   const [aptsState, setAptsState] = useState<{ loading: boolean; error: string | null; data: Appointment[] }>({ loading: true, error: null, data: [] });
   const [identityScope, setIdentityScope] = useState<PatientIdentityScope>({ trustedEmails: [] });
+  const [trajectoryState, setTrajectoryState] = useState<{
+    loading: boolean;
+    denied: boolean;
+    data: TrajectoryData | null;
+  }>({ loading: true, denied: false, data: null });
 
   const [patientProfile, setPatientProfile] = useState<PatientProfile | null>(null);
   // Numeric student id (from the counselor cases payload) — needed by the
@@ -239,11 +246,14 @@ export default function PatientDetailPage() {
 
     async function loadAllData() {
       // Use Promise.allSettled to fetch in parallel without failing fast
-      const [casesRes, notesRes, plansRes, aptsRes] = await Promise.allSettled([
+      const [casesRes, notesRes, plansRes, aptsRes, trajectoryRes] = await Promise.allSettled([
         apiClient.get('/counselor/cases'),
         apiClient.get('/counselor/notes'),
         apiClient.get('/counselor/treatment-plans'),
-        apiClient.get('/counselor/appointments')
+        apiClient.get('/counselor/appointments'),
+        apiClient.get(`/counselor/patients/${encodeURIComponent(patientHash)}/trajectory`, {
+          params: { days: 90 },
+        })
       ]);
 
       if (!mounted) return;
@@ -362,6 +372,17 @@ export default function PatientDetailPage() {
         setAptsState({ loading: false, error: null, data: mappedApts });
       } else {
         setAptsState({ loading: false, error: 'Failed to load appointments', data: [] });
+      }
+
+      // 5. Process Wellbeing Trajectory (assigned-case scoped; 403 = hide)
+      if (trajectoryRes.status === 'fulfilled') {
+        setTrajectoryState({ loading: false, denied: false, data: trajectoryRes.value.data ?? null });
+      } else {
+        const status = (trajectoryRes.reason as { response?: { status?: number } })?.response?.status;
+        setTrajectoryState({ loading: false, denied: true, data: null });
+        if (status !== 403 && status !== 404) {
+          console.error('Failed to load patient trajectory', trajectoryRes.reason);
+        }
       }
     }
 
@@ -488,6 +509,13 @@ export default function PatientDetailPage() {
           </div>
         )}
       </div>
+
+      {/* Wellbeing Trajectory (hidden while loading, on denial, or empty) */}
+      <PatientTrajectoryCard
+        loading={trajectoryState.loading}
+        denied={trajectoryState.denied}
+        data={trajectoryState.data}
+      />
 
       {/* Tabs Navigation */}
       <div className="flex space-x-1 border-b border-white/10 overflow-x-auto no-scrollbar">

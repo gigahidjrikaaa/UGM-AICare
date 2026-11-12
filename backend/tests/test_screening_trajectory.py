@@ -1,8 +1,11 @@
 """Trajectory early-warning unit tests: pure classification, point mapping,
-dedupe window, and the screening-profile persistence shape."""
+dedupe window, screening-profile persistence shape, and the per-point
+chart series projection."""
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
@@ -16,6 +19,7 @@ from app.services.screening_trajectory_service import (
     _assessment_points,
     _has_recent_alert,
     _submission_points,
+    build_trajectory_series,
     compute_trajectory,
 )
 
@@ -148,3 +152,140 @@ def test_has_recent_alert_dedupes_within_cooldown() -> None:
     assert _has_recent_alert(naive) is True  # naive treated as UTC
     assert _has_recent_alert(None) is False
     assert _has_recent_alert({}) is False
+
+
+# ----------------------------------------
+# build_trajectory_series (chart projection)
+# ----------------------------------------
+
+
+def _series_db(assessments: list, submissions: list) -> MagicMock:
+    results = iter(
+        [
+            SimpleNamespace(scalars=lambda: SimpleNamespace(all=lambda: assessments)),
+            SimpleNamespace(scalars=lambda: SimpleNamespace(all=lambda: submissions)),
+        ]
+    )
+    db = MagicMock()
+    db.execute = AsyncMock(side_effect=lambda _stmt: next(results))
+    return db
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
+async def test_series_projects_enriched_points() -> None:
+    now = datetime.now(UTC)
+    assessments = [
+        ConversationRiskAssessment(
+            user_id=1,
+            overall_risk_level="moderate",
+            conversation_summary="",
+            reasoning="",
+            message_count=4,
+            created_at=now - timedelta(days=3),
+        ),
+        ConversationRiskAssessment(
+            user_id=1,
+            overall_risk_level="unknown-level",  # skipped
+            conversation_summary="",
+            reasoning="",
+            message_count=4,
+            created_at=now - timedelta(days=2),
+        ),
+    ]
+    submissions = [
+        FormalScreeningSubmission(
+            user_id=1,
+            instrument="PHQ-9",
+            responses=[2] * 9,
+            total_score=13,
+            max_score=27,
+            normalized_score=13 / 27,
+            severity_band="moderate",
+            severity_label="Sedang",
+            created_at=now - timedelta(days=1),
+        ),
+    ]
+
+    db = _series_db(assessments, submissions)
+    result = await build_trajectory_series(db, user_id=1, days=90)
+
+    points = result["points"]
+    assert len(points) == 2  # unknown level skipped
+    assert points[0]["kind"] == "conversation_risk"
+    assert points[0]["value"] == 2.0
+    assert points[0]["label"] == "moderate"
+    assert points[1]["kind"] == "formal_screening"
+    assert points[1]["value"] == pytest.approx(4.0 * 13 / 27)
+    assert points[1]["label"] == "PHQ-9 13/27 Sedang"
+    assert points[1]["severity_band"] == "moderate"
+    assert points[1]["instrument"] == "PHQ-9"
+    assert [p["date"] for p in points] == sorted(p["date"] for p in points)
+    # 2 points < MIN_POINTS → insufficient
+    assert result["trajectory"]["direction"] == "insufficient"
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
+async def test_series_aggregates_direction_over_min_points() -> None:
+    now = datetime.now(UTC)
+    # Four rising formal submissions → worsening on the 0-4 ladder.
+    submissions = [
+        FormalScreeningSubmission(
+            user_id=1,
+            instrument="PHQ-9",
+            responses=[i] * 9,
+            total_score=i * 3,
+            max_score=27,
+            normalized_score=i / 3,
+            severity_band="mild",
+            severity_label="Ringan",
+            created_at=now - timedelta(days=40 - 10 * idx),
+        )
+        for idx, i in enumerate([0, 1, 2, 3])
+    ]
+
+    db = _series_db([], submissions)
+    result = await build_trajectory_series(db, user_id=1, days=90)
+
+    assert len(result["points"]) == 4
+    values = [p["value"] for p in result["points"]]
+    assert values == sorted(values)
+    assert result["trajectory"]["direction"] == "worsening"
+    assert result["trajectory"]["n"] == 4
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
+async def test_series_merges_and_sorts_interleaved_sources() -> None:
+    now = datetime.now(UTC)
+    assessments = [
+        ConversationRiskAssessment(
+            user_id=1,
+            overall_risk_level="critical",
+            conversation_summary="",
+            reasoning="",
+            message_count=4,
+            created_at=now - timedelta(days=5),
+        ),
+    ]
+    submissions = [
+        FormalScreeningSubmission(
+            user_id=1,
+            instrument="GAD-7",
+            responses=[0] * 7,
+            total_score=0,
+            max_score=21,
+            normalized_score=0.0,
+            severity_band="minimal",
+            severity_label="Minimal",
+            created_at=now - timedelta(days=10),
+        ),
+    ]
+
+    db = _series_db(assessments, submissions)
+    result = await build_trajectory_series(db, user_id=1, days=90)
+
+    kinds = [p["kind"] for p in result["points"]]
+    assert kinds == ["formal_screening", "conversation_risk"]  # sorted by date
+    assert result["points"][1]["value"] == 4.0

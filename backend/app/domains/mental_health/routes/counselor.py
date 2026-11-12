@@ -661,6 +661,31 @@ def _resolve_user_ids_for_hash(
     return matched_ids
 
 
+@router.get("/patients/{user_hash}/trajectory")
+async def get_patient_trajectory(
+    user_hash: str,
+    days: int = Query(90, ge=14, le=180, description="Trailing window in days"),
+    db: AsyncSession = Depends(get_async_db),
+    current_user: User = Depends(require_counselor),
+):
+    """Per-point wellbeing trajectory for an assigned patient.
+
+    Conversation risk levels and formal instrument scores on a shared 0-4
+    scale plus the same aggregate direction the early-warning job computes.
+    Scoped like every other patient surface: the hash must resolve to a
+    user inside the counselor's assigned-case scope.
+    """
+    from app.services.screening_trajectory_service import build_trajectory_series
+
+    profile = await get_counselor_profile(current_user, db)
+    _, scoped_user_ids = await _get_counselor_conversation_scope(profile, db)
+    matched = _resolve_user_ids_for_hash(user_hash, scoped_user_ids)
+    if not matched:
+        raise HTTPException(status_code=403, detail="Not authorized for this patient")
+
+    return await build_trajectory_series(db, user_id=matched[0], days=days)
+
+
 # ========================================
 # Profile Management
 # ========================================

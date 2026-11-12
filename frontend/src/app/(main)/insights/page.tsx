@@ -22,6 +22,7 @@ import {
   type InsightItem,
 } from '@/services/screeningApi';
 import FormalScreeningPanel from '@/components/features/insights/FormalScreeningPanel';
+import TrajectoryCard from '@/components/features/insights/TrajectoryCard';
 
 const PHQ2_ITEMS = [
   'Sedikit minat atau kesenangan dalam melakukan sesuatu',
@@ -226,6 +227,9 @@ export default function InsightsPage() {
             {submitting ? 'Mengirim…' : 'Kirim check-in'}
           </button>
         </section>
+
+        {/* Wellbeing trajectory: conversation risk + formal instruments over 90 days */}
+        <TrajectoryCard />
 
         {/* Formal instruments (PHQ-9 / GAD-7), server-scored */}
         <FormalScreeningPanel />
