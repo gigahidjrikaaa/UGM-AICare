@@ -1,5 +1,6 @@
 'use client';
 
+import { OutreachNav } from '@/components/ui/admin/AdminSectionNav';
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -191,6 +192,7 @@ export default function CampaignsPage() {
 
   return (
     <div className="space-y-6">
+      <OutreachNav />
       <motion.div 
         variants={containerVariants}
         initial="hidden"

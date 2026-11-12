@@ -1,5 +1,7 @@
 'use client';
 
+import { AdminPageHeader } from '@/components/ui/admin/kit';
+import { CareQueueNav } from '@/components/ui/admin/AdminSectionNav';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { FolderOpenIcon, ClockIcon } from '@heroicons/react/24/outline';
 import toast from 'react-hot-toast';
@@ -102,41 +104,12 @@ export default function QuickTriageClient() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-3 mb-1">
-              <FolderOpenIcon className="h-7 w-7 text-[#FFCA40]" />
-              <h1 className="text-3xl font-bold text-white">Quick Triage</h1>
-              <span className="px-2.5 py-0.5 bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold rounded-full">
-                REAL-TIME
-              </span>
-            </div>
-            <p className="text-white/60 text-sm ml-10">
-              Create cases via CMA with automatic SLA tracking
-            </p>
-            <a
-              href="/admin/cases"
-              className="ml-9 mt-2 text-[#FFCA40]/80 hover:text-[#FFCA40] text-xs flex items-center gap-1 transition-colors inline-flex"
-            >
-              View all cases
-              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </a>
-          </div>
-
-          <div className={`flex items-center gap-2 px-3 py-1.5 border rounded-lg text-xs font-medium ${
-            isConnected
-              ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-300'
-              : 'bg-orange-500/10 border-orange-500/20 text-orange-300'
-          }`}>
-            <div className={`h-1.5 w-1.5 rounded-full ${isConnected ? 'bg-emerald-500 animate-pulse' : 'bg-orange-500'}`} />
-            {isConnected ? 'Live' : 'Reconnecting...'}
-          </div>
-        </div>
-      </div>
+      <AdminPageHeader
+        title="Create case"
+        subtitle="Open a case for counselor follow-up."
+        actions={<span role="status" className="text-sm text-white/75">{isConnected ? 'Live updates' : 'Reconnecting…'}</span>}
+      />
+      <CareQueueNav />
 
       {/* Summary Cards */}
       {initialLoading ? (

@@ -16,7 +16,6 @@ import { AlertsFeed } from '@/components/admin/dashboard/AlertsFeed';
 import { GenerateReportModal } from '@/components/admin/dashboard/GenerateReportModal';
 import { Toast } from '@/components/admin/dashboard/Toast';
 import { InsightsCampaignModal } from '@/components/admin/campaigns';
-import { QuickLinksPanel } from '@/components/admin/dashboard/QuickLinksPanel';
 import { MicroTrendsGrid } from '@/components/admin/dashboard/MicroTrendsGrid';
 import { InteractiveMetricsCharts } from '@/components/admin/dashboard/InteractiveMetricsCharts';
 import { OnDutyCounselorsPanel } from '@/components/admin/dashboard/OnDutyCounselorsPanel';
@@ -398,17 +397,6 @@ export default function AdminDashboardPage() {
         />
       </Reveal>
 
-      {/* ── Zone 3: Trend Analysis ─────────────────────────────── */}
-      {/*
-       * Historical pattern charts for deeper diagnostic work. Positioned after
-       * current-state metrics so the admin first knows "where we are", then
-       * investigates "how we got here".
-       */}
-      <Reveal index={3} className="space-y-4">
-        <ZoneLabel>Trend Analysis</ZoneLabel>
-        <InteractiveMetricsCharts overview={overview} trends={trends} />
-      </Reveal>
-
       {/* ── Zone 4: Operations & Intelligence ─────────────────── */}
       {/*
        * Two distinct but complementary management layers:
@@ -435,16 +423,14 @@ export default function AdminDashboardPage() {
         </section>
       </Reveal>
 
-      {/* ── Zone 5: Quick Navigation ───────────────────────────── */}
-      {/*
-       * Navigation links carry zero informational value and should not compete
-       * with operational content for visual attention. Placed last as a utility
-       * tier, styled smaller to signal secondary importance.
-       */}
-      <Reveal index={5} className="space-y-4">
-        <ZoneLabel>Quick Navigation</ZoneLabel>
-        <QuickLinksPanel />
-      </Reveal>
+      <details className="rounded-xl border border-white/10 px-4">
+        <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-[#FFCA40]">
+          Historical trends
+        </summary>
+        <div className="pb-4">
+          <InteractiveMetricsCharts overview={overview} trends={trends} />
+        </div>
+      </details>
 
       <GenerateReportModal
         isOpen={showGenerateModal}

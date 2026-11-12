@@ -1,5 +1,7 @@
 'use client';
 
+import { AdminPageHeader } from '@/components/ui/admin/kit';
+import { OutreachNav } from '@/components/ui/admin/AdminSectionNav';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -35,31 +37,8 @@ export default function OutreachPage() {
 
   return (
     <div className="space-y-6">
-        {/* Header */}
-        <motion.div 
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 pb-6 border-b border-white/10"
-        >
-          <div>
-            <h1 className="text-3xl font-bold text-white flex items-center">
-              <CalendarDaysIcon className="mr-3 text-[#FFCA40] w-8 h-8" />
-              Outreach Hub
-            </h1>
-            <p className="text-white/50 mt-1 max-w-2xl">
-              Manage proactive student check-ins, automated workflows, and system-wide reminders.
-            </p>
-          </div>
-          <Link 
-            href="/admin/campaigns"
-            className="group relative flex items-center gap-2 px-6 py-3 bg-white/5 hover:bg-white/10 text-[#FFCA40] border border-white/10 hover:border-[#FFCA40]/50 rounded-2xl font-medium transition-all duration-300 backdrop-blur-md overflow-hidden"
-          >
-            <div className="absolute inset-0 bg-linear-to-r from-[#FFCA40]/0 via-[#FFCA40]/10 to-[#FFCA40]/0 -translate-x-full group-hover:translate-x-full transition-transform duration-700"></div>
-            <SparklesIcon className="w-5 h-5" />
-            Manage Campaigns
-            <span className="transition-transform group-hover:translate-x-1 ml-1">→</span>
-          </Link>
-        </motion.div>
+      <AdminPageHeader title="Outreach" subtitle="Manage student check-ins and counselor reminders." />
+      <OutreachNav />
 
         {/* Tabs */}
         <div className="flex gap-2 border-b border-white/10 overflow-x-auto pb-px hide-scrollbar">

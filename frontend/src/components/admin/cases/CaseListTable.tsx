@@ -173,133 +173,138 @@ export default function CaseListTable({
           </button>
         </form>
 
-        {/* Filter Controls Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
-          {/* Status Filter */}
-          <div>
-            <label htmlFor="status-filter" className="block text-xs text-white/60 mb-1.5 font-medium uppercase tracking-wide">
-              Status
-            </label>
-            <select
-              id="status-filter"
-              value={filters.status || ''}
-              onChange={(e) =>
-                onFilterChange({
-                  ...filters,
-                  status: e.target.value as CaseStatus | undefined,
-                  page: 1,
-                })
-              }
-              className="w-full px-3 py-2 bg-black/30 border border-white/20 rounded-lg text-white focus:outline-none focus:border-[#FFCA40] focus:ring-1 focus:ring-[#FFCA40]/50 transition-all"
-            >
-              <option value="">All Statuses</option>
-              <option value="new">New</option>
-              <option value="in_progress">In Progress</option>
-              <option value="resolved">Resolved</option>
-              <option value="closed">Closed</option>
-            </select>
-          </div>
-
-          {/* Severity Filter */}
-          <div>
-            <label htmlFor="severity-filter" className="block text-xs text-white/60 mb-1.5 font-medium uppercase tracking-wide">
-              Severity
-            </label>
-            <select
-              id="severity-filter"
-              value={filters.severity || ''}
-              onChange={(e) =>
-                onFilterChange({
-                  ...filters,
-                  severity: e.target.value as CaseSeverity | undefined,
-                  page: 1,
-                })
-              }
-              className="w-full px-3 py-2 bg-black/30 border border-white/20 rounded-lg text-white focus:outline-none focus:border-[#FFCA40] focus:ring-1 focus:ring-[#FFCA40]/50 transition-all"
-            >
-              <option value="">All Severities</option>
-              <option value="low">Low</option>
-              <option value="med">Medium</option>
-              <option value="high">High</option>
-              <option value="critical">Critical</option>
-            </select>
-          </div>
-
-          {/* Assignment Filter */}
-          <div>
-            <label htmlFor="assignment-filter" className="block text-xs text-white/60 mb-1.5 font-medium uppercase tracking-wide">
-              Assignment
-            </label>
-            <select
-              id="assignment-filter"
-              value={
-                filters.unassigned
-                  ? 'unassigned'
-                  : filters.assigned_to || ''
-              }
-              onChange={(e) => {
-                if (e.target.value === 'unassigned') {
-                  onFilterChange({ ...filters, unassigned: true, assigned_to: undefined, page: 1 });
-                } else if (e.target.value === '') {
-                  onFilterChange({ ...filters, unassigned: undefined, assigned_to: undefined, page: 1 });
-                } else {
-                  onFilterChange({ ...filters, unassigned: undefined, assigned_to: e.target.value, page: 1 });
-                }
-              }}
-              className="w-full px-3 py-2 bg-black/30 border border-white/20 rounded-lg text-white focus:outline-none focus:border-[#FFCA40] focus:ring-1 focus:ring-[#FFCA40]/50 transition-all"
-            >
-              <option value="">All Assignments</option>
-              <option value="unassigned">Unassigned</option>
-            </select>
-          </div>
-
-          {/* SLA Filter */}
-          <div>
-            <label htmlFor="sla-filter" className="block text-xs text-white/60 mb-1.5 font-medium uppercase tracking-wide">
-              SLA Status
-            </label>
-            <label className="flex items-center gap-2 px-3 py-2 bg-black/30 border border-white/20 rounded-lg cursor-pointer hover:bg-black/40 transition-colors h-[42px]">
-              <input
-                type="checkbox"
-                id="sla-filter"
-                checked={filters.sla_breached || false}
+        <details className="mt-3 border-t border-white/10 pt-2">
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-white/85 focus-visible:outline-2 focus-visible:outline-[#FFCA40]">
+            Filters{(filters.status || filters.severity || filters.assigned_to || filters.unassigned || filters.sla_breached) && ' · active'}
+          </summary>
+          {/* Filter Controls Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+            {/* Status Filter */}
+            <div>
+              <label htmlFor="status-filter" className="block text-xs text-white/60 mb-1.5 font-medium uppercase tracking-wide">
+                Status
+              </label>
+              <select
+                id="status-filter"
+                value={filters.status || ''}
                 onChange={(e) =>
                   onFilterChange({
                     ...filters,
-                    sla_breached: e.target.checked || undefined,
+                    status: e.target.value as CaseStatus | undefined,
                     page: 1,
                   })
                 }
-                className="rounded border-white/30 bg-black/30 text-[#FFCA40] focus:ring-[#FFCA40] focus:ring-offset-0"
-              />
-              <span className="text-sm text-white">SLA Breached</span>
-            </label>
-          </div>
+                className="w-full px-3 py-2 bg-black/30 border border-white/20 rounded-lg text-white focus:outline-none focus:border-[#FFCA40] focus:ring-1 focus:ring-[#FFCA40]/50 transition-all"
+              >
+                <option value="">All Statuses</option>
+                <option value="new">New</option>
+                <option value="in_progress">In Progress</option>
+                <option value="resolved">Resolved</option>
+                <option value="closed">Closed</option>
+              </select>
+            </div>
 
-          {/* Page Size */}
-          <div>
-            <label htmlFor="pagesize-filter" className="block text-xs text-white/60 mb-1.5 font-medium uppercase tracking-wide">
-              Per Page
-            </label>
-            <select
-              id="pagesize-filter"
-              value={filters.page_size || 20}
-              onChange={(e) =>
-                onFilterChange({
-                  ...filters,
-                  page_size: parseInt(e.target.value),
-                  page: 1,
-                })
-              }
-              className="w-full px-3 py-2 bg-black/30 border border-white/20 rounded-lg text-white focus:outline-none focus:border-[#FFCA40] focus:ring-1 focus:ring-[#FFCA40]/50 transition-all"
-            >
-              <option value="10">10 cases</option>
-              <option value="20">20 cases</option>
-              <option value="50">50 cases</option>
-              <option value="100">100 cases</option>
-            </select>
+            {/* Severity Filter */}
+            <div>
+              <label htmlFor="severity-filter" className="block text-xs text-white/60 mb-1.5 font-medium uppercase tracking-wide">
+                Severity
+              </label>
+              <select
+                id="severity-filter"
+                value={filters.severity || ''}
+                onChange={(e) =>
+                  onFilterChange({
+                    ...filters,
+                    severity: e.target.value as CaseSeverity | undefined,
+                    page: 1,
+                  })
+                }
+                className="w-full px-3 py-2 bg-black/30 border border-white/20 rounded-lg text-white focus:outline-none focus:border-[#FFCA40] focus:ring-1 focus:ring-[#FFCA40]/50 transition-all"
+              >
+                <option value="">All Severities</option>
+                <option value="low">Low</option>
+                <option value="med">Medium</option>
+                <option value="high">High</option>
+                <option value="critical">Critical</option>
+              </select>
+            </div>
+
+            {/* Assignment Filter */}
+            <div>
+              <label htmlFor="assignment-filter" className="block text-xs text-white/60 mb-1.5 font-medium uppercase tracking-wide">
+                Assignment
+              </label>
+              <select
+                id="assignment-filter"
+                value={
+                  filters.unassigned
+                    ? 'unassigned'
+                    : filters.assigned_to || ''
+                }
+                onChange={(e) => {
+                  if (e.target.value === 'unassigned') {
+                    onFilterChange({ ...filters, unassigned: true, assigned_to: undefined, page: 1 });
+                  } else if (e.target.value === '') {
+                    onFilterChange({ ...filters, unassigned: undefined, assigned_to: undefined, page: 1 });
+                  } else {
+                    onFilterChange({ ...filters, unassigned: undefined, assigned_to: e.target.value, page: 1 });
+                  }
+                }}
+                className="w-full px-3 py-2 bg-black/30 border border-white/20 rounded-lg text-white focus:outline-none focus:border-[#FFCA40] focus:ring-1 focus:ring-[#FFCA40]/50 transition-all"
+              >
+                <option value="">All Assignments</option>
+                <option value="unassigned">Unassigned</option>
+              </select>
+            </div>
+
+            {/* SLA Filter */}
+            <div>
+              <label htmlFor="sla-filter" className="block text-xs text-white/60 mb-1.5 font-medium uppercase tracking-wide">
+                SLA Status
+              </label>
+              <label className="flex items-center gap-2 px-3 py-2 bg-black/30 border border-white/20 rounded-lg cursor-pointer hover:bg-black/40 transition-colors h-[42px]">
+                <input
+                  type="checkbox"
+                  id="sla-filter"
+                  checked={filters.sla_breached || false}
+                  onChange={(e) =>
+                    onFilterChange({
+                      ...filters,
+                      sla_breached: e.target.checked || undefined,
+                      page: 1,
+                    })
+                  }
+                  className="rounded border-white/30 bg-black/30 text-[#FFCA40] focus:ring-[#FFCA40] focus:ring-offset-0"
+                />
+                <span className="text-sm text-white">SLA Breached</span>
+              </label>
+            </div>
+
+            {/* Page Size */}
+            <div>
+              <label htmlFor="pagesize-filter" className="block text-xs text-white/60 mb-1.5 font-medium uppercase tracking-wide">
+                Per Page
+              </label>
+              <select
+                id="pagesize-filter"
+                value={filters.page_size || 20}
+                onChange={(e) =>
+                  onFilterChange({
+                    ...filters,
+                    page_size: parseInt(e.target.value),
+                    page: 1,
+                  })
+                }
+                className="w-full px-3 py-2 bg-black/30 border border-white/20 rounded-lg text-white focus:outline-none focus:border-[#FFCA40] focus:ring-1 focus:ring-[#FFCA40]/50 transition-all"
+              >
+                <option value="10">10 cases</option>
+                <option value="20">20 cases</option>
+                <option value="50">50 cases</option>
+                <option value="100">100 cases</option>
+              </select>
+            </div>
           </div>
-        </div>
+        </details>
       </div>
 
       {/* Table with Glassmorphism */}

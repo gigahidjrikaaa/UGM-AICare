@@ -8,6 +8,7 @@
  * {custom_message} placeholders.
  */
 
+import { OutreachNav } from '@/components/ui/admin/AdminSectionNav';
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { FiEdit2, FiMail, FiPlus, FiTrash2 } from 'react-icons/fi';
@@ -137,6 +138,7 @@ export default function AdminEmailTemplatesPage() {
 
   return (
     <div className="space-y-6">
+      <OutreachNav />
       <AdminPageHeader
         icon={<FiMail />}
         title="Email Templates"

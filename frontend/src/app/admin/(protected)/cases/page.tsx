@@ -6,6 +6,8 @@
 
 'use client';
 
+import { AdminPageHeader } from '@/components/ui/admin/kit';
+import { CareQueueNav } from '@/components/ui/admin/AdminSectionNav';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { listCases } from '@/services/adminCaseApi';
 import type { CaseListResponse, CaseFilters } from '@/types/admin/cases';
@@ -178,9 +180,6 @@ export default function CasesPage() {
   const selectedCase = response.cases.find((c) => c.id === selectedCaseId);
 
   // Page-level stats (from current page of data)
-  const pageCritical = response.cases.filter(c => c.severity === 'critical').length;
-  const pageHigh = response.cases.filter(c => c.severity === 'high').length;
-  const pageUnassigned = response.cases.filter(c => !c.assigned_to).length;
   const pageSlaBreached = response.cases.filter(c => c.sla_status === 'breached').length;
 
   // Conditional alert: show if there are breached SLAs or critical unassigned on this page
@@ -189,62 +188,18 @@ export default function CasesPage() {
 
   return (
     <div className="space-y-6">
-      {/* Compact Header */}
-      <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-lg p-5">
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="flex items-center gap-3 mb-1">
-              <FiShield className="text-[#FFCA40]" size={22} />
-              <h1 className="text-2xl font-bold text-white">Cases</h1>
-              <span className="px-2.5 py-0.5 bg-blue-500/20 border border-blue-500/30 text-blue-300 text-xs font-semibold rounded-full">
-                {response.total} total
-              </span>
-            </div>
-            <p className="text-white/60 text-sm ml-8.5">
-              Monitor and manage mental health cases with real-time SLA tracking
-            </p>
-          </div>
-          <a
-            href="/admin/quick-triage"
-            className="hidden sm:flex items-center gap-2 px-4 py-2 bg-[#FFCA40]/15 border border-[#FFCA40]/30 text-[#FFCA40] text-sm font-medium rounded-lg hover:bg-[#FFCA40]/25 transition-colors"
-          >
-            Quick Triage
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-            </svg>
-          </a>
-        </div>
-
-        {/* Compact Summary Bar */}
-        <div className="flex items-center gap-6 mt-4 ml-[34px] text-sm">
-          <div className="flex items-center gap-1.5">
-            <FiAlertCircle className="text-red-400" size={15} />
-            <span className="text-white/50">Critical:</span>
-            <span className="text-white font-semibold">{pageCritical}</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <FiAlertTriangle className="text-orange-400" size={15} />
-            <span className="text-white/50">High:</span>
-            <span className="text-white font-semibold">{pageHigh}</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <FiUsers className="text-purple-400" size={15} />
-            <span className="text-white/50">Unassigned:</span>
-            <span className="text-white font-semibold">{pageUnassigned}</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <FiClock className="text-red-400" size={15} />
-            <span className="text-white/50">SLA Breached:</span>
-            <span className="text-white font-semibold">{pageSlaBreached}</span>
-          </div>
-        </div>
-      </div>
+      <AdminPageHeader
+        title="Care Queue"
+        icon={<FiShield aria-hidden="true" size={22} />}
+        subtitle={`${response.total} cases match the current view`}
+      />
+      <CareQueueNav />
 
       {/* Alert Banner (conditional) */}
       {showAlert && (
         <div className="bg-red-500/10 border border-red-500/30 rounded-lg px-4 py-3 flex items-center gap-3">
           <FiAlertCircle className="text-red-400 shrink-0" size={18} />
-          <div className="flex items-center gap-4 text-sm">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
             {pageSlaBreached > 0 && (
               <span className="text-red-300 font-medium">
                 {pageSlaBreached} SLA breach{pageSlaBreached > 1 ? 'es' : ''} on this page
@@ -271,6 +226,7 @@ export default function CasesPage() {
           <button
             key={chip.key}
             onClick={() => handleChipClick(chip.key)}
+            aria-pressed={activeChip === chip.key}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
               activeChip === chip.key
                 ? 'bg-[#FFCA40]/20 border-[#FFCA40]/40 text-[#FFCA40]'

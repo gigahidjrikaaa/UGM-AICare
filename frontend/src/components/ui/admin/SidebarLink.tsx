@@ -13,18 +13,22 @@ interface SidebarLinkProps {
   /** Unique per nav container — scopes the shared layoutId so the active
    * pill only morphs within its own sidebar (desktop vs mobile drawer). */
   groupId?: string;
+  relatedPaths?: string[];
 }
 
-export default function SidebarLink({ href, icon, label, groupId = 'default' }: SidebarLinkProps) {
+export default function SidebarLink({ href, icon, label, groupId = 'default', relatedPaths = [] }: SidebarLinkProps) {
   const pathname = usePathname();
-  const isActive = pathname === href || (href !== '/admin/dashboard' && pathname.startsWith(href) && href.split('/').length <= pathname.split('/').length);
+  const isActive = [href, ...relatedPaths].some(path =>
+    pathname === path || pathname.startsWith(path + '/')
+  );
 
 
   return (
     <li>
       <Link
         href={href}
-        className={`relative flex items-center px-3 py-2.5 text-sm font-medium transition-colors duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group ${
+        aria-current={pathname === href ? "page" : isActive ? "location" : undefined}
+        className={`relative flex min-h-11 items-center rounded-xl px-3 focus-visible:outline-2 focus-visible:outline-[#FFCA40] py-2.5 text-sm font-medium transition-colors duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group ${
           isActive ? 'text-[#FFCA40]' : 'text-white/65 hover:text-white'
         }`}
       >

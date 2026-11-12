@@ -6,6 +6,8 @@
 
 'use client';
 
+import { AdminButton, AdminPageHeader } from '@/components/ui/admin/kit';
+import { CareQueueNav } from '@/components/ui/admin/AdminSectionNav';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { apiCall } from '@/utils/adminApi';
 import { Button } from '@/components/ui/Button';
@@ -211,27 +213,18 @@ export default function FlagsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header + Summary Stats */}
-      <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-lg p-5">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <FiFlag className="text-[#FFCA40]" size={22} />
-            <h1 className="text-2xl font-bold text-white">Flagged Chats</h1>
-            <span className="px-2.5 py-0.5 bg-white/10 border border-white/20 text-white/70 text-xs font-semibold rounded-full">
-              {flags.length} total
-            </span>
-          </div>
-          <button
-            onClick={() => { void loadFlags(); void loadSummary(); }}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-white/60 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-colors"
-          >
-            <FiRefreshCw size={13} />
-            Refresh
-          </button>
-        </div>
-
+      <AdminPageHeader
+        title="Flagged conversations"
+        icon={<FiFlag aria-hidden="true" size={22} />}
+        subtitle="Review conversations flagged for follow-up."
+        actions={<AdminButton onClick={() => { void loadFlags(); void loadSummary(); }}>
+          <FiRefreshCw aria-hidden="true" size={14} /> Refresh
+        </AdminButton>}
+      />
+      <CareQueueNav />
+      <div className="rounded-xl border border-white/10 p-4">
         {/* Summary stat pills */}
-        <div className="flex items-center gap-4 text-sm">
+        <div className="flex flex-wrap items-center gap-4 text-sm">
           <div className="flex items-center gap-1.5">
             <FiAlertCircle className="text-yellow-400" size={15} />
             <span className="text-white/50">Open:</span>

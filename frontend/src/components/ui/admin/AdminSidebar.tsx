@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import {
   FiUsers,
@@ -14,23 +15,20 @@ import {
   FiHeart,
   FiUser,
   FiUserCheck,
-  FiSend,
   FiBarChart2,
   FiClipboard,
   FiActivity,
   FiBookOpen,
   FiTrendingUp,
-  FiBriefcase,
   FiMonitor,
   FiTarget,
   FiZap,
   FiDatabase,
   FiEye,
   FiKey,
-  FiFlag,
   FiTerminal,
   FiLink,
-  FiMail,
+  FiChevronDown,
 } from 'react-icons/fi';
 import SidebarLink from './SidebarLink';
 
@@ -39,27 +37,22 @@ import MobileNavDrawer from '../MobileNavDrawer';
 // Reorganized navigation: clearer operational categories for admin workflows
 const navGroups = [
   {
-    label: 'Overview',
+    label: 'Analytics',
     items: [
-      { name: 'Dashboard', icon: <FiBarChart2 size={17} />, href: '/admin/dashboard' },
       { name: 'Insights Analytics', icon: <FiTrendingUp size={17} />, href: '/admin/insights' },
       { name: 'Retention Analytics', icon: <FiTarget size={17} />, href: '/admin/retention' },
     ],
   },
   {
-    label: 'Care Operations',
+    label: 'Care Records',
     items: [
-      { name: 'Cases', icon: <FiShield size={17} />, href: '/admin/cases' },
-      { name: 'Quick Triage', icon: <FiBriefcase size={17} />, href: '/admin/quick-triage' },
-      { name: 'Appointments', icon: <FiCalendar size={17} />, href: '/admin/appointments' },
-      { name: 'Flagged Chats', icon: <FiFlag size={17} />, href: '/admin/flags' },
-      { name: 'Patients', icon: <FiUser size={17} />, href: '/admin/patients' },
       { name: 'Screening', icon: <FiList size={17} />, href: '/admin/screening' },
     ],
   },
   {
-    label: 'People & Activity',
+    label: 'People',
     items: [
+      { name: 'Patients', icon: <FiUser size={17} />, href: '/admin/patients' },
       { name: 'Users', icon: <FiUsers size={17} />, href: '/admin/users' },
       { name: 'Counselors', icon: <FiUserCheck size={17} />, href: '/admin/counselors' },
       { name: 'Conversations', icon: <FiMessageSquare size={17} />, href: '/admin/conversations' },
@@ -67,30 +60,28 @@ const navGroups = [
     ],
   },
   {
-    label: 'Agentic & On-Chain',
+    label: 'Automation',
     items: [
       { name: 'Agent Decisions', icon: <FiEye size={17} />, href: '/admin/agent-decisions' },
       { name: 'Autopilot Queue', icon: <FiZap size={17} />, href: '/admin/autopilot' },
       { name: 'Autopilot Policy', icon: <FiShield size={17} />, href: '/admin/policy' },
-      { name: 'Blockchain Hub', icon: <FiLink size={17} />, href: '/admin/blockchain' },
     ],
   },
   {
-    label: 'Programs & Content',
+    label: 'Programs',
     items: [
       { name: 'Intervention Plans', icon: <FiClipboard size={17} />, href: '/admin/interventions' },
-      { name: 'Campaigns', icon: <FiSend size={17} />, href: '/admin/campaigns' },
-      { name: 'Outreach', icon: <FiTarget size={17} />, href: '/admin/outreach' },
+      { name: 'Outreach', icon: <FiTarget size={17} />, href: '/admin/outreach', relatedPaths: ['/admin/campaigns', '/admin/email-templates'] },
       { name: 'CBT Modules', icon: <FiHeart size={17} />, href: '/admin/cbt-modules' },
       { name: 'Quest Templates', icon: <FiZap size={17} />, href: '/admin/quests' },
       { name: 'Content Resources', icon: <FiBookOpen size={17} />, href: '/admin/content-resources' },
-      { name: 'Email Templates', icon: <FiMail size={17} />, href: '/admin/email-templates' },
       { name: 'Surveys', icon: <FiHelpCircle size={17} />, href: '/admin/surveys' },
     ],
   },
   {
     label: 'Platform',
     items: [
+      { name: 'Blockchain Hub', icon: <FiLink size={17} />, href: '/admin/blockchain' },
       { name: 'LangGraph Monitoring', icon: <FiMonitor size={17} />, href: '/admin/langgraph' },
       { name: 'Testing Console', icon: <FiTerminal size={17} />, href: '/admin/testing' },
       { name: 'Database Viewer', icon: <FiDatabase size={17} />, href: '/admin/database' },
@@ -110,6 +101,7 @@ export default function AdminSidebar({
   isMobileOpen?: boolean;
   onMobileClose?: () => void;
 }) {
+  const pathname = usePathname();
   // groupId scopes the morphing active-pill layoutId per container
   // (desktop aside and mobile drawer are both mounted simultaneously).
   const renderSidebarContent = (groupId: string) => (
@@ -135,22 +127,26 @@ export default function AdminSidebar({
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 space-y-4 overflow-y-auto p-3">
+      <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+        <ul className="space-y-0.5">
+          <SidebarLink href="/admin/dashboard" icon={<FiBarChart2 size={17} />} label="Overview" groupId={groupId} />
+          <SidebarLink href="/admin/cases" icon={<FiShield size={17} />} label="Care Queue" groupId={groupId}
+            relatedPaths={['/admin/flags', '/admin/quick-triage']} />
+          <SidebarLink href="/admin/appointments" icon={<FiCalendar size={17} />} label="Appointments" groupId={groupId} />
+        </ul>
         {navGroups.map(group => (
-          <div key={group.label}>
-            <p className="mb-1.5 px-3 text-[9px] font-semibold uppercase tracking-[0.22em] text-white/30">{group.label}</p>
-            <ul className="space-y-0.5">
+          <details key={group.label + pathname} className="group/nav"
+            open={group.items.some(item => [item.href, ...('relatedPaths' in item ? item.relatedPaths ?? [] : [])].some(path => pathname === path || pathname.startsWith(path + '/')))}>
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl px-3 text-sm font-medium text-white/75 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-[#FFCA40] [&::-webkit-details-marker]:hidden">
+              {group.label}
+              <FiChevronDown aria-hidden="true" className="transition-transform group-open/nav:rotate-180" />
+            </summary>
+            <ul className="space-y-0.5 pl-2">
               {group.items.map(item => (
-                <SidebarLink
-                  key={item.href}
-                  href={item.href}
-                  icon={item.icon}
-                  label={item.name}
-                  groupId={groupId}
-                />
+                <SidebarLink key={item.href} href={item.href} icon={item.icon} label={item.name} groupId={groupId} relatedPaths={'relatedPaths' in item ? item.relatedPaths : undefined} />
               ))}
             </ul>
-          </div>
+          </details>
         ))}
         <hr className="my-3 border-white/[0.07]" />
         <div>
