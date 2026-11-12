@@ -74,3 +74,9 @@ yarn-error.log
 # Local browser captures and video-agent workspace pointers
 /.playwright-mcp/
 /.video_agent/
+
+# Graphify knowledge-graph build artifacts (rebuildable via graphify --update)
+/graphify-out/
+
+# Local plugin scratch
+/.v2c/
