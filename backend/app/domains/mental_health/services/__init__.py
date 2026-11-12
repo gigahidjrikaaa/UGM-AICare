@@ -21,7 +21,6 @@ from typing import Any
 __all__ = [
     # AI Agents
     "agent_command",
-    "agent_integration",
     "agent_orchestrator",
     # Chat & Context
     # "chat_processing",  # TODO: Uncomment when implemented

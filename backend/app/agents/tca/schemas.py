@@ -5,6 +5,11 @@ from typing import List, Optional, Dict, Union
 
 from pydantic import BaseModel, Field
 
+# PlanStep and ResourceCard are canonically defined in the mental-health
+# domain schema (single source of truth for both the TCA generation
+# contract and the persisted InterventionPlanData records).
+from app.domains.mental_health.schemas.intervention_plans import PlanStep, ResourceCard  # noqa: F401
+
 
 class TCAInterveneRequest(BaseModel):
     session_id: str = Field(..., min_length=1)
@@ -12,22 +17,6 @@ class TCAInterveneRequest(BaseModel):
     user_hash: str = Field(..., min_length=1, description="Anonymized user identifier")
     options: Optional[Dict[str, Union[int, str, float]]] = None
     consent_followup: Optional[bool] = None
-
-
-class PlanStep(BaseModel):
-    title: str
-    description: str
-    duration_min: Optional[int] = None
-    id: Optional[str] = None  # Optional for backward compatibility or internal tracking
-
-
-class ResourceCard(BaseModel):
-    title: str
-    description: str
-    url: Optional[str] = None
-    resource_id: Optional[str] = None  # Optional for backward compatibility
-    resource_type: Optional[str] = "link"  # "link", "activity", "video", "article"
-    activity_id: Optional[str] = None  # For interactive activities (e.g., "box-breathing")
 
 
 class TCAInterveneResponse(BaseModel):

@@ -211,29 +211,31 @@ class TherapeuticCoachService:
                     NextCheckIn as StorageNextCheckIn
                 )
                 
-                # Map TCA response to storage schema models
-                # TCA PlanStep: title, description, duration_min
-                # Storage PlanStep: title, description, completed
+                # Map TCA response to storage schema models (same unified
+                # PlanStep/ResourceCard classes - fields pass through).
                 storage_steps = []
                 for step in plan_steps:
                     desc = step.description
                     if step.duration_min:
                         desc += f" ({step.duration_min} min)"
-                        
+
                     storage_steps.append(StoragePlanStep(
                         title=step.title,
                         description=desc,
-                        completed=False
+                        completed=False,
+                        duration_min=step.duration_min,
+                        id=step.id,
                     ))
-                
-                # TCA ResourceCard: title, description, url
-                # Storage ResourceCard: title, url, description
+
                 storage_resources = []
                 for card in resources:
                     storage_resources.append(StorageResourceCard(
                         title=card.title,
                         url=card.url or "#",
-                        description=card.description
+                        description=card.description,
+                        resource_id=card.resource_id,
+                        resource_type=card.resource_type or "link",
+                        activity_id=card.activity_id,
                     ))
                 
                 # TCA next_check_in: datetime

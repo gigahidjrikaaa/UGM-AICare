@@ -6,17 +6,26 @@ from pydantic import BaseModel, Field, ConfigDict, field_validator, model_valida
 
 
 class PlanStep(BaseModel):
-    """Single step in an intervention plan."""
+    """Single step in an intervention plan.
+
+    Canonical definition shared with the TCA generation contract
+    (app.agents.tca.schemas re-exports this class).
+    """
     title: str
     description: str
     completed: bool = False
+    duration_min: Optional[int] = None
+    id: Optional[str] = None
 
 
 class ResourceCard(BaseModel):
-    """Resource card with external link."""
+    """Resource card with external link or in-app activity."""
     title: str
-    url: str
+    url: Optional[str] = None  # TCA generation may omit; "#" used at storage time
     description: str
+    resource_id: Optional[str] = None
+    resource_type: str = "link"  # "link", "activity", "video", "article"
+    activity_id: Optional[str] = None  # For interactive activities (e.g., "box-breathing")
 
 
 class NextCheckIn(BaseModel):
