@@ -30,6 +30,13 @@ class ProactiveMessageSource(str, enum.Enum):
     # Early-warning outreach after a deteriorating cross-conversation risk
     # trajectory is detected by the scheduler job.
     trajectory_checkin = "trajectory_checkin"
+    # Gentle re-engagement nudge for students inactive 7-30 days.
+    no_activity_nudge = "no_activity_nudge"
+    # "How have you been?" follow-up a few days after a moderate+ formal
+    # screening submission (crisis-band submissions escalate via humans).
+    screening_followup = "screening_followup"
+    # Daily ping that today's quests are ready, for recent quest players.
+    quests_ready = "quests_ready"
 
 
 class ProactiveMessageStatus(str, enum.Enum):

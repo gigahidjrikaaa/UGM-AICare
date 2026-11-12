@@ -442,6 +442,8 @@ async def execute_autopilot_action(action: AutopilotAction) -> dict[str, Any]:
         return await _handle_sta_conversation_analysis(action)
     if action.action_type == AutopilotActionType.plan_followup:
         return await _handle_plan_followup(action)
+    if action.action_type == AutopilotActionType.screening_followup:
+        return await _handle_screening_followup(action)
     if action.action_type == AutopilotActionType.content_embedding:
         return await _handle_content_embedding(action)
     raise ValueError(f"Unsupported action type: {action.action_type.value}")
@@ -475,6 +477,19 @@ async def _handle_plan_followup(action: AutopilotAction) -> dict[str, Any]:
 
     async with AsyncSessionLocal() as db:
         return await deliver_plan_followup(db, action)
+
+
+async def _handle_screening_followup(action: AutopilotAction) -> dict[str, Any]:
+    """Deliver the post-screening follow-up ("how have you been?") in-app.
+
+    Guardrail skips (consent off, 48h cap, per-trigger cooldown, a newer
+    submission existing) return ``{"skipped": <reason>}`` and are marked
+    confirmed — a skipped follow-up must never retry.
+    """
+    from app.services.proactive_triggers_service import deliver_screening_followup
+
+    async with AsyncSessionLocal() as db:
+        return await deliver_screening_followup(db, action)
 
 
 async def process_autopilot_queue_once(batch_limit: int = 20) -> int:

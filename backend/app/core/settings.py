@@ -41,6 +41,10 @@ class Settings(BaseSettings):
     jitai_experiment_enabled: bool = Field(False, alias="JITAI_EXPERIMENT_ENABLED")
     jitai_exploration_rate: float = Field(0.1, alias="JITAI_EXPLORATION_RATE")
     followup_cooldown_hours: int = Field(24, alias="FOLLOWUP_COOLDOWN_HOURS")
+    # Proactive trigger pack (no-activity nudge, screening follow-up,
+    # quests-ready ping). Delivery is still gated per-user by
+    # consent_proactive_chat + the 48h proactive cap; this is the ops kill-switch.
+    proactive_triggers_enabled: bool = Field(True, alias="PROACTIVE_TRIGGERS_ENABLED")
     sda_sla_minutes: int = Field(15, alias="SDA_SLA_MINUTES")
     policy_deny_experiments_on_crisis: bool = Field(True, alias="POLICY_DENY_EXPERIMENTS_ON_CRISIS")
     

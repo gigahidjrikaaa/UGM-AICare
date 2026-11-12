@@ -8,6 +8,7 @@ Both are part of the JITAI loop (Phase 1). The write path is gated by
 """
 from __future__ import annotations
 
+import logging
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
@@ -25,6 +26,8 @@ from app.services.self_report_service import record_self_report
 from app.services.screening_trajectory_service import build_trajectory_series
 
 router = APIRouter(prefix="/api/v1/screening", tags=["Screening"])
+
+logger = logging.getLogger(__name__)
 
 
 class DimensionSampleOut(BaseModel):
@@ -426,4 +429,30 @@ async def submit_formal_instrument(
         )
 
     await db.commit()
+
+    # Proactive trigger pack: schedule a durable "how have you been?"
+    # follow-up ~3 days after a moderate+ screening. Crisis flags skip this —
+    # they already escalate through the human path. Scheduling failure must
+    # never fail the submission itself.
+    if settings.proactive_triggers_enabled and not result.get("crisis_flag") and result.get("band") in {
+        "moderate",
+        "moderately_severe",
+        "severe",
+    }:
+        try:
+            from app.services.proactive_triggers_service import schedule_screening_followup
+
+            await schedule_screening_followup(
+                db,
+                user_id=current_user.id,
+                submission_id=result.get("submission_id"),
+                instrument=result.get("instrument", instrument_code),
+            )
+            await db.commit()
+        except Exception:
+            await db.rollback()
+            logger.warning(
+                "Screening follow-up scheduling failed (non-blocking)", exc_info=True
+            )
+
     return InstrumentSubmitResponse(recorded=True, result=result)

@@ -29,6 +29,10 @@ class AutopilotActionType(str, enum.Enum):
     plan_followup = "plan_followup"
     # RAG knowledge-base embedding for admin-uploaded content resources.
     content_embedding = "content_embedding"
+    # Durable "how have you been?" follow-up a few days after a moderate+
+    # formal screening submission. Allowed by the policy engine at every
+    # risk level — gated by proactive-chat consent and caps at delivery.
+    screening_followup = "screening_followup"
 
 
 class AutopilotPolicyDecision(str, enum.Enum):

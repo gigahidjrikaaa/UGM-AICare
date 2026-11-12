@@ -89,6 +89,16 @@ def evaluate_action_policy(
             rationale="Content embedding is an internal RAG pipeline step",
         )
 
+    if action_type == AutopilotActionType.screening_followup:
+        return PolicyEvaluationResult(
+            decision=AutopilotPolicyDecision.allow,
+            rationale=(
+                "Screening follow-ups are allowed at every risk level: the gates "
+                "are proactive-chat consent, the 48h cap, and the delivery checks "
+                "(all enforced again at delivery)"
+            ),
+        )
+
     return PolicyEvaluationResult(
         decision=AutopilotPolicyDecision.deny,
         rationale="No policy rule matched",

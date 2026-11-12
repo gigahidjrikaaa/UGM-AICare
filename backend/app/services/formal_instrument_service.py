@@ -172,6 +172,10 @@ async def record_formal_instrument(
         crisis_item_indices=list(scored["crisis_item_indices"]),
     )
     db.add(submission)
+    # Flush so submission.id is available to callers (the proactive
+    # screening-followup trigger keys its durable action on it) while the
+    # route still owns the single commit.
+    await db.flush()
 
     # Longitudinal series: one sample for the instrument's dimension.
     normalized = float(scored["normalized"])
@@ -251,6 +255,7 @@ async def record_formal_instrument(
     return {
         "instrument": instrument.code,
         "dimension": instrument.dimension,
+        "submission_id": int(submission.id),
         "total": int(scored["total"]),
         "max": int(scored["max"]),
         "normalized": normalized,

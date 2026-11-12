@@ -56,6 +56,7 @@ COUNSELOR_REMINDER_JOB_ID = "counselor_reminder_job"
 SLA_SCAN_JOB_ID = "sla_breach_scan"
 WEEKLY_SELF_REPORT_JOB_ID = "weekly_self_report_job"
 ASSIGNMENT_SWEEP_JOB_ID = "assignment_sweep_job"
+PROACTIVE_TRIGGER_SCAN_JOB_ID = "proactive_trigger_scan_job"
 
 
 def _parse_bool_env(name: str, default: bool = True) -> bool:
@@ -299,6 +300,35 @@ async def detect_screening_trends() -> None:
             logger.info("Scheduler: Trend detection complete: %s", summary)
         except Exception as e:
             logger.error(f"Scheduler: Error during trend detection: {e}", exc_info=True)
+            await db.rollback()
+
+
+# =============================================================================
+# PROACTIVE TRIGGER SCAN JOB
+# =============================================================================
+
+async def run_proactive_trigger_scan_job() -> None:
+    """Scheduled job: no-activity nudge + quests-ready ping (consent-gated).
+
+    Delegates to ``proactive_triggers_service.run_proactive_trigger_scan``;
+    the screening follow-up trigger is event-driven (enqueued at submission
+    time), not scanned here. Kill-switch: PROACTIVE_TRIGGERS_ENABLED.
+    """
+    from app.core.settings import settings
+
+    if not settings.proactive_triggers_enabled:
+        logger.debug("Proactive trigger scan disabled (PROACTIVE_TRIGGERS_ENABLED=false)")
+        return
+
+    logger.info("Scheduler: Running proactive trigger scan job...")
+    async with AsyncSessionLocal() as db:
+        try:
+            from app.services.proactive_triggers_service import run_proactive_trigger_scan
+
+            summary = await run_proactive_trigger_scan(db)
+            logger.info("Scheduler: Proactive trigger scan complete: %s", summary)
+        except Exception as e:
+            logger.error(f"Scheduler: Error during proactive trigger scan: {e}", exc_info=True)
             await db.rollback()
 
 
@@ -699,7 +729,20 @@ def start_scheduler() -> None:
         misfire_grace_time=3600
     )
     logger.info(f"Scheduled job '{TREND_DETECTION_JOB_ID}' with trigger: cron[hour=0,6,12,18, minute=30]")
-    
+
+    # Schedule proactive trigger scan (daily at 08:30 WIB): no-activity nudge
+    # + quests-ready ping. In-job gate: settings.proactive_triggers_enabled.
+    scheduler.add_job(
+        _with_distributed_lock(PROACTIVE_TRIGGER_SCAN_JOB_ID)(run_proactive_trigger_scan_job),
+        trigger='cron',
+        hour=8,
+        minute=30,
+        id=PROACTIVE_TRIGGER_SCAN_JOB_ID,
+        replace_existing=True,
+        misfire_grace_time=3600
+    )
+    logger.info(f"Scheduled job '{PROACTIVE_TRIGGER_SCAN_JOB_ID}' with trigger: cron[hour=8, minute=30]")
+
     # Schedule weekly IA report (every Sunday at 2:00 AM WIB)
     scheduler.add_job(
         _with_distributed_lock(WEEKLY_IA_REPORT_JOB_ID, ttl_seconds=1800)(generate_weekly_ia_report),
