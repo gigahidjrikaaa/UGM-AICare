@@ -124,6 +124,12 @@ class Settings(BaseSettings):
     enable_admin_testing_endpoints: bool = Field(
         False, alias="ENABLE_ADMIN_TESTING_ENDPOINTS"
     )
+    enable_admin_database_viewer: bool = Field(
+        False, alias="ENABLE_ADMIN_DATABASE_VIEWER"
+    )
+    metrics_bearer_token: Optional[str] = Field(
+        None, alias="METRICS_BEARER_TOKEN"
+    )
     port: int = Field(22001, alias="PORT")
     frontend_url: str = Field("http://localhost:4000", alias="FRONTEND_URL")
     backend_url: str = Field("http://localhost:22001", alias="BACKEND_URL")

@@ -1,13 +1,65 @@
+import logging
 from fastapi import APIRouter, Depends, HTTPException, Query, Body
 from sqlalchemy import text, inspect
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List, Dict, Any, Optional
 from pydantic import BaseModel
 
+from app.core.settings import settings
 from app.database import get_async_db, async_engine
 from app.dependencies import get_admin_user
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter(prefix="/database", tags=["Admin Database Viewer"])
+
+BLOCKED_TABLES: frozenset[str] = frozenset({
+    "conversations",
+    "messages",
+    "journal_entries",
+    "user_consent_ledger",
+    "ai_memory_facts",
+    "counselor_email_logs",
+    "counselor_messages",
+    "counselor_threads",
+    "alembic_version",
+    "checkpoints",
+    "checkpoint_blobs",
+    "checkpoint_writes",
+    "screening_profiles",
+    "conversation_risk_assessments",
+})
+
+SENSITIVE_COLUMN_SUBSTRINGS: tuple[str, ...] = (
+    "password",
+    "hash",
+    "secret",
+    "token",
+    "api_key",
+    "encrypted_",
+    "email",
+    "phone",
+    "nim",
+    "telegram",
+    "address",
+    "content",
+    "message",
+    "notes",
+    "transcript",
+    "ip_address",
+)
+
+
+def _redact_row(row: dict[str, Any]) -> dict[str, Any]:
+    """Replace non-null values of sensitive columns with '[REDACTED]'."""
+    redacted: dict[str, Any] = {}
+    for key, value in row.items():
+        key_lower = key.lower()
+        if value is not None and any(sub in key_lower for sub in SENSITIVE_COLUMN_SUBSTRINGS):
+            redacted[key] = "[REDACTED]"
+        else:
+            redacted[key] = value
+    return redacted
 
 
 class TableSchemaColumn(BaseModel):
@@ -98,8 +150,9 @@ async def list_tables(
                 lambda sync_conn: inspect(sync_conn).get_table_names()
             )
         return tables
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        logger.exception("Failed to list database tables")
+        raise HTTPException(status_code=500, detail="Failed to list database tables")
 
 
 @router.get("/schema", response_model=DatabaseSchemaResponse)
@@ -116,18 +169,31 @@ async def get_database_schema(
             tables=[TableSchema(**item) for item in payload["tables"]],
             relationships=[TableRelationship(**item) for item in payload["relationships"]],
         )
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        logger.exception("Failed to retrieve database schema")
+        raise HTTPException(status_code=500, detail="Failed to retrieve database schema")
 
 @router.get("/tables/{table_name}")
 async def get_table_data(
     table_name: str,
     page: int = Query(1, ge=1),
-    limit: int = Query(50, ge=1, le=1000),
+    limit: int = Query(50, ge=1, le=100),
     admin: Any = Depends(get_admin_user),
     db: AsyncSession = Depends(get_async_db)
 ):
-    """Get data and schema for a specific table."""
+    """Get redacted data and schema for a specific non-sensitive table."""
+    if settings.app_env.lower() in {"production", "prod"} and not settings.enable_admin_database_viewer:
+        raise HTTPException(
+            status_code=403,
+            detail="Raw table inspection is disabled in production",
+        )
+
+    if table_name.lower() in BLOCKED_TABLES:
+        raise HTTPException(
+            status_code=403,
+            detail="Raw inspection of sensitive clinical or credential tables is blocked",
+        )
+
     try:
         # 1. Get Schema (Columns)
         async with async_engine.connect() as conn:
@@ -148,26 +214,38 @@ async def get_table_data(
             )
             primary_keys = pk_constraint.get('constrained_columns', [])
 
-        # 2. Get Data (Rows)
-        # We use text() for dynamic table name, but we validated it above against the schema
+        logger.warning(
+            "Admin database table read",
+            extra={
+                "admin_id": getattr(admin, "id", None),
+                "table_name": table_name,
+                "page": page,
+                "limit": limit,
+            },
+        )
+
+        # 2. Get Data (Rows) using dialect-quoted identifiers
+        preparer = async_engine.dialect.identifier_preparer
+        quoted_table = preparer.quote(table_name)
         offset = (page - 1) * limit
         
         # Count total rows
-        count_query = text(f"SELECT COUNT(*) FROM {table_name}")
+        count_query = text(f"SELECT COUNT(*) FROM {quoted_table}")
         result_count = await db.execute(count_query)
-        total_rows = result_count.scalar()
+        total_rows = result_count.scalar() or 0
 
         # Fetch paginated rows
         # Order by primary key if available, otherwise default
         order_clause = ""
         if primary_keys:
-            order_clause = f"ORDER BY {', '.join(primary_keys)} DESC"
+            quoted_pks = ", ".join(preparer.quote(pk) for pk in primary_keys)
+            order_clause = f"ORDER BY {quoted_pks} DESC"
             
-        data_query = text(f"SELECT * FROM {table_name} {order_clause} LIMIT :limit OFFSET :offset")
+        data_query = text(f"SELECT * FROM {quoted_table} {order_clause} LIMIT :limit OFFSET :offset")
         result_data = await db.execute(data_query, {"limit": limit, "offset": offset})
         
-        # Convert rows to dicts
-        rows = [dict(row._mapping) for row in result_data]
+        # Convert rows to dicts and redact sensitive columns
+        rows = [_redact_row(dict(row._mapping)) for row in result_data]
 
         return {
             "table_name": table_name,
@@ -191,6 +269,7 @@ async def get_table_data(
 
     except HTTPException:
         raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        logger.exception("Failed to retrieve table data")
+        raise HTTPException(status_code=500, detail="Failed to retrieve table data")
 
