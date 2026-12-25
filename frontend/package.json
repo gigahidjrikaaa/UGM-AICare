@@ -8,9 +8,10 @@
     "build": "next build",
     "build:prod": "next build",
     "start": "next start",
-    "lint": "eslint src/components/landing src/i18n",
+    "lint": "eslint src",
     "lint:all": "eslint .",
-    "test": "echo \"No frontend tests configured\""
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.10",
@@ -54,16 +55,24 @@
     "@babel/plugin-transform-runtime": "^7.28.3",
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4.3.3",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/leaflet": "^1.9.22",
     "@types/node": "^26",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@types/uuid": "^10.0.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
+    "jsdom": "^29.1.1",
     "postcss": "^8.5.4",
     "tailwindcss": "^4.1.8",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "@types/react": "19.3.0",
