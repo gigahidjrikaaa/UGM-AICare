@@ -9,7 +9,6 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import ErrorMessage from "../../../components/ErrorMessage";
 import { FiShield, FiInfo, FiCheckCircle } from "@/icons";
-// import AccountLinker from "@/components/AccountLinker";
 
 export default function SignInUGM() {
   const router = useRouter();
@@ -111,7 +110,6 @@ export default function SignInUGM() {
           
           <div className="flex justify-center">
             <GoogleSignInButton />
-            {/* <AccountLinker /> */}
           </div>
           
           <div className="mt-6 text-center">

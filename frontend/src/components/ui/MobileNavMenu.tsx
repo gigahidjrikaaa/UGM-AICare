@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { HiX } from 'react-icons/hi';
-import AccountLinker from '@/components/AccountLinker';
+import { FiLink, FiCheckCircle } from 'react-icons/fi';
 import { navGroups, navItemsForGroup, Z, type NavGroupId } from '@/lib/navigation';
 
 // Define props for the component
@@ -159,9 +159,34 @@ export default function MobileNavMenu({ isOpen, onClose }: MobileNavMenuProps) {
               </div>
             </nav>
 
-             {/* Account Linker Section at the bottom - Enhanced */}
+             {/* Session-aware wallet link card (decoupled from Web3 SDKs) */}
              <div className="p-6 border-t border-white/10 mt-auto bg-white/5">
-                <AccountLinker />
+               <div className="rounded-2xl border border-white/15 bg-white/5 p-3.5">
+                 <div className="flex items-center gap-2 mb-2">
+                   <FiLink className="w-4 h-4 text-[#FFCA40]" aria-hidden="true" />
+                   <span className="text-xs font-medium text-white/80">Dompet</span>
+                   {session?.user?.wallet_address && (
+                     <span className="ml-auto flex items-center gap-1 text-[10px] text-emerald-400">
+                       <FiCheckCircle className="w-3 h-3" aria-hidden="true" />
+                       Terhubung
+                     </span>
+                   )}
+                 </div>
+                 {session?.user?.wallet_address && (
+                   <div className="mb-2 rounded-lg bg-white/5 px-2.5 py-1.5">
+                     <code className="text-xs text-white/65 font-mono">
+                       {`${session.user.wallet_address.slice(0, 6)}...${session.user.wallet_address.slice(-4)}`}
+                     </code>
+                   </div>
+                 )}
+                 <Link
+                   href="/profile#wallet"
+                   onClick={onClose}
+                   className="flex w-full items-center justify-center rounded-xl border border-[#FFCA40]/25 bg-[#FFCA40]/12 px-3 py-2.5 text-xs font-medium text-[#FFCA40] transition-colors hover:border-[#FFCA40]/45 hover:bg-[#FFCA40]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]"
+                 >
+                   {session?.user?.wallet_address ? 'Kelola Dompet' : 'Hubungkan Dompet'}
+                 </Link>
+               </div>
              </div>
 
           </motion.div>

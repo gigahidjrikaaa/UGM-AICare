@@ -3,8 +3,6 @@ import "./globals.css";
 import { Plus_Jakarta_Sans } from 'next/font/google'
 import ClientProvider from "@/components/auth/ClientProvider";
 import QueryProvider from "@/components/providers/QueryProvider";
-import { Web3Provider } from "@/providers/Web3Provider";
-import OCConnectWrapper from "@/components/OCConnectWrapper";
 import { Suspense } from "react";
 import GlobalSkeleton from "@/components/ui/GlobalSkeleton";
 import { ClientOnlyToaster } from "@/components/ui/ClientOnlyToaster";
@@ -21,7 +19,7 @@ const getSiteUrl = (): string => {
   const configuredUrl =
     process.env.NEXT_PUBLIC_SITE_URL ??
     process.env.NEXTAUTH_URL ??
-    "https://aicare.sumbu.xyz";
+    "https://aicare.ina17.com";
 
   return configuredUrl.startsWith("http") ? configuredUrl : `https://${configuredUrl}`;
 };
@@ -95,8 +93,6 @@ const checkEnvVariables = () => {
     'NEXTAUTH_URL',
     'INTERNAL_API_KEY',
     'NEXT_PUBLIC_API_URL',
-    'ADMIN_EMAIL',
-    'ADMIN_PASSWORD'
   ];
   
   console.log("--- Environment Variable Check (Layout) ---");
@@ -126,36 +122,32 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full">
+    <html lang="id" className="h-full">
       <body
         className={`${jakarta.variable} font-sans flex flex-col h-full`}
         suppressHydrationWarning={true}
       >
-        <Web3Provider>
-          <OCConnectWrapper>
-          <ClientProvider>
-            <QueryProvider>
-              <HydrationSafeWrapper>
-                  <Suspense fallback={<GlobalSkeleton />}>
-                    {/* AppLayout is removed from here, children are rendered directly */}
-                    {children}
-                    <ClientOnlyToaster
-                      position="top-right"
-                      reverseOrder={false}
-                      toastOptions={{
-                        duration: 5000,
-                        style: {
-                          background: 'rgba(54, 54, 54, 0.7)',
-                          color: '#fff',
-                        },
-                      }}
-                    />
-                  </Suspense>
-              </HydrationSafeWrapper>
-            </QueryProvider>
-          </ClientProvider>
-          </OCConnectWrapper>
-        </Web3Provider>
+        <ClientProvider>
+          <QueryProvider>
+            <HydrationSafeWrapper>
+                <Suspense fallback={<GlobalSkeleton />}>
+                  {/* AppLayout is removed from here, children are rendered directly */}
+                  {children}
+                  <ClientOnlyToaster
+                    position="top-right"
+                    reverseOrder={false}
+                    toastOptions={{
+                      duration: 5000,
+                      style: {
+                        background: 'rgba(54, 54, 54, 0.7)',
+                        color: '#fff',
+                      },
+                    }}
+                  />
+                </Suspense>
+            </HydrationSafeWrapper>
+          </QueryProvider>
+        </ClientProvider>
       </body>
     </html>
   );

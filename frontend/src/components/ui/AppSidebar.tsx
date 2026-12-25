@@ -6,56 +6,45 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import { useAccount } from 'wagmi';
-import { ConnectButton } from '@rainbow-me/rainbowkit';
 import { FiMessageSquare, HiX } from '@/icons';
 import { FiLink, FiCheckCircle } from 'react-icons/fi';
 import { navGroups, navItemsForGroup, Z, type NavGroupId } from '@/lib/navigation';
 
-// Compact Wallet Section Component for Sidebar
-function CompactWalletSection() {
+// Compact Wallet Section Component for Sidebar (decoupled from Web3 SDKs)
+function CompactWalletSection({ onNavigate }: { onNavigate?: () => void }) {
   const { data: session } = useSession();
-  const { address } = useAccount();
   const linkedAddress = session?.user?.wallet_address;
-  
-  const shortAddress = linkedAddress 
+
+  const shortAddress = linkedAddress
     ? `${linkedAddress.slice(0, 6)}...${linkedAddress.slice(-4)}`
-    : address
-    ? `${address.slice(0, 6)}...${address.slice(-4)}`
     : null;
 
   return (
     <div className="rounded-lg bg-white/5 border border-white/10 p-3">
       <div className="flex items-center gap-2 mb-2">
-        <FiLink className="w-4 h-4 text-[#FFCA40]" />
+        <FiLink className="w-4 h-4 text-[#FFCA40]" aria-hidden="true" />
         <span className="text-xs font-medium text-white/70">Dompet</span>
         {linkedAddress && (
           <span className="ml-auto flex items-center gap-1 text-[10px] text-emerald-400">
-            <FiCheckCircle className="w-3 h-3" />
+            <FiCheckCircle className="w-3 h-3" aria-hidden="true" />
             Terhubung
           </span>
         )}
       </div>
-      
-      {linkedAddress ? (
-        <div className="flex items-center justify-between bg-white/5 rounded-md px-2 py-1.5">
+
+      {shortAddress && (
+        <div className="mb-2 flex items-center justify-between bg-white/5 rounded-md px-2 py-1.5">
           <code className="text-xs text-white/60 font-mono">{shortAddress}</code>
         </div>
-      ) : (
-        <div className="flex justify-center">
-          <ConnectButton.Custom>
-            {({ openConnectModal, connectModalOpen }) => (
-              <button
-                onClick={openConnectModal}
-                disabled={connectModalOpen}
-                className="w-full text-xs font-medium py-2 px-3 rounded-md bg-[#FFCA40]/10 text-[#FFCA40] border border-[#FFCA40]/20 hover:bg-[#FFCA40]/20 hover:border-[#FFCA40]/40 transition-all disabled:opacity-50"
-              >
-                Hubungkan Dompet
-              </button>
-            )}
-          </ConnectButton.Custom>
-        </div>
       )}
+
+      <Link
+        href="/profile#wallet"
+        onClick={onNavigate}
+        className="flex w-full items-center justify-center rounded-md border border-[#FFCA40]/20 bg-[#FFCA40]/10 px-3 py-2 text-xs font-medium text-[#FFCA40] transition-all hover:border-[#FFCA40]/40 hover:bg-[#FFCA40]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]"
+      >
+        {linkedAddress ? 'Kelola Dompet' : 'Hubungkan Dompet'}
+      </Link>
     </div>
   );
 }
@@ -198,7 +187,7 @@ export default function AppSidebar({ isOpen, onClose, onOpenFeedback }: AppSideb
               )}
 
               {/* Wallet Connection - Compact */}
-              <CompactWalletSection />
+              <CompactWalletSection onNavigate={onClose} />
             </div>
 
           </motion.div>
