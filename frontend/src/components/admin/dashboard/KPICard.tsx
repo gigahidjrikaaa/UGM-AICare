@@ -1,5 +1,6 @@
 'use client';
 
+import { memo } from 'react';
 import { motion } from 'framer-motion';
 import { Bezel, EASE } from './primitives';
 
@@ -37,7 +38,7 @@ const severityChip = {
   info: 'bg-[#FFCA40]/10 text-[#FFCA40] ring-[#FFCA40]/20',
 };
 
-export function KPICard({ title, value, subtitle, trend, icon, severity = 'info' }: KPICardProps) {
+export const KPICard = memo(function KPICard({ title, value, subtitle, trend, icon, severity = 'info' }: KPICardProps) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }}
@@ -114,4 +115,4 @@ export function KPICard({ title, value, subtitle, trend, icon, severity = 'info'
       </Bezel>
     </motion.div>
   );
-}
+});

@@ -53,7 +53,9 @@ export function ProactiveMessagesProvider({
   const { status: sessionStatus } = useSession();
   const [messages, setMessages] = useState<ProactiveMessage[]>([]);
   const messagesRef = useRef<ProactiveMessage[]>([]);
-  messagesRef.current = messages;
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
 
   const refresh = useCallback(async () => {
     try {

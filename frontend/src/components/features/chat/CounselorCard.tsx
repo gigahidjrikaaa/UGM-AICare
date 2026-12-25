@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { FiStar, FiClock, FiDollarSign, FiCheck } from 'react-icons/fi';
 
 export interface Counselor {
@@ -19,7 +19,7 @@ export interface CounselorCardProps {
     onSelect: (counselor: Counselor) => void;
 }
 
-export default function CounselorCard({ counselor, onSelect }: CounselorCardProps) {
+const CounselorCard = memo(function CounselorCard({ counselor, onSelect }: CounselorCardProps) {
     return (
         <div className="bg-white/5 border border-white/10 rounded-xl p-4 w-64 flex-shrink-0 hover:bg-white/10 transition-colors group">
             <div className="flex items-start justify-between mb-3">
@@ -55,4 +55,6 @@ export default function CounselorCard({ counselor, onSelect }: CounselorCardProp
             </button>
         </div>
     );
-}
+});
+
+export default CounselorCard;

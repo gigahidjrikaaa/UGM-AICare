@@ -1,88 +1,45 @@
 /**
  * useAikaChat Hook
- * 
+ *
  * Enhanced chat hook that integrates Aika Meta-Agent orchestration
  * with the existing chat functionality.
  */
 
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { useSession } from 'next-auth/react';
-import { fetchWelcomeGreeting } from '@/services/proactiveApi';
 import { v4 as uuidv4 } from 'uuid';
 import { useAika, type AikaMessage, type AikaMetadata, type ReasoningTrace } from './useAika';
 import { useThinkingSteps } from '@/hooks/useThinkingSteps';
 import type { Appointment, InterventionPlan, Message } from '@/types/chat';
+import { mapAgentActivity, mapAppointment, mapInterventionPlan } from './aikaChat/mappers';
+import { findChunkBoundary } from './aikaChat/textUtils';
+import { applyCompletedAikaResponse, applyErrorAikaResponse } from './aikaChat/messageBuilders';
+import { useProactiveGreeting } from './aikaChat/useProactiveGreeting';
+import type { ProactiveSeedMessage, ToolActivityLog, UseAikaChatOptions } from './aikaChat/types';
 
-// Activity log entry type for tool/API tracking
-export interface ToolActivityLog {
-  id: string;
-  type: 'tool_start' | 'tool_end' | 'tool_use' | 'status';
-  tool?: string;
-  tools?: string[];
-  message?: string;
-  timestamp: string;
-}
+export type { ToolActivityLog, ProactiveSeedMessage, UseAikaChatOptions };
 
-export interface ProactiveSeedMessage {
-  id: string;
-  content: string;
-  session_id: string;
-  source: string;
-  created_at?: string | null;
-}
+const STREAM_RENDER_MIN_INTERVAL_MS = 60;
 
-interface UseAikaChatOptions {
-  sessionId: string;
-  showAgentActivity?: boolean;
-  showRiskIndicators?: boolean;
-  preferredModel?: string;
-  onToolActivity?: (activity: ToolActivityLog) => void;
-  /** Aika-initiated messages (plan follow-ups) awaiting display in this thread. */
-  proactiveMessages?: ProactiveSeedMessage[];
-  /** Called once per proactive message after it is rendered (server mark-read). */
-  onProactiveConsumed?: (messageId: string) => void;
-}
-
-export function useAikaChat({ 
-  sessionId, 
-  showAgentActivity = true, 
-  showRiskIndicators = true,
+export function useAikaChat({
+  sessionId,
   preferredModel,
   onToolActivity,
   proactiveMessages,
-  onProactiveConsumed 
+  onProactiveConsumed,
 }: UseAikaChatOptions) {
-  const { data: session } = useSession();
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [activeAgents, setActiveAgents] = useState<string[]>([]);
   const [currentThinking, setCurrentThinking] = useState<string | null>(null);
   const [thinkingTrace, setThinkingTrace] = useState<ReasoningTrace[]>([]);
-  const lastConversationIdRef = useRef<string | null>(null);
   const [lastMetadata, setLastMetadata] = useState<AikaMetadata | null>(null);
-
-  // Retry cooldown after a rate-limit fallback (ms remaining until the user can resend).
   const [retryCooldownMs, setRetryCooldownMs] = useState(0);
 
-  // Streaming render throttle state (see onPartialResponse below).
-  const STREAM_RENDER_MIN_INTERVAL_MS = 60;
+  const lastConversationIdRef = useRef<string | null>(null);
   const lastStreamRenderRef = useRef(0);
   const streamFlushTimerRef = useRef<number | null>(null);
-  // Char offset into partialResponseBufferRef where the CURRENT streaming
-  // bubble begins — advanced whenever a bubble boundary splits the response.
   const bubbleStartOffsetRef = useRef(0);
-
-  // Count down the retry cooldown every second.
-  useEffect(() => {
-    if (retryCooldownMs <= 0) return;
-    const id = window.setTimeout(() => {
-      setRetryCooldownMs((prev) => Math.max(0, prev - 1000));
-    }, 1000);
-    return () => window.clearTimeout(id);
-  }, [retryCooldownMs]);
-
-  // Track streaming state for multi-bubble support
   const currentBubbleIdRef = useRef<string | null>(null);
   const bubbleCountRef = useRef<number>(0);
   const partialResponseBufferRef = useRef<string>('');
@@ -91,373 +48,28 @@ export function useAikaChat({
   const latestAppointmentRef = useRef<Appointment | null>(null);
   const latestAgentActivityRef = useRef<Message['agentActivity'] | null>(null);
 
-  const mapInterventionPlan = (payload: Record<string, unknown>): InterventionPlan | null => {
-    const rawSteps = Array.isArray(payload.plan_steps) ? payload.plan_steps : [];
-    const rawResources = Array.isArray(payload.resource_cards) ? payload.resource_cards : [];
-
-    const planSteps = rawSteps
-      .map((step, index) => {
-        if (!step || typeof step !== 'object') {
-          return null;
-        }
-
-        const obj = step as Record<string, unknown>;
-        const label =
-          (typeof obj.label === 'string' && obj.label.trim()) ||
-          (typeof obj.title === 'string' && obj.title.trim()) ||
-          (typeof obj.description === 'string' && obj.description.trim()) ||
-          '';
-
-        if (!label) {
-          return null;
-        }
-
-        return {
-          id: typeof obj.id === 'string' && obj.id.trim() ? obj.id : `step-${index + 1}`,
-          label,
-          duration_min: typeof obj.duration_min === 'number' ? obj.duration_min : undefined,
-        };
-      })
-      .filter((item): item is NonNullable<typeof item> => item !== null);
-
-    const resourceCards = rawResources
-      .map((resource, index) => {
-        if (!resource || typeof resource !== 'object') {
-          return null;
-        }
-
-        const obj = resource as Record<string, unknown>;
-        const title = typeof obj.title === 'string' ? obj.title : '';
-        const summary = typeof obj.summary === 'string'
-          ? obj.summary
-          : typeof obj.description === 'string'
-            ? obj.description
-            : '';
-
-        if (!title || !summary) {
-          return null;
-        }
-
-        return {
-          resource_id: typeof obj.resource_id === 'string' && obj.resource_id.trim()
-            ? obj.resource_id
-            : `resource-${index + 1}`,
-          title,
-          summary,
-          url: typeof obj.url === 'string' ? obj.url : undefined,
-          resource_type: typeof obj.resource_type === 'string'
-            ? obj.resource_type as 'link' | 'activity' | 'video' | 'article'
-            : undefined,
-          activity_id: typeof obj.activity_id === 'string' ? obj.activity_id : undefined,
-        };
-      })
-      .filter((item): item is NonNullable<typeof item> => item !== null);
-
-    if (planSteps.length === 0 && resourceCards.length === 0) {
-      return null;
+  const resetStreamState = useCallback(() => {
+    if (streamFlushTimerRef.current !== null) {
+      window.clearTimeout(streamFlushTimerRef.current);
+      streamFlushTimerRef.current = null;
     }
+    partialResponseBufferRef.current = '';
+    bubbleStartOffsetRef.current = 0;
+    hasPartialResponseRef.current = false;
+    bubbleCountRef.current = 0;
+    currentBubbleIdRef.current = null;
+    latestInterventionPlanRef.current = null;
+    latestAppointmentRef.current = null;
+    latestAgentActivityRef.current = null;
+  }, []);
 
-    return {
-      plan_steps: planSteps,
-      resource_cards: resourceCards,
-      next_check_in: typeof payload.next_check_in === 'string' ? payload.next_check_in : undefined,
-      intervention_reason: typeof payload.intervention_reason === 'string' ? payload.intervention_reason : undefined,
-    };
-  };
-
-  const mapAppointment = (payload: Record<string, unknown>): Appointment | null => {
-    if (typeof payload.id !== 'number' || typeof payload.appointment_datetime !== 'string') {
-      return null;
-    }
-
-    const counselor = payload.counselor;
-    const appointmentType = payload.appointment_type;
-
-    return {
-      id: payload.id,
-      student_id: typeof payload.student_id === 'number' ? payload.student_id : 0,
-      counselor_id: typeof payload.counselor_id === 'number' ? payload.counselor_id : 0,
-      appointment_datetime: payload.appointment_datetime,
-      appointment_type_id: typeof payload.appointment_type_id === 'number' ? payload.appointment_type_id : 0,
-      status: (typeof payload.status === 'string' ? payload.status : 'scheduled') as Appointment['status'],
-      notes: typeof payload.notes === 'string' ? payload.notes : undefined,
-      location: typeof payload.location === 'string' ? payload.location : undefined,
-      counselor: counselor && typeof counselor === 'object'
-        ? {
-            id: typeof (counselor as Record<string, unknown>).id === 'number'
-              ? (counselor as Record<string, unknown>).id as number
-              : 0,
-            full_name: typeof (counselor as Record<string, unknown>).full_name === 'string'
-              ? (counselor as Record<string, unknown>).full_name as string
-              : 'Psikolog',
-            specialization: Array.isArray((counselor as Record<string, unknown>).specialization)
-              ? (counselor as Record<string, unknown>).specialization as string[]
-              : undefined,
-            languages: Array.isArray((counselor as Record<string, unknown>).languages)
-              ? (counselor as Record<string, unknown>).languages as string[]
-              : undefined,
-          }
-        : undefined,
-      appointment_type: appointmentType && typeof appointmentType === 'object'
-        ? {
-            id: typeof (appointmentType as Record<string, unknown>).id === 'number'
-              ? (appointmentType as Record<string, unknown>).id as number
-              : 0,
-            name: typeof (appointmentType as Record<string, unknown>).name === 'string'
-              ? (appointmentType as Record<string, unknown>).name as string
-              : 'Konseling',
-            description: typeof (appointmentType as Record<string, unknown>).description === 'string'
-              ? (appointmentType as Record<string, unknown>).description as string
-              : undefined,
-          }
-        : undefined,
-    };
-  };
-
-  const mapAgentActivity = (payload: Record<string, unknown>): Message['agentActivity'] => ({
-    execution_path: Array.isArray(payload.execution_path) ? payload.execution_path as string[] : [],
-    agents_invoked: Array.isArray(payload.agents_invoked) ? payload.agents_invoked as string[] : [],
-    intent: typeof payload.intent === 'string' ? payload.intent : 'unknown',
-    intent_confidence: typeof payload.intent_confidence === 'number' ? payload.intent_confidence : 0,
-    needs_agents: Boolean(payload.needs_agents),
-    agent_reasoning: typeof payload.agent_reasoning === 'string' ? payload.agent_reasoning : '',
-    response_source: typeof payload.response_source === 'string' ? payload.response_source : 'unknown',
-    processing_time_ms: typeof payload.processing_time_ms === 'number' ? payload.processing_time_ms : 0,
-    risk_level: typeof payload.risk_level === 'string' ? payload.risk_level : undefined,
-    risk_score: typeof payload.risk_score === 'number' ? payload.risk_score : undefined,
-  });
-
-  const sanitizeAssistantResponse = (
-    rawText: string,
-    hasInterventionPlan: boolean,
-    hasAppointment: boolean
-  ): string => {
-    if (!rawText) {
-      return '';
-    }
-
-    let next = rawText;
-
-    next = next.replace(/```(?:json)?\s*([\s\S]*?)```/gi, (block, body) => {
-      if (/plan_steps|resource_cards|intervention_plan|appointment_datetime|counselor_id|appointment_type_id/i.test(body)) {
-        return '';
-      }
-      return block;
-    });
-
-    const trimmed = next.trim();
-    if ((hasInterventionPlan || hasAppointment) && /^\{[\s\S]*\}$/.test(trimmed)) {
-      if (/plan_steps|resource_cards|intervention_plan|appointment_datetime|counselor_id|appointment_type_id/i.test(trimmed)) {
-        return '';
-      }
-    }
-
-    return next.trim();
-  };
-
-  // Live bubble-split boundary detector: returns the index (in `text`) where
-  // a NEW bubble should start, or -1. Only STRONG boundaries count — a blank
-  // line followed by a bold header, markdown heading, or numbered-bold item —
-  // so ordinary paragraphs never split mid-thought.
-  const findChunkBoundary = (text: string): number => {
-    const MIN_BUBBLE_CHARS = 120;
-    if (text.length < MIN_BUBBLE_CHARS) {
-      return -1;
-    }
-
-    const strongStart = /\n\n(?=\*\*|##?#?\s|\d+\.\s\*\*)/g;
-    let last = -1;
-    let match: RegExpExecArray | null;
-    while ((match = strongStart.exec(text)) !== null) {
-      if (match.index >= MIN_BUBBLE_CHARS) {
-        last = match.index + 2;
-      }
-    }
-    // Don't create a tiny trailing bubble.
-    if (last !== -1 && text.length - last < 40) {
-      return -1;
-    }
-    return last;
-  };
-
-  /**
-   * Split content into logical sections for multiple message bubbles.
-   * This creates a more natural, conversational feel.
-   */
-  const splitContentIntoSections = (content: string): string[] => {
-    const sections: string[] = [];
-    
-    // Normalize line endings
-    const normalizedContent = content.replace(/\r\n/g, '\n');
-    
-    // Multiple patterns to detect section breaks:
-    // 1. Double newline followed by bold header: **Header** or **Header:**
-    // 2. Double newline followed by heading: ## Header or ### Header
-    // 3. Double newline followed by numbered list item that looks like a section: 1. **Item**
-    const sectionPatterns = [
-      /\n\n(?=\*\*[^*\n]+\*\*:?\s*\n)/g,  // **Bold Header** or **Bold Header:**
-      /\n\n(?=##+ )/g,                      // Markdown headings
-      /\n\n(?=\d+\.\s+\*\*)/g,              // Numbered items with bold
-    ];
-    
-    // Try splitting with each pattern
-    let parts = [normalizedContent];
-    for (const pattern of sectionPatterns) {
-      if (parts.length === 1) {
-        const split = parts[0].split(pattern);
-        if (split.length > 1) {
-          parts = split;
-          break;
-        }
-      }
-    }
-    
-    // If still no split occurred, try splitting by double newlines for very long content
-    if (parts.length === 1 && normalizedContent.length > 400) {
-      // Split on double newlines, but keep related content together
-      const paragraphs = normalizedContent.split(/\n\n+/);
-      let currentChunk = '';
-      
-      for (const para of paragraphs) {
-        const trimmedPara = para.trim();
-        if (!trimmedPara) continue;
-        
-        // Check if this paragraph is a header/title (bold text at start)
-        const isHeader = /^\*\*[^*]+\*\*/.test(trimmedPara) || /^##+ /.test(trimmedPara);
-        
-        // Start a new section if:
-        // 1. Current chunk is getting long (>350 chars) and this is a header
-        // 2. Current chunk is very long (>500 chars)
-        if ((currentChunk.length > 350 && isHeader) || currentChunk.length > 500) {
-          if (currentChunk.trim()) {
-            sections.push(currentChunk.trim());
-          }
-          currentChunk = trimmedPara;
-        } else {
-          currentChunk = currentChunk ? currentChunk + '\n\n' + trimmedPara : trimmedPara;
-        }
-      }
-      
-      if (currentChunk.trim()) {
-        sections.push(currentChunk.trim());
-      }
-    } else {
-      // Process the parts from pattern splitting
-      for (const part of parts) {
-        const trimmed = part.trim();
-        if (trimmed) {
-          sections.push(trimmed);
-        }
-      }
-    }
-    
-    // If no splitting occurred, return original content
-    return sections.length > 0 ? sections : [normalizedContent];
-  };
-
-  // Simplified streaming - just accumulate content in a single bubble during streaming
-  const {
-    sendMessage: sendToAika,
-    loading: aikaLoading,
-    error: aikaError,
-    getRiskLevelColor,
-    getAgentDisplayName,
-  } = useAika({
-    showToasts: true,
-    onAgentActivity: (agents) => {
-      console.log('🤖 Aika consulted agents:', agents);
-      setActiveAgents(agents);
-    },
-    onRiskDetected: (assessment) => {
-      console.log('⚠️ Risk detected:', assessment);
-    },
-    onEscalation: (caseId) => {
-      console.log('🚨 Case escalated:', caseId);
-    },
-    onToolEvent: (event) => {
-      // Forward tool events to parent component for activity logging
-      if (onToolActivity) {
-        onToolActivity({
-          id: uuidv4(),
-          type: event.type,
-          tool: event.tool,
-          tools: event.tools,
-          timestamp: event.timestamp,
-        });
-      }
-    },
-    onStatusUpdate: (message) => {
-      setCurrentThinking(message.replace(/^Thinking:\s*/i, '').replace(/^Reasoning:\s*/i, ''));
-
-      // Forward status updates as activity logs
-      if (onToolActivity) {
-        onToolActivity({
-          id: uuidv4(),
-          type: 'status',
-          message: message,
-          timestamp: new Date().toISOString(),
-        });
-      }
-    },
-    onReasoning: (trace) => {
-      setCurrentThinking(trace.summary);
-      setThinkingTrace((prev) => {
-        const next = [...prev, trace];
-        if (next.length > 30) {
-          return next.slice(next.length - 30);
-        }
-        return next;
-      });
-    },
-    onAgentActivityData: (activity) => {
-      latestAgentActivityRef.current = mapAgentActivity(activity);
-    },
-    onInterventionPlan: (planPayload) => {
-      const mapped = mapInterventionPlan(planPayload);
-      if (mapped) {
-        latestInterventionPlanRef.current = mapped;
-      }
-    },
-    onAppointment: (appointmentPayload) => {
-      const mapped = mapAppointment(appointmentPayload);
-      if (mapped) {
-        latestAppointmentRef.current = mapped;
-      }
-    },
-    onPartialResponse: (text) => {
-      setIsLoading(false);
-
-      hasPartialResponseRef.current = true;
-      partialResponseBufferRef.current = `${partialResponseBufferRef.current}${text}`;
-
-      const conversationId = lastConversationIdRef.current || uuidv4();
-      lastConversationIdRef.current = conversationId;
-
-      if (!currentBubbleIdRef.current) {
-        currentBubbleIdRef.current = uuidv4();
-        bubbleCountRef.current = 1;
-      }
-
-      // Render coalescing: replay chunks arrive every few ms; applying each
-      // one re-renders the whole ChatWindow. Throttle DOM-state updates to
-      // ~60ms; a trailing flush guarantees the final text always lands (the
-      // definitive sanitize pass at stream end re-reads the buffer anyway).
-      const now = Date.now();
-      const sinceLastRender = now - lastStreamRenderRef.current;
-      if (sinceLastRender < STREAM_RENDER_MIN_INTERVAL_MS) {
-        if (!streamFlushTimerRef.current) {
-          streamFlushTimerRef.current = window.setTimeout(() => {
-            streamFlushTimerRef.current = null;
-            lastStreamRenderRef.current = Date.now();
-            applyPartialResponseToBubble();
-          }, STREAM_RENDER_MIN_INTERVAL_MS - sinceLastRender);
-        }
-        return;
-      }
-      lastStreamRenderRef.current = now;
-      applyPartialResponseToBubble();
-    },
-  });
+  useEffect(() => {
+    if (retryCooldownMs <= 0) return;
+    const id = window.setTimeout(() => {
+      setRetryCooldownMs((prev) => Math.max(0, prev - 1000));
+    }, 1000);
+    return () => window.clearTimeout(id);
+  }, [retryCooldownMs]);
 
   const applyPartialResponseToBubble = useCallback(() => {
     const fullBuffer = partialResponseBufferRef.current;
@@ -465,18 +77,11 @@ export function useAikaChat({
     const startOffset = bubbleStartOffsetRef.current;
     const bubbleText = fullBuffer.slice(startOffset);
     const conversationId = lastConversationIdRef.current || uuidv4();
-
-    // Multi-bubble: when the accumulated buffer crosses a strong boundary
-    // (blank line + bold header / heading), finalize the current bubble and
-    // start a fresh streaming bubble for the remainder. ChatGPT-style single
-    // streaming bubble mid-thought; Aika's designed multi-bubble look at
-    // section breaks.
     const splitIndex = bubbleId ? findChunkBoundary(bubbleText) : -1;
 
     setMessages((prev) => {
       let working = prev;
 
-      // --- Finalize the current bubble at the split point ---
       if (splitIndex !== -1 && bubbleId) {
         const index = working.findIndex((m) => m.id === bubbleId);
         if (index !== -1) {
@@ -493,7 +98,6 @@ export function useAikaChat({
         currentBubbleIdRef.current = uuidv4();
       }
 
-      // --- Create the active streaming bubble if missing ---
       const activeId = currentBubbleIdRef.current;
       const activeIndex = working.findIndex((m) => m.id === activeId);
       if (activeIndex !== -1) {
@@ -520,151 +124,129 @@ export function useAikaChat({
       };
       return [...working, message];
     });
-  }, [sessionId, findChunkBoundary]);
+  }, [sessionId]);
 
-  // Flush any pending throttled render on unmount.
+  const {
+    sendMessage: sendToAika,
+    loading: aikaLoading,
+    error: aikaError,
+    getRiskLevelColor,
+    getAgentDisplayName,
+  } = useAika({
+    showToasts: true,
+    onAgentActivity: (agents) => {
+      console.log('🤖 Aika consulted agents:', agents);
+      setActiveAgents(agents);
+    },
+    onRiskDetected: (assessment) => {
+      console.log('⚠️ Risk detected:', assessment);
+    },
+    onEscalation: (caseId) => {
+      console.log('🚨 Case escalated:', caseId);
+    },
+    onToolEvent: (event) => {
+      onToolActivity?.({
+        id: uuidv4(),
+        type: event.type,
+        tool: event.tool,
+        tools: event.tools,
+        timestamp: event.timestamp,
+      });
+    },
+    onStatusUpdate: (message) => {
+      setCurrentThinking(message.replace(/^Thinking:\s*/i, '').replace(/^Reasoning:\s*/i, ''));
+      onToolActivity?.({
+        id: uuidv4(),
+        type: 'status',
+        message,
+        timestamp: new Date().toISOString(),
+      });
+    },
+    onReasoning: (trace) => {
+      setCurrentThinking(trace.summary);
+      setThinkingTrace((prev) => {
+        const next = [...prev, trace];
+        return next.length > 30 ? next.slice(next.length - 30) : next;
+      });
+    },
+    onAgentActivityData: (activity) => {
+      latestAgentActivityRef.current = mapAgentActivity(activity);
+    },
+    onInterventionPlan: (planPayload) => {
+      const mapped = mapInterventionPlan(planPayload);
+      if (mapped) {
+        latestInterventionPlanRef.current = mapped;
+      }
+    },
+    onAppointment: (appointmentPayload) => {
+      const mapped = mapAppointment(appointmentPayload);
+      if (mapped) {
+        latestAppointmentRef.current = mapped;
+      }
+    },
+    onPartialResponse: (text) => {
+      setIsLoading(false);
+      hasPartialResponseRef.current = true;
+      partialResponseBufferRef.current = `${partialResponseBufferRef.current}${text}`;
+
+      const conversationId = lastConversationIdRef.current || uuidv4();
+      lastConversationIdRef.current = conversationId;
+
+      if (!currentBubbleIdRef.current) {
+        currentBubbleIdRef.current = uuidv4();
+        bubbleCountRef.current = 1;
+      }
+
+      const now = Date.now();
+      const sinceLastRender = now - lastStreamRenderRef.current;
+      if (sinceLastRender < STREAM_RENDER_MIN_INTERVAL_MS) {
+        if (streamFlushTimerRef.current === null) {
+          streamFlushTimerRef.current = window.setTimeout(() => {
+            streamFlushTimerRef.current = null;
+            lastStreamRenderRef.current = Date.now();
+            applyPartialResponseToBubble();
+          }, STREAM_RENDER_MIN_INTERVAL_MS - sinceLastRender);
+        }
+        return;
+      }
+      lastStreamRenderRef.current = now;
+      applyPartialResponseToBubble();
+    },
+  });
+
   useEffect(() => {
     return () => {
-      if (streamFlushTimerRef.current) {
-        clearTimeout(streamFlushTimerRef.current);
+      if (streamFlushTimerRef.current !== null) {
+        window.clearTimeout(streamFlushTimerRef.current);
         streamFlushTimerRef.current = null;
       }
     };
   }, []);
 
-  /**
-   * Initialize with greeting message
-   */
-  const consumedProactiveIdsRef = useRef<Set<string>>(new Set());
+  useProactiveGreeting({
+    sessionId,
+    messagesLength: messages.length,
+    proactiveMessages,
+    onProactiveConsumed,
+    setMessages,
+    lastConversationIdRef,
+  });
 
-  const buildProactiveBubble = useCallback((pm: ProactiveSeedMessage): Message => {
-    const conversationId = uuidv4();
-    lastConversationIdRef.current = conversationId;
-    return {
-      id: pm.id,
-      role: 'assistant',
-      content: pm.content,
-      timestamp: new Date(pm.created_at || Date.now()),
-      session_id: pm.session_id || sessionId,
-      conversation_id: conversationId,
-      created_at: pm.created_at || new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-      metadata: { isProactive: true },
-    };
-  }, [sessionId]);
-
-  useEffect(() => {
-    if (messages.length === 0) {
-      const greetingId = uuidv4();
-      const conversationId = uuidv4();
-      lastConversationIdRef.current = conversationId;
-
-      const DEFAULT_GREETING = 'Halo! Aku Aika, asisten AI untuk kesehatan mentalmu. Bagaimana kabarmu hari ini? 💙';
-      const proactiveBubbles = (proactiveMessages || [])
-        .filter((pm) => !consumedProactiveIdsRef.current.has(pm.id))
-        .map(buildProactiveBubble);
-      (proactiveMessages || []).forEach((pm) => consumedProactiveIdsRef.current.add(pm.id));
-
-      // Personalized greeting only makes sense on a plain open (no proactive
-      // plan follow-up pending — that bubble IS the opener in that case).
-      const fetchPersonalized = proactiveBubbles.length === 0;
-
-      setMessages([
-        ...proactiveBubbles,
-        {
-          id: greetingId,
-          role: 'assistant',
-          content: DEFAULT_GREETING,
-          timestamp: new Date(),
-          session_id: sessionId,
-          conversation_id: conversationId,
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-          metadata: {
-            isSeedGreeting: true,
-          },
-        },
-      ]);
-
-      if (proactiveBubbles.length > 0) {
-        (proactiveMessages || []).forEach((pm) => onProactiveConsumed?.(pm.id));
-        return;
-      }
-
-      // "Continue where you left off": swap the default greeting for the
-      // personalized one if it arrives quickly (cache hits are ~instant).
-      // If it is slow or fails, the default greeting simply stays.
-      let cancelled = false;
-      const swapDeadlineMs = 2000;
-      (async () => {
-        const timeout = new Promise<null>((resolve) =>
-          window.setTimeout(() => resolve(null), swapDeadlineMs)
-        );
-        const greeting = await Promise.race([
-          fetchWelcomeGreeting().catch(() => null),
-          timeout,
-        ]);
-        if (cancelled || !greeting?.text) return;
-        setMessages((prev) => {
-          // Only swap while the conversation is untouched (just the seed).
-          if (prev.length !== 1) return prev;
-          const [seed] = prev;
-          if (!seed.metadata?.isSeedGreeting) return prev;
-          return [
-            {
-              ...seed,
-              content: greeting.text,
-              updated_at: new Date().toISOString(),
-            },
-          ];
-        });
-      })();
-      return () => {
-        cancelled = true;
-      };
-    }
-  }, [sessionId, messages.length, proactiveMessages, buildProactiveBubble, onProactiveConsumed]);
-
-  // Live arrival: a proactive message may arrive via SSE while the chat is open.
-  useEffect(() => {
-    if (messages.length === 0 || !proactiveMessages?.length) return;
-    const unseen = proactiveMessages.filter((pm) => !consumedProactiveIdsRef.current.has(pm.id));
-    if (unseen.length === 0) return;
-    unseen.forEach((pm) => consumedProactiveIdsRef.current.add(pm.id));
-    const bubbles = unseen.map(buildProactiveBubble);
-    setMessages((prev) => {
-      const greetingIndex = prev.findIndex((m) => m.metadata?.isSeedGreeting);
-      if (greetingIndex === -1) return [...prev, ...bubbles];
-      const next = [...prev];
-      next.splice(greetingIndex, 0, ...bubbles);
-      return next;
-    });
-    unseen.forEach((pm) => onProactiveConsumed?.(pm.id));
-  }, [proactiveMessages, messages.length, buildProactiveBubble, onProactiveConsumed]);
-
-  /**
-   * Handle input change
-   */
   const handleInputChange = useCallback((value: string) => {
     setInputValue(value);
   }, []);
 
-  /**
-   * Send message to Aika
-   */
   const handleSendMessage = useCallback(
     async (message?: string) => {
       const userMessageContent = (typeof message === 'string' ? message : inputValue).trim();
-      if (!userMessageContent) return;
-      if (isLoading || aikaLoading) return;
+      if (!userMessageContent || isLoading || aikaLoading) return;
 
       const activeConversationId =
-        messages.find((m) => m.conversation_id)?.conversation_id || 
-        lastConversationIdRef.current || 
+        messages.find((m) => m.conversation_id)?.conversation_id ||
+        lastConversationIdRef.current ||
         uuidv4();
       lastConversationIdRef.current = activeConversationId;
 
-      // Add user message
       const newUserMessage: Message = {
         id: uuidv4(),
         role: 'user',
@@ -679,261 +261,81 @@ export function useAikaChat({
       setMessages((prev) => [...prev, newUserMessage]);
       setInputValue('');
       setIsLoading(true);
-      setActiveAgents([]); // Reset active agents
+      setActiveAgents([]);
       setCurrentThinking('Aika sedang menganalisis pesanmu...');
       setThinkingTrace([]);
-      partialResponseBufferRef.current = '';
-      hasPartialResponseRef.current = false;
-      bubbleCountRef.current = 0;
-        bubbleStartOffsetRef.current = 0;
-      currentBubbleIdRef.current = null;
-      latestInterventionPlanRef.current = null;
-      latestAppointmentRef.current = null;
-      latestAgentActivityRef.current = null;
+      resetStreamState();
 
       try {
-        // Prepare conversation history for Aika
         const historyForAika: AikaMessage[] = [...messages, newUserMessage]
           .filter((m) => (m.role === 'user' || m.role === 'assistant') && !m.metadata?.isSeedGreeting)
-          .slice(-10) // Last 10 messages
+          .slice(-10)
           .map((m) => ({
             role: m.role as 'user' | 'assistant',
             content: m.content,
             timestamp: m.created_at,
           }));
 
-        // Send to Aika Meta-Agent
         const aikaResponse = await sendToAika(
           userMessageContent,
           historyForAika,
-          'user', // 'user' for students, can be 'counselor' or 'admin' based on user role
+          'user',
           preferredModel,
-          sessionId  // Forward stable session_id so all turns belong to the same DB session
+          sessionId
         );
 
         if (!aikaResponse) {
           throw new Error('Failed to get response from Aika');
         }
 
-        // Store metadata for UI display
         setLastMetadata(aikaResponse.metadata);
 
-        // If this was a degraded-mode response, start the retry cooldown so the
-        // input is briefly disabled and the user knows to wait before retrying.
         if (aikaResponse.isFallback && aikaResponse.metadata.retry_after_ms) {
           setRetryCooldownMs(aikaResponse.metadata.retry_after_ms);
         }
 
-        const fallbackProps: Partial<Message> = aikaResponse.isFallback
-          ? {
-              isError: true,
-              retryAfterMs: aikaResponse.metadata.retry_after_ms ?? 0,
-              fallbackType: aikaResponse.metadata.fallback_type,
-            }
-          : {};
+        const accumulators = {
+          hasStreamedPartials: hasPartialResponseRef.current,
+          streamedBubbleId: currentBubbleIdRef.current,
+          streamedAccumulatedText: partialResponseBufferRef.current,
+          interventionPlan: latestInterventionPlanRef.current,
+          appointment: latestAppointmentRef.current,
+          agentActivity: latestAgentActivityRef.current,
+        };
 
-        const hasStreamedPartials = hasPartialResponseRef.current;
-        const streamedBubbleId = currentBubbleIdRef.current;
-        const streamedAccumulatedText = partialResponseBufferRef.current;
-        const interventionPlan = latestInterventionPlanRef.current;
-        const appointment = latestAppointmentRef.current;
-        const agentActivity = latestAgentActivityRef.current;
-
-        setMessages((prev) => {
-          if (hasStreamedPartials) {
-            const sanitizedContent = sanitizeAssistantResponse(
-              streamedAccumulatedText,
-              Boolean(interventionPlan),
-              Boolean(appointment)
-            );
-
-            let bubbleIndex = -1;
-            if (streamedBubbleId) {
-              bubbleIndex = prev.findIndex((m) => m.id === streamedBubbleId);
-            }
-
-            if (bubbleIndex === -1) {
-              for (let index = prev.length - 1; index >= 0; index -= 1) {
-                const item = prev[index];
-                if (item.role === 'assistant' && item.conversation_id === activeConversationId && (item.isLoading || item.isStreaming)) {
-                  bubbleIndex = index;
-                  break;
-                }
-              }
-            }
-
-            if (bubbleIndex !== -1) {
-              const next = [...prev];
-              next[bubbleIndex] = {
-                ...next[bubbleIndex],
-                content: sanitizedContent || 'Aku sudah menyiapkan detail dukungan untukmu.',
-                isLoading: false,
-                isStreaming: false,
-                updated_at: new Date().toISOString(),
-                aikaMetadata: aikaResponse.metadata,
-                interventionPlan: interventionPlan || undefined,
-                appointment: appointment || undefined,
-                agentActivity: agentActivity || undefined,
-                ...fallbackProps,
-              };
-              return next;
-            }
-
-            if (!sanitizedContent && !interventionPlan && !appointment && !agentActivity) {
-              return prev;
-            }
-
-            const finalMessage: Message = {
-              id: uuidv4(),
-              role: 'assistant',
-              content: sanitizedContent || 'Aku sudah menyiapkan detail dukungan untukmu.',
-              timestamp: new Date(),
-              session_id: sessionId,
-              conversation_id: activeConversationId,
-              created_at: new Date().toISOString(),
-              updated_at: new Date().toISOString(),
-              aikaMetadata: aikaResponse.metadata,
-              interventionPlan: interventionPlan || undefined,
-              appointment: appointment || undefined,
-              agentActivity: agentActivity || undefined,
-              ...fallbackProps,
-            };
-
-            return [...prev, finalMessage];
-          }
-
-          const cleanedResponse = sanitizeAssistantResponse(
-            aikaResponse.response,
-            Boolean(interventionPlan),
-            Boolean(appointment)
-          );
-          const sections = splitContentIntoSections(cleanedResponse).filter((value) => value.trim().length > 0);
-
-          if (sections.length === 0 && (interventionPlan || appointment || agentActivity)) {
-            sections.push('Aku sudah menyiapkan detail dukungan untukmu.');
-          }
-
-          const newMessages: Message[] = sections.map((section, idx) => ({
-            id: uuidv4(),
-            role: 'assistant' as const,
-            content: section,
-            timestamp: new Date(),
-            session_id: sessionId,
-            conversation_id: activeConversationId,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-            isContinuation: idx > 0,
-            aikaMetadata: idx === sections.length - 1 ? aikaResponse.metadata : undefined,
-            interventionPlan: idx === sections.length - 1 ? interventionPlan || undefined : undefined,
-            appointment: idx === sections.length - 1 ? appointment || undefined : undefined,
-            agentActivity: idx === sections.length - 1 ? agentActivity || undefined : undefined,
-            ...fallbackProps,
-          }));
-
-          return [...prev, ...newMessages];
-        });
-
-        partialResponseBufferRef.current = '';
-        bubbleStartOffsetRef.current = 0;
-        hasPartialResponseRef.current = false;
-        bubbleCountRef.current = 0;
-        currentBubbleIdRef.current = null;
-        latestInterventionPlanRef.current = null;
-        latestAppointmentRef.current = null;
-        latestAgentActivityRef.current = null;
+        setMessages((prev) =>
+          applyCompletedAikaResponse(prev, aikaResponse, sessionId, activeConversationId, accumulators)
+        );
+        resetStreamState();
       } catch (error) {
         console.error('Aika chat error:', error);
+        const accumulators = {
+          hasStreamedPartials: hasPartialResponseRef.current,
+          streamedBubbleId: currentBubbleIdRef.current,
+          streamedAccumulatedText: partialResponseBufferRef.current,
+          interventionPlan: latestInterventionPlanRef.current,
+          appointment: latestAppointmentRef.current,
+          agentActivity: latestAgentActivityRef.current,
+        };
 
-        const streamedBubbleId = currentBubbleIdRef.current;
-        const streamedAccumulatedText = partialResponseBufferRef.current;
-        const interventionPlan = latestInterventionPlanRef.current;
-        const appointment = latestAppointmentRef.current;
-        const agentActivity = latestAgentActivityRef.current;
-
-        setMessages((prev) => {
-          let bubbleIndex = -1;
-
-          if (streamedBubbleId) {
-            bubbleIndex = prev.findIndex((m) => m.id === streamedBubbleId);
-          }
-
-          if (bubbleIndex === -1) {
-            for (let index = prev.length - 1; index >= 0; index -= 1) {
-              const item = prev[index];
-              if (item.role === 'assistant' && item.conversation_id === activeConversationId && (item.isLoading || item.isStreaming)) {
-                bubbleIndex = index;
-                break;
-              }
-            }
-          }
-
-          if (bubbleIndex !== -1) {
-            const sanitizedContent = sanitizeAssistantResponse(
-              streamedAccumulatedText,
-              Boolean(interventionPlan),
-              Boolean(appointment)
-            );
-            const next = [...prev];
-            next[bubbleIndex] = {
-              ...next[bubbleIndex],
-              content: sanitizedContent || 'Maaf, terjadi kesalahan. Silakan coba lagi.',
-              isLoading: false,
-              isStreaming: false, // otherwise the ▍ cursor sticks forever
-              isError: true,
-              updated_at: new Date().toISOString(),
-              interventionPlan: interventionPlan || next[bubbleIndex].interventionPlan,
-              appointment: appointment || next[bubbleIndex].appointment,
-              agentActivity: agentActivity || next[bubbleIndex].agentActivity,
-            };
-            return next;
-          }
-
-          const errorMessage: Message = {
-            id: uuidv4(),
-            role: 'assistant',
-            content: 'Maaf, terjadi kesalahan. Silakan coba lagi.',
-            timestamp: new Date(),
-            session_id: sessionId,
-            conversation_id: activeConversationId,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-            isError: true,
-          };
-
-          return [...prev, errorMessage];
-        });
+        setMessages((prev) =>
+          applyErrorAikaResponse(prev, sessionId, activeConversationId, accumulators)
+        );
       } finally {
         setIsLoading(false);
-        setActiveAgents([]); // Clear active agents when done
+        setActiveAgents([]);
         setCurrentThinking(null);
-        partialResponseBufferRef.current = '';
-        bubbleStartOffsetRef.current = 0;
-        hasPartialResponseRef.current = false;
-        bubbleCountRef.current = 0;
-        currentBubbleIdRef.current = null;
-        latestInterventionPlanRef.current = null;
-        latestAppointmentRef.current = null;
-        latestAgentActivityRef.current = null;
+        resetStreamState();
       }
     },
-    [
-      inputValue,
-      isLoading,
-      aikaLoading,
-      messages,
-      sessionId,
-      sendToAika,
-      preferredModel,
-    ]
+    [inputValue, isLoading, aikaLoading, messages, sessionId, sendToAika, preferredModel, resetStreamState]
   );
 
-  /**
-   * Clear chat history
-   */
   const clearMessages = useCallback(() => {
+    resetStreamState();
     setMessages([]);
     lastConversationIdRef.current = null;
-  }, []);
+  }, [resetStreamState]);
 
   const isChatLoading = isLoading || aikaLoading;
 

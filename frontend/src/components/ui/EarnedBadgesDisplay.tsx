@@ -1,106 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Image from "next/image";
 import toast from "react-hot-toast";
-import { motion, useReducedMotion, type Variants } from "framer-motion";
-import { FiAward, FiExternalLink, FiHelpCircle, FiLoader, FiLock, FiRefreshCw } from "react-icons/fi";
+import { motion, useReducedMotion } from "framer-motion";
+import { FiAward, FiLoader, FiRefreshCw } from "react-icons/fi";
 
 import apiClient from "@/services/api";
-import InteractiveBadgeCard from "@/components/ui/InteractiveBadgeCard";
-import { Tooltip } from "@/components/ui/Tooltip";
+import { badgeMetadataMap, getBadgeMeta } from "@/lib/badgeConstants";
+import { BadgeCardItem } from "./badges/BadgeCardItem";
 import {
-  badgeMetadataMap,
-  DEFAULT_BADGE_PLACEHOLDER_IMAGE,
-  getBadgeMeta,
-  getChainShortName,
-  getExplorerTxUrl,
-  getIpfsUrl,
-} from "@/lib/badgeConstants";
-
-// HACKATHON: Fallback chain changed to BSC Testnet for BNB Chain hackathon.
-// TODO: Consider making this configurable or derive from API response.
-const FALLBACK_CHAIN_ID = 97; // BSC Testnet (changed from EDU Chain 656476)
-
-/** Signature easing — heavy mass, fluid settle (matches the console system). */
-const EASE = [0.32, 0.72, 0, 1] as const;
-
-const gridVariants: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.07, delayChildren: 0.05 } },
-};
-
-const cardVariants: Variants = {
-  hidden: { opacity: 0, y: 28, filter: "blur(8px)" },
-  show: {
-    opacity: 1,
-    y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.75, ease: EASE },
-  },
-};
-
-interface EarnedBadge {
-  badge_id: number;
-  awarded_at: string;
-  transaction_hash: string;
-  contract_address: string;
-  chain_id?: number; // May be absent for pre-migration badges
-}
-
-interface EarnedBadgeInfo {
-  badge_id: number;
-  awarded_at: string;
-  transaction_hash: string;
-  contract_address: string;
-  chain_id?: number;
-}
-
-interface SyncAchievementsResponse {
-  message: string;
-  newly_awarded_badges: EarnedBadgeInfo[];
-}
+  BADGE_EASE,
+  formatRelativeTimestamp,
+  gridVariants,
+  type EarnedBadge,
+  type SyncAchievementsResponse,
+} from "./badges/types";
 
 const skeletonCards = Array.from({ length: 6 });
-
-function formatAwardDate(iso: string | undefined) {
-  if (!iso) return null;
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
-
-function formatRelativeTimestamp(date: Date | null) {
-  if (!date) {
-    return "not synced yet";
-  }
-
-  const diffMs = Date.now() - date.getTime();
-  if (diffMs < 60_000) {
-    return "just now";
-  }
-
-  const diffMinutes = Math.floor(diffMs / 60_000);
-  if (diffMinutes < 60) {
-    return `${diffMinutes} minute${diffMinutes === 1 ? "" : "s"} ago`;
-  }
-
-  const diffHours = Math.floor(diffMinutes / 60);
-  if (diffHours < 24) {
-    return `${diffHours} hour${diffHours === 1 ? "" : "s"} ago`;
-  }
-
-  const diffDays = Math.floor(diffHours / 24);
-  if (diffDays < 7) {
-    return `${diffDays} day${diffDays === 1 ? "" : "s"} ago`;
-  }
-
-  return date.toLocaleDateString();
-}
 
 export default function EarnedBadgesDisplay() {
   const [earnedBadges, setEarnedBadges] = useState<Record<number, EarnedBadge>>({});
@@ -111,7 +27,6 @@ export default function EarnedBadgesDisplay() {
   const [syncError, setSyncError] = useState<string | null>(null);
 
   const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null);
-  /** Badge ids unlocked by the most recent sync — drives the celebration pop. */
   const [recentlyEarned, setRecentlyEarned] = useState<Set<number>>(new Set());
 
   const prefersReducedMotion = useReducedMotion();
@@ -125,7 +40,6 @@ export default function EarnedBadgesDisplay() {
   const earnedCount = useMemo(() => Object.keys(earnedBadges).length, [earnedBadges]);
   const totalCount = badgeCatalog.length;
   const progressPercent = totalCount ? Math.round((earnedCount / totalCount) * 100) : 0;
-
   const lastSyncedLabel = useMemo(() => formatRelativeTimestamp(lastSyncedAt), [lastSyncedAt]);
 
   const fetchBadges = useCallback(async () => {
@@ -162,9 +76,10 @@ export default function EarnedBadgesDisplay() {
 
       const newlyAwarded = data.newly_awarded_badges ?? [];
       if (newlyAwarded.length) {
-        toast.success(`Unlocked ${newlyAwarded.length} new badge${newlyAwarded.length > 1 ? "s" : ""}!`, {
-          duration: 4000,
-        });
+        toast.success(
+          `Unlocked ${newlyAwarded.length} new badge${newlyAwarded.length > 1 ? "s" : ""}!`,
+          { duration: 4000 }
+        );
 
         newlyAwarded.forEach((item, index) => {
           const meta = getBadgeMeta(item.badge_id);
@@ -173,9 +88,7 @@ export default function EarnedBadgesDisplay() {
           }, index * 350);
         });
 
-        // Mark the fresh unlocks so their cards play the celebration pop.
         setRecentlyEarned(new Set(newlyAwarded.map((item) => item.badge_id)));
-
         await fetchBadges();
       } else {
         toast.success("Achievements are already up to date!");
@@ -193,7 +106,7 @@ export default function EarnedBadgesDisplay() {
   }, [fetchBadges, isSyncing]);
 
   useEffect(() => {
-    fetchBadges();
+    void fetchBadges();
   }, [fetchBadges]);
 
   const content = useMemo(() => {
@@ -225,126 +138,15 @@ export default function EarnedBadgesDisplay() {
         animate={prefersReducedMotion ? undefined : "show"}
         className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
       >
-        {badgeCatalog.map((badgeId) => {
-          const meta = getBadgeMeta(badgeId);
-          const earnedBadge = earnedBadges[badgeId];
-          const isEarned = Boolean(earnedBadge);
-          const isNew = isEarned && recentlyEarned.has(badgeId);
-          const awardedDate = formatAwardDate(earnedBadge?.awarded_at);
-          const chainId = earnedBadge?.chain_id ?? FALLBACK_CHAIN_ID;
-          const explorerUrl = earnedBadge?.transaction_hash
-            ? getExplorerTxUrl(chainId, earnedBadge.transaction_hash)
-            : undefined;
-          const chainLabel = isEarned ? getChainShortName(chainId) : undefined;
-
-          const tooltipTitle = meta.description || "";
-
-          const badgeBody = (
-            <div className="flex flex-1 flex-col">
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-sm font-semibold text-white/90">{meta.name}</span>
-              </div>
-              {meta.description && (
-                <p className="mt-2 text-xs text-white/60 line-clamp-2">{meta.description}</p>
-              )}
-
-              <div className="mt-5 flex flex-1 items-center justify-center">
-                {isEarned ? (
-                  <motion.div
-                    className="relative"
-                    whileHover={prefersReducedMotion ? undefined : { scale: 1.08, rotate: -3 }}
-                    transition={{ duration: 0.5, ease: EASE }}
-                  >
-                    {/* Pulsing halo — opacity-only loop, GPU-safe */}
-                    {!prefersReducedMotion && (
-                      <motion.div
-                        aria-hidden
-                        className="absolute inset-0 rounded-full bg-[#FFCA40]/30 blur-xl"
-                        animate={{ opacity: [0.25, 0.55, 0.25], scale: [1, 1.12, 1.12, 1] }}
-                        transition={{ duration: 3.2, ease: EASE, repeat: Infinity }}
-                      />
-                    )}
-                    {/* One-time celebration ring for freshly synced badges */}
-                    {isNew && !prefersReducedMotion && (
-                      <motion.span
-                        aria-hidden
-                        className="absolute inset-0 rounded-full ring-2 ring-[#FFCA40]"
-                        initial={{ scale: 0.7, opacity: 0.9 }}
-                        animate={{ scale: 1.7, opacity: 0 }}
-                        transition={{ duration: 1.1, ease: EASE, repeat: 2, repeatDelay: 0.35 }}
-                      />
-                    )}
-                    <Image
-                      src={getIpfsUrl(meta.image)}
-                      alt={meta.name}
-                      width={88}
-                      height={88}
-                      className="relative h-20 w-20 rounded-full border border-[#FFCA40]/40 bg-black/30 object-cover shadow-[0_0_24px_rgba(255,202,64,0.35)]"
-                      onError={(event) => {
-                        event.currentTarget.src = DEFAULT_BADGE_PLACEHOLDER_IMAGE;
-                      }}
-                    />
-                  </motion.div>
-                ) : (
-                  <motion.span
-                    className="flex h-20 w-20 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/40"
-                    whileHover={prefersReducedMotion ? undefined : { scale: 1.05 }}
-                    transition={{ duration: 0.5, ease: EASE }}
-                  >
-                    <FiHelpCircle className="h-8 w-8" />
-                  </motion.span>
-                )}
-              </div>
-
-              <div className="mt-5 flex flex-col items-center gap-2 text-xs text-white/60">
-                {isEarned ? (
-                  <div className="inline-flex items-center gap-2 rounded-full border border-[#FFCA40]/40 bg-[#FFCA40]/10 px-3 py-1 text-[#FFCA40]">
-                    <FiAward className="h-3.5 w-3.5" />
-                    <span>{awardedDate ?? "Recently earned"}</span>
-                    {chainLabel && (
-                      <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold text-white/70">
-                        {chainLabel}
-                      </span>
-                    )}
-                    {explorerUrl && <FiExternalLink className="h-3.5 w-3.5" />}
-                  </div>
-                ) : (
-                  <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1">
-                    <FiLock className="h-3.5 w-3.5" />
-                    <span>Keep exploring AICare to unlock</span>
-                  </div>
-                )}
-              </div>
-            </div>
-          );
-
-          const cardClassName = `relative flex h-full flex-col rounded-2xl border p-6 transition duration-200 ${
-            isEarned
-              ? "border-[#FFCA40]/50 bg-linear-to-br from-[#FFCA40]/15 via-white/10 to-white/5 hover:border-[#FFCA40]/80 hover:shadow-[0_0_25px_rgba(255,202,64,0.35)]"
-              : "border-white/10 bg-white/5 opacity-80"
-          }`;
-
-          const cardProps = {
-            className: cardClassName,
-            href: isEarned ? explorerUrl : undefined,
-            isEarned,
-            ariaLabel: isEarned ? `View blockchain details for ${meta.name}` : `${meta.name} is locked`,
-          };
-
-          return tooltipTitle ? (
-            <motion.div key={badgeId} variants={prefersReducedMotion ? undefined : cardVariants}>
-              <Tooltip title={tooltipTitle} placement="top">
-                <InteractiveBadgeCard {...cardProps}>
-                  {badgeBody}
-                </InteractiveBadgeCard>
-              </Tooltip>
-            </motion.div>
-          ) : (
-            <motion.div key={badgeId} variants={prefersReducedMotion ? undefined : cardVariants}>
-              <InteractiveBadgeCard {...cardProps}>{badgeBody}</InteractiveBadgeCard>
-            </motion.div>
-          );
-        })}
+        {badgeCatalog.map((badgeId) => (
+          <BadgeCardItem
+            key={badgeId}
+            badgeId={badgeId}
+            earnedBadge={earnedBadges[badgeId]}
+            isNew={Boolean(earnedBadges[badgeId]) && recentlyEarned.has(badgeId)}
+            prefersReducedMotion={prefersReducedMotion}
+          />
+        ))}
       </motion.div>
     );
   }, [badgeCatalog, earnedBadges, isLoading, recentlyEarned, prefersReducedMotion]);
@@ -356,9 +158,13 @@ export default function EarnedBadgesDisplay() {
           <p className="text-xs uppercase tracking-wide text-white/50">Achievements</p>
           <h3 className="flex items-center gap-2 text-xl font-semibold">
             <FiAward className="h-5 w-5 text-[#FFCA40]" />
-            {earnedCount ? `You have earned ${earnedCount} badge${earnedCount > 1 ? "s" : ""}` : "Start unlocking badges"}
+            {earnedCount
+              ? `You have earned ${earnedCount} badge${earnedCount > 1 ? "s" : ""}`
+              : "Start unlocking badges"}
           </h3>
-          <p className="text-sm text-white/60">{totalCount} badges available across the AICare experience.</p>
+          <p className="text-sm text-white/60">
+            {totalCount} badges available across the AICare experience.
+          </p>
         </div>
 
         <div className="flex flex-col items-stretch gap-3 text-sm text-white/70 sm:flex-row sm:items-center">
@@ -367,13 +173,12 @@ export default function EarnedBadgesDisplay() {
               <span>Progress</span>
               <span>{progressPercent}%</span>
             </div>
-            {/* scaleX — transform-only, no layout thrash */}
             <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/10">
               <motion.div
                 className="h-full origin-left rounded-full bg-[#FFCA40]"
                 initial={prefersReducedMotion ? false : { scaleX: 0 }}
                 animate={{ scaleX: progressPercent / 100 }}
-                transition={{ duration: 1.0, ease: EASE }}
+                transition={{ duration: 1.0, ease: BADGE_EASE }}
                 style={{ width: "100%" }}
               />
             </div>

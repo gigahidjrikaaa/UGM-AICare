@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { FiCalendar, FiClock, FiCheckCircle } from 'react-icons/fi';
 
 export interface TimeSlot {
@@ -13,7 +13,7 @@ export interface TimeSlotCardProps {
     onSelect: (slot: TimeSlot) => void;
 }
 
-export default function TimeSlotCard({ slot, onSelect }: TimeSlotCardProps) {
+const TimeSlotCard = memo(function TimeSlotCard({ slot, onSelect }: TimeSlotCardProps) {
     // Parse date for display
     const dateObj = new Date(slot.datetime);
     const dateStr = dateObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
@@ -43,4 +43,6 @@ export default function TimeSlotCard({ slot, onSelect }: TimeSlotCardProps) {
             </button>
         </div>
     );
-}
+});
+
+export default TimeSlotCard;

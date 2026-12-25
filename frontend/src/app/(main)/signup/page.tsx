@@ -1,18 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
-import {
-  FiUser,
-  FiMessageSquare,
-  FiShield,
-  FiUsers,
-  FiAlertTriangle,
-  FiInfo,
-  FiTrash2,
-} from "@/icons";
+
+import { FiUser } from "@/icons";
 import SignupProgress from "@/components/signup/SignupProgress";
 import SignupStep1 from "@/components/signup/SignupStep1";
 import SignupStep2 from "@/components/signup/SignupStep2";
@@ -20,174 +13,65 @@ import SignupStep3 from "@/components/signup/SignupStep3";
 import SignupStep4 from "@/components/signup/SignupStep4";
 import { registerUser } from "@/services/api";
 
+import { PlatformFactsCarousel } from "./components/PlatformFactsCarousel";
+import {
+  INITIAL_SIGNUP_FORM,
+  PLATFORM_FACTS,
+  validateSignupStep,
+  type SignupFormData,
+} from "./constants";
+
+const TOTAL_STEPS = 4;
+
 export default function SignUp() {
   const router = useRouter();
   const [currentStep, setCurrentStep] = useState(1);
-  const totalSteps = 4;
-  
-  const [formData, setFormData] = useState({
-    // Step 1: Account
-    email: "",
-    password: "",
-    confirmPassword: "",
-    
-    // Step 2: Personal
-    firstName: "",
-    lastName: "",
-    dateOfBirth: "",
-    gender: "",
-    
-    // Step 3: Academic
-    university: "",
-    major: "",
-    yearOfStudy: "",
-    city: "",
-    
-    // Step 4: Preferences
-    phone: "",
-    allowEmailCheckins: true,
-    agreeToTerms: false
-  });
-  
+  const [formData, setFormData] = useState<SignupFormData>(INITIAL_SIGNUP_FORM);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [factIndex, setFactIndex] = useState(0);
 
-  const platformFacts: Array<{
-    icon: React.ComponentType<{ className?: string }>;
-    title: string;
-    message: string;
-  }> = [
-    {
-      icon: FiMessageSquare,
-      title: "Apa yang Aika lakukan",
-      message: "Aika membantu kamu merapikan apa yang ada di pikiranmu dan memilih satu langkah praktis berikutnya."
-    },
-    {
-      icon: FiShield,
-      title: "Privasi",
-      message: "Percakapan terenkripsi saat dikirim. Membagikan apa pun ke konselor bersifat opt-in."
-    },
-    {
-      icon: FiUsers,
-      title: "Jembatan ke layanan kampus",
-      message: "Saat kamu ingin dukungan profesional, Aika membantumu menjangkau layanan UGM (GMC/HPU)."
-    },
-    {
-      icon: FiAlertTriangle,
-      title: "Saat krisis",
-      message: "Hubungi 112 atau SEJIWA (119) segera. Aika bisa menampilkan sumber daya krisis, tetapi bukan penanganan darurat."
-    },
-    {
-      icon: FiTrash2,
-      title: "Datamu",
-      message: "Kamu mengatur apa yang dibagikan, dan bisa meminta penghapusan datamu."
-    },
-    {
-      icon: FiInfo,
-      title: "Yang bukan Aika",
-      message: "Langkah awal, bukan pengganti perawatan profesional atau darurat."
-    }
-  ];
-
-  // Rotate facts every 6 seconds
   useEffect(() => {
     const interval = setInterval(() => {
-      setFactIndex((prev) => (prev + 1) % platformFacts.length);
+      setFactIndex((prev) => (prev + 1) % PLATFORM_FACTS.length);
     }, 6000);
     return () => clearInterval(interval);
-  }, [platformFacts.length]);
+  }, []);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
-    if (type === 'checkbox') {
+    if (type === "checkbox") {
       const checked = (e.target as HTMLInputElement).checked;
-      setFormData(prev => ({
-        ...prev,
-        [name]: checked
-      }));
+      setFormData((prev) => ({ ...prev, [name]: checked }));
     } else {
-      setFormData(prev => ({
-        ...prev,
-        [name]: value
-      }));
+      setFormData((prev) => ({ ...prev, [name]: value }));
     }
-    // Clear errors when user types
-    if (error) setError(null);
-  };
-
-  // Validation for each step
-  const validateStep = (step: number): boolean => {
     setError(null);
+  }, []);
 
-    switch (step) {
-      case 1:
-        // Email validation
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(formData.email)) {
-          setError("Please enter a valid email address.");
-          return false;
-        }
-        
-        // Password validation
-        if (formData.password.length < 8) {
-          setError("Password must be at least 8 characters long.");
-          return false;
-        }
-        
-        const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/;
-        if (!passwordRegex.test(formData.password)) {
-          setError("Password must contain uppercase, lowercase, number, and special character.");
-          return false;
-        }
-        
-        if (formData.password !== formData.confirmPassword) {
-          setError("Passwords do not match.");
-          return false;
-        }
-        break;
-        
-      case 2:
-        if (!formData.firstName || !formData.lastName) {
-          setError("Mohon isi nama depan dan nama belakang.");
-          return false;
-        }
-        break;
-        
-      case 3:
-        // Academic info is optional, no validation needed
-        break;
-        
-      case 4:
-        if (!formData.agreeToTerms) {
-          setError("Mohon setujui Ketentuan Layanan dan Kebijakan Privasi.");
-          return false;
-        }
-        break;
+  const handleNext = useCallback(() => {
+    const validationError = validateSignupStep(currentStep, formData);
+    setError(validationError);
+    if (!validationError) {
+      setCurrentStep((prev) => Math.min(prev + 1, TOTAL_STEPS));
     }
-    
-    return true;
-  };
+  }, [currentStep, formData]);
 
-  const handleNext = () => {
-    if (validateStep(currentStep)) {
-      setCurrentStep(prev => Math.min(prev + 1, totalSteps));
-    }
-  };
-
-  const handleBack = () => {
-    setCurrentStep(prev => Math.max(prev - 1, 1));
+  const handleBack = useCallback(() => {
+    setCurrentStep((prev) => Math.max(prev - 1, 1));
     setError(null);
-  };
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!validateStep(4)) {
+
+    const validationError = validateSignupStep(4, formData);
+    if (validationError) {
+      setError(validationError);
       return;
     }
-    
+
     setIsLoading(true);
     setError(null);
     setSuccess(null);
@@ -206,19 +90,17 @@ export default function SignUp() {
         major: formData.major,
         yearOfStudy: formData.yearOfStudy,
         password: formData.password,
-        allowEmailCheckins: formData.allowEmailCheckins
+        allowEmailCheckins: formData.allowEmailCheckins,
       });
 
       setSuccess("Akun berhasil dibuat! Mengalihkan ke halaman masuk...");
-      
-      // Redirect after 2 seconds
       setTimeout(() => {
         router.push("/signin");
       }, 2000);
     } catch (err: unknown) {
       setError(
         (err instanceof Error && err.message) ||
-          "Terjadi kesalahan tak terduga. Coba lagi."
+          "Terjadi kesalahan tak terduga. Coba lagi.",
       );
       console.error("Registration error:", err);
     } finally {
@@ -228,92 +110,13 @@ export default function SignUp() {
 
   return (
     <div className="min-h-screen bg-linear-to-br from-[#001D58] via-[#00308F] to-[#002A7A] flex relative pt-24">
-      {/* Background Particles */}
+      <PlatformFactsCarousel
+        factIndex={factIndex}
+        onSelect={setFactIndex}
+        onPrev={() => setFactIndex((prev) => (prev === 0 ? PLATFORM_FACTS.length - 1 : prev - 1))}
+        onNext={() => setFactIndex((prev) => (prev === PLATFORM_FACTS.length - 1 ? 0 : prev + 1))}
+      />
 
-      {/* Left Side - Platform Facts */}
-      <div className="hidden lg:flex lg:w-1/3 flex-col justify-center relative overflow-hidden z-10">
-        {/* Content */}
-        <div className="relative z-10 h-full flex flex-col justify-center p-8">
-          <div className="text-center mb-8">
-            <h2 className="text-2xl font-bold text-white mb-3">
-              Dibuat untuk mahasiswa UGM
-            </h2>
-            <p className="text-white/70 text-sm">
-              Apa yang dilakukan UGM-AICare, dan apa yang bukan.
-            </p>
-          </div>
-
-          {/* Rotating fact card */}
-          <motion.div
-            key={factIndex}
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.7 }}
-            className="relative flex flex-col items-center"
-          >
-            <div className="w-80 rounded-2xl overflow-hidden shadow-2xl border border-white/15 bg-white/8 backdrop-blur-md">
-              <div className="w-full bg-linear-to-br from-[#FFCA40]/20 to-[#001d58]/60 flex items-center justify-center py-12">
-                <span className="w-20 h-20 rounded-2xl bg-white/10 flex items-center justify-center text-[#FFCA40]">
-                  {(() => { const ActiveIcon = platformFacts[factIndex].icon; return <ActiveIcon className="w-10 h-10" />; })()}
-                </span>
-              </div>
-
-              <div className="p-6 text-white">
-                <h3 className="text-xl font-bold mb-2">
-                  {platformFacts[factIndex].title}
-                </h3>
-                <p className="text-white/80 text-sm leading-relaxed">
-                  {platformFacts[factIndex].message}
-                </p>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Indicators */}
-          <div className="flex justify-center mt-8 space-x-2">
-            {platformFacts.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => setFactIndex(index)}
-                aria-label={`Lihat info ${index + 1}`}
-                className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                  index === factIndex
-                    ? "bg-[#FFCA40] scale-125"
-                    : "bg-white/30 hover:bg-white/50"
-                }`}
-              />
-            ))}
-          </div>
-
-          {/* Navigation Arrows */}
-          <div className="flex justify-between items-center mt-6 px-4">
-            <button
-              onClick={() => setFactIndex((prev) =>
-                prev === 0 ? platformFacts.length - 1 : prev - 1
-              )}
-              className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center transition-all duration-200"
-              aria-label="Info sebelumnya"
-            >
-              <span className="text-white text-sm">‹</span>
-            </button>
-            <span className="text-white/50 text-xs">
-              {factIndex + 1} / {platformFacts.length}
-            </span>
-            <button
-              onClick={() => setFactIndex((prev) =>
-                prev === platformFacts.length - 1 ? 0 : prev + 1
-              )}
-              className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center transition-all duration-200"
-              aria-label="Info berikutnya"
-            >
-              <span className="text-white text-sm">›</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Right Side - Multi-Step Registration Form */}
       <div className="w-full lg:w-2/3 flex items-center justify-center p-6 lg:p-8 relative z-10">
         <div className="w-full max-w-xl">
           <motion.div
@@ -322,10 +125,8 @@ export default function SignUp() {
             transition={{ duration: 0.6 }}
             className="bg-white/10 backdrop-blur-md rounded-2xl shadow-2xl border border-white/20 p-8"
           >
-            {/* Progress Indicator */}
-            <SignupProgress currentStep={currentStep} totalSteps={totalSteps} />
+            <SignupProgress currentStep={currentStep} totalSteps={TOTAL_STEPS} />
 
-            {/* Error Message */}
             {error && (
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
@@ -336,7 +137,6 @@ export default function SignUp() {
               </motion.div>
             )}
 
-            {/* Success Message */}
             {success && (
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
@@ -347,7 +147,6 @@ export default function SignUp() {
               </motion.div>
             )}
 
-            {/* Multi-Step Form */}
             <AnimatePresence mode="wait">
               {currentStep === 1 && (
                 <SignupStep1
@@ -387,7 +186,6 @@ export default function SignUp() {
               )}
             </AnimatePresence>
 
-            {/* Alternative Options */}
             <div className="mt-8 space-y-4">
               <div className="relative">
                 <div className="absolute inset-0 flex items-center">
@@ -399,8 +197,8 @@ export default function SignUp() {
               </div>
 
               <div className="text-center">
-                <Link 
-                  href="/signin-ugm" 
+                <Link
+                  href="/signin-ugm"
                   className="inline-flex items-center text-sm text-[#FFCA40] hover:text-[#FFAB00] transition-colors"
                 >
                   <FiUser className="mr-2" size={16} />
@@ -424,4 +222,3 @@ export default function SignUp() {
     </div>
   );
 }
-

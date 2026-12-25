@@ -12,25 +12,21 @@ import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Activity,
-  AlertTriangle,
-  CheckCircle,
   ChevronRight,
-  Clock,
   Cpu,
   Info,
   Maximize2,
   Minimize2,
-  Sparkles,
   X,
-  XCircle,
   Zap,
 } from 'lucide-react';
 
-import type { ActivityLog, ActivityType } from '@/types/activity';
+import type { ActivityLog } from '@/types/activity';
 import type { AikaMetadata } from '@/hooks/useAika';
 import type { InterventionPlanListResponse } from '@/services/interventionPlanApi';
 import { MetadataDisplay } from '@/components/features/aika/AikaComponents';
 import { AgentActivityIndicator } from '@/components/features/aika/AgentActivityIndicator';
+import { ActivityLogItem, TabButton } from './activityPanel/ActivityLogItem';
 
 export type ViewMode = 'expanded' | 'compact' | 'minimized';
 
@@ -71,160 +67,18 @@ export function ActivityIndicator({
   return <AgentActivityIndicator activeAgents={activeAgents} className={className ?? ''} />;
 }
 
-const AGENT_COLORS: Record<string, string> = {
-  STA: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-  TCA: 'bg-green-500/20 text-green-400 border-green-500/30',
-  CMA: 'bg-orange-500/20 text-orange-400 border-orange-500/30',
-  IA: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
-  AIKA: 'bg-ugm-gold/20 text-ugm-gold border-ugm-gold/30',
-  Aika: 'bg-ugm-gold/20 text-ugm-gold border-ugm-gold/30',
-};
-
-const EVENT_CONFIG: Record<ActivityType, { icon: React.ElementType; color: string }> = {
-  agent_start: { icon: Activity, color: 'text-blue-400' },
-  agent_complete: { icon: CheckCircle, color: 'text-green-400' },
-  agent_error: { icon: XCircle, color: 'text-red-400' },
-  node_start: { icon: Sparkles, color: 'text-cyan-400' },
-  node_complete: { icon: CheckCircle, color: 'text-cyan-400' },
-  routing_decision: { icon: Info, color: 'text-purple-400' },
-  risk_assessment: { icon: AlertTriangle, color: 'text-orange-400' },
-  intervention_created: { icon: Sparkles, color: 'text-green-400' },
-  case_created: { icon: AlertTriangle, color: 'text-red-400' },
-  llm_call: { icon: Cpu, color: 'text-indigo-400' },
-  tool_start: { icon: Zap, color: 'text-blue-400' },
-  tool_use: { icon: Zap, color: 'text-ugm-gold' },
-  tool_end: { icon: CheckCircle, color: 'text-green-400' },
-  reasoning_trace: { icon: Cpu, color: 'text-ugm-gold' },
-  info: { icon: Info, color: 'text-gray-300' },
-  warning: { icon: AlertTriangle, color: 'text-yellow-400' },
-};
-
-function formatTime(timestamp: string): string {
-  try {
-    const date = new Date(timestamp);
-    return date.toLocaleTimeString('id-ID', {
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    });
-  } catch {
-    return timestamp;
-  }
-}
-
-function formatDuration(ms: number | null | undefined): string {
-  if (ms === null || ms === undefined) return '-';
-  if (ms < 1) return '<1ms';
-  if (ms < 1000) return `${Math.round(ms)}ms`;
-  return `${(ms / 1000).toFixed(2)}s`;
-}
-
-function safeJson(value: unknown): string {
-  try {
-    return JSON.stringify(value, null, 2);
-  } catch {
-    return String(value);
-  }
-}
-
-function TabButton({
-  active,
-  onClick,
-  title,
-  icon: Icon,
-}: {
-  active: boolean;
-  onClick: () => void;
-  title: string;
-  icon: React.ElementType;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${
-        active ? 'bg-white/10 text-white' : 'text-white/40 hover:text-white/70 hover:bg-white/5'
-      }`}
-      title={title}
-      aria-pressed={active}
-    >
-      <Icon className="w-4 h-4" />
-    </button>
-  );
-}
-
-function ActivityLogItem({ activity, isLatest }: { activity: ActivityLog; isLatest: boolean }) {
-  const [expanded, setExpanded] = useState(false);
-  const config = EVENT_CONFIG[activity.activity_type] ?? EVENT_CONFIG.info;
-  const Icon = config.icon;
-  const badgeClass = AGENT_COLORS[activity.agent] ?? 'bg-white/5 text-white/60 border-white/10';
-  const hasDetails = Boolean(activity.details && Object.keys(activity.details).length > 0);
-
-  return (
-    <div
-      className={`rounded-xl border ${
-        isLatest ? 'border-ugm-gold/30 bg-ugm-gold/5' : 'border-white/10 bg-white/3'
-      } overflow-hidden`}
-    >
-      <button
-        type="button"
-        className="w-full text-left px-3 py-2.5 flex items-start gap-2 hover:bg-white/3 transition-colors"
-        onClick={() => {
-          if (hasDetails) setExpanded((v) => !v);
-        }}
-        aria-expanded={hasDetails ? expanded : undefined}
-      >
-        <div className={`mt-0.5 ${config.color}`}>
-          <Icon className="w-4 h-4" />
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className={`shrink-0 px-2 py-0.5 rounded-full border text-[10px] font-medium ${badgeClass}`}>
-              {activity.agent}
-            </span>
-            <span className="text-[10px] text-white/40 truncate">{formatTime(activity.timestamp)}</span>
-            {activity.duration_ms !== undefined && (
-              <span className="ml-auto shrink-0 text-[10px] text-white/40 flex items-center gap-1">
-                <Clock className="w-3 h-3" />
-                {formatDuration(activity.duration_ms)}
-              </span>
-            )}
-          </div>
-          <div className="mt-1 text-xs text-white/80 leading-snug wrap-break-word">{activity.message}</div>
-          {hasDetails && (
-            <div className="mt-1 text-[10px] text-white/40">
-              {expanded ? 'Click to hide details' : 'Click to view details'}
-            </div>
-          )}
-        </div>
-      </button>
-
-      {hasDetails && expanded && (
-        <div className="px-3 pb-3">
-          <pre className="text-[10px] text-white/60 bg-black/20 border border-white/10 rounded-lg p-2 overflow-x-auto">
-            {safeJson(activity.details)}
-          </pre>
-        </div>
-      )}
-    </div>
-  );
-}
-
 export function ActivityLogPanel({
   activities,
   metadata,
-  interventionPlans,
-  interventionPlansLoading,
-  interventionPlansError,
-  onRefreshInterventionPlans,
   embedded = false,
   alwaysVisible = false,
   isOpen = false,
   onClose,
   onViewModeChange,
 }: ActivityLogPanelProps) {
-  const [viewModeInternal, setViewModeInternal] = useState<ViewMode>(() => (embedded ? 'compact' : 'minimized'));
+  const [viewModeInternal, setViewModeInternal] = useState<ViewMode>(() =>
+    embedded ? 'compact' : 'minimized'
+  );
   const [activeTab, setActiveTab] = useState<TabKey>('activity');
 
   const setViewMode = (mode: ViewMode) => {
@@ -233,7 +87,7 @@ export function ActivityLogPanel({
   };
 
   const viewMode = viewModeInternal;
-  const shouldShow = embedded ? true : (alwaysVisible || isOpen);
+  const shouldShow = embedded ? true : alwaysVisible || isOpen;
 
   const orderedActivities = useMemo(() => {
     return [...activities].reverse();
@@ -311,7 +165,9 @@ export function ActivityLogPanel({
 
                 {orderedActivities.length > 0 && (
                   <div className="flex flex-col items-center gap-1">
-                    <span className="text-xs font-bold text-white/70">{orderedActivities.length}</span>
+                    <span className="text-xs font-bold text-white/70">
+                      {orderedActivities.length}
+                    </span>
                     <span className="text-[9px] text-white/40">Logs</span>
                   </div>
                 )}
@@ -336,7 +192,9 @@ export function ActivityLogPanel({
                     </div>
                     <div>
                       <h2 className="text-xs font-semibold text-white">Aika Panel</h2>
-                      <p className="text-[10px] text-white/40">{orderedActivities.length} aktivitas</p>
+                      <p className="text-[10px] text-white/40">
+                        {orderedActivities.length} aktivitas
+                      </p>
                     </div>
                   </div>
 

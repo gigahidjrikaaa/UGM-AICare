@@ -55,7 +55,9 @@ export default function QuickTriageClient() {
     }
   }, []);
 
-  fetchCasesRef.current = fetchCases;
+  useEffect(() => {
+    fetchCasesRef.current = fetchCases;
+  }, [fetchCases]);
 
   useEffect(() => {
     fetchCases().finally(() => setInitialLoading(false));

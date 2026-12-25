@@ -8,7 +8,7 @@
 
 import { AdminPageHeader } from '@/components/ui/admin/kit';
 import { CareQueueNav } from '@/components/ui/admin/AdminSectionNav';
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import { listCases } from '@/services/adminCaseApi';
 import type { CaseListResponse, CaseFilters } from '@/types/admin/cases';
 import CaseListTable from '@/components/admin/cases/CaseListTable';
@@ -83,10 +83,6 @@ export default function CasesPage() {
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [showAssignmentModal, setShowAssignmentModal] = useState(false);
-
-  // Use ref for SSE handlers to avoid stale closures
-  const filtersRef = useRef(filters);
-  filtersRef.current = filters;
 
   // Handle case_created events via centralized SSE context
   useSSEEventHandler('case_created', useCallback(() => {
@@ -180,10 +176,18 @@ export default function CasesPage() {
   const selectedCase = response.cases.find((c) => c.id === selectedCaseId);
 
   // Page-level stats (from current page of data)
-  const pageSlaBreached = response.cases.filter(c => c.sla_status === 'breached').length;
+  const pageSlaBreached = useMemo(
+    () => response.cases.filter((c) => c.sla_status === 'breached').length,
+    [response.cases],
+  );
 
   // Conditional alert: show if there are breached SLAs or critical unassigned on this page
-  const criticalUnassigned = response.cases.filter(c => c.severity === 'critical' && !c.assigned_to).length;
+  const criticalUnassigned = useMemo(
+    () =>
+      response.cases.filter((c) => c.severity === 'critical' && !c.assigned_to)
+        .length,
+    [response.cases],
+  );
   const showAlert = pageSlaBreached > 0 || criticalUnassigned > 0;
 
   return (

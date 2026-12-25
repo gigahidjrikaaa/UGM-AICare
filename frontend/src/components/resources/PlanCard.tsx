@@ -5,7 +5,7 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { memo, useState } from 'react';
 import { CheckCircle2, Circle, Archive, ChevronDown, ChevronUp, Calendar, Sparkles, BookOpen, Clock } from 'lucide-react';
 import { useCompleteStep, useArchivePlan } from '@/hooks/useInterventionPlans';
 import type { InterventionPlanRecord } from '@/services/interventionPlanApi';
@@ -17,7 +17,7 @@ interface PlanCardProps {
   compact?: boolean;
 }
 
-export const PlanCard: React.FC<PlanCardProps> = ({ plan, onUpdate, compact = false }) => {
+export const PlanCard: React.FC<PlanCardProps> = memo(function PlanCard({ plan, onUpdate, compact = false }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const { completeStep, isLoading: isCompletingStep } = useCompleteStep();
   const { archivePlan, isLoading: isArchiving } = useArchivePlan();
@@ -264,4 +264,4 @@ export const PlanCard: React.FC<PlanCardProps> = ({ plan, onUpdate, compact = fa
       </div>
     </div>
   );
-};
+});
