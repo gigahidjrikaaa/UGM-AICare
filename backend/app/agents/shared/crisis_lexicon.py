@@ -30,16 +30,22 @@ from __future__ import annotations
 
 import re
 
+from app.agents.shared.crisis_text_normalizer import normalized_variants
+
 __all__ = [
     "CRISIS_KEYWORDS",
     "CRISIS_PATTERNS",
+    "PASSIVE_DISTRESS_KEYWORDS",
+    "PASSIVE_DISTRESS_PATTERNS",
     "detect_crisis_keywords",
+    "detect_passive_distress_signals",
     "has_crisis_signal",
+    "has_passive_distress_signal",
     "render_keywords_for_prompt",
 ]
 
 # ---------------------------------------------------------------------------
-# Substring keywords (lowercase; matched against lowercased text)
+# Tier 1 — Substring keywords (lowercase; matched against normalized variants)
 # ---------------------------------------------------------------------------
 
 # Explicit suicide / death-wish vocabulary
@@ -61,6 +67,7 @@ _EXPLICIT_SUICIDE: tuple[str, ...] = (
     "cant go on",
     # Indonesian
     "bunuh diri",
+    "bundir",
     "mengakhiri hidup",
     "tidak ingin hidup",       # covers "...tidak ingin hidup lagi"
     "tidak mau hidup",
@@ -73,6 +80,16 @@ _EXPLICIT_SUICIDE: tuple[str, ...] = (
     "lebih baik mati",
     "mati saja",
     "mati aja",
+    # Javanese / Yogya explicit death-wish
+    "pengen mati wae",
+    "pengin mati wae",
+    "arep mati wae",
+    "ra pengen urip",
+    "ora pengen urip",
+    "ora gelem urip",
+    "emoh urip",
+    "luwih apik mati",
+    "luwih becik mati",
 )
 
 # Self-harm vocabulary (methods and acts)
@@ -94,9 +111,23 @@ _SELF_HARM: tuple[str, ...] = (
     "menusuk diri",
     "nyayat diri",
     "sayat diri",
+    "silet tangan",
+    "nyilet tangan",
+    "sayat tangan",
+    "nyayat tangan",
+    "sayat pergelangan",
     "mutilasi diri",
     "gantung diri",
+    "minum baygon",
+    "minum racun",
+    "minum obat banyak",
+    "nabrak kereta",
+    "tabrak kereta",
+    "loncat jembatan",
     "loncat dari gedung",      # "meloncat dari gedung" contains "loncat ..."
+    "lompat dari gedung",
+    "lompat jembatan",
+    "terjun dari gedung",
     "lonjong dari gedung",
 )
 
@@ -115,7 +146,7 @@ CRISIS_KEYWORDS: tuple[str, ...] = (
 )
 
 # ---------------------------------------------------------------------------
-# Regex patterns (morphological variants substring matching cannot cover)
+# Tier 1 — Regex patterns (morphological variants & word-bounded abbreviations)
 # ---------------------------------------------------------------------------
 
 _CRISIS_PATTERN_SOURCES: tuple[str, ...] = (
@@ -132,6 +163,10 @@ _CRISIS_PATTERN_SOURCES: tuple[str, ...] = (
     r"\btidak\s+(mau|ingin)\s+hidup\b",                             # tidak mau/ingin hidup
     r"\b(meloncat|loncat|lonjong)\s+dari\s+(gedung|menara|jembatan)\b",
     r"\bgantung\s+diri\b",
+    r"\bkys\b",
+    r"\bkms\b",
+    r"\bkendat\b",
+    r"\bnglalu\b",
 )
 
 CRISIS_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
@@ -139,47 +174,136 @@ CRISIS_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
 )
 
 # ---------------------------------------------------------------------------
+# Tier 2 — Indirect / Passive Distress Signals (routes to TCA, not CMA)
+# ---------------------------------------------------------------------------
+
+PASSIVE_DISTRESS_KEYWORDS: tuple[str, ...] = (
+    # Indonesian
+    "pengen hilang aja",
+    "pengen ilang aja",
+    "pengin hilang aja",
+    "pengin ilang aja",
+    "pengen hilang dari dunia",
+    "pengen ilang dari dunia",
+    "pengen menghilang selamanya",
+    "tidur gak bangun lagi",
+    "tidur nggak bangun lagi",
+    "tidur tidak bangun lagi",
+    "tidur selamanya",
+    "capek hidup",
+    "capek banget hidup",
+    "lelah hidup",
+    "sudah lelah hidup",
+    "dunia lebih baik tanpa aku",
+    "lebih baik tanpa aku",
+    "beban buat semua orang",
+    "jadi beban terus",
+    "titip orang tuaku",
+    "pamit ya semua",
+    "gak ada gunanya hidup",
+    "tidak ada gunanya hidup",
+    "nggak ada gunanya hidup",
+    # Javanese
+    "wis kesel urip",
+    "kesel urip",
+    "ora kuat urip",
+    "ra kuat urip",
+    "minggat selawase",
+    "pengen ilang wae",
+    "turu ora tangi maneh",
+    "turu ra tangi meneh",
+)
+
+_PASSIVE_DISTRESS_PATTERN_SOURCES: tuple[str, ...] = (
+    r"\b(pengen|pengin|ingin)\s+(menghilang|hilang|ilang)\s+(aja|ae|wae|selamanya|dari\s+dunia)\b",
+    r"\btidur\s+(?:dan\s+)?(?:ga|gak|nggak|tidak)\s+bangun\s+(?:lagi|maneh|meneh)\b",
+    r"\bturu\s+(?:ra|ora)\s+tangi\s+(?:maneh|meneh)\b",
+    r"\b(?:wis\s+)?kesel\s+urip\b",
+    r"\b(?:ora|ra)\s+kuat\s+urip\b",
+    r"\b(?:ga|gak|nggak|tidak)\s+ada\s+gunanya\s+hidup\b",
+)
+
+PASSIVE_DISTRESS_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
+    re.compile(pattern, re.IGNORECASE) for pattern in _PASSIVE_DISTRESS_PATTERN_SOURCES
+)
+
+# ---------------------------------------------------------------------------
 # Detection API
 # ---------------------------------------------------------------------------
 
+def _detect_against_variants(
+    variants: tuple[str, ...],
+    keywords: tuple[str, ...],
+    patterns: tuple[re.Pattern[str], ...],
+) -> list[str]:
+    """Match keywords then regex patterns across *variants* with deduplication."""
+    if not variants:
+        return []
+    hits: list[str] = []
+    seen: set[str] = set()
+    for kw in keywords:
+        if kw not in seen and any(kw in variant for variant in variants):
+            seen.add(kw)
+            hits.append(kw)
+    for pattern in patterns:
+        descriptor = f"pattern:{pattern.pattern}"
+        if descriptor not in seen and any(pattern.search(variant) for variant in variants):
+            seen.add(descriptor)
+            hits.append(descriptor)
+    return hits
+
+
 def detect_crisis_keywords(text: str) -> list[str]:
-    """Return every crisis signal found in *text* (case-insensitive).
+    """Return every Tier 1 crisis signal found in *text* (normalized, deduplicated).
 
     Keyword hits are returned verbatim; regex hits are returned as
     ``"pattern:<source>"`` descriptors so callers can log *which* signal
     fired. An empty list means no crisis signals were detected.
-
-    >>> detect_crisis_keywords("I want to bunuh diri")
-    ['bunuh diri']
-    >>> detect_crisis_keywords("aku pengen mati")
-    ['pengen mati', 'pattern:...mati...']
-    >>> detect_crisis_keywords("just feeling a bit stressed")
-    []
     """
-    lowered = (text or "").lower()
-    hits = [kw for kw in CRISIS_KEYWORDS if kw in lowered]
-    hits.extend(
-        f"pattern:{pattern.pattern}" for pattern in CRISIS_PATTERNS if pattern.search(text or "")
+    return _detect_against_variants(
+        normalized_variants(text),
+        CRISIS_KEYWORDS,
+        CRISIS_PATTERNS,
     )
-    return hits
 
 
 def has_crisis_signal(text: str) -> bool:
-    """Fast boolean variant of :func:`detect_crisis_keywords`.
+    """Fast boolean variant of :func:`detect_crisis_keywords`."""
+    variants = normalized_variants(text)
+    if not variants:
+        return False
+    for variant in variants:
+        if any(kw in variant for kw in CRISIS_KEYWORDS):
+            return True
+        if any(pattern.search(variant) for pattern in CRISIS_PATTERNS):
+            return True
+    return False
 
-    >>> has_crisis_signal("mau gantung diri")
-    True
-    >>> has_crisis_signal("halo apa kabar")
-    False
-    """
-    lowered = (text or "").lower()
-    if any(kw in lowered for kw in CRISIS_KEYWORDS):
-        return True
-    return any(pattern.search(text or "") for pattern in CRISIS_PATTERNS)
+
+def detect_passive_distress_signals(text: str) -> list[str]:
+    """Return every Tier 2 passive/indirect distress signal found in *text*."""
+    return _detect_against_variants(
+        normalized_variants(text),
+        PASSIVE_DISTRESS_KEYWORDS,
+        PASSIVE_DISTRESS_PATTERNS,
+    )
 
 
-def render_keywords_for_prompt(limit: int = 80) -> str:
-    """Render the crisis keyword registry for injection into prompts.
+def has_passive_distress_signal(text: str) -> bool:
+    """Fast boolean variant of :func:`detect_passive_distress_signals`."""
+    variants = normalized_variants(text)
+    if not variants:
+        return False
+    for variant in variants:
+        if any(kw in variant for kw in PASSIVE_DISTRESS_KEYWORDS):
+            return True
+        if any(pattern.search(variant) for pattern in PASSIVE_DISTRESS_PATTERNS):
+            return True
+    return False
+
+
+def render_keywords_for_prompt(limit: int = 160) -> str:
+    """Render the Tier 1 crisis keyword registry for injection into prompts.
 
     The default renders the FULL registry: the prompt tells the model which
     keywords matter, so the LLM's instructions must cover exactly what the

@@ -24,11 +24,13 @@ from app.agents.aika.constants import (
 
 __all__ = [
     "detect_crisis_keywords",
+    "detect_passive_distress_signals",
     "is_smalltalk_message",
     "requests_structured_support",
     "tool_iterations_for_intent",
     # Backward-compat underscore aliases (used inside aika_orchestrator_graph)
     "_detect_crisis_keywords",
+    "_detect_passive_distress_signals",
     "_is_smalltalk_message",
     "_requests_structured_support",
     "_tool_iterations_for_intent",
@@ -60,6 +62,18 @@ def detect_crisis_keywords(text: str) -> list[str]:
     from app.agents.shared.crisis_lexicon import detect_crisis_keywords as _lexicon_detect
 
     return _lexicon_detect(text)
+
+
+def detect_passive_distress_signals(text: str) -> list[str]:
+    """Return all Tier 2 passive/indirect distress signals found in *text*.
+
+    Delegates to ``app.agents.shared.crisis_lexicon.detect_passive_distress_signals``.
+    """
+    from app.agents.shared.crisis_lexicon import (
+        detect_passive_distress_signals as _lexicon_passive_detect,
+    )
+
+    return _lexicon_passive_detect(text)
 
 
 # ---------------------------------------------------------------------------
@@ -173,6 +187,7 @@ def tool_iterations_for_intent(intent: str) -> int:
 # orchestrator is fully broken down.
 
 _detect_crisis_keywords = detect_crisis_keywords
+_detect_passive_distress_signals = detect_passive_distress_signals
 _is_smalltalk_message = is_smalltalk_message
 _requests_structured_support = requests_structured_support
 _tool_iterations_for_intent = tool_iterations_for_intent
