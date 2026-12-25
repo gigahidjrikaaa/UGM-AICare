@@ -1,0 +1,230 @@
+"""Early-warning pass orchestration: profile updates, counselor alerts, and check-ins."""
+from __future__ import annotations
+
+import logging
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, Optional
+from uuid import uuid4
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.domains.mental_health.models import (
+    ConversationRiskAssessment,
+    UserScreeningProfile,
+)
+
+from .constants import PROACTIVE_CAP_DAYS, TRAJECTORY_CHECKIN_TEXT, WINDOW_DAYS
+
+logger = logging.getLogger(__name__)
+
+
+async def _send_proactive_checkin(db: AsyncSession, user_id: int) -> bool:
+    """Deliver the in-app early-warning check-in; respects consent + caps."""
+    from app.models.proactive_message import (
+        ProactiveMessage,
+        ProactiveMessageSource,
+        ProactiveMessageStatus,
+    )
+    from app.models.user import User
+
+    user = (await db.execute(select(User).where(User.id == user_id))).scalar_one_or_none()
+    if user is None or not bool(user.consent_proactive_chat):
+        return False
+
+    cap_cutoff = datetime.now(timezone.utc) - timedelta(days=PROACTIVE_CAP_DAYS)
+    recent = (
+        await db.execute(
+            select(ProactiveMessage.id)
+            .where(
+                ProactiveMessage.user_id == user_id,
+                ProactiveMessage.created_at >= cap_cutoff,
+                ProactiveMessage.status.in_(
+                    [ProactiveMessageStatus.pending, ProactiveMessageStatus.read]
+                ),
+            )
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+    if recent is not None:
+        return False
+
+    message = ProactiveMessage(
+        id=str(uuid4()),
+        user_id=user_id,
+        source=ProactiveMessageSource.trajectory_checkin,
+        source_entity_id=None,
+        session_id=f"proactive-trajectory-{user_id}",
+        content_redacted=TRAJECTORY_CHECKIN_TEXT,
+        status=ProactiveMessageStatus.pending,
+        due_at=datetime.now(timezone.utc),
+        delivered_at=datetime.now(timezone.utc),
+    )
+    db.add(message)
+    await db.flush()
+
+    try:
+        from app.services.sse_broadcaster import get_broadcaster
+
+        await get_broadcaster().broadcast(
+            "proactive_message",
+            {
+                "id": message.id,
+                "session_id": message.session_id,
+                "content": message.content_redacted,
+                "source": ProactiveMessageSource.trajectory_checkin.value,
+                "source_entity_id": None,
+                "created_at": message.created_at.isoformat() if message.created_at else None,
+            },
+            user_id=user_id,
+        )
+    except Exception as exc:
+        logger.warning(
+            "trajectory_checkin SSE broadcast failed for user %s (row persisted): %s",
+            user_id,
+            exc,
+        )
+    return True
+
+
+async def detect_risk_trajectory_declines(
+    db: AsyncSession,
+    *,
+    window_days: int = WINDOW_DAYS,
+    alert: bool = True,
+) -> Dict[str, Any]:
+    """Run the early-warning pass over all active users; returns a summary."""
+    import app.services.screening_trajectory_service as _pkg
+    from app.models.user import User
+
+    now = datetime.now(timezone.utc)
+    since = now - timedelta(days=window_days)
+
+    candidate_rows = (
+        await db.execute(
+            select(UserScreeningProfile.user_id)
+            .join(User, User.id == UserScreeningProfile.user_id)
+            .where(User.is_active == True)  # noqa: E712
+        )
+    ).scalars().all()
+    assessment_user_ids = (
+        await db.execute(
+            select(ConversationRiskAssessment.user_id)
+            .where(
+                ConversationRiskAssessment.created_at >= since,
+                ConversationRiskAssessment.user_id.is_not(None),
+            )
+            .distinct()
+        )
+    ).scalars().all()
+
+    user_ids = sorted(
+        set(candidate_rows) | set(int(uid) for uid in assessment_user_ids if uid is not None)
+    )
+
+    summary: Dict[str, Any] = {
+        "users_checked": len(user_ids),
+        "deteriorating": 0,
+        "alerts_sent": 0,
+        "checkins_sent": 0,
+    }
+
+    for user_id in user_ids:
+        try:
+            points = await _pkg._collect_points(db, user_id, since)
+            trajectory = _pkg.compute_trajectory(points)
+            if trajectory["direction"] != "worsening":
+                continue
+
+            profile_row = (
+                await db.execute(
+                    select(UserScreeningProfile).where(
+                        UserScreeningProfile.user_id == user_id
+                    )
+                )
+            ).scalar_one_or_none()
+
+            existing_trend: Optional[Dict[str, Any]] = None
+            if profile_row is not None and profile_row.profile_data:
+                existing_trend = profile_row.profile_data.get("trend")
+
+            summary["deteriorating"] += 1
+            should_alert = alert and not _pkg._has_recent_alert(existing_trend)
+
+            now_iso = now.isoformat()
+            trend_record = {
+                "direction": trajectory["direction"],
+                "delta": trajectory["delta"],
+                "slope_per_week": trajectory["slope_per_week"],
+                "points": trajectory["n"],
+                "window_days": window_days,
+                "basis": "conversation_risk_assessments+formal_instruments",
+                "computed_at": now_iso,
+            }
+            if should_alert:
+                trend_record["last_alerted_at"] = now_iso
+
+            if profile_row is not None:
+                profile_data = dict(profile_row.profile_data or {})
+                profile_data["trend"] = trend_record
+                profile_data["risk_trajectory"] = "worsening"
+                profile_row.profile_data = profile_data
+                profile_row.updated_at = now
+                if should_alert:
+                    profile_row.requires_attention = True
+            else:
+                db.add(
+                    UserScreeningProfile(
+                        user_id=user_id,
+                        profile_data={
+                            "trend": trend_record,
+                            "risk_trajectory": "worsening",
+                        },
+                        overall_risk="mild",
+                        requires_attention=should_alert,
+                    )
+                )
+            await db.flush()
+
+            if not should_alert:
+                continue
+
+            summary["alerts_sent"] += 1
+            if alert:
+                try:
+                    from app.models.alerts import AlertSeverity
+                    from app.services.event_sse_bridge import (
+                        create_user_risk_counselor_alert,
+                    )
+
+                    await create_user_risk_counselor_alert(
+                        user_id=user_id,
+                        title="Deteriorating Trend Detected",
+                        message=(
+                            f"Cross-conversation risk trajectory worsened over the "
+                            f"last {window_days} days (Δ {trajectory['delta']:+.2f} "
+                            f"levels, slope {trajectory['slope_per_week']:+.2f}/week "
+                            f"over {trajectory['n']} points). Review the profile."
+                        ),
+                        severity=AlertSeverity.HIGH,
+                        detail={"user_id": user_id, **trajectory},
+                    )
+                except Exception as exc:
+                    logger.error(
+                        "trajectory counselor alert failed for user %s: %s",
+                        user_id,
+                        exc,
+                        exc_info=True,
+                    )
+
+            if await _pkg._send_proactive_checkin(db, user_id):
+                summary["checkins_sent"] += 1
+
+        except Exception as exc:
+            logger.error(
+                "trajectory detection failed for user %s: %s", user_id, exc, exc_info=True
+            )
+            continue
+
+    logger.info("Trajectory detection summary: %s", summary)
+    return summary
