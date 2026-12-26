@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useI18n } from '@/i18n/I18nProvider';
 import { AnimatePresence } from 'framer-motion';
 import { FiAlertCircle, FiDownload, FiRefreshCw } from 'react-icons/fi';
 import toast from 'react-hot-toast';
@@ -20,6 +21,7 @@ import { AppointmentTable } from './components/AppointmentTable';
 import { AppointmentDetailModal } from './components/AppointmentDetailModal';
 
 export default function AppointmentManagementPage() {
+  const { t } = useI18n();
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<ViewMode>('cards');
@@ -210,8 +212,8 @@ export default function AppointmentManagementPage() {
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title="Appointments"
-        subtitle="Manage and track all patient appointments"
+        title={t('admin.appointments.title')}
+        subtitle={t('admin.appointments.subtitle')}
         actions={
           <>
             <AdminButton
@@ -220,7 +222,7 @@ export default function AppointmentManagementPage() {
               disabled={filteredAppointments.length === 0}
             >
               <FiDownload className="h-4 w-4" />
-              Export CSV
+              {t('admin.appointments.export_csv')}
             </AdminButton>
             <AdminButton
               variant="primary"
@@ -228,7 +230,7 @@ export default function AppointmentManagementPage() {
               onClick={() => void fetchAppointments()}
             >
               <FiRefreshCw className="h-4 w-4" />
-              Refresh
+              {t('admin.appointments.refresh')}
             </AdminButton>
           </>
         }
@@ -266,7 +268,7 @@ export default function AppointmentManagementPage() {
                 : 'text-white/60 hover:text-white'
             }`}
           >
-            Cards
+            {t('admin.appointments.view_cards')}
           </button>
           <button
             type="button"
@@ -277,17 +279,17 @@ export default function AppointmentManagementPage() {
                 : 'text-white/60 hover:text-white'
             }`}
           >
-            List
+            {t('admin.appointments.view_list')}
           </button>
         </div>
       </div>
 
       {loading ? (
-        <PageSpinner label="Loading appointments..." />
+        <PageSpinner label={t('admin.appointments.loading')} />
       ) : filteredAppointments.length === 0 ? (
         <EmptyState
           icon={<FiAlertCircle className="h-12 w-12" />}
-          title="No appointments found"
+          title={t('admin.appointments.empty_title')}
           hint={
             hasActiveFilter
               ? 'Try adjusting your filters to see more results.'
@@ -326,7 +328,7 @@ export default function AppointmentManagementPage() {
 
       <ConfirmDialog
         isOpen={deleteTarget !== null}
-        title="Delete Appointment"
+        title={t('admin.appointments.delete_title')}
         message={
           deleteTarget
             ? `Delete appointment #${deleteTarget.id} for ${deleteTarget.user.email || 'this patient'}? This action cannot be undone.`

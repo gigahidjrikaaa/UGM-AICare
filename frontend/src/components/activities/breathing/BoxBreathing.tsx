@@ -259,7 +259,7 @@ export default function BoxBreathing({
           return (
             <div
               key={index}
-              className={`absolute ${positions[index]} w-16 h-16 rounded-full flex items-center justify-center text-xs font-medium transition-all duration-300 ${
+              className={`absolute ${positions[index]} w-16 h-16 rounded-full flex items-center justify-center text-xs font-medium transition-[color,background-color,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                 isCurrentCorner && isActive
                   ? 'bg-white text-slate-900 scale-110'
                   : 'bg-white/10 text-white/60'
@@ -292,7 +292,7 @@ export default function BoxBreathing({
         {!isActive && !isCompleted && (
           <button
             onClick={handleStart}
-            className="px-8 py-3 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white font-semibold rounded-xl transition-all transform hover:scale-105"
+            className="px-8 py-3 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white font-semibold rounded-xl transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] transform hover:scale-105"
           >
             Start
           </button>
@@ -301,7 +301,7 @@ export default function BoxBreathing({
         {isActive && (
           <button
             onClick={handlePause}
-            className="px-8 py-3 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-xl transition-all"
+            className="px-8 py-3 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-xl transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
           >
             Pause
           </button>
@@ -310,7 +310,7 @@ export default function BoxBreathing({
         {!isActive && !isCompleted && currentCycle > 1 && (
           <button
             onClick={handleResume}
-            className="px-8 py-3 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white font-semibold rounded-xl transition-all"
+            className="px-8 py-3 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white font-semibold rounded-xl transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
           >
             Resume
           </button>
@@ -319,7 +319,7 @@ export default function BoxBreathing({
         {isCompleted && (
           <button
             onClick={handleRestart}
-            className="px-8 py-3 bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-white font-semibold rounded-xl transition-all transform hover:scale-105"
+            className="px-8 py-3 bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-white font-semibold rounded-xl transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] transform hover:scale-105"
           >
             Do Again
           </button>
@@ -327,7 +327,7 @@ export default function BoxBreathing({
         
         <button
           onClick={handleExit}
-          className="px-6 py-3 bg-white/5 hover:bg-white/10 text-white/60 hover:text-white font-medium rounded-xl transition-all"
+          className="px-6 py-3 bg-white/5 hover:bg-white/10 text-white/60 hover:text-white font-medium rounded-xl transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
         >
           Exit
         </button>

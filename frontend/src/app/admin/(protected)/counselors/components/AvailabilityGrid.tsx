@@ -116,7 +116,7 @@ export const AvailabilityGrid = memo(function AvailabilityGrid({
                         onSetSlot(day, hour, !isAvailable);
                       }
                     }}
-                    className={`py-2 rounded cursor-pointer transition-all ${
+                    className={`py-2 rounded cursor-pointer transition-[background-color,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                       isAvailable
                         ? 'bg-green-500/30 border border-green-400/50 hover:bg-green-500/40'
                         : 'bg-white/5 border border-white/10 hover:bg-white/10'

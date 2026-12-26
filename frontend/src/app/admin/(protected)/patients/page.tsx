@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Download, RefreshCw, Users } from 'lucide-react';
+import { useI18n } from '@/i18n/I18nProvider';
 import { toast } from 'react-hot-toast';
 import PatientProfileDrawer from '@/components/admin/PatientProfileDrawer';
 import { getDashboardTrends } from '@/services/adminDashboardApi';
@@ -20,6 +21,7 @@ import { PatientStatsCards } from './components/PatientStatsCards';
 const ITEMS_PER_PAGE = 20;
 
 export default function PatientManagementPage() {
+  const { t } = useI18n();
   const [users, setUsers] = useState<User[]>([]);
   const [stats, setStats] = useState<UserStats | null>(null);
   const [totalCount, setTotalCount] = useState(0);
@@ -154,10 +156,10 @@ export default function PatientManagementPage() {
         <div>
           <h1 className="flex items-center text-3xl font-bold text-white">
             <Users className="mr-3 text-[#FFCA40]" />
-            Patient Clinical Command Center
+            {t('admin.patients.title')}
           </h1>
           <p className="mt-1 text-white/50">
-            Monitor screening progress and engagement of active patients
+            {t('admin.patients.subtitle')}
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -165,7 +167,7 @@ export default function PatientManagementPage() {
             type="button"
             onClick={() => void fetchUsers()}
             className="rounded-lg border border-white/10 bg-white/5 p-2 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
-            title="Refresh"
+            title={t('admin.patients.refresh')}
           >
             <RefreshCw
               className={`h-5 w-5 ${loading ? 'animate-spin text-[#FFCA40]' : ''}`}
@@ -176,7 +178,7 @@ export default function PatientManagementPage() {
             onClick={handleExport}
             className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
           >
-            <Download className="h-4 w-4" /> Export CSV
+            <Download className="h-4 w-4" /> {t('admin.patients.export_csv')}
           </button>
         </div>
       </div>

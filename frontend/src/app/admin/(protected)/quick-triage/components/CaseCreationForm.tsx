@@ -65,7 +65,7 @@ const INTENT_OPTIONS = [
 ];
 
 const inputClass =
-  'w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-transparent text-sm transition-all';
+  'w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-transparent text-sm transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]';
 
 export function CaseCreationForm({ onSubmit, loading }: CaseCreationFormProps) {
   const [formData, setFormData] = useState({
@@ -171,7 +171,7 @@ export function CaseCreationForm({ onSubmit, loading }: CaseCreationFormProps) {
                 type="button"
                 disabled={loading}
                 onClick={() => setFormData({ ...formData, severity: opt.value })}
-                className={`relative p-4 rounded-xl border text-left transition-all duration-200 ${
+                className={`relative p-4 rounded-xl border text-left transition-[color,background-color,border-color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                   isSelected ? opt.selectedColor : `${opt.color} hover:bg-white/5`
                 } disabled:opacity-50 disabled:cursor-not-allowed`}
               >
@@ -212,7 +212,7 @@ export function CaseCreationForm({ onSubmit, loading }: CaseCreationFormProps) {
                   type="button"
                   disabled={loading}
                   onClick={() => setFormData({ ...formData, risk_level: level.value })}
-                  className={`flex-1 py-3 px-2 text-center text-xs font-medium transition-all duration-200 relative ${
+                  className={`flex-1 py-3 px-2 text-center text-xs font-medium transition-[color,background-color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] relative ${
                     isSelected
                       ? `${level.textColor} bg-white/10`
                       : 'text-white/40 hover:text-white/60 hover:bg-white/5'
@@ -282,7 +282,7 @@ export function CaseCreationForm({ onSubmit, loading }: CaseCreationFormProps) {
           value={formData.message}
           onChange={(e) => setFormData({ ...formData, message: e.target.value })}
           rows={messageExpanded ? 10 : 3}
-          className={`${inputClass} resize-none transition-all duration-300`}
+          className={`${inputClass} resize-none`}
           placeholder="Describe the case in detail..."
           disabled={loading}
         />
@@ -311,7 +311,7 @@ export function CaseCreationForm({ onSubmit, loading }: CaseCreationFormProps) {
         <button
           type="submit"
           disabled={loading}
-          className="px-6 py-2.5 bg-[#FFCA40] hover:bg-[#FFCA40]/90 disabled:bg-[#FFCA40]/50 text-[#001D58] font-semibold rounded-xl transition-all duration-200 shadow-lg shadow-[#FFCA40]/10 flex items-center gap-2 disabled:cursor-not-allowed text-sm"
+          className="px-6 py-2.5 bg-[#FFCA40] hover:bg-[#FFCA40]/90 disabled:bg-[#FFCA40]/50 text-[#001D58] font-semibold rounded-xl transition-[background-color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] shadow-lg shadow-[#FFCA40]/10 flex items-center gap-2 disabled:cursor-not-allowed text-sm"
         >
           {loading ? (
             <>

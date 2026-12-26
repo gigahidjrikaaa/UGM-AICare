@@ -38,7 +38,7 @@ export function UsersToolbar({
             placeholder="Search by name, email, or ID..."
             value={searchQuery}
             onChange={(e) => onSearchQueryChange(e.target.value)}
-            className="w-full bg-black/20 border border-white/10 rounded-lg pl-10 pr-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-transparent transition-all"
+            className="w-full bg-black/20 border border-white/10 rounded-lg pl-10 pr-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-transparent transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
           />
         </form>
         <div className="flex gap-2 w-full sm:w-auto">

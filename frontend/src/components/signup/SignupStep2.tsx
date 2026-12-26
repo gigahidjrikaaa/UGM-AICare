@@ -47,7 +47,7 @@ export default function SignupStep2({ formData, onChange, onNext, onBack }: Sign
               value={formData.firstName}
               onChange={onChange}
               required
-              className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-all duration-200"
+              className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
               placeholder="Nama depan kamu"
             />
           </div>
@@ -63,7 +63,7 @@ export default function SignupStep2({ formData, onChange, onNext, onBack }: Sign
               value={formData.lastName}
               onChange={onChange}
               required
-              className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-all duration-200"
+              className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
               placeholder="Nama belakang kamu"
             />
           </div>
@@ -81,7 +81,7 @@ export default function SignupStep2({ formData, onChange, onNext, onBack }: Sign
             name="dateOfBirth"
             value={formData.dateOfBirth}
             onChange={onChange}
-            className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-all duration-200"
+            className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
           />
         </div>
 
@@ -95,7 +95,7 @@ export default function SignupStep2({ formData, onChange, onNext, onBack }: Sign
             name="gender"
             value={formData.gender}
             onChange={onChange}
-            className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-all duration-200"
+            className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
           >
             <option value="" className="bg-[#001d58] text-white">Pilih jenis kelamin</option>
             <option value="male" className="bg-[#001d58] text-white">Laki-laki</option>

@@ -201,7 +201,7 @@ const CbtModuleStepForm: React.FC<CbtModuleStepFormProps> = ({ moduleId, step, o
             <Input id="tool_to_run" name="tool_to_run" type="text" value={formData.tool_to_run || ''} onChange={handleChange} label="Tool to run (optional)" placeholder="e.g., sentiment_analyzer" className="w-full pl-3 pr-3 py-2 bg-white/8 border border-white/15 rounded-lg text-white placeholder-white/40 focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50 outline-none transition-[color,background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] backdrop-blur-sm" />
 
             <div className="flex items-center">
-                <input id="is_skippable" name="is_skippable" type="checkbox" checked={formData.is_skippable} onChange={handleChange} className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded" />
+                <input id="is_skippable" name="is_skippable" type="checkbox" checked={formData.is_skippable} onChange={handleChange} className="h-4 w-4 text-[#FFCA40] focus:ring-[#FFCA40] border-gray-300 rounded" />
                 <label htmlFor="is_skippable" className="ml-2 block text-sm text-white/70">Allow user to skip this step</label>
             </div>
 

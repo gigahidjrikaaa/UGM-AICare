@@ -66,8 +66,8 @@ export function CrmStatsCards({
               {totalWithPhone > 0 ? `${totalWithPhone}+` : '0'}
             </p>
           </div>
-          <div className="rounded-lg bg-purple-500/20 p-3">
-            <FiPhone className="h-6 w-6 text-purple-400" />
+          <div className="rounded-lg bg-[#38BDF8]/20 p-3">
+            <FiPhone className="h-6 w-6 text-[#38BDF8]" />
           </div>
         </div>
       </div>

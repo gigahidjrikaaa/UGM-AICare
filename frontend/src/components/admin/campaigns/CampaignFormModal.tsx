@@ -171,7 +171,7 @@ export function CampaignFormModal({ campaign, onClose, onSuccess }: CampaignForm
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="rounded-xl bg-[#FFCA40] px-6 py-3 font-semibold text-[#001D58] shadow-lg shadow-[#FFCA40]/20 transition-all hover:bg-[#FFCA40]/90 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-xl bg-[#FFCA40] px-6 py-3 font-semibold text-[#001D58] shadow-lg shadow-[#FFCA40]/20 transition-[background-color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#FFCA40]/90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isSubmitting ? 'Saving...' : isEditing ? 'Update Campaign' : 'Create Campaign'}
               </button>

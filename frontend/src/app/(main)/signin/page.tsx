@@ -146,7 +146,7 @@ function SignInContent() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-3 py-3 bg-white/8 border border-white/15 rounded-xl text-white placeholder-white/40 focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50 outline-none transition-all duration-300 backdrop-blur-sm hover:bg-white/10"
+                  className="w-full pl-10 pr-3 py-3 bg-white/8 border border-white/15 rounded-xl text-white placeholder-white/40 focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50 outline-none transition-[background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] backdrop-blur-sm hover:bg-white/10"
                   placeholder="Masukkan alamat email kamu"
                 />
               </div>
@@ -166,7 +166,7 @@ function SignInContent() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-10 py-3 bg-white/8 border border-white/15 rounded-xl text-white placeholder-white/40 focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50 outline-none transition-all duration-300 backdrop-blur-sm hover:bg-white/10"
+                  className="w-full pl-10 pr-10 py-3 bg-white/8 border border-white/15 rounded-xl text-white placeholder-white/40 focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50 outline-none transition-[background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] backdrop-blur-sm hover:bg-white/10"
                   placeholder="Masukkan kata sandi kamu"
                 />
                 <button
@@ -188,7 +188,7 @@ function SignInContent() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full flex items-center justify-center px-4 py-3 bg-linear-to-r from-[#FFCA40] to-[#FFD700] text-[#001D58] font-semibold rounded-xl hover:from-[#FFD700] hover:to-[#FFCA40] focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:ring-offset-2 focus:ring-offset-transparent transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed group shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+              className="w-full flex items-center justify-center px-4 py-3 bg-linear-to-r from-[#FFCA40] to-[#FFD700] text-[#001D58] font-semibold rounded-xl hover:from-[#FFD700] hover:to-[#FFCA40] focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:ring-offset-2 focus:ring-offset-transparent transition-[color,background-color,opacity,transform,box-shadow] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:opacity-70 disabled:cursor-not-allowed group shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
             >
               {isLoading ? (
                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-[#001D58]" />
@@ -214,7 +214,7 @@ function SignInContent() {
             <div className="text-center">
               <Link
                 href="/signin-ugm"
-                className="inline-flex items-center justify-center w-full px-3 py-2.5 bg-white/10 border border-white/20 rounded-xl text-white hover:bg-white/15 transition-all duration-300 group backdrop-blur-sm"
+                className="inline-flex items-center justify-center w-full px-3 py-2.5 bg-white/10 border border-white/20 rounded-xl text-white hover:bg-white/15 transition-colors duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group backdrop-blur-sm"
               >
                 <FiShield className="mr-2 w-4 h-4 text-[#FFCA40]" />
                 <span className="font-medium text-sm">Mahasiswa UGM - Lanjutkan dengan Google</span>

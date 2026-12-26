@@ -206,7 +206,7 @@ export default function CounselorProfilePage() {
           <p className="text-red-300/70 text-sm mb-4">{error}</p>
           <button
             onClick={() => void loadProfile()}
-            className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 rounded-lg text-sm text-red-300 transition-all"
+            className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 rounded-lg text-sm text-red-300 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
           >
             Try Again
           </button>
@@ -229,7 +229,7 @@ export default function CounselorProfilePage() {
             <>
               <button
                 onClick={() => setIsEditing(false)}
-                className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/20 rounded-lg text-sm text-white/70 hover:text-white transition-all flex items-center gap-2"
+                className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/20 rounded-lg text-sm text-white/70 hover:text-white transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] flex items-center gap-2"
               >
                 <FiX className="w-4 h-4" />
                 Cancel
@@ -237,7 +237,7 @@ export default function CounselorProfilePage() {
               <button
                 onClick={() => void handleSave()}
                 disabled={isSaving}
-                className="px-4 py-2 bg-[#FFCA40]/20 hover:bg-[#FFCA40]/30 border border-[#FFCA40]/30 rounded-lg text-sm font-medium text-[#FFCA40] transition-all flex items-center gap-2 disabled:opacity-50"
+                className="px-4 py-2 bg-[#FFCA40]/20 hover:bg-[#FFCA40]/30 border border-[#FFCA40]/30 rounded-lg text-sm font-medium text-[#FFCA40] transition-[color,background-color,border-color,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] flex items-center gap-2 disabled:opacity-50"
               >
                 <FiSave className="w-4 h-4" />
                 {isSaving ? 'Saving...' : 'Save Changes'}
@@ -246,7 +246,7 @@ export default function CounselorProfilePage() {
           ) : (
             <button
               onClick={startEditing}
-              className="px-4 py-2 bg-[#FFCA40]/20 hover:bg-[#FFCA40]/30 border border-[#FFCA40]/30 rounded-lg text-sm font-medium text-[#FFCA40] transition-all flex items-center gap-2"
+              className="px-4 py-2 bg-[#FFCA40]/20 hover:bg-[#FFCA40]/30 border border-[#FFCA40]/30 rounded-lg text-sm font-medium text-[#FFCA40] transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] flex items-center gap-2"
             >
               <FiEdit className="w-4 h-4" />
               Edit Profile

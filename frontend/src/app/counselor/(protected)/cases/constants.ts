@@ -8,7 +8,7 @@ export const severityColors: Record<Case['severity'], string> = {
 };
 
 export const statusColors: Record<Case['status'], string> = {
-  new: 'bg-purple-500/20 text-purple-300',
+  new: 'bg-[#38BDF8]/20 text-[#75BFFF]',
   in_progress: 'bg-blue-500/20 text-blue-300',
   waiting: 'bg-yellow-500/20 text-yellow-300',
   resolved: 'bg-emerald-500/20 text-emerald-300',

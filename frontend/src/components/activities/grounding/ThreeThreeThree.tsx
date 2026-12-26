@@ -28,7 +28,7 @@ const STEPS: Step[] = [
     count: 3,
     prompt: 'Name 3 sounds you can hear right now.',
     icon: '👂',
-    color: 'from-purple-500 to-violet-500',
+    color: 'from-sky-600 to-teal-600',
   },
   {
     id: 3,
@@ -175,7 +175,7 @@ export default function ThreeThreeThree({ onComplete, onProgress, onExit }: Acti
 
               <button
                 onClick={handleCountOne}
-                className="px-8 py-3 rounded-xl font-semibold bg-white/20 hover:bg-white/30 text-white transition-all"
+                className="px-8 py-3 rounded-xl font-semibold bg-white/20 hover:bg-white/30 text-white transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
               >
                 Mark one
               </button>
@@ -201,7 +201,7 @@ export default function ThreeThreeThree({ onComplete, onProgress, onExit }: Acti
         {!hasStarted && !isCompleted && (
           <button
             onClick={handleStart}
-            className="px-8 py-3 bg-linear-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-semibold rounded-xl transition-all"
+            className="px-8 py-3 bg-linear-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-semibold rounded-xl transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
           >
             Begin
           </button>
@@ -210,7 +210,7 @@ export default function ThreeThreeThree({ onComplete, onProgress, onExit }: Acti
         {isCompleted && (
           <button
             onClick={handleStart}
-            className="px-8 py-3 bg-linear-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white font-semibold rounded-xl transition-all"
+            className="px-8 py-3 bg-linear-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white font-semibold rounded-xl transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
           >
             Do Again
           </button>
@@ -218,7 +218,7 @@ export default function ThreeThreeThree({ onComplete, onProgress, onExit }: Acti
 
         <button
           onClick={onExit}
-          className="px-6 py-3 bg-white/5 hover:bg-white/10 text-white/70 hover:text-white font-medium rounded-xl transition-all"
+          className="px-6 py-3 bg-white/5 hover:bg-white/10 text-white/70 hover:text-white font-medium rounded-xl transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
         >
           Exit
         </button>

@@ -9,6 +9,7 @@
 import { AdminPageHeader } from '@/components/ui/admin/kit';
 import { CareQueueNav } from '@/components/ui/admin/AdminSectionNav';
 import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useI18n } from '@/i18n/I18nProvider';
 import { listCases } from '@/services/adminCaseApi';
 import type { CaseListResponse, CaseFilters } from '@/types/admin/cases';
 import CaseListTable from '@/components/admin/cases/CaseListTable';
@@ -25,12 +26,12 @@ import { useSSEEventHandler } from '@/contexts/AdminSSEContext';
 
 // Quick filter chip presets
 type QuickFilter = 'all' | 'critical_high' | 'unassigned' | 'sla_risk' | 'new';
-const QUICK_FILTERS: { key: QuickFilter; label: string; icon: React.ReactNode }[] = [
-  { key: 'all', label: 'All Cases', icon: <FiFilter size={14} /> },
-  { key: 'critical_high', label: 'Critical / High', icon: <FiAlertCircle size={14} /> },
-  { key: 'unassigned', label: 'Unassigned', icon: <FiUsers size={14} /> },
-  { key: 'sla_risk', label: 'SLA At Risk', icon: <FiClock size={14} /> },
-  { key: 'new', label: 'New', icon: <FiAlertTriangle size={14} /> },
+const QUICK_FILTERS: { key: QuickFilter; labelKey: string; icon: React.ReactNode }[] = [
+  { key: 'all', labelKey: 'admin.cases.filter_all', icon: <FiFilter size={14} /> },
+  { key: 'critical_high', labelKey: 'admin.cases.filter_critical_high', icon: <FiAlertCircle size={14} /> },
+  { key: 'unassigned', labelKey: 'admin.cases.filter_unassigned', icon: <FiUsers size={14} /> },
+  { key: 'sla_risk', labelKey: 'admin.cases.filter_sla_risk', icon: <FiClock size={14} /> },
+  { key: 'new', labelKey: 'admin.cases.filter_new', icon: <FiAlertTriangle size={14} /> },
 ];
 
 function chipToFilters(chip: QuickFilter, base: CaseFilters): CaseFilters {
@@ -46,6 +47,7 @@ function chipToFilters(chip: QuickFilter, base: CaseFilters): CaseFilters {
 }
 
 export default function CasesPage() {
+  const { t } = useI18n();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -193,9 +195,9 @@ export default function CasesPage() {
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title="Care Queue"
+        title={t('admin.cases.title')}
         icon={<FiShield aria-hidden="true" size={22} />}
-        subtitle={`${response.total} cases match the current view`}
+        subtitle={t('admin.cases.subtitle').replace('{count}', String(response.total))}
       />
       <CareQueueNav />
 
@@ -206,12 +208,12 @@ export default function CasesPage() {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
             {pageSlaBreached > 0 && (
               <span className="text-red-300 font-medium">
-                {pageSlaBreached} SLA breach{pageSlaBreached > 1 ? 'es' : ''} on this page
+                {t('admin.cases.sla_alert').replace('{count}', String(pageSlaBreached))}
               </span>
             )}
             {criticalUnassigned > 0 && (
               <span className="text-orange-300 font-medium">
-                {criticalUnassigned} critical case{criticalUnassigned > 1 ? 's' : ''} unassigned
+                {t('admin.cases.unassigned_alert').replace('{count}', String(criticalUnassigned))}
               </span>
             )}
           </div>
@@ -219,7 +221,7 @@ export default function CasesPage() {
             onClick={() => handleChipClick('sla_risk')}
             className="ml-auto text-xs text-red-300 hover:text-red-200 underline underline-offset-2"
           >
-            Show SLA breaches
+            {t('admin.cases.show_sla_breaches')}
           </button>
         </div>
       )}
@@ -238,7 +240,7 @@ export default function CasesPage() {
             }`}
           >
             {chip.icon}
-            {chip.label}
+            {t(chip.labelKey)}
           </button>
         ))}
       </div>

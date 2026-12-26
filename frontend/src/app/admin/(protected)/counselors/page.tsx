@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
+import { useI18n } from '@/i18n/I18nProvider';
 import { useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
 import { FiFilter, FiPlus, FiRefreshCw, FiSearch } from 'react-icons/fi';
@@ -18,6 +19,7 @@ import { CreateCounselorModal } from './components/CreateCounselorModal';
 import { EditCounselorModal } from './components/EditCounselorModal';
 
 export default function AdminCounselorsPage() {
+  const { t } = useI18n();
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [isAvailableFilter, setIsAvailableFilter] = useState<boolean | undefined>(
@@ -42,17 +44,17 @@ export default function AdminCounselorsPage() {
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title="Counselor Management"
-        subtitle="Manage counselor profiles, availability, and assignments"
+        title={t('admin.counselors.title')}
+        subtitle={t('admin.counselors.subtitle')}
         actions={
           <AdminButton
             onClick={() =>
               queryClient.invalidateQueries({ queryKey: ['admin-counselors'] })
             }
-            title="Refresh data"
+            title={t('admin.counselors.refresh')}
           >
             <FiRefreshCw className="w-4 h-4" />
-            Refresh
+            {t('admin.counselors.refresh')}
           </AdminButton>
         }
       />
@@ -69,7 +71,7 @@ export default function AdminCounselorsPage() {
             <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40 w-5 h-5" />
             <AdminInput
               type="text"
-              placeholder="Search by name or specialization..."
+              placeholder={t('admin.counselors.search_placeholder')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-10"
@@ -79,7 +81,7 @@ export default function AdminCounselorsPage() {
           <div className="flex items-center gap-2">
             <FiFilter className="w-5 h-5 text-white/60" />
             <label htmlFor="availability-filter" className="sr-only">
-              Filter by availability
+              {t('admin.counselors.filter_label')}
             </label>
             <AdminSelect
               id="availability-filter"
@@ -93,15 +95,15 @@ export default function AdminCounselorsPage() {
               }
               className="w-auto"
             >
-              <AdminSelectOption value="">All Status</AdminSelectOption>
-              <AdminSelectOption value="true">Available</AdminSelectOption>
-              <AdminSelectOption value="false">Unavailable</AdminSelectOption>
+              <AdminSelectOption value="">{t('admin.counselors.status_all')}</AdminSelectOption>
+              <AdminSelectOption value="true">{t('admin.counselors.status_available')}</AdminSelectOption>
+              <AdminSelectOption value="false">{t('admin.counselors.status_unavailable')}</AdminSelectOption>
             </AdminSelect>
           </div>
 
           <AdminButton variant="primary" onClick={() => setShowCreateModal(true)}>
             <FiPlus className="w-5 h-5" />
-            Add Counselor
+            {t('admin.counselors.add')}
           </AdminButton>
         </div>
       </motion.div>

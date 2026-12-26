@@ -124,7 +124,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
                   </div>
                   <button
                     onClick={onClose}
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-white/45 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/[0.06] hover:text-white active:scale-[0.94]"
+                    className="flex h-8 w-8 items-center justify-center rounded-full text-white/45 transition-[color,background-color,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/[0.06] hover:text-white active:scale-[0.94]"
                     disabled={isGenerating}
                     aria-label="Close report modal"
                   >
@@ -218,7 +218,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
                         type="date"
                         value={periodStart || defaultDates.start}
                         onChange={(e) => setPeriodStart(e.target.value)}
-                        className="w-full rounded-2xl bg-white/[0.04] px-4 py-2.5 text-sm text-white ring-1 ring-white/10 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] [color-scheme:dark] placeholder:text-white/30 focus:outline-none focus:ring-[#FFCA40]/40"
+                        className="w-full rounded-2xl bg-white/[0.04] px-4 py-2.5 text-sm text-white ring-1 ring-white/10 transition-[background-color,box-shadow] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] [color-scheme:dark] placeholder:text-white/60 focus:outline-none focus:ring-[#FFCA40]/40"
                       />
                       <p className="mt-1.5 text-xs text-white/35">
                         Leave blank to use default ({reportType === 'weekly' ? '7' : reportType === 'monthly' ? '30' : '7'} days ago)
@@ -237,7 +237,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
                         type="date"
                         value={periodEnd || defaultDates.end}
                         onChange={(e) => setPeriodEnd(e.target.value)}
-                        className="w-full rounded-2xl bg-white/[0.04] px-4 py-2.5 text-sm text-white ring-1 ring-white/10 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] [color-scheme:dark] placeholder:text-white/30 focus:outline-none focus:ring-[#FFCA40]/40"
+                        className="w-full rounded-2xl bg-white/[0.04] px-4 py-2.5 text-sm text-white ring-1 ring-white/10 transition-[background-color,box-shadow] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] [color-scheme:dark] placeholder:text-white/60 focus:outline-none focus:ring-[#FFCA40]/40"
                       />
                       <p className="mt-1.5 text-xs text-white/35">
                         Leave blank to use current date/time
@@ -276,14 +276,14 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
                       type="button"
                       onClick={onClose}
                       disabled={isGenerating}
-                      className="flex-1 rounded-full bg-white/[0.05] px-4 py-3 text-sm font-medium text-white/75 ring-1 ring-white/10 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/[0.09] hover:text-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex-1 rounded-full bg-white/[0.05] px-4 py-3 text-sm font-medium text-white/75 ring-1 ring-white/10 transition-[color,background-color,opacity,transform] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/[0.09] hover:text-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={isGenerating}
-                      className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#FFCA40] px-4 py-3 text-sm font-semibold text-[#001D58] transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:shadow-[0_8px_40px_-8px_rgba(255,202,64,0.5)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                      className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#FFCA40] px-4 py-3 text-sm font-semibold text-[#001D58] transition-[box-shadow,opacity,transform] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:shadow-[0_8px_40px_-8px_rgba(255,202,64,0.5)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {isGenerating ? (
                         <>

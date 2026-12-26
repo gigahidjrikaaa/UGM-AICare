@@ -32,7 +32,7 @@ export default function GlobalFeedback() {
             whileTap={{ scale: 0.95 }}
             onClick={() => setShowFeedbackModal(true)}
             // Position it bottom-right (or preferred global position)
-            className="fixed bottom-6 right-6 z-50 bg-ugm-gold text-ugm-blue-dark px-5 py-3 rounded-full shadow-lg hover:bg-opacity-90 transition-all font-semibold flex items-center space-x-2"
+            className="fixed bottom-6 right-6 z-50 bg-ugm-gold text-ugm-blue-dark px-5 py-3 rounded-full shadow-lg hover:bg-opacity-90 transition-[color,background-color,opacity,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] font-semibold flex items-center space-x-2"
             aria-label="Give Feedback"
           >
             <span>Beri Feedback</span>

@@ -25,7 +25,7 @@ const DeviceSelector = () => {
           id="microphone-select"
           value={selectedMicrophone || ''}
           onChange={(e) => setSelectedMicrophone(e.target.value)}
-          className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-all duration-200"
+          className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
           disabled={microphones.length === 0}
         >
           {microphones.length > 0 ? (
@@ -47,7 +47,7 @@ const DeviceSelector = () => {
           id="speaker-select"
           value={selectedSpeaker || ''}
           onChange={(e) => setSelectedSpeaker(e.target.value)}
-          className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-all duration-200"
+          className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
           disabled={speakers.length === 0}
         >
           {speakers.length > 0 ? (
@@ -72,7 +72,7 @@ const DeviceSelector = () => {
           id="voice-select"
           value={selectedVoice || ''}
           onChange={(e) => setSelectedVoice(e.target.value)}
-          className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-all duration-200"
+          className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
           disabled={voices.length === 0}
         >
           {voices.length > 0 ? (

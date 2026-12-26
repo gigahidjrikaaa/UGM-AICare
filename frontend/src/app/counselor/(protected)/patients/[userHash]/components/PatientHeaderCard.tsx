@@ -106,7 +106,7 @@ export default function PatientHeaderCard({
                 {patientProfile?.user_email && (
                   <a
                     href={`mailto:${patientProfile.user_email}`}
-                    className="p-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-white/70 hover:text-white transition-all"
+                    className="p-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-white/70 hover:text-white transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
                     title="Email"
                   >
                     <FiMail className="w-4 h-4" />
@@ -117,7 +117,7 @@ export default function PatientHeaderCard({
                     href={`https://wa.me/${patientProfile.user_phone.replace(/\D/g, '')}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-white/70 hover:text-white transition-all"
+                    className="p-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-white/70 hover:text-white transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
                     title="WhatsApp"
                   >
                     <FiPhone className="w-4 h-4" />
@@ -128,7 +128,7 @@ export default function PatientHeaderCard({
                     href={`https://t.me/${patientProfile.telegram_username.replace('@', '')}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-white/70 hover:text-white transition-all"
+                    className="p-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-white/70 hover:text-white transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
                     title="Telegram"
                   >
                     <FiSend className="w-4 h-4" />

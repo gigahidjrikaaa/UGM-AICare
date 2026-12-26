@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { en } from './en';
 import { id as idDict } from './id';
 import { publicPagesEn, publicPagesId } from './dictionaries/publicPages';
+import { staffPagesEn, staffPagesId } from './dictionaries/staffPages';
 import { I18nProvider, useI18n } from './I18nProvider';
 import { formatDate, formatDateTime, formatYear } from './formatDate';
 
@@ -64,6 +65,24 @@ describe('i18n dictionaries', () => {
     expect(idDict['access_denied.talk_aika']).toBe('Bicara dengan Aika');
     expect(en['counselor_profile.book_with']).toContain('{name}');
     expect(idDict['counselor_profile.book_with']).toContain('{name}');
+  });
+
+  it('exposes all staffPages keys in both en and id dictionaries with non-empty values', () => {
+    const staffEnKeys = Object.keys(staffPagesEn).sort();
+    const staffIdKeys = Object.keys(staffPagesId).sort();
+
+    expect(staffEnKeys).toEqual(staffIdKeys);
+    for (const key of staffEnKeys) {
+      expect(key in en, `Missing staffPages key in en: ${key}`).toBe(true);
+      expect(key in idDict, `Missing staffPages key in id: ${key}`).toBe(true);
+      expect(en[key as keyof typeof en].trim().length).toBeGreaterThan(0);
+      expect(idDict[key as keyof typeof idDict].trim().length).toBeGreaterThan(0);
+    }
+
+    expect(en['admin.cases.title']).not.toBe(idDict['admin.cases.title']);
+    expect(en['counselor.dashboard.title']).not.toBe(idDict['counselor.dashboard.title']);
+    expect(en['admin.cases.subtitle']).toContain('{count}');
+    expect(idDict['admin.cases.subtitle']).toContain('{count}');
   });
 });
 

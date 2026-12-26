@@ -126,7 +126,7 @@ export function OnDutyCounselorsPanel() {
           </div>
           <Link
             href="/admin/counselors"
-            className="rounded-full px-4 py-2 text-xs font-medium text-white/65 ring-1 ring-white/10 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/[0.06] hover:text-white active:scale-[0.97]"
+            className="rounded-full px-4 py-2 text-xs font-medium text-white/65 ring-1 ring-white/10 transition-[color,background-color,transform] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/[0.06] hover:text-white active:scale-[0.97]"
           >
             Manage Counselors
           </Link>

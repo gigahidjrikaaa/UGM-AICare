@@ -107,7 +107,7 @@ export function AlertsFeed({ alerts, maxItems = 10 }: AlertsFeedProps) {
                         )}
                       </div>
 
-                      <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-[#FFCA40]/80 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:text-[#FFCA40]">
+                      <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-[#FFCA40]/80 transition-[color,transform] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:text-[#FFCA40]">
                         View
                         <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" aria-hidden>
                           <path d="M3 9L9 3M9 3H4.5M9 3v4.5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />

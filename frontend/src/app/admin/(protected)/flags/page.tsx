@@ -7,6 +7,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useI18n } from '@/i18n/I18nProvider';
 import toast from 'react-hot-toast';
 import { FiFlag, FiRefreshCw } from 'react-icons/fi';
 import { AdminButton, AdminPageHeader, EmptyState } from '@/components/ui/admin/kit';
@@ -19,6 +20,7 @@ import { FlagsFilterBar } from './components/FlagsFilterBar';
 import type { CategoryValue, FlagItem, FlagSummary } from './components/flagTypes';
 
 export default function FlagsPage() {
+  const { t } = useI18n();
   const [flags, setFlags] = useState<FlagItem[]>([]);
   const [summary, setSummary] = useState<FlagSummary | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('');
@@ -211,9 +213,9 @@ export default function FlagsPage() {
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title="Flagged conversations"
+        title={t('admin.flags.title')}
         icon={<FiFlag aria-hidden="true" size={22} />}
-        subtitle="Review conversations flagged for follow-up."
+        subtitle={t('admin.flags.subtitle')}
         actions={
           <AdminButton
             onClick={() => {
@@ -221,7 +223,7 @@ export default function FlagsPage() {
               void loadSummary();
             }}
           >
-            <FiRefreshCw aria-hidden="true" size={14} /> Refresh
+            <FiRefreshCw aria-hidden="true" size={14} /> {t('admin.flags.refresh')}
           </AdminButton>
         }
       />
@@ -261,8 +263,8 @@ export default function FlagsPage() {
           icon={<FiFlag size={40} />}
           title={
             flags.length === 0
-              ? 'No flagged sessions yet.'
-              : 'No flags match your current filters.'
+              ? t('admin.flags.empty_all')
+              : t('admin.flags.empty_filtered')
           }
         />
       )}
@@ -288,7 +290,7 @@ export default function FlagsPage() {
 
       <ConfirmDialog
         isOpen={confirmBulkClose}
-        title="Close Selected Flags"
+        title={t('admin.flags.bulk_close_title')}
         message={`Close ${selectedIds.length} selected flag(s) as resolved?`}
         confirmLabel="Close Selected"
         variant="warning"
@@ -298,7 +300,7 @@ export default function FlagsPage() {
 
       <NoteInputDialog
         isOpen={bulkTagDialogOpen}
-        title="Add Tag to Selected Flags"
+        title={t('admin.flags.bulk_tag_title')}
         message={`Enter a tag to add to ${selectedIds.length} selected flag(s).`}
         inputLabel="Tag"
         inputPlaceholder="e.g. follow_up"

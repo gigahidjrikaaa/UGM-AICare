@@ -150,7 +150,7 @@ export default function CaseListTable({
               type="button"
               onClick={() => handlePageChange(page - 1)}
               disabled={!hasPrev}
-              className="rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-white transition-all hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-30"
+              className="rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-white transition-[background-color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-30"
             >
               Previous
             </button>
@@ -161,7 +161,7 @@ export default function CaseListTable({
               type="button"
               onClick={() => handlePageChange(page + 1)}
               disabled={!hasNext}
-              className="rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-white transition-all hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-30"
+              className="rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-white transition-[background-color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-30"
             >
               Next
             </button>

@@ -46,7 +46,7 @@ export default function ProfileSummaryCard({
           <button
             onClick={onToggleAvailability}
             disabled={isTogglingAvailability}
-            className="ml-2 px-2.5 py-1 bg-white/5 hover:bg-white/10 border border-white/20 rounded-lg text-[11px] text-white/70 hover:text-white transition-all disabled:opacity-50"
+            className="ml-2 px-2.5 py-1 bg-white/5 hover:bg-white/10 border border-white/20 rounded-lg text-[11px] text-white/70 hover:text-white transition-[color,background-color,border-color,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:opacity-50"
           >
             {profile.is_available ? 'Set unavailable' : 'Set available'}
           </button>

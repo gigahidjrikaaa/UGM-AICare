@@ -121,7 +121,7 @@ export function RiskAnalyticsColumn({
                   </div>
                   <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
                     <div
-                      className={`h-full rounded-full transition-all duration-1000 ${
+                      className={`h-full rounded-full transition-[width,background-color] duration-1000 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                         idx === 0 ? 'bg-[#FFCA40]' : 'bg-white/30'
                       }`}
                       style={{ width: `${percentage}%` }}

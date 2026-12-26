@@ -64,7 +64,7 @@ export const SignInInfoPanel = React.memo(function SignInInfoPanel({
                   type="button"
                   onClick={() => onSelectTip(index)}
                   aria-label={`Lihat info ${index + 1}: ${tip.title}`}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                  className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                     index === tipIndex ? "w-8 bg-[#FFCA40]" : "w-2 bg-white/20 hover:bg-white/40"
                   }`}
                 />

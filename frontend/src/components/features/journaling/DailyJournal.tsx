@@ -113,7 +113,7 @@ export default function DailyJournal({
                                     {entry.tags.map((tag) => (
                                         <span 
                                             key={tag.id} 
-                                            className="inline-block px-2 py-0.5 bg-purple-500/20 text-purple-300 rounded-full text-xs"
+                                            className="inline-block px-2 py-0.5 bg-sky-500/20 text-sky-300 rounded-full text-xs"
                                         >
                                             #{tag.tag_name}
                                         </span>

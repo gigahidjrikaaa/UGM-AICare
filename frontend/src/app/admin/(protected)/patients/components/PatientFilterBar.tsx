@@ -36,7 +36,7 @@ export function PatientFilterBar({
             placeholder="Search by name, email, or ID..."
             value={searchQuery}
             onChange={(e) => onSearchQueryChange(e.target.value)}
-            className="w-full rounded-lg border border-white/10 bg-black/20 py-2 pl-10 pr-4 text-white placeholder-gray-500 transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-[#FFCA40]"
+            className="w-full rounded-lg border border-white/10 bg-black/20 py-2 pl-10 pr-4 text-white placeholder-gray-500 transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:border-transparent focus:outline-none focus:ring-2 focus:ring-[#FFCA40]"
           />
         </form>
         <div className="flex w-full gap-2 sm:w-auto">

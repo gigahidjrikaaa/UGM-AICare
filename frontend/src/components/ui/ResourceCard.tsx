@@ -35,7 +35,7 @@ const ResourceCard: React.FC<ResourceCardProps> = ({
     const cleanWhatsAppNumber = (num?: string) => num?.replace(/\D/g, '');
 
     return (
-        <div className="p-4 sm:p-5 bg-linear-to-br from-white/5 via-white/10 to-white/5 rounded-xl border border-white/10 shadow-lg hover:border-white/20 transition-all duration-300 ease-in-out flex flex-col h-full">
+        <div className="p-4 sm:p-5 bg-linear-to-br from-white/5 via-white/10 to-white/5 rounded-xl border border-white/10 shadow-lg hover:border-white/20 transition-colors duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] flex flex-col h-full">
             {logoUrl && (
                 <div className="mb-3">
                     <Image

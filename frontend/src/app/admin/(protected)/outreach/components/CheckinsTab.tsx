@@ -121,7 +121,7 @@ export function CheckinsTab() {
                   required
                   value={userId}
                   onChange={(e) => setUserId(e.target.value)}
-                  className="w-full rounded-2xl border border-white/10 bg-black/40 px-5 py-4 text-lg text-white placeholder-white/20 transition-all focus:border-[#FFCA40] focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/20"
+                  className="w-full rounded-2xl border border-white/10 bg-black/40 px-5 py-4 text-lg text-white placeholder-white/20 transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:border-[#FFCA40] focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/20"
                   placeholder="Enter numerical ID..."
                 />
               </div>
@@ -138,7 +138,7 @@ export function CheckinsTab() {
                   type="text"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  className="w-full rounded-2xl border border-white/10 bg-black/40 px-5 py-4 text-lg text-white placeholder-white/20 transition-all focus:border-[#FFCA40] focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/20"
+                  className="w-full rounded-2xl border border-white/10 bg-black/40 px-5 py-4 text-lg text-white placeholder-white/20 transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:border-[#FFCA40] focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/20"
                   placeholder="e.g. follow_up, high_risk"
                 />
                 <p className="mt-3 flex items-center gap-1.5 text-xs text-white/40">
@@ -151,7 +151,7 @@ export function CheckinsTab() {
                 <button
                   type="submit"
                   disabled={mutation.isPending || !userId}
-                  className="flex w-full items-center justify-center gap-3 rounded-2xl bg-[#FFCA40] py-4 text-lg font-extrabold text-[#001D58] shadow-[0_0_20px_rgba(255,202,64,0.15)] transition-all hover:-translate-y-0.5 hover:bg-[#FFCA40]/90 hover:shadow-[0_0_30px_rgba(255,202,64,0.25)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+                  className="flex w-full items-center justify-center gap-3 rounded-2xl bg-[#FFCA40] py-4 text-lg font-extrabold text-[#001D58] shadow-[0_0_20px_rgba(255,202,64,0.15)] transition-[background-color,box-shadow,opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:bg-[#FFCA40]/90 hover:shadow-[0_0_30px_rgba(255,202,64,0.25)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
                 >
                   {mutation.isPending ? (
                     <>

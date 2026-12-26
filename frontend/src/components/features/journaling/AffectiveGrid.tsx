@@ -92,7 +92,7 @@ export default function AffectiveGrid({ valence, arousal, onChange, disabled }: 
         {/* Quadrant Hints */}
         <div className="absolute top-4 right-4 text-[10px] text-blue-400/30 font-medium">Excited</div>
         <div className="absolute top-4 left-4 text-[10px] text-red-400/30 font-medium">Tense</div>
-        <div className="absolute bottom-4 left-4 text-[10px] text-purple-400/30 font-medium">Sad</div>
+        <div className="absolute bottom-4 left-4 text-[10px] text-sky-400/30 font-medium">Sad</div>
         <div className="absolute bottom-4 right-4 text-[10px] text-green-400/30 font-medium">Calm</div>
 
         {/* The Point */}

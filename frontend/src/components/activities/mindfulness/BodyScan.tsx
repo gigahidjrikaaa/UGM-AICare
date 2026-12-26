@@ -130,7 +130,7 @@ export default function BodyScan({ onComplete, onProgress, onExit }: ActivityPro
         {hasStarted && !isCompleted && (
           <button
             onClick={handleNext}
-            className="px-8 py-3 bg-white/20 hover:bg-white/30 text-white font-semibold rounded-xl transition-all"
+            className="px-8 py-3 bg-white/20 hover:bg-white/30 text-white font-semibold rounded-xl transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
           >
             Next
           </button>
@@ -139,7 +139,7 @@ export default function BodyScan({ onComplete, onProgress, onExit }: ActivityPro
         {isCompleted && (
           <button
             onClick={handleStart}
-            className="px-8 py-3 bg-linear-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white font-semibold rounded-xl transition-all"
+            className="px-8 py-3 bg-linear-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white font-semibold rounded-xl transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
           >
             Do Again
           </button>
@@ -147,7 +147,7 @@ export default function BodyScan({ onComplete, onProgress, onExit }: ActivityPro
 
         <button
           onClick={onExit}
-          className="px-6 py-3 bg-white/5 hover:bg-white/10 text-white/70 hover:text-white font-medium rounded-xl transition-all"
+          className="px-6 py-3 bg-white/5 hover:bg-white/10 text-white/70 hover:text-white font-medium rounded-xl transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
         >
           Exit
         </button>

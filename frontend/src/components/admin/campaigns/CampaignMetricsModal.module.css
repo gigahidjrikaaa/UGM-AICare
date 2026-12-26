@@ -28,9 +28,9 @@
   transition: width 500ms ease;
 }
 
-/* WebKit: purple variant */
+/* WebKit: sky/cyan variant */
 .progressPurple::-webkit-progress-value {
-  background: linear-gradient(90deg, #7C3AED /* purple-500 */ , #A78BFA /* purple-400 */);
+  background: linear-gradient(90deg, #38BDF8, #75BFFF);
   border-radius: 9999px;
   transition: width 500ms ease;
 }

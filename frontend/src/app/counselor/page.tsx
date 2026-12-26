@@ -157,7 +157,7 @@ export default function CounselorLoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="block w-full pl-10 pr-3 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-transparent transition-all"
+                  className="block w-full pl-10 pr-3 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-transparent transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
                   placeholder="counselor@ugm.ac.id"
                 />
               </div>
@@ -180,7 +180,7 @@ export default function CounselorLoginPage() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="block w-full pl-10 pr-12 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-transparent transition-all"
+                  className="block w-full pl-10 pr-12 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-transparent transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
                   placeholder="••••••••"
                 />
                 <button
@@ -201,7 +201,7 @@ export default function CounselorLoginPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-linear-to-r from-[#FFCA40] to-[#FFD55C] text-[#001d58] rounded-xl font-semibold hover:shadow-lg hover:shadow-[#FFCA40]/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+              className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-linear-to-r from-[#FFCA40] to-[#FFD55C] text-[#001d58] rounded-xl font-semibold hover:shadow-lg hover:shadow-[#FFCA40]/30 disabled:opacity-50 disabled:cursor-not-allowed transition-[color,background-color,border-color,opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
             >
               {isLoading ? (
                 <>

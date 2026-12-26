@@ -44,7 +44,7 @@ export const ReadyStep = React.memo(function ReadyStep({
       <button
         type="button"
         onClick={onStart}
-        className="group flex w-full items-center justify-center gap-3 rounded-xl bg-[#FFCA40] px-6 py-4 font-semibold text-[#232946] transition-all hover:bg-[#FFD866] hover:shadow-lg hover:shadow-[#FFCA40]/20"
+        className="group flex w-full items-center justify-center gap-3 rounded-xl bg-[#FFCA40] px-6 py-4 font-semibold text-[#232946] transition-[background-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#FFD866] hover:shadow-lg hover:shadow-[#FFCA40]/20"
       >
         <HiOutlineAcademicCap className="h-5 w-5" />
         Mulai Import dari SIMASTER
@@ -65,7 +65,7 @@ export const ReadyStep = React.memo(function ReadyStep({
         <button
           type="button"
           onClick={onManual}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-transparent px-6 py-3 text-sm text-white/60 transition-all hover:border-white/40 hover:text-white/80"
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-transparent px-6 py-3 text-sm text-white/60 transition-[border-color,color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-white/40 hover:text-white/80"
         >
           <FiUser className="h-4 w-4" />
           Atau isi profil manual
@@ -108,7 +108,7 @@ export const WaitingStep = React.memo(function WaitingStep({
               onDragChange(false);
               toast.success("Bagus! Sekarang buka SIMASTER dan klik bookmark tersebut.", { duration: 5000 });
             }}
-            className={`inline-flex cursor-grab items-center gap-2 rounded-lg bg-[#FFCA40] px-5 py-3 font-semibold text-[#232946] shadow-lg transition-all active:cursor-grabbing ${
+            className={`inline-flex cursor-grab items-center gap-2 rounded-lg bg-[#FFCA40] px-5 py-3 font-semibold text-[#232946] shadow-lg transition-[transform,opacity,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:cursor-grabbing ${
               isDragging ? "scale-95 opacity-70" : "hover:scale-105 hover:shadow-xl"
             }`}
             draggable="true"
@@ -147,7 +147,7 @@ export const WaitingStep = React.memo(function WaitingStep({
               href="https://simaster.ugm.ac.id"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 inline-flex items-center gap-2 rounded-lg bg-white/10 px-4 py-2 text-sm font-medium text-white transition-all hover:bg-white/20"
+              className="mt-3 inline-flex items-center gap-2 rounded-lg bg-white/10 px-4 py-2 text-sm font-medium text-white transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white/20"
             >
               <FiExternalLink className="h-4 w-4" />
               Buka SIMASTER
@@ -239,7 +239,7 @@ export const PreviewStep = React.memo(function PreviewStep({
       <button
         type="button"
         onClick={onConfirm}
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#FFCA40] px-6 py-4 font-semibold text-[#232946] transition-all hover:bg-[#FFD866]"
+        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#FFCA40] px-6 py-4 font-semibold text-[#232946] transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#FFD866]"
       >
         <FiCheck className="h-5 w-5" />
         Konfirmasi & Simpan ke Profil

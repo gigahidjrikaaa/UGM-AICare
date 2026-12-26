@@ -75,7 +75,7 @@ export const AdminAlertsPopover = React.memo(function AdminAlertsPopover({
                 onRefresh();
               }
             }}
-            className={`relative flex h-10 w-10 items-center justify-center rounded-full transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.94] ${
+            className={`relative flex h-10 w-10 items-center justify-center rounded-full transition-[color,background-color,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.94] ${
               open
                 ? 'bg-white/[0.1] text-white'
                 : 'text-white/75 hover:bg-white/[0.07] hover:text-white'

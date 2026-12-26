@@ -23,7 +23,7 @@ export function ReportSentimentSection({
             <div className="flex items-center gap-4">
               <div className="h-3 flex-1 overflow-hidden rounded-full bg-white/10">
                 <div
-                  className="h-full bg-linear-to-r from-red-500 via-yellow-500 to-green-500 transition-all duration-500"
+                  className="h-full bg-linear-to-r from-red-500 via-yellow-500 to-green-500 transition-[width] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]"
                   style={{ width: `${sentimentData.avg_sentiment * 100}%` }}
                 />
               </div>
@@ -45,7 +45,7 @@ export function ReportSentimentSection({
             <div className="flex items-center gap-4">
               <div className="h-3 flex-1 overflow-hidden rounded-full bg-white/10">
                 <div
-                  className={`h-full transition-all duration-500 ${
+                  className={`h-full transition-[width,background-color] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                     sentimentData.avg_risk < 0.3
                       ? 'bg-green-500'
                       : sentimentData.avg_risk < 0.6

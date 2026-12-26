@@ -39,7 +39,7 @@ export function CaseFiltersBar({ filters, onFilterChange }: CaseFiltersBarProps)
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search by user hash or summary..."
-            className="w-full rounded-lg border border-white/20 bg-black/30 px-4 py-2.5 text-white placeholder-white/40 transition-all focus:border-[#FFCA40] focus:outline-none focus:ring-1 focus:ring-[#FFCA40]/50"
+            className="w-full rounded-lg border border-white/20 bg-black/30 px-4 py-2.5 text-white placeholder-white/40 transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:border-[#FFCA40] focus:outline-none focus:ring-1 focus:ring-[#FFCA40]/50"
           />
           {searchInput && (
             <button
@@ -57,7 +57,7 @@ export function CaseFiltersBar({ filters, onFilterChange }: CaseFiltersBarProps)
         </div>
         <button
           type="submit"
-          className="rounded-lg bg-[#FFCA40] px-6 py-2.5 font-semibold text-[#001D58] shadow-lg shadow-[#FFCA40]/20 transition-all hover:bg-[#FFD966]"
+          className="rounded-lg bg-[#FFCA40] px-6 py-2.5 font-semibold text-[#001D58] shadow-lg shadow-[#FFCA40]/20 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#FFD966]"
         >
           Search
         </button>
@@ -86,7 +86,7 @@ export function CaseFiltersBar({ filters, onFilterChange }: CaseFiltersBarProps)
                   page: 1,
                 })
               }
-              className="w-full rounded-lg border border-white/20 bg-black/30 px-3 py-2 text-white transition-all focus:border-[#FFCA40] focus:outline-none focus:ring-1 focus:ring-[#FFCA40]/50"
+              className="w-full rounded-lg border border-white/20 bg-black/30 px-3 py-2 text-white transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:border-[#FFCA40] focus:outline-none focus:ring-1 focus:ring-[#FFCA40]/50"
             >
               <option value="">All Statuses</option>
               <option value="new">New</option>
@@ -113,7 +113,7 @@ export function CaseFiltersBar({ filters, onFilterChange }: CaseFiltersBarProps)
                   page: 1,
                 })
               }
-              className="w-full rounded-lg border border-white/20 bg-black/30 px-3 py-2 text-white transition-all focus:border-[#FFCA40] focus:outline-none focus:ring-1 focus:ring-[#FFCA40]/50"
+              className="w-full rounded-lg border border-white/20 bg-black/30 px-3 py-2 text-white transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:border-[#FFCA40] focus:outline-none focus:ring-1 focus:ring-[#FFCA40]/50"
             >
               <option value="">All Severities</option>
               <option value="low">Low</option>
@@ -142,7 +142,7 @@ export function CaseFiltersBar({ filters, onFilterChange }: CaseFiltersBarProps)
                   onFilterChange({ ...filters, unassigned: undefined, assigned_to: e.target.value, page: 1 });
                 }
               }}
-              className="w-full rounded-lg border border-white/20 bg-black/30 px-3 py-2 text-white transition-all focus:border-[#FFCA40] focus:outline-none focus:ring-1 focus:ring-[#FFCA40]/50"
+              className="w-full rounded-lg border border-white/20 bg-black/30 px-3 py-2 text-white transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:border-[#FFCA40] focus:outline-none focus:ring-1 focus:ring-[#FFCA40]/50"
             >
               <option value="">All Assignments</option>
               <option value="unassigned">Unassigned</option>
@@ -191,7 +191,7 @@ export function CaseFiltersBar({ filters, onFilterChange }: CaseFiltersBarProps)
                   page: 1,
                 })
               }
-              className="w-full rounded-lg border border-white/20 bg-black/30 px-3 py-2 text-white transition-all focus:border-[#FFCA40] focus:outline-none focus:ring-1 focus:ring-[#FFCA40]/50"
+              className="w-full rounded-lg border border-white/20 bg-black/30 px-3 py-2 text-white transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:border-[#FFCA40] focus:outline-none focus:ring-1 focus:ring-[#FFCA40]/50"
             >
               <option value="10">10 cases</option>
               <option value="20">20 cases</option>

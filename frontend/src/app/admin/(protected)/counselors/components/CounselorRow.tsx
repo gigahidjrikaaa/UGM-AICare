@@ -92,7 +92,7 @@ export const CounselorRow = memo(function CounselorRow({
             onToggleAvailability(counselor.id, !counselor.is_available)
           }
           disabled={togglePending}
-          className={`px-3 py-1.5 inline-flex text-xs font-semibold rounded-lg transition-all ${
+          className={`px-3 py-1.5 inline-flex text-xs font-semibold rounded-lg transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
             counselor.is_available
               ? 'bg-green-500/20 text-green-400 border border-green-500/30 hover:bg-green-500/30'
               : 'bg-slate-500/10 text-white/50 border border-slate-500/20 hover:bg-gray-500/30'
@@ -106,7 +106,7 @@ export const CounselorRow = memo(function CounselorRow({
           <button
             type="button"
             onClick={() => onEdit(counselor)}
-            className="p-2 text-blue-400 hover:bg-blue-500/20 rounded-lg transition-all"
+            className="p-2 text-blue-400 hover:bg-blue-500/20 rounded-lg transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
             title="Edit"
           >
             <FiEdit className="w-5 h-5" />
@@ -115,7 +115,7 @@ export const CounselorRow = memo(function CounselorRow({
             type="button"
             onClick={() => onRequestDelete(counselor)}
             disabled={deletePending}
-            className="p-2 text-red-400 hover:bg-red-500/20 rounded-lg transition-all disabled:opacity-50"
+            className="p-2 text-red-400 hover:bg-red-500/20 rounded-lg transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:opacity-50"
             title="Delete"
           >
             <FiTrash2 className="w-5 h-5" />

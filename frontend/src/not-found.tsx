@@ -37,7 +37,7 @@ export default function NotFound() {
           transition={{ duration: 4, repeat: Infinity }}
         />
         <motion.div
-          className="absolute bottom-20 right-10 w-48 h-48 bg-purple-500/10 rounded-full blur-2xl"
+          className="absolute bottom-20 right-10 w-48 h-48 bg-[#75BFFF]/10 rounded-full blur-2xl"
           animate={{ scale: [1.2, 1, 1.2], opacity: [0.2, 0.4, 0.2] }}
           transition={{ duration: 6, repeat: Infinity }}
         />
@@ -52,12 +52,12 @@ export default function NotFound() {
             className="bg-white/10 backdrop-blur-lg rounded-3xl border border-white/20 overflow-hidden shadow-2xl relative"
           >
             <motion.div
-              className="absolute inset-0 bg-linear-to-r from-[#FFCA40]/20 via-purple-500/20 to-[#FFCA40]/20 rounded-3xl"
+              className="absolute inset-0 bg-linear-to-r from-[#FFCA40]/20 via-[#38BDF8]/20 to-[#FFCA40]/20 rounded-3xl"
               animate={{
                 background: [
-                  'linear-gradient(90deg, rgba(255,202,64,0.2) 0%, rgba(168,85,247,0.2) 50%, rgba(255,202,64,0.2) 100%)',
-                  'linear-gradient(90deg, rgba(168,85,247,0.2) 0%, rgba(255,202,64,0.2) 50%, rgba(168,85,247,0.2) 100%)',
-                  'linear-gradient(90deg, rgba(255,202,64,0.2) 0%, rgba(168,85,247,0.2) 50%, rgba(255,202,64,0.2) 100%)',
+                  'linear-gradient(90deg, rgba(255,202,64,0.2) 0%, rgba(56,189,248,0.2) 50%, rgba(255,202,64,0.2) 100%)',
+                  'linear-gradient(90deg, rgba(56,189,248,0.2) 0%, rgba(255,202,64,0.2) 50%, rgba(56,189,248,0.2) 100%)',
+                  'linear-gradient(90deg, rgba(255,202,64,0.2) 0%, rgba(56,189,248,0.2) 50%, rgba(255,202,64,0.2) 100%)',
                 ],
               }}
               transition={{ duration: 3, repeat: Infinity }}
@@ -122,7 +122,7 @@ export default function NotFound() {
                       boxShadow: '0 10px 30px rgba(255, 202, 64, 0.3)',
                     }}
                     whileTap={{ scale: 0.95 }}
-                    className="px-8 py-3 bg-linear-to-r from-[#FFCA40] to-[#FF8C00] text-[#001D58] rounded-full font-bold flex items-center justify-center w-full sm:w-auto transition-all duration-300 group"
+                    className="px-8 py-3 bg-linear-to-r from-[#FFCA40] to-[#FF8C00] text-[#001D58] rounded-full font-bold flex items-center justify-center w-full sm:w-auto transition-[color,background-color,opacity,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group"
                   >
                     <FaArrowLeft className="mr-2 group-hover:-translate-x-1 transition-transform" />
                     Back to Home
@@ -139,7 +139,7 @@ export default function NotFound() {
                       boxShadow: '0 10px 30px rgba(255, 255, 255, 0.2)',
                     }}
                     whileTap={{ scale: 0.95 }}
-                    className="px-8 py-3 bg-white/20 text-white rounded-full font-bold flex items-center justify-center backdrop-blur-sm w-full sm:w-auto border border-white/30 hover:bg-white/30 transition-all duration-300 group"
+                    className="px-8 py-3 bg-white/20 text-white rounded-full font-bold flex items-center justify-center backdrop-blur-sm w-full sm:w-auto border border-white/30 hover:bg-white/30 transition-[background-color,border-color,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group"
                   >
                     <FaRobot className="mr-2 group-hover:rotate-12 transition-transform" />
                     Talk to Aika

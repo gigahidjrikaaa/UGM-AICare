@@ -37,7 +37,7 @@ const TimeSlotCard = memo(function TimeSlotCard({ slot, onSelect }: TimeSlotCard
 
             <button
                 onClick={(e) => { e.stopPropagation(); onSelect(slot); }}
-                className="w-full py-1.5 bg-white/10 hover:bg-ugm-gold/20 hover:text-ugm-gold hover:border-ugm-gold/30 border border-white/10 rounded-lg text-xs font-medium transition-all flex items-center justify-center gap-2"
+                className="w-full py-1.5 bg-white/10 hover:bg-ugm-gold/20 hover:text-ugm-gold hover:border-ugm-gold/30 border border-white/10 rounded-lg text-xs font-medium transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] flex items-center justify-center gap-2"
             >
                 Pilih Waktu
             </button>

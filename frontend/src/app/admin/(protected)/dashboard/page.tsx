@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useI18n } from '@/i18n/I18nProvider';
 import { InsightsCampaignModal } from '@/components/admin/campaigns';
 import { AlertsFeed } from '@/components/admin/dashboard/AlertsFeed';
 import { GenerateReportModal } from '@/components/admin/dashboard/GenerateReportModal';
@@ -26,6 +27,7 @@ import {
 import { useAdminDashboardData } from './hooks/useAdminDashboardData';
 
 export default function AdminDashboardPage() {
+  const { t } = useI18n();
   const [timeRange, setTimeRange] = useState<TimeRange>(7);
   const [showGenerateModal, setShowGenerateModal] = useState(false);
   const [showInsightsCampaignModal, setShowInsightsCampaignModal] = useState(false);
@@ -65,7 +67,7 @@ export default function AdminDashboardPage() {
   }
 
   if (!overview || !kpis) {
-    return <div className="p-6 text-white/70">No data available</div>;
+    return <div className="p-6 text-white/70">{t('admin.dashboard.no_data')}</div>;
   }
 
   const { insights, alerts } = overview;
@@ -84,7 +86,7 @@ export default function AdminDashboardPage() {
       />
 
       <Reveal index={1} className="space-y-4">
-        <ZoneLabel>Requires Immediate Attention</ZoneLabel>
+        <ZoneLabel>{t('admin.dashboard.zone_attention')}</ZoneLabel>
         <Bezel
           shellClassName={
             hasCriticalIssues ? 'ring-red-500/25 bg-red-500/[0.05]' : ''
@@ -115,7 +117,7 @@ export default function AdminDashboardPage() {
       </Reveal>
 
       <Reveal index={2} className="space-y-4">
-        <ZoneLabel>Platform Health</ZoneLabel>
+        <ZoneLabel>{t('admin.dashboard.zone_health')}</ZoneLabel>
         <MicroTrendsGrid
           trends={trends}
           sentimentValue={kpis.overall_sentiment}
@@ -125,7 +127,7 @@ export default function AdminDashboardPage() {
       </Reveal>
 
       <Reveal index={4} className="space-y-4">
-        <ZoneLabel>Operations &amp; Intelligence</ZoneLabel>
+        <ZoneLabel>{t('admin.dashboard.zone_operations')}</ZoneLabel>
         <section
           className="grid grid-cols-1 gap-6 xl:grid-cols-12"
           aria-label="Operations and AI intelligence"
@@ -145,7 +147,7 @@ export default function AdminDashboardPage() {
 
       <details className="rounded-xl border border-white/10 px-4">
         <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-[#FFCA40]">
-          Historical trends
+          {t('admin.dashboard.historical_trends')}
         </summary>
         <div className="pb-4">
           <InteractiveMetricsCharts overview={overview} trends={trends} />
@@ -185,10 +187,10 @@ export default function AdminDashboardPage() {
         <footer className="flex flex-col items-center justify-between gap-2 pt-4 text-center text-xs tabular-nums tracking-wide text-white/35 sm:flex-row">
           <span>
             {lastRefreshed
-              ? `Data as of ${lastRefreshed.toLocaleString()}`
-              : 'Loading…'}
+              ? t('admin.dashboard.footer_as_of').replace('{date}', lastRefreshed.toLocaleString())
+              : t('admin.dashboard.footer_loading')}
           </span>
-          <span>Time range · last {timeRange} days</span>
+          <span>{t('admin.dashboard.footer_range').replace('{days}', String(timeRange))}</span>
         </footer>
       </Reveal>
     </div>

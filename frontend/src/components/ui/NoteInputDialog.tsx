@@ -67,7 +67,7 @@ export default function NoteInputDialog({
 
       <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 pointer-events-none">
         <div 
-          className="w-full max-w-md bg-[#00153A] border border-white/10 rounded-xl shadow-2xl pointer-events-auto transform transition-all scale-100 opacity-100"
+          className="w-full max-w-md bg-[#00153A] border border-white/10 rounded-xl shadow-2xl pointer-events-auto transform transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] scale-100 opacity-100"
           role="dialog"
           aria-modal="true"
         >
@@ -88,7 +88,7 @@ export default function NoteInputDialog({
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder={inputPlaceholder}
-                className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50 transition-all"
+                className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50 transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && !isConfirmDisabled) {
                     onConfirm(note);

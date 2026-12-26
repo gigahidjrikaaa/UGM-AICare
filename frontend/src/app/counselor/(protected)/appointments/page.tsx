@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useI18n } from '@/i18n/I18nProvider';
 import { FiAlertTriangle, FiCalendar } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import apiClient from '@/services/api';
@@ -11,6 +12,7 @@ import type { ActionMode, Appointment, BackendAppointment } from './types';
 import { inferType, mapStatus, toHm, toYmd } from './utils';
 
 export default function CounselorAppointmentsPage() {
+  const { t } = useI18n();
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -199,7 +201,7 @@ export default function CounselorAppointmentsPage() {
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#FFCA40] mb-4"></div>
-          <p className="text-white/70">Loading appointments...</p>
+          <p className="text-white/70">{t('counselor.appointments.loading')}</p>
         </div>
       </div>
     );
@@ -210,14 +212,14 @@ export default function CounselorAppointmentsPage() {
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="bg-red-500/10 border border-red-500/30 rounded-2xl p-6 max-w-md text-center">
           <FiAlertTriangle className="w-12 h-12 text-red-400 mx-auto mb-4" />
-          <h2 className="text-lg font-semibold text-white mb-2">Error</h2>
+          <h2 className="text-lg font-semibold text-white mb-2">{t('counselor.appointments.error_title')}</h2>
           <p className="text-white/70 text-sm mb-4">{error}</p>
           <button
             type="button"
             onClick={() => void loadAppointments()}
             className="px-4 py-2 bg-[#FFCA40] text-[#001d58] rounded-lg font-medium hover:bg-[#FFD55C] transition-colors"
           >
-            Try Again
+            {t('counselor.appointments.retry')}
           </button>
         </div>
       </div>
@@ -230,43 +232,43 @@ export default function CounselorAppointmentsPage() {
         <div>
           <h1 className="text-3xl font-bold text-white mb-2 flex items-center gap-3">
             <FiCalendar className="w-8 h-8 text-[#FFCA40]" />
-            Appointments
+            {t('counselor.appointments.title')}
           </h1>
-          <p className="text-white/60">Manage your appointment schedule</p>
+          <p className="text-white/60">{t('counselor.appointments.subtitle')}</p>
         </div>
         <div className="flex items-center gap-3">
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
             className="px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-sm text-white focus:border-[#FFCA40] focus:ring-1 focus:ring-[#FFCA40]"
-            title="Filter appointments by status"
+            title={t('counselor.appointments.filter_title')}
           >
-            <option value="all" className="bg-[#001d58]">All Status</option>
-            <option value="scheduled" className="bg-[#001d58]">Scheduled</option>
-            <option value="completed" className="bg-[#001d58]">Completed</option>
-            <option value="cancelled" className="bg-[#001d58]">Cancelled</option>
-            <option value="no_show" className="bg-[#001d58]">No Show</option>
+            <option value="all" className="bg-[#001d58]">{t('counselor.appointments.filter_all')}</option>
+            <option value="scheduled" className="bg-[#001d58]">{t('counselor.appointments.filter_scheduled')}</option>
+            <option value="completed" className="bg-[#001d58]">{t('counselor.appointments.filter_completed')}</option>
+            <option value="cancelled" className="bg-[#001d58]">{t('counselor.appointments.filter_cancelled')}</option>
+            <option value="no_show" className="bg-[#001d58]">{t('counselor.appointments.filter_no_show')}</option>
           </select>
           <div className="flex bg-white/10 rounded-lg p-1">
             <button
               onClick={() => setViewMode('list')}
-              className={`px-3 py-1.5 rounded text-sm transition-all ${
+              className={`px-3 py-1.5 rounded text-sm transition-colors ${
                 viewMode === 'list'
                   ? 'bg-[#FFCA40] text-[#001d58] font-medium'
                   : 'text-white/70 hover:text-white'
               }`}
             >
-              List
+              {t('counselor.appointments.view_list')}
             </button>
             <button
               onClick={() => setViewMode('calendar')}
-              className={`px-3 py-1.5 rounded text-sm transition-all ${
+              className={`px-3 py-1.5 rounded text-sm transition-colors ${
                 viewMode === 'calendar'
                   ? 'bg-[#FFCA40] text-[#001d58] font-medium'
                   : 'text-white/70 hover:text-white'
               }`}
             >
-              Calendar
+              {t('counselor.appointments.view_calendar')}
             </button>
           </div>
         </div>
@@ -300,7 +302,7 @@ export default function CounselorAppointmentsPage() {
           {filteredAppointments.length === 0 ? (
             <div className="bg-white/5 backdrop-blur border border-white/10 rounded-2xl p-12 text-center">
               <FiCalendar className="w-12 h-12 text-white/20 mx-auto mb-3" />
-              <p className="text-white/60">No appointments found</p>
+              <p className="text-white/60">{t('counselor.appointments.empty')}</p>
             </div>
           ) : (
             filteredAppointments.map((appointment) => (

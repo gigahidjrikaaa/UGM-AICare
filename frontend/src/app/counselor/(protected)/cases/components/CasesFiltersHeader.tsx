@@ -56,7 +56,7 @@ export default function CasesFiltersHeader({
           </div>
           <button
             onClick={onRefresh}
-            className="px-3 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-sm text-white transition-all flex items-center gap-2"
+            className="px-3 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-sm text-white transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] flex items-center gap-2"
           >
             <FiRefreshCw className="w-4 h-4" />
             Refresh

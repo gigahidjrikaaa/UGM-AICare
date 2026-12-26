@@ -182,7 +182,7 @@ export default function CareQuestPage() {
                 </p>
               </div>
               <div className="text-center">
-                <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-[#B8A4FF] to-purple-600 flex items-center justify-center text-2xl font-bold text-white">
+                <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-[#34D399] to-emerald-600 flex items-center justify-center text-2xl font-bold text-white">
                   2
                 </div>
                 <h3 className="text-xl font-bold text-white mb-2">Sync Your Progress</h3>

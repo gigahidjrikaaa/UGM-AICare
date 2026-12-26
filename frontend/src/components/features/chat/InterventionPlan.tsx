@@ -73,7 +73,7 @@ export function InterventionPlan({ plan }: InterventionPlanProps) {
             </div>
             <button
               onClick={() => setIsExpanded(!isExpanded)}
-              className="p-2 hover:bg-white/10 rounded-xl transition-all hover:scale-105 shrink-0"
+              className="p-2 hover:bg-white/10 rounded-xl transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-105 shrink-0"
               aria-label={isExpanded ? 'Tutup rencana' : 'Buka rencana'}
             >
               {isExpanded ? (
@@ -139,7 +139,7 @@ export function InterventionPlan({ plan }: InterventionPlanProps) {
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: index * 0.1 }}
                       className={cn(
-                        'flex items-start gap-4 p-4 rounded-xl border-2 transition-all cursor-pointer group',
+                        'flex items-start gap-4 p-4 rounded-xl border-2 transition-[color,background-color,border-color,opacity,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer group',
                         isCompleted
                           ? 'bg-linear-to-r from-green-50 to-emerald-50 border-green-300/60 shadow-sm'
                           : 'bg-white border-gray-200 hover:border-ugm-blue/50 hover:shadow-md'
@@ -203,7 +203,7 @@ export function InterventionPlan({ plan }: InterventionPlanProps) {
                       >
                         <Link
                           href={`/activities?play=${card.activity_id}`}
-                          className="block p-4 rounded-xl border-2 bg-linear-to-br from-emerald-50 to-teal-50 border-emerald-300/60 hover:border-emerald-400 hover:shadow-lg transition-all cursor-pointer group"
+                          className="block p-4 rounded-xl border-2 bg-linear-to-br from-emerald-50 to-teal-50 border-emerald-300/60 hover:border-emerald-400 hover:shadow-lg transition-[border-color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer group"
                         >
                           <div className="flex items-start gap-3">
                             <div className="shrink-0 w-10 h-10 rounded-xl bg-linear-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
@@ -243,7 +243,7 @@ export function InterventionPlan({ plan }: InterventionPlanProps) {
                       target={card.url ? '_blank' : undefined}
                       rel={card.url ? 'noopener noreferrer' : undefined}
                       className={cn(
-                        'block p-4 rounded-xl border-2 transition-all',
+                        'block p-4 rounded-xl border-2 transition-[border-color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]',
                         card.url
                           ? 'bg-white/5 border-white/10 hover:border-ugm-gold/60 hover:shadow-lg cursor-pointer group'
                           : 'bg-gray-50 border-gray-200 cursor-default'
@@ -271,7 +271,7 @@ export function InterventionPlan({ plan }: InterventionPlanProps) {
             {/* Next Check-in */}
             {plan.next_check_in && (
               <div className="px-5 pb-5">
-                <div className="p-4 bg-linear-to-br from-blue-50 to-purple-50 border-2 border-blue-200/60 rounded-xl shadow-sm">
+                <div className="p-4 bg-linear-to-br from-blue-50 to-sky-50 border-2 border-blue-200/60 rounded-xl shadow-sm">
                   <p className="text-sm text-ugm-blue-dark leading-relaxed">
                     <span className="font-bold">Check-in berikutnya:</span>{' '}
                     {new Date(plan.next_check_in).toLocaleString('id-ID', {

@@ -23,7 +23,7 @@ const CounselorCard = memo(function CounselorCard({ counselor, onSelect }: Couns
     return (
         <div className="bg-white/5 border border-white/10 rounded-xl p-4 w-64 flex-shrink-0 hover:bg-white/10 transition-colors group">
             <div className="flex items-start justify-between mb-3">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white font-bold text-lg">
+                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-400 to-cyan-500 flex items-center justify-center text-white font-bold text-lg">
                     {counselor.name.charAt(0)}
                 </div>
                 {counselor.has_availability && (

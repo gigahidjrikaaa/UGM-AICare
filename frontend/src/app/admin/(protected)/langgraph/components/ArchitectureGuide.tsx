@@ -34,7 +34,7 @@ export function ArchitectureGuide() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`rounded-lg px-5 py-2 text-sm font-bold transition-all ${
+              className={`rounded-lg px-5 py-2 text-sm font-bold transition-[color,background-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                 activeTab === tab.id
                   ? 'scale-105 bg-[#FFCA40] text-[#001D58] shadow-lg'
                   : 'text-white/40 hover:text-white'

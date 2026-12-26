@@ -16,7 +16,7 @@ export const CATEGORY_COLORS: Record<string, string> = {
   red: 'bg-red-500/20 border-red-500/30 text-red-300',
   orange: 'bg-orange-500/20 border-orange-500/30 text-orange-300',
   blue: 'bg-blue-500/20 border-blue-500/30 text-blue-300',
-  purple: 'bg-purple-500/20 border-purple-500/30 text-purple-300',
+  purple: 'bg-[#38BDF8]/20 border-[#38BDF8]/30 text-[#38BDF8]',
   green: 'bg-green-500/20 border-green-500/30 text-green-300',
 };
 

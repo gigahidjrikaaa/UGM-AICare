@@ -2,12 +2,14 @@ import { commonEn } from './dictionaries/common';
 import { studentEn } from './dictionaries/student';
 import { staffEn } from './dictionaries/staff';
 import { publicPagesEn } from './dictionaries/publicPages';
+import { staffPagesEn } from './dictionaries/staffPages';
 
 export const en = {
   ...commonEn,
   ...studentEn,
   ...staffEn,
   ...publicPagesEn,
+  ...staffPagesEn,
   'nav.dashboard': 'Dashboard',
   'nav.appointments': 'Appointments',
   'nav.users': 'Users',

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useI18n } from '@/i18n/I18nProvider';
 import { useRouter } from 'next/navigation';
 import { FiAlertTriangle, FiRefreshCw, FiSearch, FiUser } from 'react-icons/fi';
 import toast from 'react-hot-toast';
@@ -11,6 +12,7 @@ import type { CaseItem, Patient } from './types';
 import { derivePatients } from './utils';
 
 export default function CounselorPatientsPage() {
+  const { t } = useI18n();
   const router = useRouter();
   const [patients, setPatients] = useState<Patient[]>([]);
   const [loading, setLoading] = useState(true);
@@ -92,7 +94,7 @@ export default function CounselorPatientsPage() {
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#FFCA40] mb-4"></div>
-          <p className="text-white/70">Loading patients & contacts...</p>
+          <p className="text-white/70">{t('counselor.patients.loading')}</p>
         </div>
       </div>
     );
@@ -105,13 +107,13 @@ export default function CounselorPatientsPage() {
           <div className="text-red-400 mb-4">
             <FiAlertTriangle className="w-12 h-12 mx-auto" />
           </div>
-          <p className="text-red-300 font-semibold mb-2">Failed to load patients</p>
+          <p className="text-red-300 font-semibold mb-2">{t('counselor.patients.error_title')}</p>
           <p className="text-red-300/70 text-sm mb-4">{error}</p>
           <button
             onClick={() => void loadPatients()}
-            className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 rounded-lg text-sm text-red-300 transition-all"
+            className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 rounded-lg text-sm text-red-300 transition-colors"
           >
-            Try Again
+            {t('counselor.patients.retry')}
           </button>
         </div>
       </div>
@@ -124,17 +126,17 @@ export default function CounselorPatientsPage() {
         <div>
           <h1 className="text-3xl font-bold text-white mb-2 flex items-center gap-3">
             <FiUser className="w-8 h-8 text-[#FFCA40]" />
-            Patients & Contacts
+            {t('counselor.patients.title')}
           </h1>
           <p className="text-white/60">
-            Manage contacts and review cases for your assigned patients ({patients.length} total)
+            {t('counselor.patients.subtitle').replace('{count}', String(patients.length))}
           </p>
         </div>
         <div className="flex items-center gap-3 flex-wrap">
           <button
             onClick={() => void loadPatients()}
-            className="p-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-white/70 hover:text-white transition-all shadow-sm"
-            title="Refresh"
+            className="p-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-white/70 hover:text-white transition-colors shadow-sm"
+            title={t('counselor.patients.refresh')}
           >
             <FiRefreshCw className="w-4 h-4" />
           </button>
@@ -142,22 +144,22 @@ export default function CounselorPatientsPage() {
             <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40 w-4 h-4" />
             <input
               type="text"
-              placeholder="Search patients..."
+              placeholder={t('counselor.patients.search_placeholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 pr-4 py-2 bg-white/10 border border-white/20 rounded-lg text-sm text-white placeholder-white/40 focus:border-[#FFCA40] focus:ring-1 focus:ring-[#FFCA40] outline-none transition-all w-full md:w-64"
+              className="pl-9 pr-4 py-2 bg-white/10 border border-white/20 rounded-lg text-sm text-white placeholder-white/40 focus:border-[#FFCA40] focus:ring-1 focus:ring-[#FFCA40] outline-none transition-colors w-full md:w-64"
             />
           </div>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-sm text-white focus:border-[#FFCA40] focus:ring-1 focus:ring-[#FFCA40] outline-none transition-all"
-            title="Filter by patient status"
+            className="px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-sm text-white focus:border-[#FFCA40] focus:ring-1 focus:ring-[#FFCA40] outline-none transition-colors"
+            title={t('counselor.patients.filter_title')}
           >
-            <option value="all" className="bg-[#001d58]">All Status</option>
-            <option value="active" className="bg-[#001d58]">Active</option>
-            <option value="inactive" className="bg-[#001d58]">Inactive</option>
-            <option value="discharged" className="bg-[#001d58]">Discharged</option>
+            <option value="all" className="bg-[#001d58]">{t('counselor.patients.filter_all')}</option>
+            <option value="active" className="bg-[#001d58]">{t('counselor.patients.filter_active')}</option>
+            <option value="inactive" className="bg-[#001d58]">{t('counselor.patients.filter_inactive')}</option>
+            <option value="discharged" className="bg-[#001d58]">{t('counselor.patients.filter_discharged')}</option>
           </select>
         </div>
       </div>

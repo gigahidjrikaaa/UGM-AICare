@@ -13,7 +13,7 @@ function GhostPill({ href, children }: { href: string; children: ReactNode }) {
   return (
     <Link
       href={href}
-      className="rounded-full px-4 py-2 text-sm font-medium text-white/65 ring-1 ring-white/10 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/[0.06] hover:text-white active:scale-[0.98]"
+      className="rounded-full px-4 py-2 text-sm font-medium text-white/65 ring-1 ring-white/10 transition-[color,background-color,transform] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/[0.06] hover:text-white active:scale-[0.98]"
     >
       {children}
     </Link>
@@ -60,7 +60,7 @@ export function DashboardHeader({
           <button
             type="button"
             onClick={onGenerateReport}
-            className="group flex items-center gap-2.5 rounded-full bg-[#FFCA40] py-2 pl-5 pr-2 text-sm font-semibold text-[#001D58] transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:shadow-[0_8px_40px_-8px_rgba(255,202,64,0.5)] active:scale-[0.98]"
+            className="group flex items-center gap-2.5 rounded-full bg-[#FFCA40] py-2 pl-5 pr-2 text-sm font-semibold text-[#001D58] transition-[box-shadow,transform] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:shadow-[0_8px_40px_-8px_rgba(255,202,64,0.5)] active:scale-[0.98]"
           >
             Generate IA Report
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-black/10 transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:-translate-y-[1px] group-hover:translate-x-0.5 group-hover:scale-105">
@@ -76,7 +76,7 @@ export function DashboardHeader({
             onClick={onRefresh}
             disabled={refreshing}
             aria-label="Refresh dashboard"
-            className="flex h-10 w-10 items-center justify-center rounded-full text-white/60 ring-1 ring-white/10 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/[0.06] hover:text-white active:scale-[0.94] disabled:opacity-50"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-white/60 ring-1 ring-white/10 transition-[color,background-color,opacity,transform] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/[0.06] hover:text-white active:scale-[0.94] disabled:opacity-50"
           >
             <ArrowPathIcon
               className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`}

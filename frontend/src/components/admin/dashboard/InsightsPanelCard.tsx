@@ -67,7 +67,7 @@ function getCategoryColor(category: RecommendationItem['category']): string {
     case 'resource':
       return 'bg-blue-500/10 text-blue-300';
     case 'communication':
-      return 'bg-purple-500/10 text-purple-300';
+      return 'bg-[#F59E0B]/10 text-[#F59E0B]';
     case 'monitoring':
       return 'bg-cyan-500/10 text-cyan-300';
     default:
@@ -95,7 +95,7 @@ export function InsightsPanelCard({ insights, onGenerateReport, onGenerateCampai
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-sm font-semibold tracking-tight text-white">AI Insights</h3>
                 {insights.llm_powered && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-linear-to-r from-blue-500/15 to-purple-500/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.15em] text-blue-300 ring-1 ring-blue-500/25">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-linear-to-r from-[#60A5FA]/15 to-[#38BDF8]/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.15em] text-[#75BFFF] ring-1 ring-[#60A5FA]/25">
                     <SparklesIcon className="h-3 w-3" />
                     Gemini
                   </span>
@@ -120,7 +120,7 @@ export function InsightsPanelCard({ insights, onGenerateReport, onGenerateCampai
               {onGenerateReport && (
                 <button
                   onClick={onGenerateReport}
-                  className="rounded-full bg-[#FFCA40] px-4 py-2 text-xs font-semibold text-[#001D58] transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:shadow-[0_6px_28px_-6px_rgba(255,202,64,0.5)] active:scale-[0.97]"
+                  className="rounded-full bg-[#FFCA40] px-4 py-2 text-xs font-semibold text-[#001D58] transition-[box-shadow,transform] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:shadow-[0_6px_28px_-6px_rgba(255,202,64,0.5)] active:scale-[0.97]"
                   title="Generate new AI-powered IA report"
                 >
                   Generate
@@ -130,7 +130,7 @@ export function InsightsPanelCard({ insights, onGenerateReport, onGenerateCampai
               {onGenerateCampaign && hasInsights && (
                 <button
                   onClick={onGenerateCampaign}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-4 py-2 text-xs font-semibold text-white/80 ring-1 ring-white/15 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/[0.1] hover:text-white active:scale-[0.97]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-4 py-2 text-xs font-semibold text-white/80 ring-1 ring-white/15 transition-[color,background-color,transform] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/[0.1] hover:text-white active:scale-[0.97]"
                   title="Create campaign based on these insights"
                 >
                   <BellAlertIcon className="h-3.5 w-3.5" />

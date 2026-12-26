@@ -45,7 +45,7 @@ export default function InterventionPlanModal({
       case 'calm_down':
         return { bg: 'bg-blue-500/20', border: 'border-blue-500/30', text: 'text-blue-300', icon: '🧘' };
       case 'break_down_problem':
-        return { bg: 'bg-purple-500/20', border: 'border-purple-500/30', text: 'text-purple-300', icon: '🧩' };
+        return { bg: 'bg-[#38BDF8]/20', border: 'border-[#38BDF8]/30', text: 'text-[#38BDF8]', icon: '🧩' };
       case 'general_coping':
         return { bg: 'bg-emerald-500/20', border: 'border-emerald-500/30', text: 'text-emerald-300', icon: '💪' };
       default:

@@ -107,7 +107,7 @@ export default function MobileNavMenu({ isOpen, onClose }: MobileNavMenuProps) {
                                   href={item.href}
                                   onClick={onClose}
                                   aria-current={isActive ? "page" : undefined}
-                                  className={`flex items-center px-4 py-4 rounded-2xl transition-all duration-300 group relative overflow-hidden ${
+                                  className={`flex items-center px-4 py-4 rounded-2xl transition-[color,background-color,border-color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group relative overflow-hidden ${
                                     isActive
                                       ? item.featured
                                         ? 'text-[#FFCA40] border border-[#FFCA40]/45 bg-[#FFCA40]/18 shadow-[0_0_22px_rgba(255,202,64,0.18)]'
@@ -122,7 +122,7 @@ export default function MobileNavMenu({ isOpen, onClose }: MobileNavMenuProps) {
                                   )}
                                   <span className="flex items-center w-full relative">
                                     <motion.div
-                                      className="absolute inset-0 bg-linear-to-r from-white/5 to-white/8 rounded-2xl opacity-0 group-hover:opacity-100 transition-all duration-300"
+                                      className="absolute inset-0 bg-linear-to-r from-white/5 to-white/8 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
                                       whileHover={{
                                         boxShadow: "0 0 20px rgba(255,202,64,0.15), inset 0 1px 0 rgba(255,255,255,0.05)"
                                       }}

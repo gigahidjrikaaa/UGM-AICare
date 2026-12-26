@@ -43,7 +43,7 @@ export const AppointmentCardItem = React.memo(function AppointmentCardItem({
             <p className="text-sm text-gray-300 mb-2">{appointment.counselor.specialization}</p>
             <div className="flex flex-wrap gap-2 mb-3">
               <AppointmentStatusBadge status={appointment.status} />
-              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-purple-500/20 text-purple-400">
+              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-[#75BFFF]/20 text-[#75BFFF]">
                 {appointment.appointment_type.name}
               </span>
             </div>

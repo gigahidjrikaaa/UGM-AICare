@@ -89,7 +89,7 @@ export function PriorityQueue({ cases }: PriorityQueueProps) {
             placeholder="Search case ID..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 bg-white/5 border border-white/10 rounded-lg text-sm text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/50 transition-all"
+            className="w-full pl-9 pr-3 py-2 bg-white/5 border border-white/10 rounded-lg text-sm text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/50 transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
           />
         </div>
 
@@ -99,7 +99,7 @@ export function PriorityQueue({ cases }: PriorityQueueProps) {
             <button
               key={chip}
               onClick={() => setSeverityChip(chip)}
-              className={`px-3 py-1.5 rounded-full text-[11px] font-medium border transition-all ${
+              className={`px-3 py-1.5 rounded-full text-[11px] font-medium border transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                 severityChip === chip
                   ? 'bg-[#FFCA40]/15 border-[#FFCA40]/30 text-[#FFCA40]'
                   : 'bg-white/5 border-white/10 text-white/40 hover:text-white/60 hover:bg-white/10'
@@ -112,7 +112,7 @@ export function PriorityQueue({ cases }: PriorityQueueProps) {
           {hasActiveFilters && (
             <button
               onClick={() => { setSearchQuery(''); setSeverityChip('all'); }}
-              className="p-1.5 rounded-lg text-white/30 hover:text-white/60 hover:bg-white/10 transition-all"
+              className="p-1.5 rounded-lg text-white/60 hover:text-white/80 hover:bg-white/10 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
               title="Clear filters"
             >
               <XMarkIcon className="w-4 h-4" />

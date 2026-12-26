@@ -105,7 +105,7 @@ export function ReportDetailClient({ reportId }: ReportDetailClientProps) {
                     Insights Report
                   </h1>
                   {report.sentiment_data?.llm_powered && (
-                    <span className="rounded-full border border-purple-500/40 bg-purple-500/20 px-2 py-0.5 text-xs font-semibold text-purple-300">
+                    <span className="rounded-full border border-[#75BFFF]/40 bg-[#75BFFF]/20 px-2 py-0.5 text-xs font-semibold text-[#75BFFF]">
                       AI-Powered
                     </span>
                   )}

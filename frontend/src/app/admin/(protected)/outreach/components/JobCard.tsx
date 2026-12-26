@@ -102,7 +102,7 @@ export const JobCard = memo(function JobCard({ job }: { job: SchedulerJob }) {
 
   return (
     <div
-      className={`group relative flex h-full flex-col overflow-hidden rounded-3xl border bg-white/5 backdrop-blur-md transition-all duration-500 hover:bg-white/10 hover:shadow-2xl hover:shadow-black/50 ${
+      className={`group relative flex h-full flex-col overflow-hidden rounded-3xl border bg-white/5 backdrop-blur-md transition-[background-color,box-shadow] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white/10 hover:shadow-2xl hover:shadow-black/50 ${
         job.enabled ? 'border-white/10' : 'border-white/5'
       }`}
     >
@@ -246,7 +246,7 @@ export const JobCard = memo(function JobCard({ job }: { job: SchedulerJob }) {
             type="button"
             onClick={() => runMutation.mutate()}
             disabled={runMutation.isPending || toggleMutation.isPending}
-            className="group/btn flex flex-1 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/5 py-3.5 font-bold text-white transition-all duration-300 hover:border-transparent hover:bg-[#FFCA40] hover:text-[#001D58] disabled:cursor-not-allowed disabled:opacity-50"
+            className="group/btn flex flex-1 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/5 py-3.5 font-bold text-white transition-[color,background-color,border-color,opacity] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-transparent hover:bg-[#FFCA40] hover:text-[#001D58] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {runMutation.isPending ? (
               <div className="h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
@@ -259,7 +259,7 @@ export const JobCard = memo(function JobCard({ job }: { job: SchedulerJob }) {
           <button
             type="button"
             onClick={handleEditClick}
-            className={`flex w-14 items-center justify-center rounded-2xl border transition-all duration-300 ${
+            className={`flex w-14 items-center justify-center rounded-2xl border transition-[color,background-color,border-color,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
               isEditing
                 ? 'scale-95 border-white/30 bg-white/20 text-white shadow-inner'
                 : 'border-white/10 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white'
@@ -343,7 +343,7 @@ export const JobCard = memo(function JobCard({ job }: { job: SchedulerJob }) {
                   type="button"
                   onClick={() => rescheduleMutation.mutate()}
                   disabled={rescheduleMutation.isPending || hour === '' || minute === ''}
-                  className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/10 px-6 py-2.5 text-sm font-bold text-white transition-all hover:bg-white/20 disabled:opacity-50"
+                  className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/10 px-6 py-2.5 text-sm font-bold text-white transition-[background-color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white/20 disabled:opacity-50"
                 >
                   {rescheduleMutation.isPending ? (
                     <>
