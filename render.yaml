@@ -1,15 +1,18 @@
 # Render Blueprint for UGM-AICare FastAPI Backend
-# Wire this service to Cloudflare R2 (content-resources) and the Cloudflare Workers frontend.
+# Wire this service to Cloudflare R2 (content-resources) and the Vercel frontend.
 # Set all `sync: false` environment variables in the Render Dashboard before deploying.
 
 services:
   - type: web
     name: ugm-aicare-backend
     runtime: docker
+    plan: free
+    region: singapore
     rootDir: backend
     dockerfilePath: ./Dockerfile
+    dockerContext: .
     healthCheckPath: /health
-    autoDeploy: true
+    autoDeployTrigger: commit
     envVars:
       # Runtime & Security Hardening
       - key: APP_ENV
@@ -29,6 +32,11 @@ services:
         value: "120"
       - key: LOG_LEVEL
         value: INFO
+      - key: DB_SSL
+        value: "true"
+      # Keep SpaCy PII model disabled on 512 MB Free RAM to prevent OOM kills
+      - key: PII_REDACTION_ENABLED
+        value: "false"
 
       # Cloudflare R2 Object Storage
       - key: R2_ACCOUNT_ID
@@ -60,12 +68,18 @@ services:
       - key: FORMAL_SCREENING_ENABLED
         value: "true"
 
+      # Service URLs & OAuth Client ID (public, matches Vercel frontend)
+      - key: BACKEND_URL
+        value: https://ugm-aicare-backend.onrender.com
+      - key: GOOGLE_CLIENT_ID
+        value: 440509292612-k7ructcm722clv06ikcrd1v1p4gc4qma.apps.googleusercontent.com
+      - key: METRICS_BEARER_TOKEN
+        generateValue: true
+
       # Secrets & Instance-Specific Values (configure in Render Dashboard)
       - key: DATABASE_URL
         sync: false
       - key: REDIS_URL
-        sync: false
-      - key: BACKEND_URL
         sync: false
       - key: JWT_SECRET_KEY
         sync: false
@@ -73,11 +87,7 @@ services:
         sync: false
       - key: INTERNAL_API_KEY
         sync: false
-      - key: METRICS_BEARER_TOKEN
-        sync: false
       - key: GOOGLE_GENAI_API_KEY
-        sync: false
-      - key: GOOGLE_CLIENT_ID
         sync: false
       - key: R2_ACCESS_KEY_ID
         sync: false
