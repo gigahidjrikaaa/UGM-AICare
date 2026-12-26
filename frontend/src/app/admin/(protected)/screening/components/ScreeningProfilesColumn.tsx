@@ -62,7 +62,7 @@ export function ScreeningProfilesColumn({
               <button
                 type="button"
                 onClick={() => onRiskFilterChange('all')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all whitespace-nowrap ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] whitespace-nowrap ${
                   riskFilter === 'all'
                     ? 'bg-white/20 text-white shadow-md'
                     : 'text-white/60 hover:text-white hover:bg-white/5'
@@ -75,7 +75,7 @@ export function ScreeningProfilesColumn({
                   key={level}
                   type="button"
                   onClick={() => onRiskFilterChange(level)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all whitespace-nowrap ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] whitespace-nowrap ${
                     riskFilter === level
                       ? `${RISK_CONFIG[level].bgColor} ${RISK_CONFIG[level].color} shadow-md`
                       : 'text-white/60 hover:text-white hover:bg-white/5'
@@ -89,7 +89,7 @@ export function ScreeningProfilesColumn({
             <button
               type="button"
               onClick={onToggleAttentionFilter}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold tracking-wide transition-all border ${
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold tracking-wide transition-[color,background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] border ${
                 attentionFilter === true
                   ? 'bg-orange-500/10 text-orange-400 border-orange-500/30 shadow-[0_0_10px_rgba(249,115,22,0.15)]'
                   : 'bg-[#001030]/60 text-white/60 border-white/10 hover:border-white/20 hover:text-white'

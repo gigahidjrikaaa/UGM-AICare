@@ -50,7 +50,7 @@ const GROUNDING_STEPS: GroundingStep[] = [
     count: 3,
     sense: 'HEAR',
     icon: '👂',
-    color: 'from-violet-500 to-purple-500',
+    color: 'from-sky-600 to-teal-600',
     prompt: 'Name 3 things you can HEAR',
     examples: 'Traffic, your breathing, music, birds...',
   },
@@ -161,7 +161,7 @@ export default function FiveFourThreeTwoOne({
         {GROUNDING_STEPS.map((step, i) => (
           <motion.div
             key={i}
-            className={`relative flex items-center justify-center w-12 h-12 rounded-full border-2 transition-all ${
+            className={`relative flex items-center justify-center w-12 h-12 rounded-full border-2 transition-[border-color,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
               i < currentStepIndex || isCompleted
                 ? 'border-green-500 bg-green-500/20'
                 : i === currentStepIndex
@@ -227,7 +227,7 @@ export default function FiveFourThreeTwoOne({
                 {Array.from({ length: currentStep.count }).map((_, i) => (
                   <motion.div
                     key={i}
-                    className={`w-10 h-10 rounded-full flex items-center justify-center text-lg font-bold transition-all ${
+                    className={`w-10 h-10 rounded-full flex items-center justify-center text-lg font-bold transition-[color,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                       i < currentCount
                         ? `bg-gradient-to-br ${currentStep.color} text-white`
                         : 'bg-white/10 text-white/40'
@@ -243,7 +243,7 @@ export default function FiveFourThreeTwoOne({
               {/* Tap button */}
               <button
                 onClick={handleItemNamed}
-                className="px-8 py-4 bg-white/20 hover:bg-white/30 text-white font-semibold rounded-xl transition-all transform hover:scale-105 active:scale-95"
+                className="px-8 py-4 bg-white/20 hover:bg-white/30 text-white font-semibold rounded-xl transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] transform hover:scale-105 active:scale-95"
               >
                 I found one ✓
               </button>
@@ -275,7 +275,7 @@ export default function FiveFourThreeTwoOne({
         {!isActive && !isCompleted && (
           <button
             onClick={handleStart}
-            className="px-8 py-3 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-semibold rounded-xl transition-all transform hover:scale-105"
+            className="px-8 py-3 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-semibold rounded-xl transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] transform hover:scale-105"
           >
             Begin
           </button>
@@ -284,7 +284,7 @@ export default function FiveFourThreeTwoOne({
         {isCompleted && (
           <button
             onClick={handleStart}
-            className="px-8 py-3 bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white font-semibold rounded-xl transition-all transform hover:scale-105"
+            className="px-8 py-3 bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white font-semibold rounded-xl transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] transform hover:scale-105"
           >
             Do Again
           </button>
@@ -292,7 +292,7 @@ export default function FiveFourThreeTwoOne({
         
         <button
           onClick={handleExit}
-          className="px-6 py-3 bg-white/5 hover:bg-white/10 text-white/60 hover:text-white font-medium rounded-xl transition-all"
+          className="px-6 py-3 bg-white/5 hover:bg-white/10 text-white/60 hover:text-white font-medium rounded-xl transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
         >
           Exit
         </button>

@@ -244,14 +244,14 @@ export function AppointmentCard({ appointment, onCancel, onReschedule }: Appoint
           <div className="flex gap-3 pt-4 border-t border-gray-100">
             <button
               onClick={() => setShowRescheduleDialog(true)}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-ugm-blue hover:bg-ugm-blue-dark text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:scale-[1.02] active:scale-[0.98]"
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-ugm-blue hover:bg-ugm-blue-dark text-white font-semibold rounded-xl transition-[color,background-color,border-color,opacity,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:shadow-lg hover:scale-[1.02] active:scale-[0.98]"
             >
               <Edit3 className="w-4 h-4" />
               Reschedule
             </button>
             <button
               onClick={() => setShowCancelDialog(true)}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-white hover:bg-red-50 text-red-600 font-semibold rounded-xl border-2 border-red-200 hover:border-red-300 transition-all hover:shadow-lg hover:scale-[1.02] active:scale-[0.98]"
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-white hover:bg-red-50 text-red-600 font-semibold rounded-xl border-2 border-red-200 hover:border-red-300 transition-[color,background-color,border-color,opacity,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:shadow-lg hover:scale-[1.02] active:scale-[0.98]"
             >
               <XCircle className="w-4 h-4" />
               Batalkan
@@ -308,7 +308,7 @@ export function AppointmentCard({ appointment, onCancel, onReschedule }: Appoint
                   value={cancelReason}
                   onChange={(e) => setCancelReason(e.target.value)}
                   placeholder="Jelaskan alasan pembatalan (opsional)"
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-ugm-blue focus:ring-2 focus:ring-ugm-blue/20 outline-none transition-all resize-none"
+                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-ugm-blue focus:ring-2 focus:ring-ugm-blue/20 outline-none transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] resize-none"
                   rows={3}
                   disabled={isProcessing}
                 />
@@ -318,14 +318,14 @@ export function AppointmentCard({ appointment, onCancel, onReschedule }: Appoint
                 <button
                   onClick={() => setShowCancelDialog(false)}
                   disabled={isProcessing}
-                  className="flex-1 px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl transition-all disabled:opacity-50"
+                  className="flex-1 px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl transition-[background-color,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:opacity-50"
                 >
                   Batal
                 </button>
                 <button
                   onClick={handleCancelSubmit}
                   disabled={isProcessing || !cancelReason.trim()}
-                  className="flex-1 px-4 py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 px-4 py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl transition-[background-color,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isProcessing ? 'Membatalkan...' : 'Ya, Batalkan'}
                 </button>
@@ -369,7 +369,7 @@ export function AppointmentCard({ appointment, onCancel, onReschedule }: Appoint
                   type="datetime-local"
                   value={newDateTime}
                   onChange={(e) => setNewDateTime(e.target.value)}
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-ugm-blue focus:ring-2 focus:ring-ugm-blue/20 outline-none transition-all"
+                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-ugm-blue focus:ring-2 focus:ring-ugm-blue/20 outline-none transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
                   disabled={isProcessing}
                   aria-label="Pilih tanggal dan waktu baru"
                 />
@@ -379,14 +379,14 @@ export function AppointmentCard({ appointment, onCancel, onReschedule }: Appoint
                 <button
                   onClick={() => setShowRescheduleDialog(false)}
                   disabled={isProcessing}
-                  className="flex-1 px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl transition-all disabled:opacity-50"
+                  className="flex-1 px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl transition-[background-color,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:opacity-50"
                 >
                   Batal
                 </button>
                 <button
                   onClick={handleRescheduleSubmit}
                   disabled={isProcessing || !newDateTime}
-                  className="flex-1 px-4 py-3 bg-ugm-blue hover:bg-ugm-blue-dark text-white font-semibold rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 px-4 py-3 bg-ugm-blue hover:bg-ugm-blue-dark text-white font-semibold rounded-xl transition-[background-color,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isProcessing ? 'Menyimpan...' : 'Simpan'}
                 </button>

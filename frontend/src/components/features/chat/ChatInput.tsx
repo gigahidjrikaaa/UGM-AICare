@@ -122,14 +122,14 @@ export function ChatInput({
     <div className="w-full shrink-0">
       <div className="flex flex-col gap-3">
         {/* Responsive unified input container */}
-        <div className="flex items-end gap-2 sm:gap-3 rounded-full border border-white/20 bg-white/10 px-3 sm:px-4 py-2 sm:py-3 shadow-lg backdrop-blur-xl transition-all duration-300">
+        <div className="flex items-end gap-2 sm:gap-3 rounded-full border border-white/20 bg-white/10 px-3 sm:px-4 py-2 sm:py-3 shadow-lg backdrop-blur-xl transition-[border-color,background-color,opacity] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]">
           {/* Module picker button */}
           <button
             type="button"
             onClick={() => setShowModules((prev) => !prev)}
             disabled={isLoading || !isStandardMode}
             className={cn(
-              "flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-40",
+              "flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full transition-[color,background-color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:cursor-not-allowed disabled:opacity-40",
               showModules 
                 ? "bg-ugm-gold/20 text-ugm-gold" 
                 : "bg-transparent text-white/70 hover:bg-white/15 hover:text-white"
@@ -141,7 +141,7 @@ export function ChatInput({
 
           {/* Dynamic textarea container - always full width */}
           <div 
-            className="flex-1 transition-all duration-300 ease-in-out"
+            className="flex-1 transition-opacity duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
             onClick={handleTextareaFocus}
           >
             <Textarea
@@ -152,7 +152,7 @@ export function ChatInput({
               placeholder={isLoading ? "Aika sedang mengetik..." : isStandardMode ? "Ketik pesan..." : "Ketik jawabanmu..."}
               rows={1}
               className={cn(
-                "w-full resize-none border-0 bg-transparent px-0 text-sm sm:text-[15px] text-white placeholder:text-white/40 focus:outline-none focus:ring-0 focus:border-0 focus-visible:outline-none focus-visible:ring-0 focus-visible:border-0 transition-all duration-200"
+                "w-full resize-none border-0 bg-transparent px-0 text-sm sm:text-[15px] text-white placeholder:text-white/40 focus:outline-none focus:ring-0 focus:border-0 focus-visible:outline-none focus-visible:ring-0 focus-visible:border-0 transition-[color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
               )}
               style={{ 
                 minHeight: '32px',
@@ -168,7 +168,7 @@ export function ChatInput({
               type="button"
               onClick={toggleLiveTalk}
               className={cn(
-                "flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full transition-all duration-200",
+                "flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full transition-[color,background-color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
                 isLiveTalkActive
                   ? "bg-red-500/20 text-red-400 hover:bg-red-500/30"
                   : "bg-transparent text-white/70 hover:bg-white/15 hover:text-white"
@@ -183,7 +183,7 @@ export function ChatInput({
               onClick={handleActionClick}
               disabled={actionDisabled}
               className={cn(
-                "flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full transition-all duration-200 disabled:opacity-40",
+                "flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full transition-[color,background-color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:opacity-40",
                 actionIsCancel
                   ? "bg-red-500 text-white hover:bg-red-600"
                   : "bg-ugm-gold text-ugm-blue hover:bg-ugm-gold/90"

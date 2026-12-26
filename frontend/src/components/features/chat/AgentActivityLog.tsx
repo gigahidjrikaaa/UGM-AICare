@@ -192,7 +192,7 @@ export function AgentActivityLog({ agentActivity }: AgentActivityLogProps) {
                 <div className="relative h-2 w-full overflow-hidden rounded-full bg-white/10">
                   <div
                     style={getRiskWidthStyle(agentActivity.risk_score)}
-                    className={`h-full transition-all ${
+                    className={`h-full transition-[width,background-color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                       agentActivity.risk_level === 'critical' || agentActivity.risk_level === 'high'
                         ? 'bg-red-500'
                         : agentActivity.risk_level === 'medium'

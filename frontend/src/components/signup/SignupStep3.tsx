@@ -46,7 +46,7 @@ export default function SignupStep3({ formData, onChange, onNext, onBack }: Sign
               name="university"
               value={formData.university}
               onChange={onChange}
-              className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-all duration-200"
+              className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
               placeholder="cth. Universitas Gadjah Mada"
             />
           </div>
@@ -60,7 +60,7 @@ export default function SignupStep3({ formData, onChange, onNext, onBack }: Sign
               name="major"
               value={formData.major}
               onChange={onChange}
-              className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-all duration-200"
+              className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
               placeholder="cth. Psikologi"
             />
           </div>
@@ -76,7 +76,7 @@ export default function SignupStep3({ formData, onChange, onNext, onBack }: Sign
             name="yearOfStudy"
             value={formData.yearOfStudy}
             onChange={onChange}
-            className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-all duration-200"
+            className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
           >
             <option value="" className="bg-[#001d58] text-white">Pilih angkatan</option>
             <option value="1" className="bg-[#001d58] text-white">Angkatan 1</option>
@@ -101,7 +101,7 @@ export default function SignupStep3({ formData, onChange, onNext, onBack }: Sign
             name="city"
             value={formData.city}
             onChange={onChange}
-            className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-all duration-200"
+            className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
             placeholder="cth. Yogyakarta"
           />
         </div>

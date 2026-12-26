@@ -29,7 +29,7 @@ function CooldownBar({ remaining }: { remaining: number }) {
       <FiClock size={14} className="shrink-0 text-red-400" />
       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
         <div
-          className="h-full rounded-full bg-red-400 transition-all duration-1000"
+          className="h-full rounded-full bg-red-400 transition-[width] duration-1000 ease-[cubic-bezier(0.23,1,0.32,1)]"
           style={{ width: `${Math.min((remaining / 60) * 100, 100)}%` }}
         />
       </div>
@@ -94,7 +94,7 @@ function ActivityMiniChart({ snapshot }: { snapshot: KeySnapshot }) {
                 {bar.value}
               </span>
               <div
-                className="w-full rounded-sm transition-all duration-500"
+                className="w-full rounded-sm transition-[height,background-color] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]"
                 style={{
                   height: `${barH}px`,
                   backgroundColor: bar.color,
@@ -125,7 +125,7 @@ export const KeyCard = memo(function KeyCard({ snapshot }: { snapshot: KeySnapsh
   return (
     <div
       className={clsx(
-        'rounded-xl border p-5 backdrop-blur transition-all',
+        'rounded-xl border p-5 backdrop-blur transition-[border-color,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]',
         healthColors[health],
       )}
     >

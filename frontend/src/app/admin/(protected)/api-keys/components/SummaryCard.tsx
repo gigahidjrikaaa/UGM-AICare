@@ -36,7 +36,7 @@ export const SummaryCard = memo(function SummaryCard({
       {progress !== undefined && (
         <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-white/10">
           <div
-            className="h-full rounded-full transition-all duration-700"
+            className="h-full rounded-full transition-[width,background-color] duration-700 ease-[cubic-bezier(0.23,1,0.32,1)]"
             style={{
               width: `${Math.min(progress, 100)}%`,
               backgroundColor:

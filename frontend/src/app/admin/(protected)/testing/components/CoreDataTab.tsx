@@ -148,7 +148,7 @@ export function CoreDataTab({
             type="button"
             onClick={() => onCreateUser('admin')}
             disabled={disabledAction}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-purple-400/30 bg-purple-400/10 px-3 py-2 text-sm text-purple-300 disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#FFCA40]/30 bg-[#FFCA40]/10 px-3 py-2 text-sm text-[#FFCA40] disabled:opacity-50"
           >
             <FiShield /> Create Admin
           </button>
@@ -241,7 +241,7 @@ export function CoreDataTab({
               type="button"
               onClick={onSeedScreening}
               disabled={disabledAction}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-fuchsia-400/30 bg-fuchsia-400/10 px-3 py-2 text-sm text-fuchsia-300 disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-3 py-2 text-sm text-[#38BDF8] disabled:opacity-50"
             >
               <FiActivity /> Seed Screening Profiles
             </button>

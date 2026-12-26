@@ -331,7 +331,7 @@ function ApproveExecutionDialog({
                   }
                 }}
                 placeholder="Add an optional note..."
-                className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white placeholder:text-white/30 transition-all focus:border-[#FFCA40]/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/50"
+                className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white placeholder:text-white/60 transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:border-[#FFCA40]/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/50"
               />
             </div>
 

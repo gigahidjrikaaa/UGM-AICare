@@ -164,7 +164,7 @@ export default function CareQuestLayout({
                   return (
                     <Link key={item.href} href={item.href}>
                       <div
-                        className={`relative px-3 py-2 rounded-lg transition-all duration-200 border ${
+                        className={`relative px-3 py-2 rounded-lg transition-[background-color,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] border ${
                           active
                             ? 'bg-white/15 border-white/30'
                             : 'bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20'
@@ -234,7 +234,7 @@ export default function CareQuestLayout({
                       onClick={() => setIsProfileOpen(!isProfileOpen)}
                       whileHover={{ scale: 1.02, backgroundColor: "rgba(255,255,255,0.08)" }}
                       whileTap={{ scale: 0.98 }}
-                      className="flex items-center gap-2 bg-white/5 hover:bg-white/8 backdrop-blur-xl rounded-2xl p-2 pr-3 transition-all duration-200 border border-white/8 hover:border-white/15"
+                      className="flex items-center gap-2 bg-white/5 hover:bg-white/8 backdrop-blur-xl rounded-2xl p-2 pr-3 transition-[background-color,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] border border-white/8 hover:border-white/15"
                       aria-haspopup="true"
                       aria-expanded={isProfileOpen ? 'true' : 'false'}
                     >
@@ -304,7 +304,7 @@ export default function CareQuestLayout({
                         <Link key={item.href} href={item.href} onClick={() => setMobileMenuOpen(false)}>
                           <motion.div
                             whileTap={{ scale: 0.95 }}
-                            className={`flex flex-col items-center gap-2 p-4 rounded-xl transition-all border-2 ${
+                            className={`flex flex-col items-center gap-2 p-4 rounded-xl transition-[background-color,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] border-2 ${
                               active
                                 ? 'bg-white/20 border-white/40'
                                 : 'bg-white/5 border-white/10'

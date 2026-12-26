@@ -40,7 +40,7 @@ const colorConfig = {
     text: 'text-ugm-aurora-blue',
   },
   purple: {
-    gradient: 'from-ugm-aurora-purple to-purple-400',
+    gradient: 'from-ugm-aurora-purple to-[#75BFFF]',
     glow: 'shadow-ugm-aurora-purple/50',
     text: 'text-ugm-aurora-purple',
   },

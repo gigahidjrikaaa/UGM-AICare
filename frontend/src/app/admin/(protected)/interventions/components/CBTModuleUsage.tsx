@@ -60,7 +60,7 @@ export function CBTModuleUsage({ timeframeDays }: Props) {
                             {/* Progress Bar */}
                             <div className="mt-3 bg-white/10 rounded-full h-2">
                                 <div
-                                    className="bg-[#FFCA40] h-2 rounded-full transition-all duration-300"
+                                    className="bg-[#FFCA40] h-2 rounded-full transition-[width] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
                                     style={{ width: `${Math.min(100, module.avg_completion_rate)}%` }}
                                 ></div>
                             </div>

@@ -257,7 +257,7 @@ export function AICampaignModal({ onClose, onSuccess }: AICampaignModalProps) {
           <div className="p-6 border-t border-white/10 bg-white/5 flex items-center justify-between gap-4">
             <button
               onClick={onClose}
-              className="px-6 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl transition-all"
+              className="px-6 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
             >
               Cancel
             </button>
@@ -284,13 +284,13 @@ export function AICampaignModal({ onClose, onSuccess }: AICampaignModalProps) {
               <div className="flex gap-3">
                 <button
                   onClick={() => setGeneratedConfig(null)}
-                  className="px-6 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl transition-all"
+                  className="px-6 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
                 >
                   Regenerate
                 </button>
                 <button
                   onClick={handleCreateCampaign}
-                  className="px-6 py-2.5 bg-[#FFCA40] hover:bg-[#FFCA40]/90 text-[#001D58] font-semibold rounded-xl transition-all flex items-center gap-2"
+                  className="px-6 py-2.5 bg-[#FFCA40] hover:bg-[#FFCA40]/90 text-[#001D58] font-semibold rounded-xl transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] flex items-center gap-2"
                 >
                   Create Campaign
                 </button>

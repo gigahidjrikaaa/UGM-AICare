@@ -56,7 +56,7 @@ export default function AikaChatWidget() {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="group fixed bottom-6 right-6 z-50 rounded-full bg-[#FFCA40] p-4 text-[#001D58] shadow-lg transition-all duration-300 hover:bg-[#ffc107] hover:shadow-xl"
+        className="group fixed bottom-6 right-6 z-50 rounded-full bg-[#FFCA40] p-4 text-[#001D58] shadow-lg transition-[background-color,box-shadow] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#ffc107] hover:shadow-xl"
         aria-label="Open Aika Chat"
       >
         <div className="relative">
@@ -71,7 +71,7 @@ export default function AikaChatWidget() {
 
   return (
     <div
-      className={`fixed bottom-6 right-6 z-50 flex flex-col rounded-2xl border border-white/10 bg-[#00153a]/95 shadow-2xl backdrop-blur-xl transition-all duration-300 ${
+      className={`fixed bottom-6 right-6 z-50 flex flex-col rounded-2xl border border-white/10 bg-[#00153a]/95 shadow-2xl backdrop-blur-xl transition-[width,height] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
         isMinimized ? 'h-14 w-72' : 'h-[600px] w-[400px]'
       }`}
     >
@@ -168,7 +168,7 @@ export default function AikaChatWidget() {
                   <div key={idx} className="flex items-center gap-2">
                     <span
                       className={`rounded-full border px-2 py-0.5 text-[10px] ${
-                        pillColor[agent.agent] || 'border-purple-400/40 bg-purple-500/20 text-purple-300'
+                        pillColor[agent.agent] || 'border-[#75BFFF]/40 bg-[#75BFFF]/20 text-[#75BFFF]'
                       }`}
                     >
                       {agent.name}
@@ -189,7 +189,7 @@ export default function AikaChatWidget() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask Aika..."
-                className="flex-1 rounded-xl border border-white/10 bg-black/20 px-4 py-2.5 text-sm text-white placeholder-white/30 transition-all focus:border-[#FFCA40]/50 focus:outline-none focus:ring-1 focus:ring-[#FFCA40]/50"
+                className="flex-1 rounded-xl border border-white/10 bg-black/20 px-4 py-2.5 text-sm text-white placeholder-white/60 transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:border-[#FFCA40]/50 focus:outline-none focus:ring-1 focus:ring-[#FFCA40]/50"
                 disabled={isLoading}
               />
               <button

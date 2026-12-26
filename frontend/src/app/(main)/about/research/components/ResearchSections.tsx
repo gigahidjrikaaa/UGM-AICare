@@ -49,7 +49,7 @@ export function DsrFrameworkSection() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 + idx * 0.1 }}
-            className="bg-white/5 rounded-xl p-6 border border-white/10 hover:bg-white/10 transition-all"
+            className="bg-white/5 rounded-xl p-6 border border-white/10 hover:bg-white/10 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
           >
             <div className="flex items-center gap-3 mb-4">
               <div

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback } from 'react';
+import { useI18n } from '@/i18n/I18nProvider';
 import { FiAlertTriangle, FiCheckCircle, FiRefreshCw } from 'react-icons/fi';
 import CaseDetailModal from './components/CaseDetailModal';
 import CaseRow from './components/CaseRow';
@@ -9,6 +10,7 @@ import { useCounselorCases } from './hooks/useCounselorCases';
 import type { Case } from './types';
 
 export default function CounselorCasesPage() {
+  const { t } = useI18n();
   const {
     loading,
     error,
@@ -56,7 +58,7 @@ export default function CounselorCasesPage() {
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#FFCA40] mb-4"></div>
-          <p className="text-white/70">Loading cases...</p>
+          <p className="text-white/70">{t('counselor.cases.loading')}</p>
         </div>
       </div>
     );
@@ -69,14 +71,14 @@ export default function CounselorCasesPage() {
           <div className="text-red-400 mb-4">
             <FiAlertTriangle className="w-12 h-12 mx-auto" />
           </div>
-          <p className="text-red-300 font-semibold mb-2">Failed to load cases</p>
+          <p className="text-red-300 font-semibold mb-2">{t('counselor.cases.error_title')}</p>
           <p className="text-red-300/70 text-sm mb-4">{error}</p>
           <button
             onClick={() => void loadCases()}
-            className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 rounded-lg text-sm text-red-300 transition-all flex items-center gap-2 mx-auto"
+            className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 rounded-lg text-sm text-red-300 transition-colors flex items-center gap-2 mx-auto"
           >
             <FiRefreshCw className="w-4 h-4" />
-            Try Again
+            {t('counselor.cases.retry')}
           </button>
         </div>
       </div>
@@ -135,11 +137,11 @@ export default function CounselorCasesPage() {
                 <tr>
                   <td colSpan={8} className="px-4 py-12 text-center">
                     <FiCheckCircle className="w-12 h-12 text-white/20 mx-auto mb-3" />
-                    <p className="text-white/60">No cases found</p>
+                    <p className="text-white/60">{t('counselor.cases.empty_title')}</p>
                     <p className="text-white/40 text-sm mt-1">
                       {searchQuery || filterStatus !== 'all' || filterSeverity !== 'all'
-                        ? 'Try adjusting search or filters'
-                        : 'Cases assigned to you will appear here'}
+                        ? t('counselor.cases.empty_filtered')
+                        : t('counselor.cases.empty_default')}
                     </p>
                   </td>
                 </tr>

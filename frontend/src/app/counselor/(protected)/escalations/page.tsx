@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useI18n } from '@/i18n/I18nProvider';
 import { useRouter } from 'next/navigation';
 import {
   FiAlertTriangle,
@@ -15,6 +16,7 @@ import type { Escalation } from './types';
 import { severityPriority, statusPriority } from './utils';
 
 export default function CounselorEscalationsPage() {
+  const { t } = useI18n();
   const router = useRouter();
   const [escalations, setEscalations] = useState<Escalation[]>([]);
   const [loading, setLoading] = useState(true);
@@ -131,7 +133,7 @@ export default function CounselorEscalationsPage() {
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#FFCA40] mb-4"></div>
-          <p className="text-white/70">Loading escalations...</p>
+          <p className="text-white/70">{t('counselor.escalations.loading')}</p>
         </div>
       </div>
     );
@@ -144,13 +146,13 @@ export default function CounselorEscalationsPage() {
           <div className="text-red-400 mb-4">
             <FiAlertTriangle className="w-12 h-12 mx-auto" />
           </div>
-          <p className="text-red-300 font-semibold mb-2">Failed to load escalations</p>
+          <p className="text-red-300 font-semibold mb-2">{t('counselor.escalations.error_title')}</p>
           <p className="text-red-300/70 text-sm mb-4">{error}</p>
           <button
             onClick={() => void loadEscalations()}
-            className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 rounded-lg text-sm text-red-300 transition-all"
+            className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 rounded-lg text-sm text-red-300 transition-colors"
           >
-            Try Again
+            {t('counselor.escalations.retry')}
           </button>
         </div>
       </div>
@@ -163,18 +165,18 @@ export default function CounselorEscalationsPage() {
         <div>
           <h1 className="text-3xl font-bold text-white mb-2 flex items-center gap-3">
             <FiBell className="w-8 h-8 text-[#FFCA40]" />
-            Escalations
+            {t('counselor.escalations.title')}
           </h1>
           <p className="text-white/60">
-            Risk-first intake queue of newly escalated cases awaiting counselor acceptance
+            {t('counselor.escalations.subtitle')}
           </p>
         </div>
         <button
           onClick={() => void loadEscalations()}
-          className="px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-sm text-white transition-all flex items-center gap-2"
+          className="px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-sm text-white transition-colors flex items-center gap-2"
         >
           <FiRefreshCw className="w-4 h-4" />
-          Refresh
+          {t('counselor.escalations.refresh')}
         </button>
       </div>
 
@@ -213,33 +215,33 @@ export default function CounselorEscalationsPage() {
       <div className="flex gap-2 border-b border-white/10">
         <button
           onClick={() => setFilter('new')}
-          className={`px-4 py-2 font-medium text-sm transition-all ${
+          className={`px-4 py-2 font-medium text-sm transition-colors ${
             filter === 'new'
               ? 'text-[#FFCA40] border-b-2 border-[#FFCA40]'
               : 'text-white/60 hover:text-white/80'
           }`}
         >
-          New ({newCount})
+          {t('counselor.escalations.tab_new')} ({newCount})
         </button>
         <button
           onClick={() => setFilter('waiting')}
-          className={`px-4 py-2 font-medium text-sm transition-all ${
+          className={`px-4 py-2 font-medium text-sm transition-colors ${
             filter === 'waiting'
               ? 'text-[#FFCA40] border-b-2 border-[#FFCA40]'
               : 'text-white/60 hover:text-white/80'
           }`}
         >
-          Waiting ({waitingCount})
+          {t('counselor.escalations.tab_waiting')} ({waitingCount})
         </button>
         <button
           onClick={() => setFilter('all')}
-          className={`px-4 py-2 font-medium text-sm transition-all ${
+          className={`px-4 py-2 font-medium text-sm transition-colors ${
             filter === 'all'
               ? 'text-[#FFCA40] border-b-2 border-[#FFCA40]'
               : 'text-white/60 hover:text-white/80'
           }`}
         >
-          All ({escalations.length})
+          {t('counselor.escalations.tab_all')} ({escalations.length})
         </button>
       </div>
 
@@ -249,8 +251,8 @@ export default function CounselorEscalationsPage() {
             <FiCheckCircle className="w-12 h-12 text-white/20 mx-auto mb-3" />
             <p className="text-white/60">
               {escalations.length === 0
-                ? 'No escalations in intake queue. Newly escalated cases will appear here.'
-                : 'No escalations match the current filter'}
+                ? t('counselor.escalations.empty_all')
+                : t('counselor.escalations.empty_filtered')}
             </p>
           </div>
         ) : (

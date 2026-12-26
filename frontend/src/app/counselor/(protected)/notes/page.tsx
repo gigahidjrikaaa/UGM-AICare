@@ -162,7 +162,7 @@ export default function CounselorNotesPage() {
           <p className="text-red-300/70 text-sm mb-4">{error}</p>
           <button
             onClick={loadNotes}
-            className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 rounded-lg text-sm text-red-300 transition-all"
+            className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 rounded-lg text-sm text-red-300 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
           >
             Try Again
           </button>
@@ -185,14 +185,14 @@ export default function CounselorNotesPage() {
         <div className="flex items-center gap-3">
           <button
             onClick={loadNotes}
-            className="p-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-white/70 hover:text-white transition-all"
+            className="p-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-white/70 hover:text-white transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
             title="Refresh"
           >
             <FiRefreshCw className="w-4 h-4" />
           </button>
           <button
             onClick={() => setShowForm(!showForm)}
-            className="px-4 py-2 bg-[#FFCA40]/20 hover:bg-[#FFCA40]/30 border border-[#FFCA40]/30 rounded-lg text-sm font-medium text-[#FFCA40] transition-all flex items-center gap-2"
+            className="px-4 py-2 bg-[#FFCA40]/20 hover:bg-[#FFCA40]/30 border border-[#FFCA40]/30 rounded-lg text-sm font-medium text-[#FFCA40] transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] flex items-center gap-2"
           >
             {showForm ? <FiX className="w-4 h-4" /> : <FiPlus className="w-4 h-4" />}
             {showForm ? 'Cancel' : 'New Note'}
@@ -244,7 +244,7 @@ export default function CounselorNotesPage() {
               <button
                 onClick={handleSubmitNote}
                 disabled={submitting || !selectedCaseId || !newNoteText.trim()}
-                className="px-6 py-2 bg-[#FFCA40]/20 hover:bg-[#FFCA40]/30 border border-[#FFCA40]/30 rounded-lg text-sm font-medium text-[#FFCA40] transition-all flex items-center gap-2 disabled:opacity-50"
+                className="px-6 py-2 bg-[#FFCA40]/20 hover:bg-[#FFCA40]/30 border border-[#FFCA40]/30 rounded-lg text-sm font-medium text-[#FFCA40] transition-[color,background-color,border-color,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] flex items-center gap-2 disabled:opacity-50"
               >
                 <FiSend className="w-4 h-4" />
                 {submitting ? 'Saving...' : 'Save Note'}
@@ -300,7 +300,7 @@ export default function CounselorNotesPage() {
           filteredNotes.map((note) => (
             <div
               key={note.id}
-              className="bg-white/5 backdrop-blur border border-white/10 rounded-2xl p-6 hover:bg-white/10 transition-all"
+              className="bg-white/5 backdrop-blur border border-white/10 rounded-2xl p-6 hover:bg-white/10 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
             >
               <div className="flex items-start justify-between gap-4 mb-3">
                 {/* Header */}

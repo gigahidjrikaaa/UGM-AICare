@@ -68,7 +68,7 @@ export const pillColor: Record<string, string> = {
   triage: 'bg-[#FFCA40]/20 text-[#FFCA40] border border-[#FFCA40]/40',
   analytics: 'bg-blue-500/20 text-blue-300 border border-blue-400/40',
   intervention: 'bg-green-500/20 text-green-300 border border-green-400/40',
-  aika: 'bg-purple-500/20 text-purple-300 border border-purple-400/40',
+  aika: 'bg-[#75BFFF]/20 text-[#75BFFF] border border-[#75BFFF]/40',
   STA: 'bg-red-500/20 text-red-300 border border-red-400/40',
   TCA: 'bg-green-500/20 text-green-300 border border-green-400/40',
   CMA: 'bg-blue-500/20 text-blue-300 border border-blue-400/40',

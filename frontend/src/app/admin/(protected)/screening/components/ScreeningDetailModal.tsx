@@ -228,7 +228,7 @@ export function ScreeningDetailModal({
                   type="button"
                   onClick={() => onMarkReviewed(profile.user_id)}
                   disabled={markingReviewed === profile.user_id}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-bold rounded-xl transition-all disabled:opacity-50 shadow-lg shadow-emerald-500/20"
+                  className="flex items-center gap-2 px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-bold rounded-xl transition-[background-color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:opacity-50 shadow-lg shadow-emerald-500/20"
                 >
                   <CheckCircleIcon className="w-5 h-5" />
                   Mark as Clinically Reviewed

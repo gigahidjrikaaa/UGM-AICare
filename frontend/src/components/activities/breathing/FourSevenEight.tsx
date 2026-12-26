@@ -300,7 +300,7 @@ export default function FourSevenEight({
         
         <button
           onClick={handleExit}
-          className="px-6 py-3 bg-white/5 hover:bg-white/10 text-white/60 hover:text-white font-medium rounded-xl transition-all"
+          className="px-6 py-3 bg-white/5 hover:bg-white/10 text-white/60 hover:text-white font-medium rounded-xl transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
         >
           Exit
         </button>

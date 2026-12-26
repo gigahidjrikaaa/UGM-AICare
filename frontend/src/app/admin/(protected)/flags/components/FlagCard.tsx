@@ -247,7 +247,7 @@ export const FlagCard = memo(function FlagCard({
                         onAddCategoryTag(flag, cat.value);
                       }
                     }}
-                    className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-all ${
+                    className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                       isActive
                         ? colorClass
                         : 'border-white/10 bg-white/5 text-white/40 hover:bg-white/10 hover:text-white/60'

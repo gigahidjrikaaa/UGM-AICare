@@ -57,7 +57,7 @@ const QUICK_LINKS: QuickLinkItem[] = [
     href: '/admin/langgraph',
     label: 'LangGraph',
     description: 'Monitor agent health, parse failures, and system alerts',
-    icon: <CpuChipIcon className="h-4 w-4 text-violet-300" aria-hidden="true" />,
+    icon: <CpuChipIcon className="h-4 w-4 text-[#75BFFF]" aria-hidden="true" />,
   },
   {
     href: '/admin/autopilot',
@@ -98,7 +98,7 @@ export function QuickLinksPanel() {
             <motion.div key={link.href} variants={staggerChild}>
               <Link
                 href={link.href}
-                className="group flex items-center justify-between gap-3 rounded-2xl bg-white/[0.03] p-3.5 ring-1 ring-white/[0.06] transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/[0.06] hover:ring-white/15 active:scale-[0.99]"
+                className="group flex items-center justify-between gap-3 rounded-2xl bg-white/[0.03] p-3.5 ring-1 ring-white/[0.06] transition-[background-color,box-shadow,transform] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/[0.06] hover:ring-white/15 active:scale-[0.99]"
               >
                 <div className="flex min-w-0 items-start gap-3">
                   <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/[0.06] ring-1 ring-white/10 transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-105">
@@ -112,7 +112,7 @@ export function QuickLinksPanel() {
                   </div>
                 </div>
 
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/[0.05] text-white/40 ring-1 ring-white/[0.08] transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:-translate-y-[1px] group-hover:bg-[#FFCA40]/15 group-hover:text-[#FFCA40]">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/[0.05] text-white/40 ring-1 ring-white/[0.08] transition-[color,background-color,transform] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:-translate-y-[1px] group-hover:bg-[#FFCA40]/15 group-hover:text-[#FFCA40]">
                   <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" aria-hidden>
                     <path
                       d="M3 9L9 3M9 3H4.5M9 3v4.5"

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { useI18n } from '@/i18n/I18nProvider';
 import {
   FiActivity,
   FiAlertTriangle,
@@ -48,6 +49,7 @@ const isAbortError = (error: unknown): boolean =>
   error instanceof DOMException && error.name === 'AbortError';
 
 export default function CounselorDashboard() {
+  const { t } = useI18n();
   const [caseStats, setCaseStats] = useState<CaseStats | null>(null);
   const [todayAppointments, setTodayAppointments] = useState<TodayAppointment[]>([]);
   const [progressItems, setProgressItems] = useState<ProgressItem[]>([]);
@@ -196,9 +198,9 @@ export default function CounselorDashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-white">Care Operations</h1>
+        <h1 className="text-3xl font-bold text-white">{t('counselor.dashboard.title')}</h1>
         <p className="mt-1 text-white/60">
-          Prioritize risk intake, continue active interventions, and follow patient trajectory signals.
+          {t('counselor.dashboard.subtitle')}
         </p>
       </div>
 
@@ -210,7 +212,7 @@ export default function CounselorDashboard() {
               onClick={() => setReloadKey((previous) => previous + 1)}
               className="rounded-lg border border-yellow-500/40 bg-yellow-500/20 px-3 py-1.5 text-xs font-medium text-yellow-50 transition-colors hover:bg-yellow-500/30"
             >
-              Retry failed sections
+              {t('counselor.dashboard.retry_failed')}
             </button>
           </div>
         </div>
@@ -218,7 +220,7 @@ export default function CounselorDashboard() {
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
         <StatCard
-          label="Intake Queue"
+          label={t('counselor.dashboard.stat_intake')}
           value={isLoadingCaseStats ? '--' : currentCaseStats.open_cases}
           subtitle={
             isLoadingCaseStats
@@ -229,7 +231,7 @@ export default function CounselorDashboard() {
           tone={currentCaseStats.critical_cases > 0 ? 'red' : 'gold'}
         />
         <StatCard
-          label="Active Cases"
+          label={t('counselor.dashboard.stat_active')}
           value={isLoadingCaseStats ? '--' : currentCaseStats.in_progress_cases}
           subtitle={
             isLoadingCaseStats
@@ -240,7 +242,7 @@ export default function CounselorDashboard() {
           tone="blue"
         />
         <StatCard
-          label="High-Risk Active"
+          label={t('counselor.dashboard.stat_high_risk')}
           value={
             isLoadingCaseStats
               ? '--'
@@ -251,7 +253,7 @@ export default function CounselorDashboard() {
           tone="red"
         />
         <StatCard
-          label="Patients In Care"
+          label={t('counselor.dashboard.stat_patients')}
           value={isLoadingProgress ? '--' : trendSummary.activePatients}
           subtitle={
             isLoadingProgress
@@ -262,7 +264,7 @@ export default function CounselorDashboard() {
           tone="green"
         />
         <StatCard
-          label="Unread Alerts"
+          label={t('counselor.dashboard.stat_alerts')}
           value={isLoadingAlerts ? '--' : currentAlertStats.total_unread}
           subtitle={
             isLoadingAlerts ? 'Loading notification state...' : 'Clinical system notifications'

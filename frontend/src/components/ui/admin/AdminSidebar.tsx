@@ -172,7 +172,7 @@ export default function AdminSidebar({
       <div className="mt-auto shrink-0 border-t border-white/[0.07] p-3">
         <button
           onClick={() => signOut({ callbackUrl: '/admin' })}
-          className="group flex w-full items-center rounded-2xl px-3 py-2.5 text-sm font-medium text-white/60 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-red-500/10 hover:text-red-300 active:scale-[0.98]"
+          className="group flex w-full items-center rounded-2xl px-3 py-2.5 text-sm font-medium text-white/60 transition-[color,background-color,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-red-500/10 hover:text-red-300 active:scale-[0.98]"
         >
           <FiLogOut className="mr-3 shrink-0 text-white/45 transition-colors duration-500 group-hover:text-red-300" size={17} />
           <span className="truncate">Sign Out</span>

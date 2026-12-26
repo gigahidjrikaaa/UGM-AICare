@@ -2,12 +2,14 @@ import { commonId } from './dictionaries/common';
 import { studentId } from './dictionaries/student';
 import { staffId } from './dictionaries/staff';
 import { publicPagesId } from './dictionaries/publicPages';
+import { staffPagesId } from './dictionaries/staffPages';
 
 export const id = {
   ...commonId,
   ...studentId,
   ...staffId,
   ...publicPagesId,
+  ...staffPagesId,
   'nav.dashboard': 'Dasbor',
   'nav.appointments': 'Janji',
   'nav.users': 'Pengguna',

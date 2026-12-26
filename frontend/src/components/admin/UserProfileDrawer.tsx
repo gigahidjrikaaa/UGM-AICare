@@ -200,7 +200,7 @@ export default function UserProfileDrawer({ isOpen, onClose, user, screeningProf
                                                     <div className="text-[10px] uppercase text-white/50 mt-1">Badges</div>
                                                 </div>
                                                 <div className="bg-white/5 rounded-lg p-3 text-center border border-white/10">
-                                                    <div className="text-xl font-bold text-purple-400">{user.total_appointments}</div>
+                                                    <div className="text-xl font-bold text-[#75BFFF]">{user.total_appointments}</div>
                                                     <div className="text-[10px] uppercase text-white/50 mt-1">Visits</div>
                                                 </div>
                                             </div>

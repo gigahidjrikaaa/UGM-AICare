@@ -60,8 +60,8 @@ export function SummaryCards({ cases }: SummaryCardsProps) {
       value: stats.assigned,
       subtitle: 'Auto-assigned by CMA',
       icon: ClockIcon,
-      iconColor: 'text-purple-400',
-      valueBg: 'bg-purple-500/10',
+      iconColor: 'text-[#38BDF8]',
+      valueBg: 'bg-[#38BDF8]/10',
     },
   ];
 

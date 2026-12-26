@@ -145,7 +145,7 @@ export function ActivityLogPanel({
             className={
               embedded
                 ? 'relative w-full h-full flex flex-col overflow-hidden'
-                : `fixed left-4 top-24 bottom-24 ${getWidth()} bg-linear-to-b from-[#0a1628]/95 to-[#0d1d35]/95 backdrop-blur-xl rounded-2xl border border-white/10 shadow-2xl shadow-black/30 z-70 flex flex-col overflow-hidden transition-all duration-300`
+                : `fixed left-4 top-24 bottom-24 ${getWidth()} bg-linear-to-b from-[#0a1628]/95 to-[#0d1d35]/95 backdrop-blur-xl rounded-2xl border border-white/10 shadow-2xl shadow-black/30 z-70 flex flex-col overflow-hidden transition-[color,background-color,border-color,opacity,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]`
             }
           >
             {viewMode === 'minimized' ? (

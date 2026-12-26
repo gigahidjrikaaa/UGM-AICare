@@ -23,7 +23,7 @@ const AGENT_CONFIG: Record<string, { icon: React.ElementType; color: string; bgC
   STA: { icon: Shield, color: 'text-red-400', bgColor: 'bg-red-500/20', borderColor: 'border-red-500/30' },
   TCA: { icon: Heart, color: 'text-blue-400', bgColor: 'bg-blue-500/20', borderColor: 'border-blue-500/30' },
   CMA: { icon: Users, color: 'text-amber-400', bgColor: 'bg-amber-500/20', borderColor: 'border-amber-500/30' },
-  IA: { icon: Sparkles, color: 'text-purple-400', bgColor: 'bg-purple-500/20', borderColor: 'border-purple-500/30' },
+  IA: { icon: Sparkles, color: 'text-emerald-400', bgColor: 'bg-emerald-500/20', borderColor: 'border-emerald-500/30' },
   AIKA: { icon: Brain, color: 'text-ugm-gold', bgColor: 'bg-ugm-gold/20', borderColor: 'border-ugm-gold/30' },
 };
 

@@ -21,7 +21,7 @@ const AGENT_CONFIG: Record<string, { color: string; bgColor: string; borderColor
   STA:  { color: 'text-red-400',    bgColor: 'bg-red-500/20',    borderColor: 'border-red-500/30',    label: 'STA' },
   TCA:  { color: 'text-blue-400',   bgColor: 'bg-blue-500/20',   borderColor: 'border-blue-500/30',   label: 'TCA' },
   CMA:  { color: 'text-amber-400',  bgColor: 'bg-amber-500/20',  borderColor: 'border-amber-500/30',  label: 'CMA' },
-  IA:   { color: 'text-purple-400', bgColor: 'bg-purple-500/20', borderColor: 'border-purple-500/30', label: 'IA'  },
+  IA:   { color: 'text-emerald-400', bgColor: 'bg-emerald-500/20', borderColor: 'border-emerald-500/30', label: 'IA'  },
   AIKA: { color: 'text-ugm-gold',   bgColor: 'bg-ugm-gold/20',   borderColor: 'border-ugm-gold/30',   label: 'AIKA'},
 };
 

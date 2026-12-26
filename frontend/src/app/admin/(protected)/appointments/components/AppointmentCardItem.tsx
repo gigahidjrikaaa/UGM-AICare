@@ -22,7 +22,7 @@ export const AppointmentCardItem = memo(function AppointmentCardItem({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-white/5 border border-white/10 rounded-xl p-5 hover:bg-white/10 transition-all cursor-pointer group"
+      className="bg-white/5 border border-white/10 rounded-xl p-5 hover:bg-white/10 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer group"
       onClick={() => onSelect(appointment)}
     >
       <div className="flex items-start justify-between mb-4">

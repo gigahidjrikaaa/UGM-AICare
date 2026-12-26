@@ -89,7 +89,7 @@ function DimensionBar({ dimension, data }: { dimension: string; data: ScreeningD
         </span>
       </div>
       <div className="h-2 bg-white/5 rounded-full overflow-hidden">
-        <div className={`h-full ${barColor} rounded-full transition-all duration-500`} style={{ width: `${pct}%` }} />
+        <div className={`h-full ${barColor} rounded-full transition-[width] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]`} style={{ width: `${pct}%` }} />
       </div>
       {data.evidence.length > 0 && (
         <div className="flex flex-wrap gap-1 mt-1">

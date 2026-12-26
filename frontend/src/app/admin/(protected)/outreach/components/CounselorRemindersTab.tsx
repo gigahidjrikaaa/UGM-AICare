@@ -103,7 +103,7 @@ export function CounselorRemindersTab() {
               type="button"
               onClick={() => runMutation.mutate()}
               disabled={runMutation.isPending}
-              className="flex flex-1 items-center justify-center gap-3 rounded-2xl border border-white/10 bg-white/10 py-4 text-lg font-bold text-white shadow-lg transition-all hover:-translate-y-0.5 hover:border-white/30 hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+              className="flex flex-1 items-center justify-center gap-3 rounded-2xl border border-white/10 bg-white/10 py-4 text-lg font-bold text-white shadow-lg transition-[background-color,border-color,opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:border-white/30 hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
             >
               {runMutation.isPending ? (
                 <div className="h-6 w-6 animate-spin rounded-full border-4 border-white/30 border-t-white" />
@@ -115,7 +115,7 @@ export function CounselorRemindersTab() {
 
             <Link
               href="/admin/campaigns"
-              className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-[#FFCA40]/30 bg-transparent py-4 text-lg font-bold text-[#FFCA40] transition-all hover:-translate-y-0.5 hover:border-[#FFCA40]/60 hover:bg-[#FFCA40]/5"
+              className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-[#FFCA40]/30 bg-transparent py-4 text-lg font-bold text-[#FFCA40] transition-[background-color,border-color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:border-[#FFCA40]/60 hover:bg-[#FFCA40]/5"
             >
               <SparklesIcon className="h-5 w-5" />
               Manage Campaigns

@@ -76,7 +76,7 @@ export type AdminButtonVariant = "primary" | "secondary" | "accent" | "danger";
 export type AdminButtonSize = "sm" | "md";
 
 const BUTTON_BASE =
-  "inline-flex items-center justify-center gap-2 font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]/50";
+  "inline-flex items-center justify-center gap-2 font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]/50";
 
 const BUTTON_VARIANTS: Record<AdminButtonVariant, string> = {
   primary:
@@ -133,7 +133,7 @@ const CHIP_TONES: Record<ChipTone, string> = {
   rose: "bg-rose-500/10 text-rose-400 border-rose-500/20",
   red: "bg-red-500/10 text-red-400 border-red-500/20",
   slate: "bg-slate-500/10 text-slate-400 border-slate-500/20",
-  violet: "bg-violet-500/10 text-violet-400 border-violet-500/20",
+  violet: "bg-[#75BFFF]/10 text-[#75BFFF] border-[#75BFFF]/20",
   orange: "bg-orange-500/10 text-orange-400 border-orange-500/20",
 };
 

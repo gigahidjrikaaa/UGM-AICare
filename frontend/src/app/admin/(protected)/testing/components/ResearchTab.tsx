@@ -44,7 +44,7 @@ export function ResearchTab({
         type="button"
         onClick={onRunRQ3Generate}
         disabled={disabledAction}
-        className="inline-flex items-center justify-center gap-2 rounded-lg border border-purple-400/30 bg-purple-400/10 px-3 py-2 text-sm text-purple-300 disabled:opacity-50"
+        className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#75BFFF]/30 bg-[#75BFFF]/10 px-3 py-2 text-sm text-[#75BFFF] disabled:opacity-50"
       >
         <FiActivity /> RQ3 Generate
       </button>

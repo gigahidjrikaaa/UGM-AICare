@@ -82,7 +82,7 @@ const PatientRow = memo(function PatientRow({
               href={`https://wa.me/${patient.user_phone.replace(/[^0-9]/g, '')}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2 bg-green-500/10 hover:bg-green-500/20 border border-green-500/20 hover:border-green-500/40 rounded-lg text-green-400 transition-all shadow-sm group/btn"
+              className="p-2 bg-green-500/10 hover:bg-green-500/20 border border-green-500/20 hover:border-green-500/40 rounded-lg text-green-400 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] shadow-sm group/btn"
               title={`WhatsApp: ${patient.user_phone}`}
             >
               <FiMessageSquare className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
@@ -98,7 +98,7 @@ const PatientRow = memo(function PatientRow({
               href={`https://t.me/${patient.telegram_username.replace('@', '')}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/20 hover:border-blue-500/40 rounded-lg text-blue-400 transition-all shadow-sm group/btn"
+              className="p-2 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/20 hover:border-blue-500/40 rounded-lg text-blue-400 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] shadow-sm group/btn"
               title={`Telegram: @${patient.telegram_username}`}
             >
               <FiSend className="w-4 h-4 group-hover/btn:scale-110 transition-transform -ml-0.5" />
@@ -114,7 +114,7 @@ const PatientRow = memo(function PatientRow({
               href={`mailto:${patient.user_email}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2 bg-white/10 hover:bg-white/20 border border-white/20 hover:border-white/40 rounded-lg text-white/90 transition-all shadow-sm group/btn"
+              className="p-2 bg-white/10 hover:bg-white/20 border border-white/20 hover:border-white/40 rounded-lg text-white/90 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] shadow-sm group/btn"
               title={`Email: ${patient.user_email}`}
             >
               <FiMail className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
@@ -130,7 +130,7 @@ const PatientRow = memo(function PatientRow({
               href={`tel:${patient.user_phone}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2 bg-white/10 hover:bg-white/20 border border-white/20 hover:border-white/40 rounded-lg text-white/90 transition-all shadow-sm group/btn"
+              className="p-2 bg-white/10 hover:bg-white/20 border border-white/20 hover:border-white/40 rounded-lg text-white/90 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] shadow-sm group/btn"
               title={`Call: ${patient.user_phone}`}
             >
               <FiPhone className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
@@ -154,14 +154,14 @@ const PatientRow = memo(function PatientRow({
         <div className="flex items-center justify-end gap-2">
           <button
             onClick={() => onOpenCases(patient.user_hash)}
-            className="px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-xs font-medium text-white/80 hover:text-white transition-all shadow-sm flex items-center gap-1.5"
+            className="px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-xs font-medium text-white/80 hover:text-white transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] shadow-sm flex items-center gap-1.5"
           >
             <FiCalendar className="w-3.5 h-3.5" />
             Cases
           </button>
           <button
             onClick={() => onViewPatient(patient.user_hash)}
-            className="px-3 py-1.5 bg-[#FFCA40]/20 hover:bg-[#FFCA40]/30 border border-[#FFCA40]/30 rounded-lg text-xs font-medium text-[#FFCA40] transition-all shadow-sm flex items-center gap-1.5"
+            className="px-3 py-1.5 bg-[#FFCA40]/20 hover:bg-[#FFCA40]/30 border border-[#FFCA40]/30 rounded-lg text-xs font-medium text-[#FFCA40] transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] shadow-sm flex items-center gap-1.5"
           >
             <FiEye className="w-3.5 h-3.5" />
             View

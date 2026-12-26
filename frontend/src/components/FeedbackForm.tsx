@@ -286,7 +286,7 @@ const FeedbackForm: React.FC<FeedbackFormProps> = ({ onClose, onSubmitSuccess })
                                             key={`${currentQuestion.id}-${opt}`}
                                             type="button"
                                             onClick={() => handleAnswerChange(currentQuestion.id, opt as GoalAchievedOption)}
-                                            className={`px-3 py-1.5 border rounded-lg text-sm transition-all duration-200 ${answers[currentQuestion.id as keyof typeof answers] === opt ? 'bg-blue-600 text-white border-blue-500 shadow-md' : 'bg-gray-700 border-gray-600 hover:bg-gray-600 hover:border-gray-500'}`}
+                                            className={`px-3 py-1.5 border rounded-lg text-sm transition-[color,background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${answers[currentQuestion.id as keyof typeof answers] === opt ? 'bg-blue-600 text-white border-blue-500 shadow-md' : 'bg-gray-700 border-gray-600 hover:bg-gray-600 hover:border-gray-500'}`}
                                             whileHover={{ scale: 1.05 }}
                                             whileTap={{ scale: 0.95 }}
                                             disabled={isLoading}
@@ -304,7 +304,7 @@ const FeedbackForm: React.FC<FeedbackFormProps> = ({ onClose, onSubmitSuccess })
                                             key={`nps-${score}`}
                                             type="button"
                                             onClick={() => handleAnswerChange(currentQuestion.id, score as NpsValue)}
-                                            className={`flex items-center justify-center h-8 w-8 border rounded-md text-xs font-medium transition-all duration-150 ${answers.nps === score ? 'bg-linear-to-r from-teal-400 to-blue-500 text-white border-teal-400 shadow-lg scale-110' : 'bg-gray-700 border-gray-600 hover:bg-gray-600 hover:border-gray-500'}`}
+                                            className={`flex items-center justify-center h-8 w-8 border rounded-md text-xs font-medium transition-[color,background-color,border-color,transform,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${answers.nps === score ? 'bg-linear-to-r from-teal-400 to-blue-500 text-white border-teal-400 shadow-lg scale-110' : 'bg-gray-700 border-gray-600 hover:bg-gray-600 hover:border-gray-500'}`}
                                             whileHover={{ scale: 1.1 }}
                                             whileTap={{ scale: 0.9 }}
                                             disabled={isLoading}

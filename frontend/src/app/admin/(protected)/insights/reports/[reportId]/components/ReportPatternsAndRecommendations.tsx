@@ -21,7 +21,7 @@ export function ReportPatternsAndRecommendations({
       {patterns.length > 0 && (
         <div className="rounded-xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
           <h3 className="mb-4 flex items-center gap-2 text-base font-semibold text-white">
-            <TrendingUp size={18} className="text-purple-400" />
+            <TrendingUp size={18} className="text-[#75BFFF]" />
             Detected Patterns
           </h3>
           <div className="space-y-3">

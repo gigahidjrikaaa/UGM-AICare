@@ -1,6 +1,8 @@
 'use client';
 
 import { useMemo } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { FOCUS_RING } from '@/components/ui/a11y';
 import { statusColors, toYmd } from '../utils';
 import type { Appointment } from '../types';
 
@@ -52,10 +54,10 @@ export default function AppointmentsCalendarView({
                 new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1),
               )
             }
-            className="rounded-lg border border-white/20 px-3 py-1.5 text-sm text-white/70 transition hover:text-white hover:bg-white/10"
+            className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-white/20 text-white/70 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-white hover:bg-white/10 ${FOCUS_RING}`}
             aria-label="Previous month"
           >
-            ←
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
           <div className="text-center">
             <h3 className="text-lg font-semibold text-white">
@@ -78,10 +80,10 @@ export default function AppointmentsCalendarView({
                 new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1),
               )
             }
-            className="rounded-lg border border-white/20 px-3 py-1.5 text-sm text-white/70 transition hover:text-white hover:bg-white/10"
+            className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-white/20 text-white/70 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-white hover:bg-white/10 ${FOCUS_RING}`}
             aria-label="Next month"
           >
-            →
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -126,17 +128,17 @@ export default function AppointmentsCalendarView({
                 {(scheduledCount > 0 || doneCount > 0 || missedCount > 0) && (
                   <span className="mt-1 flex flex-wrap gap-0.5">
                     {scheduledCount > 0 && (
-                      <span className="rounded bg-[#FFCA40]/25 px-1 text-[9px] font-semibold text-[#FFCA40]">
+                      <span className="rounded bg-[#FFCA40]/25 px-1 text-[11px] font-semibold text-[#FFCA40]">
                         {scheduledCount}
                       </span>
                     )}
                     {doneCount > 0 && (
-                      <span className="rounded bg-green-500/25 px-1 text-[9px] font-semibold text-green-300">
+                      <span className="rounded bg-green-500/25 px-1 text-[11px] font-semibold text-green-300">
                         {doneCount}
                       </span>
                     )}
                     {missedCount > 0 && (
-                      <span className="rounded bg-white/15 px-1 text-[9px] font-semibold text-white/60">
+                      <span className="rounded bg-white/15 px-1 text-[11px] font-semibold text-white/60">
                         {missedCount}
                       </span>
                     )}

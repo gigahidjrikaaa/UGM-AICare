@@ -21,7 +21,7 @@ export function AgentRolesTab() {
       {AGENT_BDI.map((agent) => (
         <div
           key={agent.id}
-          className="group rounded-2xl border border-white/5 bg-white/5 p-6 transition-all duration-300 hover:-translate-y-1 hover:bg-white/10 hover:shadow-2xl hover:shadow-blue-500/10"
+          className="group rounded-2xl border border-white/5 bg-white/5 p-6 transition-[background-color,box-shadow,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-1 hover:bg-white/10 hover:shadow-2xl hover:shadow-blue-500/10"
         >
           <div className="mb-4 flex items-center gap-4">
             <span className="rounded-xl bg-white/5 p-3 text-3xl transition-transform group-hover:scale-110">
@@ -62,7 +62,7 @@ export function BdiModelTab() {
       exit={{ opacity: 0, y: -10 }}
       className="space-y-8"
     >
-      <div className="rounded-2xl border border-white/5 bg-linear-to-r from-blue-500/10 to-purple-500/10 p-8 text-center">
+      <div className="rounded-2xl border border-white/5 bg-linear-to-r from-blue-500/10 to-[#38BDF8]/10 p-8 text-center">
         <h3 className="mb-4 text-2xl font-bold text-white">
           Belief-Desire-Intention (BDI) Architecture
         </h3>
@@ -127,7 +127,7 @@ export function CaseExamplesTab({
             key={sc.id}
             type="button"
             onClick={() => onSelectCase(sc.id)}
-            className={`flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold transition-all ${
+            className={`flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
               activeCaseId === sc.id
                 ? `${sc.bgColor} ${sc.borderColor} scale-105 text-white shadow-lg`
                 : 'border-white/5 bg-white/5 text-white/40 hover:text-white'
@@ -226,7 +226,7 @@ export function CaseExamplesTab({
           </div>
 
           {activeCase.note && (
-            <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/10 px-4 py-3 text-xs leading-relaxed text-indigo-200/80">
+            <div className="rounded-xl border border-[#75BFFF]/20 bg-[#75BFFF]/10 px-4 py-3 text-xs leading-relaxed text-[#75BFFF]/90">
               ℹ️ {activeCase.note}
             </div>
           )}

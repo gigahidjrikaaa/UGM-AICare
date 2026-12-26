@@ -95,7 +95,7 @@ const InterventionPlanCard = memo(function InterventionPlanCard({
             <div className="mb-1 text-xs uppercase text-white/40">Progress</div>
             <div className="mb-1 h-2 w-full rounded-full bg-white/10">
               <div
-                className="h-2 rounded-full bg-green-500 transition-all"
+                className="h-2 rounded-full bg-green-500 transition-[width] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
                 style={{ width: `${progressPct}%` }}
               />
             </div>

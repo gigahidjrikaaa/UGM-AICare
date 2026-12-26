@@ -48,7 +48,7 @@ export const PatientCaseRow = memo(function PatientCaseRow({
       <td className="px-4 py-4 whitespace-nowrap text-right">
         <button
           onClick={() => onViewInCases(caseItem)}
-          className="px-3 py-1 bg-[#FFCA40]/10 hover:bg-[#FFCA40]/20 border border-[#FFCA40]/30 rounded text-xs font-medium text-[#FFCA40] transition-all flex items-center gap-1.5 ml-auto"
+          className="px-3 py-1 bg-[#FFCA40]/10 hover:bg-[#FFCA40]/20 border border-[#FFCA40]/30 rounded text-xs font-medium text-[#FFCA40] transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] flex items-center gap-1.5 ml-auto"
         >
           <FiEye className="w-3 h-3" /> View in Cases
         </button>
@@ -59,7 +59,7 @@ export const PatientCaseRow = memo(function PatientCaseRow({
 
 export const PatientNoteCard = memo(function PatientNoteCard({ note }: { note: CaseNote }) {
   return (
-    <div className="bg-white/5 border border-white/10 rounded-2xl p-5 hover:bg-white/10 transition-all">
+    <div className="bg-white/5 border border-white/10 rounded-2xl p-5 hover:bg-white/10 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]">
       <div className="flex items-center gap-3 mb-3">
         <span className="text-xs font-mono text-white/60 bg-white/5 px-2 py-0.5 rounded border border-white/10">
           Case: {note.case_id.substring(0, 8)}...
@@ -112,7 +112,7 @@ export const PatientPlanCard = memo(function PatientPlanCard({ plan }: { plan: T
         </div>
         <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
           <div
-            className="h-full bg-linear-to-r from-[#FFCA40] to-[#FFD55C] transition-all"
+            className="h-full bg-linear-to-r from-[#FFCA40] to-[#FFD55C] transition-[width] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
             style={{ width: `${progressPct}%` }}
           ></div>
         </div>

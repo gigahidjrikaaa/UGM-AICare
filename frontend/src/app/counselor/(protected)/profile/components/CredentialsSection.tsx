@@ -30,7 +30,7 @@ export default function CredentialsSection({
           {isEditing && (
             <button
               onClick={() => onEducationChange([...education, { degree: '', institution: '' }])}
-              className="px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/20 rounded-lg text-xs text-white/70 hover:text-white transition-all flex items-center gap-1.5"
+              className="px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/20 rounded-lg text-xs text-white/70 hover:text-white transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] flex items-center gap-1.5"
             >
               <FiPlus className="w-3.5 h-3.5" />
               Add education
@@ -97,7 +97,7 @@ export default function CredentialsSection({
                     />
                     <button
                       onClick={() => onEducationChange(education.filter((_, i) => i !== index))}
-                      className="sm:col-span-2 px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 rounded-lg text-xs text-red-300 transition-all flex items-center justify-center gap-1.5"
+                      className="sm:col-span-2 px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 rounded-lg text-xs text-red-300 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] flex items-center justify-center gap-1.5"
                     >
                       <FiTrash2 className="w-3.5 h-3.5" />
                       Remove entry
@@ -136,7 +136,7 @@ export default function CredentialsSection({
                   { name: '', issuing_organization: '' },
                 ])
               }
-              className="px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/20 rounded-lg text-xs text-white/70 hover:text-white transition-all flex items-center gap-1.5"
+              className="px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/20 rounded-lg text-xs text-white/70 hover:text-white transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] flex items-center gap-1.5"
             >
               <FiPlus className="w-3.5 h-3.5" />
               Add certification
@@ -194,7 +194,7 @@ export default function CredentialsSection({
                       onClick={() =>
                         onCertificationsChange(certifications.filter((_, i) => i !== index))
                       }
-                      className="px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 rounded-lg text-xs text-red-300 transition-all flex items-center justify-center gap-1.5"
+                      className="px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 rounded-lg text-xs text-red-300 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] flex items-center justify-center gap-1.5"
                     >
                       <FiTrash2 className="w-3.5 h-3.5" />
                       Remove entry

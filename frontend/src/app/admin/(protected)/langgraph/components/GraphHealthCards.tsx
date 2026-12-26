@@ -102,7 +102,7 @@ export function GraphHealthCards({ graphs, loading }: GraphHealthCardsProps) {
         return (
           <div
             key={graph.graph_type}
-            className={`border rounded-xl p-5 backdrop-blur-sm transition-all duration-300 hover:scale-[1.02] ${statusColors.bg} ${statusColors.border} ${statusColors.shadow}`}
+            className={`border rounded-xl p-5 backdrop-blur-sm transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-[1.02] ${statusColors.bg} ${statusColors.border} ${statusColors.shadow}`}
           >
             {/* Header */}
             <div className="flex items-start justify-between mb-4">
@@ -133,7 +133,7 @@ export function GraphHealthCards({ graphs, loading }: GraphHealthCardsProps) {
                 </div>
                 <div className="w-full bg-white/10 rounded-full h-1.5 relative overflow-hidden">
                   <div
-                    className={`absolute top-0 left-0 h-full rounded-full transition-all duration-500 ${graph.status === 'healthy' ? 'bg-emerald-500' :
+                    className={`absolute top-0 left-0 h-full rounded-full transition-[width,background-color] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${graph.status === 'healthy' ? 'bg-emerald-500' :
                       graph.status === 'degraded' ? 'bg-[#FFCA40]' : 'bg-red-500'
                       }`}
                     style={{ width: `${graph.success_rate}%` }}

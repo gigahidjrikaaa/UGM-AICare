@@ -30,7 +30,7 @@ export const AdminProfileMenu = React.memo(function AdminProfileMenu({
     <Popover className="relative">
       {({ open }) => (
         <>
-          <Popover.Button className="flex items-center rounded-full p-1 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/[0.07] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]/50 active:scale-[0.97]">
+          <Popover.Button className="flex items-center rounded-full p-1 transition-[background-color,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/[0.07] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]/50 active:scale-[0.97]">
             <div className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-[#FFCA40]/20 ring-1 ring-[#FFCA40]/45">
               <UserAvatar
                 src={profilePictureSrc !== '/default-avatar.png' ? profilePictureSrc : null}
@@ -109,7 +109,7 @@ export const AdminMobileNav = React.memo(function AdminMobileNav({
             <Link
               key={item.name}
               href={item.href}
-              className={`group flex flex-col items-center justify-center whitespace-nowrap rounded-2xl px-3 py-2 text-xs font-medium transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+              className={`group flex flex-col items-center justify-center whitespace-nowrap rounded-2xl px-3 py-2 text-xs font-medium transition-colors duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${
                 isActive
                   ? 'bg-[#FFCA40]/12 text-[#FFCA40]'
                   : 'text-white/60 hover:bg-white/[0.05] hover:text-white'

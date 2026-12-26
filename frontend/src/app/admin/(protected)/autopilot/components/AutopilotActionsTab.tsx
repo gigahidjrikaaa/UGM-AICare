@@ -81,7 +81,7 @@ const AutopilotActionCard = memo(function AutopilotActionCard({
 
   return (
     <div
-      className={`group rounded-xl border p-4 transition-all ${
+      className={`group rounded-xl border p-4 transition-[border-color,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
         isReviewable
           ? "border-amber-500/20 bg-amber-500/5 hover:border-amber-500/40"
           : "border-white/10 bg-white/5 hover:border-white/20"
@@ -283,7 +283,7 @@ export function AutopilotActionsTab({
             {PROCESS_STEPS.map((step) => (
               <div
                 key={step.title}
-                className="group flex flex-col items-center rounded-lg border border-white/5 bg-[#0A1628] p-4 text-center transition-all hover:border-white/20"
+                className="group flex flex-col items-center rounded-lg border border-white/5 bg-[#0A1628] p-4 text-center transition-[border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-white/20"
               >
                 <div
                   className={`mb-3 rounded-full bg-white/5 p-3 transition-transform group-hover:scale-110 ${step.color}`}

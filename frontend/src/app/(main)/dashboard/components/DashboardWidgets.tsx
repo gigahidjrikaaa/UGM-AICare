@@ -28,13 +28,13 @@ export const StreakCard = React.memo(function StreakCard({
   const isCurrent = type === "current";
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/3 p-4 shadow-lg backdrop-blur-sm transition-all duration-300 hover:border-[#FFCA40]/30 hover:bg-white/5">
+    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/3 p-4 shadow-lg backdrop-blur-sm transition-[border-color,background-color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#FFCA40]/30 hover:bg-white/5">
       <div className="flex items-center gap-4">
         <span
           className={`inline-flex h-12 w-12 items-center justify-center rounded-xl text-xl ${
             isCurrent
               ? "bg-orange-500/20 text-orange-400 shadow-lg shadow-orange-500/10"
-              : "bg-purple-500/20 text-purple-400 shadow-lg shadow-purple-500/10"
+              : "bg-[#75BFFF]/20 text-[#75BFFF] shadow-lg shadow-[#75BFFF]/10"
           }`}
         >
           {isCurrent ? <FiTrendingUp /> : <FiAward />}
@@ -46,7 +46,7 @@ export const StreakCard = React.memo(function StreakCard({
           <p className="text-lg font-bold text-white">
             {value} {value === 1 ? "day" : "days"}
           </p>
-          <p className={`text-xs font-medium ${isCurrent ? "text-orange-400" : "text-purple-400"}`}>
+          <p className={`text-xs font-medium ${isCurrent ? "text-orange-400" : "text-[#75BFFF]"}`}>
             {isCurrent
               ? value > 0
                 ? "Keep your streak going."
@@ -83,7 +83,7 @@ export const WellnessTrendCard = React.memo(function WellnessTrendCard({ score }
   const colors = WELLNESS_COLOR_MAP[wellnessBand.color];
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/3 p-4 shadow-lg backdrop-blur-sm transition-all duration-300 hover:border-[#FFCA40]/30 hover:bg-white/5">
+    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/3 p-4 shadow-lg backdrop-blur-sm transition-[border-color,background-color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#FFCA40]/30 hover:bg-white/5">
       <div className="flex items-center justify-between">
         <div className="flex-1">
           <p className="text-xs uppercase tracking-wide text-white/60">Wellness Trend</p>
@@ -95,8 +95,8 @@ export const WellnessTrendCard = React.memo(function WellnessTrendCard({ score }
       </div>
       <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
         <div
-          className={`h-full rounded-full ${colors.bar} transition-all duration-500`}
-          style={{ width: `${percentage}%` }}
+          className={`h-full w-full origin-left rounded-full ${colors.bar} transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]`}
+          style={{ transform: `scaleX(${Math.max(0, Math.min(100, percentage)) / 100})` }}
         />
       </div>
       <div className="mt-2 flex items-center justify-between text-xs text-white/50">
@@ -111,7 +111,7 @@ export const BadgesCard = React.memo(function BadgesCard({ count }: { count: num
   const displayCount = count ?? 0;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/3 p-4 shadow-lg backdrop-blur-sm transition-all duration-300 hover:border-[#FFCA40]/30 hover:bg-white/5">
+    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/3 p-4 shadow-lg backdrop-blur-sm transition-[border-color,background-color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#FFCA40]/30 hover:bg-white/5">
       <div className="flex items-center gap-4">
         <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[#FFCA40]/20 text-[#FFCA40] shadow-lg shadow-[#FFCA40]/10">
           <FiAward className="h-6 w-6" />
@@ -133,7 +133,7 @@ export const BadgesCard = React.memo(function BadgesCard({ count }: { count: num
 export const JournalWidget = React.memo(function JournalWidget({ stats }: { stats: JournalStats | null }) {
   if (!stats) {
     return (
-      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/3 p-4 shadow-lg backdrop-blur-sm transition-all duration-300 hover:border-[#FFCA40]/30 hover:bg-white/5">
+      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/3 p-4 shadow-lg backdrop-blur-sm transition-[border-color,background-color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#FFCA40]/30 hover:bg-white/5">
         <div className="animate-pulse flex items-center gap-4">
           <div className="h-12 w-12 rounded-xl bg-white/10" />
           <div className="flex-1 space-y-2">
@@ -148,9 +148,9 @@ export const JournalWidget = React.memo(function JournalWidget({ stats }: { stat
   return (
     <Link
       href="/journaling"
-      className="group block relative overflow-hidden rounded-2xl border border-white/10 bg-linear-to-r from-[#FFCA40]/10 to-[#FFB700]/10 p-6 shadow-lg backdrop-blur-sm transition-all duration-300 hover:border-[#FFCA40]/50 hover:scale-[1.02]"
+      className="group block relative overflow-hidden rounded-2xl border border-white/10 bg-linear-to-r from-[#FFCA40]/10 to-[#FFB700]/10 p-6 shadow-lg backdrop-blur-sm transition-[border-color,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#FFCA40]/50 hover:scale-[1.02]"
     >
-      <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-[#FFCA40]/10 blur-3xl group-hover:blur-4xl transition-all" />
+      <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-[#FFCA40]/10 blur-3xl group-hover:blur-4xl transition-[filter,opacity] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]" />
 
       <div className="relative">
         <div className="flex items-start justify-between mb-4">
@@ -171,7 +171,7 @@ export const JournalWidget = React.memo(function JournalWidget({ stats }: { stat
               </h3>
             </div>
           </div>
-          <div className="h-10 w-10 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-[#FFCA40] group-hover:scale-110 transition-all">
+          <div className="h-10 w-10 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-[#FFCA40] group-hover:scale-110 transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]">
             <FiArrowRight className="h-5 w-5 text-white/40 group-hover:text-[#001D58] transition-colors" />
           </div>
         </div>
@@ -196,7 +196,7 @@ export const JournalWidget = React.memo(function JournalWidget({ stats }: { stat
           </div>
         </div>
 
-        <span className="w-full flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-medium shadow-lg transition-all bg-white/10 text-white hover:bg-white/20 hover:border-[#FFCA40]">
+        <span className="w-full flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-medium shadow-lg transition-[background-color,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] bg-white/10 text-white hover:bg-white/20 hover:border-[#FFCA40]">
           {stats.todayHasEntry ? "View Journal" : "Write Now"}
           {stats.todayHasEntry && <FiArrowRight className="h-4 w-4" />}
         </span>

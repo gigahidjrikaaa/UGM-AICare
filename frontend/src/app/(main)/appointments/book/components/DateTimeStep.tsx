@@ -81,7 +81,7 @@ export function DateTimeStep({
                 type="button"
                 onClick={() => selectable && onSelectDate(dateStr)}
                 disabled={!selectable}
-                className={`py-2 rounded-lg text-center transition-all ${
+                className={`py-2 rounded-lg text-center transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                   isSelected
                     ? 'bg-[#FFCA40] text-[#001D58]'
                     : selectable

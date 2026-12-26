@@ -11,7 +11,7 @@ export const AgentNode = React.memo(function AgentNode({ data }: NodeProps<Agent
   const isCompleted = executionState?.status === 'completed';
 
   const nodeClasses = `
-    relative rounded-2xl border-2 transition-all duration-300 ease-in-out
+    relative rounded-2xl border-2 transition-[color,background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]
     ${isRunning ? 'border-orange-400 bg-orange-50/10 shadow-orange-400/20' :
       hasFailed ? 'border-red-400 bg-red-50/10 shadow-red-400/20' :
       isCompleted ? 'border-green-400 bg-green-50/10 shadow-green-400/20' :

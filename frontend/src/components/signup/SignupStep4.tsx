@@ -41,7 +41,7 @@ export default function SignupStep4({ formData, onChange, onSubmit, onBack, isLo
             name="phone"
             value={formData.phone}
             onChange={onChange}
-            className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-all duration-200"
+            className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
             placeholder="+62 812 3456 7890"
           />
           <p className="text-xs text-white/60 mt-1">

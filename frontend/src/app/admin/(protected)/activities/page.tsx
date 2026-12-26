@@ -36,7 +36,7 @@ const CATEGORY_CONFIG: Record<string, { label: string; color: string; icon: Reac
   },
   mindfulness: { 
     label: 'Mindfulness', 
-    color: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
+    color: 'bg-[#38BDF8]/20 text-[#38BDF8] border-[#38BDF8]/30',
     icon: <FiHeart className="w-4 h-4" />
   },
 };
@@ -96,7 +96,7 @@ export default function AdminActivitiesPage() {
           <button
             key={cat}
             onClick={() => setFilterCategory(cat)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
               filterCategory === cat
                 ? 'bg-[#FFCA40] text-[#001D58] shadow-md'
                 : 'bg-white/5 text-white/70 hover:bg-white/10 border border-white/10'
@@ -126,7 +126,7 @@ export default function AdminActivitiesPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.05 }}
-              className="bg-white/5 border border-white/10 rounded-2xl p-5 hover:border-[#FFCA40]/40 transition-all group shadow-xl flex flex-col h-full"
+              className="bg-white/5 border border-white/10 rounded-2xl p-5 hover:border-[#FFCA40]/40 transition-[border-color,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group shadow-xl flex flex-col h-full"
             >
               {/* Header */}
               <div className="flex items-start justify-between mb-4">
@@ -178,14 +178,14 @@ export default function AdminActivitiesPage() {
               <div className="flex gap-3 mt-auto">
                 <button
                   onClick={() => setPreviewActivity(activity.id)}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-[#FFCA40] hover:text-[#001D58] text-white font-semibold rounded-xl transition-all shadow-md group-hover:shadow-[0_0_15px_rgba(255,202,64,0.3)]"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-[#FFCA40] hover:text-[#001D58] text-white font-semibold rounded-xl transition-[color,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] shadow-md group-hover:shadow-[0_0_15px_rgba(255,202,64,0.3)]"
                 >
                   <FiPlay className="w-4 h-4" />
                   Live Preview
                 </button>
                 <button
                   onClick={() => window.open(`/activities?play=${activity.id}`, '_blank')}
-                  className="p-2.5 bg-white/5 hover:bg-white/15 text-white/70 hover:text-white rounded-xl transition-all border border-white/10"
+                  className="p-2.5 bg-white/5 hover:bg-white/15 text-white/70 hover:text-white rounded-xl transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] border border-white/10"
                   title="Open in new tab"
                 >
                   <FiEye className="w-5 h-5" />
@@ -225,7 +225,7 @@ export default function AdminActivitiesPage() {
         bodyClassName="p-0 custom-scrollbar relative bg-linear-to-b from-transparent to-black/20"
       >
         <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-[80px] pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-purple-500/10 rounded-full blur-[80px] pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#75BFFF]/10 rounded-full blur-[80px] pointer-events-none" />
 
         {previewActivity && (
           <div className="min-h-125 flex flex-col relative z-10 w-full h-full max-h-[70vh]">

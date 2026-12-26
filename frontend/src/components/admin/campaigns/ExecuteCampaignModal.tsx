@@ -239,7 +239,7 @@ export function ExecuteCampaignModal({ campaign, onClose, onSuccess }: ExecuteCa
               <button
                 onClick={handleExecute}
                 disabled={isExecuting}
-                className="px-6 py-3 bg-[#FFCA40] hover:bg-[#FFCA40]/90 disabled:opacity-50 disabled:cursor-not-allowed text-[#001D58] font-semibold rounded-xl transition-all shadow-lg shadow-[#FFCA40]/20 flex items-center gap-2"
+                className="px-6 py-3 bg-[#FFCA40] hover:bg-[#FFCA40]/90 disabled:opacity-50 disabled:cursor-not-allowed text-[#001D58] font-semibold rounded-xl transition-[background-color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] shadow-lg shadow-[#FFCA40]/20 flex items-center gap-2"
               >
                 {isExecuting ? (
                   <>

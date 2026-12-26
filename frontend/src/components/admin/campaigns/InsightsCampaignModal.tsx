@@ -188,7 +188,7 @@ export function InsightsCampaignModal({
                   className="px-8 py-3 bg-linear-to-r from-pink-500 to-orange-500 hover:from-pink-600 
                     hover:to-orange-600 disabled:from-pink-500/50 disabled:to-orange-500/50 
                     text-white font-semibold rounded-xl shadow-lg shadow-pink-500/30 
-                    transition-all duration-200 flex items-center gap-3 mx-auto"
+                    transition-[background-color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] flex items-center gap-3 mx-auto"
                 >
                   {isGenerating ? (
                     <>
@@ -296,7 +296,7 @@ export function InsightsCampaignModal({
                 onClick={handleGenerate}
                 disabled={isGenerating}
                 className="px-6 py-3 bg-white/10 hover:bg-white/20 disabled:bg-white/5 
-                  text-white font-medium rounded-xl transition-all duration-200 
+                  text-white font-medium rounded-xl transition-[background-color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] 
                   flex items-center gap-2"
               >
                 <ArrowPathIcon className={`w-5 h-5 ${isGenerating ? 'animate-spin' : ''}`} />
@@ -309,7 +309,7 @@ export function InsightsCampaignModal({
                 className="px-8 py-3 bg-linear-to-r from-pink-500 to-orange-500 hover:from-pink-600 
                   hover:to-orange-600 disabled:from-pink-500/50 disabled:to-orange-500/50 
                   text-white font-semibold rounded-xl shadow-lg shadow-pink-500/30 
-                  transition-all duration-200 flex items-center gap-3"
+                  transition-[background-color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] flex items-center gap-3"
               >
                 {isCreating ? (
                   <>

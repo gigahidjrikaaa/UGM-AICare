@@ -85,7 +85,7 @@ export default function ConfirmDialog({
       {/* Modal */}
       <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 pointer-events-none">
         <div 
-          className="w-full max-w-md bg-[#00153A] border border-white/10 rounded-xl shadow-2xl pointer-events-auto transform transition-all scale-100 opacity-100"
+          className="w-full max-w-md bg-[#00153A] border border-white/10 rounded-xl shadow-2xl pointer-events-auto transform transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] scale-100 opacity-100"
           role="dialog"
           aria-modal="true"
           aria-labelledby="dialog-title"

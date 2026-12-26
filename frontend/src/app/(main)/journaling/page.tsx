@@ -147,7 +147,7 @@ export default function JournalingPage() {
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setTabAndUrl('analytics')}
-                className={`hidden md:flex items-center gap-2 px-5 py-2.5 rounded-xl transition-all ${
+                className={`hidden md:flex items-center gap-2 px-5 py-2.5 rounded-xl transition-[background-color,color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                   activeTab === 'analytics'
                     ? 'bg-linear-to-r from-[#FFCA40] to-[#FFB700] text-[#001D58]'
                     : 'bg-white/10 text-white hover:bg-white/20'
@@ -158,7 +158,7 @@ export default function JournalingPage() {
               </button>              
               <button
                 onClick={() => handleOpenJournalModal(format(new Date(), 'yyyy-MM-dd'))}
-                className="flex items-center gap-2 px-6 py-2.5 bg-linear-to-r from-[#FFCA40] to-[#FFB700] text-[#001D58] font-semibold rounded-xl shadow-lg shadow-[#FFCA40]/30 hover:shadow-[#FFCA40]/50 transition-all"
+                className="flex items-center gap-2 px-6 py-2.5 bg-linear-to-r from-[#FFCA40] to-[#FFB700] text-[#001D58] font-semibold rounded-xl shadow-lg shadow-[#FFCA40]/30 hover:shadow-[#FFCA40]/50 transition-[opacity,transform,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
               >
                 <FiPlus size={18} />
                 <span>New Entry</span>
@@ -226,7 +226,7 @@ export default function JournalingPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.15 }}
-            className={`mb-8 p-6 rounded-2xl border backdrop-blur-sm transition-all ${
+            className={`mb-8 p-6 rounded-2xl border backdrop-blur-sm transition-[background-color,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
               todayHasEntry
                 ? 'bg-linear-to-r from-green-500/20 to-emerald-600/20 border-green-500/30'
                 : 'bg-linear-to-r from-[#FFCA40]/20 to-[#FFB700]/20 border-[#FFCA40]/30'
@@ -260,7 +260,7 @@ export default function JournalingPage() {
               {!todayHasEntry && (
                 <button
                   onClick={() => handleOpenJournalModal(format(new Date(), 'yyyy-MM-dd'))}
-                  className="hidden md:flex items-center gap-2 px-6 py-3 bg-linear-to-r from-[#FFCA40] to-[#FFB700] hover:from-[#FFD060] hover:to-[#FFC730] text-[#001D58] font-semibold rounded-xl shadow-lg transition-all"
+                  className="hidden md:flex items-center gap-2 px-6 py-3 bg-linear-to-r from-[#FFCA40] to-[#FFB700] hover:from-[#FFD060] hover:to-[#FFC730] text-[#001D58] font-semibold rounded-xl shadow-lg transition-[color,background-color,opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
                 >
                   <span>Write Now</span>
                   <FiArrowRight size={18} />
@@ -300,7 +300,7 @@ export default function JournalingPage() {
                       <button
                         key={tab}
                         onClick={() => setTabAndUrl(tab as JournalTab)}
-                        className={`flex items-center gap-2 px-4 py-2.5 rounded-lg whitespace-nowrap transition-all ${
+                        className={`flex items-center gap-2 px-4 py-2.5 rounded-lg whitespace-nowrap transition-[background-color,color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                           activeTab === tab
                             ? 'bg-linear-to-r from-[#FFCA40] to-[#FFB700] text-[#001D58] font-semibold'
                             : 'text-white/60 hover:text-white'
