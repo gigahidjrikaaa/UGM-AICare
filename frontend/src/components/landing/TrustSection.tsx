@@ -1,7 +1,6 @@
 "use client";
 
 import Image from 'next/image';
-import { motion } from 'framer-motion';
 import { useI18n } from '@/i18n/I18nProvider';
 
 const partners = [
@@ -18,12 +17,12 @@ export default function TrustSection() {
         <div className="flex flex-col md:flex-row items-center justify-between gap-8">
            
            <div className="text-sm font-bold text-[#FFCA40] uppercase tracking-widest whitespace-nowrap">
-              {t('landing.trust.title', 'Built for')}
+              {t('landing.trust.title', 'Bersama UGM')}
            </div>
 
            <div className="flex items-center gap-12">
-              {partners.map((partner, index) => (
-                <div key={index} className="flex items-center gap-4">
+              {partners.map((partner) => (
+                <div key={partner.name} className="flex items-center gap-4">
                    <div className="relative w-12 h-12">
                       <Image 
                         src={partner.logo} 
@@ -41,8 +40,8 @@ export default function TrustSection() {
 
            <div className="hidden md:flex items-center gap-6">
               <div className="pl-6 border-l border-white/10">
-                 <div className="text-2xl font-bold text-white">{t('landing.trust.kpi.private', 'Privacy-first')}</div>
-                 <div className="text-xs text-slate-400">{t('landing.trust.kpi.free', 'For UGM students')}</div>
+                 <div className="text-2xl font-bold text-white">{t('landing.trust.kpi.private', 'Mengutamakan privasi')}</div>
+                 <div className="text-xs text-slate-400">{t('landing.trust.kpi.free', 'Untuk mahasiswa UGM')}</div>
               </div>
            </div>
 

@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { FiSend } from 'react-icons/fi';
+import Link from 'next/link';
+import { FiLoader, FiLogIn, FiSend } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import { apiCall } from '@/utils/api';
 import { useSession } from 'next-auth/react';
@@ -27,6 +28,7 @@ export default function SurveyPage() {
   const [survey, setSurvey] = useState<Survey | null>(null);
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [loading, setLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const fetchActiveSurvey = useCallback(async () => {
     try {
@@ -35,7 +37,6 @@ export default function SurveyPage() {
       setSurvey(data);
     } catch (error) {
       console.error('Error fetching active survey:', error);
-      // It's okay if there's no active survey, so we don't show an error toast
     } finally {
       setLoading(false);
     }
@@ -43,7 +44,9 @@ export default function SurveyPage() {
 
   useEffect(() => {
     if (status === 'authenticated') {
-      fetchActiveSurvey();
+      void fetchActiveSurvey();
+    } else if (status === 'unauthenticated') {
+      setLoading(false);
     }
   }, [status, fetchActiveSurvey]);
 
@@ -51,8 +54,10 @@ export default function SurveyPage() {
     setAnswers((prev) => ({ ...prev, [questionId]: value }));
   };
 
-  const handleSubmit = async () => {
-    if (!survey) return;
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!survey || isSubmitting) return;
+    setIsSubmitting(true);
     try {
       const responseData = {
         answers: Object.entries(answers).map(([question_id, answer_text]) => ({
@@ -69,84 +74,164 @@ export default function SurveyPage() {
     } catch (error) {
       console.error('Error submitting survey:', error);
       toast.error(error instanceof Error ? error.message : 'Failed to submit survey');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  if (loading) {
-    return <div>Loading...</div>;
+  if (status === 'loading' || loading) {
+    return (
+      <div
+        className="container mx-auto flex min-h-[60vh] items-center justify-center px-4 pt-24 pb-12"
+        role="status"
+        aria-label="Loading survey"
+      >
+        <div className="flex flex-col items-center gap-3 text-white/70">
+          <FiLoader className="h-8 w-8 animate-spin text-[#FFCA40]" aria-hidden="true" />
+          <p className="text-sm">Memuat survei...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (status === 'unauthenticated') {
+    return (
+      <div className="container mx-auto flex min-h-[60vh] items-center justify-center px-4 pt-24 pb-12">
+        <div className="max-w-md rounded-2xl border border-white/15 bg-white/5 p-8 text-center backdrop-blur-md">
+          <h1 className="mb-2 text-2xl font-bold text-white">Masuk untuk Mengisi Survei</h1>
+          <p className="mb-6 text-sm text-white/70">
+            Silakan masuk terlebih dahulu agar tanggapan survei kamu dapat disimpan dengan aman.
+          </p>
+          <Link
+            href="/signin?callbackUrl=/survey"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#FFCA40] px-6 py-3 font-semibold text-[#001D58] transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] focus-visible:ring-offset-2 focus-visible:ring-offset-[#001D58]"
+          >
+            <FiLogIn className="h-4 w-4" aria-hidden="true" />
+            Masuk Sekarang
+          </Link>
+        </div>
+      </div>
+    );
   }
 
   if (!survey) {
-    return <div>No active survey at the moment.</div>;
+    return (
+      <div className="container mx-auto flex min-h-[60vh] items-center justify-center px-4 pt-24 pb-12">
+        <div className="max-w-md rounded-2xl border border-white/10 bg-white/5 p-8 text-center text-white/70">
+          Tidak ada survei aktif saat ini.
+        </div>
+      </div>
+    );
   }
 
   return (
     <div className="container mx-auto px-4 pt-24 pb-12">
-      <h1 className="text-3xl font-bold text-white mb-4">{survey.title}</h1>
-      <p className="text-gray-400 mb-8">{survey.description}</p>
+      <h1 className="mb-4 text-3xl font-bold text-white">{survey.title}</h1>
+      {survey.description && (
+        <p className="mb-8 text-white/70">{survey.description}</p>
+      )}
 
-      <div className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-6">
         {survey.questions.map((q) => {
           const inputId = `survey-question-${q.id}`;
-          return (
-            <div key={q.id}>
-            <label htmlFor={inputId} className="block text-lg font-medium text-white mb-2">{q.question_text}</label>
-            {q.question_type === 'text' && (
-              <textarea
-                id={inputId}
-                value={answers[q.id] || ''}
-                onChange={(e) => handleAnswerChange(q.id, e.target.value)}
-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-colors"
-              />
-            )}
-            {q.question_type === 'rating' && (
-              <div className="flex space-x-2">
-                {[1, 2, 3, 4, 5].map((rating) => (
-                  <button
-                    key={rating}
-                    onClick={() => handleAnswerChange(q.id, rating.toString())}
-                    className={`px-4 py-2 rounded-lg ${
-                      answers[q.id] === rating.toString()
-                        ? 'bg-[#FFCA40] text-black'
-                        : 'bg-white/10 text-white'
-                    }`}
-                  >
-                    {rating}
-                  </button>
-                ))}
+          if (q.question_type === 'text') {
+            return (
+              <div key={q.id}>
+                <label htmlFor={inputId} className="mb-2 block text-lg font-medium text-white">
+                  {q.question_text}
+                </label>
+                <textarea
+                  id={inputId}
+                  value={answers[q.id] || ''}
+                  onChange={(e) => handleAnswerChange(q.id, e.target.value)}
+                  className="w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-white placeholder-white/50 transition-colors focus:border-[#FFCA40] focus:ring-2 focus:ring-[#FFCA40] focus:outline-none"
+                />
               </div>
-            )}
-            {q.question_type === 'multiple-choice' && q.options && (
-              <div className="space-y-2">
-                {q.options.map((option) => (
-                  <label key={option} className="flex items-center">
-                    <input
-                      type="radio"
-                      name={`question-${q.id}`}
-                      value={option}
-                      checked={answers[q.id] === option}
-                      onChange={(e) => handleAnswerChange(q.id, e.target.value)}
-                      className="h-4 w-4 text-[#FFCA40] focus:ring-[#FFCA40] bg-white/10 border-white/20"
-                    />
-                    <span className="ml-2 text-white">{option}</span>
-                  </label>
-                ))}
-              </div>
-            )}
-            </div>
-          );
-        })}
-      </div>
+            );
+          }
 
-      <div className="mt-8">
-        <button
-          onClick={handleSubmit}
-          className="inline-flex items-center px-6 py-3 bg-[#FFCA40] hover:bg-[#ffda63] text-black rounded-lg text-lg font-medium transition-colors"
-        >
-          <FiSend className="h-5 w-5 mr-2" />
-          Submit
-        </button>
-      </div>
+          if (q.question_type === 'rating') {
+            return (
+              <fieldset key={q.id} className="space-y-2">
+                <legend className="mb-2 text-lg font-medium text-white">
+                  {q.question_text}
+                </legend>
+                <div className="flex flex-wrap gap-2">
+                  {[1, 2, 3, 4, 5].map((rating) => {
+                    const selected = answers[q.id] === rating.toString();
+                    return (
+                      <button
+                        key={rating}
+                        type="button"
+                        aria-pressed={selected}
+                        aria-label={`${rating} out of 5`}
+                        onClick={() => handleAnswerChange(q.id, rating.toString())}
+                        className={`min-h-11 min-w-11 rounded-lg px-4 py-2 font-medium transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] focus-visible:ring-offset-2 focus-visible:ring-offset-[#001D58] ${
+                          selected
+                            ? 'bg-[#FFCA40] text-[#001D58]'
+                            : 'border border-white/15 bg-white/10 text-white hover:bg-white/20'
+                        }`}
+                      >
+                        {rating}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            );
+          }
+
+          if (q.question_type === 'multiple-choice' && q.options) {
+            return (
+              <fieldset key={q.id} className="space-y-2">
+                <legend className="mb-2 text-lg font-medium text-white">
+                  {q.question_text}
+                </legend>
+                <div className="space-y-2">
+                  {q.options.map((option, idx) => {
+                    const optionId = `${inputId}-option-${idx}`;
+                    return (
+                      <label
+                        key={optionId}
+                        htmlFor={optionId}
+                        className="flex cursor-pointer items-center gap-2 text-white"
+                      >
+                        <input
+                          id={optionId}
+                          type="radio"
+                          name={inputId}
+                          value={option}
+                          checked={answers[q.id] === option}
+                          onChange={(e) => handleAnswerChange(q.id, e.target.value)}
+                          className="h-4 w-4 border-white/20 bg-white/10 text-[#FFCA40] focus:ring-[#FFCA40]"
+                        />
+                        <span>{option}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            );
+          }
+
+          return null;
+        })}
+
+        <div className="pt-2">
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="inline-flex items-center rounded-lg bg-[#FFCA40] px-6 py-3 text-lg font-medium text-[#001D58] transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] focus-visible:ring-offset-2 focus-visible:ring-offset-[#001D58] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isSubmitting ? (
+              <FiLoader className="mr-2 h-5 w-5 animate-spin" aria-hidden="true" />
+            ) : (
+              <FiSend className="mr-2 h-5 w-5" aria-hidden="true" />
+            )}
+            {isSubmitting ? 'Submitting...' : 'Submit'}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

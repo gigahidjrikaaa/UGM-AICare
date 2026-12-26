@@ -1,16 +1,17 @@
 "use client";
 
-import { ReactNode, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import CounselorHeader from '@/components/ui/counselor/CounselorHeader';
 import CounselorSidebar from '@/components/ui/counselor/CounselorSidebar';
 import CounselorFooter from '@/components/ui/counselor/CounselorFooter';
 import { useCounselorSessionGuard } from '@/hooks/useCounselorSessionGuard';
 import { useSessionExpiry } from '@/hooks/useSessionExpiry';
 import { CounselorAlertsProvider } from '@/contexts/CounselorAlertsContext';
+import { useI18n } from '@/i18n/I18nProvider';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
 
 export default function CounselorLayout({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
   // Monitor for backend token expiry
   useSessionExpiry();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -36,7 +37,7 @@ export default function CounselorLayout({ children }: { children: ReactNode }) {
       <div className="min-h-screen bg-linear-to-b from-[#001D58] to-[#00308F] flex items-center justify-center">
         <div className="animate-pulse flex flex-col items-center">
           <div className="h-12 w-12 rounded-full bg-white/20 mb-4 animate-bounce"></div>
-          <div className="text-white text-lg">Loading Counselor Portal...</div>
+          <div className="text-white text-lg">{t('counselor.layout.loading', 'Memuat Portal Konselor...')}</div>
         </div>
       </div>
     );

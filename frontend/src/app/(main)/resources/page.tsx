@@ -14,6 +14,7 @@ import {
 } from "react-icons/fi";
 
 import ResourceCard from "@/components/ui/ResourceCard";
+import { IMMEDIATE_HELP_CONTACTS } from "@/lib/crisisContacts";
 
 import { InterventionPlansSection } from "./components/InterventionPlansSection";
 import { PracticeCard } from "./components/PracticeCard";
@@ -22,7 +23,7 @@ import { nationalResources, selfGuidedPractices, ugmResources } from "./data";
 export default function SupportHubPage() {
   return (
     <div className="relative min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white">
-      <main className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 sm:pb-16 space-y-16">
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 sm:pb-16 space-y-16">
         <header className="space-y-6 text-center">
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white">
             UGM Mental Health Resources
@@ -54,7 +55,7 @@ export default function SupportHubPage() {
             <div className="flex-shrink-0">
               <Link
                 href="/aika"
-                className="group relative inline-flex items-center gap-3 px-6 py-4 bg-[#FFCA40] hover:bg-[#FFD770] text-[#001D58] font-bold rounded-xl shadow-lg shadow-[#FFCA40]/30 hover:shadow-[#FFCA40]/50 transition-all duration-300 transform hover:scale-105"
+                className="group relative inline-flex items-center gap-3 px-6 py-4 bg-[#FFCA40] hover:bg-[#FFD770] text-[#001D58] font-bold rounded-xl shadow-lg shadow-[#FFCA40]/30 hover:shadow-[#FFCA40]/50 transition-[transform,background-color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] transform hover:scale-105"
               >
                 <BsChatDots size={20} />
                 <span>Talk to Aika</span>
@@ -79,37 +80,36 @@ export default function SupportHubPage() {
               </p>
             </div>
           </div>
-          <div className="sm:w-3/4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <a
-              href="tel:112"
-              className="flex items-center justify-between px-4 py-3 bg-white/10 hover:bg-white/20 rounded-xl transition-colors"
-            >
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-white/10">
-                  <FiPhone />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold">Emergency Services</p>
-                  <p className="text-xs text-red-100/80">Call: 112</p>
-                </div>
-              </div>
-              <FiArrowRight />
-            </a>
-            <a
-              href="https://wa.me/6281228773800"
-              className="flex items-center justify-between px-4 py-3 bg-white/10 hover:bg-white/20 rounded-xl transition-colors"
-            >
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-white/10">
-                  <FiHeart />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold">UGM Crisis Line</p>
-                  <p className="text-xs text-red-100/80">WhatsApp: +62 812-2877-3800</p>
-                </div>
-              </div>
-              <FiArrowRight />
-            </a>
+          <div className="sm:w-3/4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {IMMEDIATE_HELP_CONTACTS.map((contact) => {
+              const isWhatsApp = Boolean(contact.whatsappHref);
+              const href = contact.whatsappHref ?? contact.telHref;
+              return (
+                <a
+                  key={contact.id}
+                  href={href}
+                  target={isWhatsApp ? "_blank" : undefined}
+                  rel={isWhatsApp ? "noopener noreferrer" : undefined}
+                  className="flex items-center justify-between px-4 py-3 bg-white/10 hover:bg-white/20 rounded-xl transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="p-2 rounded-lg bg-white/10 shrink-0">
+                      {contact.id === "ugm-crisis-center" ? <FiHeart /> : <FiPhone />}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold truncate">{contact.shortLabel}</p>
+                      <p className="text-xs text-red-100/90 tabular-nums">
+                        {isWhatsApp ? `WhatsApp/Call: ${contact.displayPhone}` : `Call: ${contact.displayPhone}`}
+                      </p>
+                      {contact.extensionHintEn && (
+                        <p className="text-[11px] text-red-100/80">{contact.extensionHintEn}</p>
+                      )}
+                    </div>
+                  </div>
+                  <FiArrowRight className="shrink-0" />
+                </a>
+              );
+            })}
           </div>
         </section>
 
@@ -195,7 +195,7 @@ export default function SupportHubPage() {
             </span>
           </a>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

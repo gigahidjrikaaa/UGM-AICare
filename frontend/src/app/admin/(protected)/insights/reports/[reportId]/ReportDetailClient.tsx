@@ -73,11 +73,11 @@ export function ReportDetailClient({ reportId }: ReportDetailClientProps) {
             {error || 'The report could not be found or loaded.'}
           </p>
           <Link
-            href="/admin/insights"
+            href="/admin/insights/reports"
             className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg border border-[#FFCA40]/40 bg-[#FFCA40]/20 px-4 py-2 text-[#FFCA40] transition-colors hover:bg-[#FFCA40]/30"
           >
             <ArrowLeft size={16} />
-            Back to Insights
+            Back to Reports
           </Link>
         </div>
       </div>
@@ -117,7 +117,7 @@ export function ReportDetailClient({ reportId }: ReportDetailClientProps) {
               </div>
             </div>
             <Link
-              href="/admin/insights"
+              href="/admin/insights/reports"
               className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-white/80 transition-colors hover:bg-white/10"
             >
               <ArrowLeft size={16} />
@@ -188,7 +188,7 @@ export function ReportDetailClient({ reportId }: ReportDetailClientProps) {
 
         <div className="flex items-center justify-end gap-3">
           <Link
-            href="/admin/insights"
+            href="/admin/insights/reports"
             className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-white/80 transition-colors hover:bg-white/10"
           >
             <ArrowLeft size={16} />

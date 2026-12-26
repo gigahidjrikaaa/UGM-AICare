@@ -1,6 +1,9 @@
+import Link from "next/link";
+import { EMERGENCY_DISPATCH, SEJIWA, UGM_CRISIS_CENTER } from "@/lib/crisisContacts";
+
 export default function TermsPage() {
   return (
-    <main className="min-h-screen bg-transparent pt-24 pb-16 px-4">
+    <div className="min-h-screen bg-transparent pt-24 pb-16 px-4">
       <div className="mx-auto max-w-3xl text-white">
         <h1 className="text-3xl font-bold mb-2">Ketentuan Layanan</h1>
         <p className="text-white/60 text-sm mb-10">
@@ -23,8 +26,23 @@ export default function TermsPage() {
             <p>
               Aika adalah AI, bukan profesional kesehatan mental. Saran yang diberikan tidak dijamin akurat dan
               bukan diagnosis atau terapi. Jika kamu berada dalam kondisi darurat atau berisiko menyakiti diri
-              sendiri atau orang lain, segera hubungi layanan darurat 112 atau SEJIWA 119, atau Crisis Centre UGM
-              di 0274-544571. Jangan bergantung pada platform ini untuk penanganan darurat.
+              sendiri atau orang lain, segera hubungi layanan darurat{" "}
+              <a href={EMERGENCY_DISPATCH.telHref} className="text-[#FFCA40] hover:underline">
+                {EMERGENCY_DISPATCH.displayPhone}
+              </a>
+              , SEJIWA{" "}
+              <a
+                href={SEJIWA.telHref}
+                aria-label={`${SEJIWA.displayPhone} (${SEJIWA.extensionHintId})`}
+                className="text-[#FFCA40] hover:underline"
+              >
+                {SEJIWA.displayPhone}
+              </a>{" "}
+              ({SEJIWA.extensionHintId}), atau {UGM_CRISIS_CENTER.title} di{" "}
+              <a href={UGM_CRISIS_CENTER.telHref} className="text-[#FFCA40] hover:underline">
+                {UGM_CRISIS_CENTER.displayPhone}
+              </a>
+              . Jangan bergantung pada platform ini untuk penanganan darurat.
             </p>
           </section>
 
@@ -41,9 +59,12 @@ export default function TermsPage() {
             <h2 className="text-xl font-semibold text-white mb-3">Data dan privasi</h2>
             <p>
               Cara kami mengumpulkan, melindungi, dan membatasi penggunaan datamu dijelaskan di halaman{" "}
-              <a href="/about/privacy" className="text-[#FFCA40] hover:underline">Privasi &amp; Keamanan</a>. Intinya:
-              pengumpulan data diminimalkan, informasi yang membedakan identitas disamarkan secara otomatis, dan
-              berbagi data dengan konselor hanya terjadi dengan persetujuanmu. Kamu dapat meminta penghapusan data.
+              <Link href="/about/privacy" className="text-[#FFCA40] hover:underline">
+                Privasi &amp; Keamanan
+              </Link>
+              . Intinya: pengumpulan data diminimalkan, informasi yang membedakan identitas disamarkan secara
+              otomatis, dan berbagi data dengan konselor hanya terjadi dengan persetujuanmu. Kamu dapat meminta
+              penghapusan data.
             </p>
           </section>
 
@@ -82,6 +103,6 @@ export default function TermsPage() {
           </section>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

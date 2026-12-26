@@ -2,8 +2,8 @@
 @config "../../tailwind.config.js";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #001D58;
+  --foreground: #f8fafc;
 }
 
 @theme inline {
@@ -15,8 +15,8 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #001D58;
+    --foreground: #f8fafc;
   }
 }
 
@@ -26,12 +26,17 @@ body {
   font-family: var(--font-jakarta), "Geist", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Dark form controls (datetime-local pickers inside dark chat widgets) */
+/* Dark form controls (datetime-local pickers & native selects on dark UGM surfaces) */
 input[type="datetime-local"],
 input[type="date"],
 input[type="time"],
-select {
+select:not([data-color-scheme="light"]) {
   color-scheme: dark;
+}
+
+select:not([data-color-scheme="light"]) option {
+  background-color: #06183D;
+  color: #f8fafc;
 }
 
 /* Accessibility: Reduce motion for users who prefer it */

@@ -104,32 +104,35 @@ export default function ActivityBrowser({
           {/* Search */}
           <input
             type="text"
+            aria-label="Search activities"
             placeholder="Search activities..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full px-4 py-2 bg-muted border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50"
           />
           
           {/* Category filter */}
           <div className="flex flex-wrap gap-2">
             <button
+              type="button"
               onClick={() => setSelectedCategory(null)}
-              className={`px-3 py-1.5 text-sm rounded-full transition-all ${
+              className={`px-3 py-1.5 text-sm rounded-full border transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                 !selectedCategory
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                  ? 'border-[#FFCA40] bg-[#FFCA40] text-[#001D58] font-semibold'
+                  : 'border-white/10 bg-white/5 text-white/75 hover:bg-white/10 hover:text-white'
               }`}
             >
               All
             </button>
             {categories.map(category => (
               <button
+                type="button"
                 key={category}
                 onClick={() => setSelectedCategory(category === selectedCategory ? null : category)}
-                className={`px-3 py-1.5 text-sm rounded-full transition-all flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 text-sm rounded-full border transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] flex items-center gap-1.5 ${
                   category === selectedCategory
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                    ? 'border-[#FFCA40] bg-[#FFCA40] text-[#001D58] font-semibold'
+                    : 'border-white/10 bg-white/5 text-white/75 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 <span>{CATEGORY_ICONS[category] ?? '📦'}</span>
@@ -142,12 +145,13 @@ export default function ActivityBrowser({
           <div className="flex gap-2">
             {(['beginner', 'intermediate', 'advanced'] as const).map(diff => (
               <button
+                type="button"
                 key={diff}
                 onClick={() => setSelectedDifficulty(diff === selectedDifficulty ? null : diff)}
-                className={`px-3 py-1.5 text-sm rounded-full transition-all capitalize ${
+                className={`px-3 py-1.5 text-sm rounded-full border transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] capitalize ${
                   diff === selectedDifficulty
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                    ? 'border-[#FFCA40] bg-[#FFCA40] text-[#001D58] font-semibold'
+                    : 'border-white/10 bg-white/5 text-white/75 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 {diff}
@@ -161,16 +165,17 @@ export default function ActivityBrowser({
       <div className={`grid ${gridCols[columns]} gap-4`}>
         {filteredActivities.map((activity, index) => (
           <motion.button
+            type="button"
             key={activity.id}
             onClick={() => onSelect(activity)}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.05 }}
-            className="p-4 bg-card border border-border rounded-xl text-left hover:border-primary transition-all group"
+            className="p-4 bg-white/5 border border-white/10 backdrop-blur-md rounded-2xl text-left hover:border-[#FFCA40]/50 hover:bg-white/10 transition-[border-color,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group"
           >
             {/* Header */}
             <div className="flex items-start justify-between mb-3">
-              <div className="text-3xl group-hover:scale-110 transition-transform">
+              <div className="text-3xl group-hover:scale-110 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]">
                 {activity.icon}
               </div>
               <span className={`px-2 py-0.5 text-xs rounded-full ${DIFFICULTY_COLORS[activity.difficulty]}`}>
@@ -179,15 +184,15 @@ export default function ActivityBrowser({
             </div>
             
             {/* Title & description */}
-            <h3 className="font-semibold text-foreground mb-1 group-hover:text-primary transition-colors">
+            <h3 className="font-semibold text-white mb-1 group-hover:text-[#FFCA40] transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]">
               {activity.name}
             </h3>
-            <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
+            <p className="text-sm text-white/65 line-clamp-2 mb-3">
               {activity.description}
             </p>
             
             {/* Footer */}
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <div className="flex items-center justify-between text-xs text-white/55">
               <span className="flex items-center gap-1">
                 <span>⏱️</span>
                 ~{Math.ceil(activity.estimatedDuration / 60)} min
@@ -203,13 +208,13 @@ export default function ActivityBrowser({
               {activity.tags.slice(0, 3).map(tag => (
                 <span
                   key={tag}
-                  className="px-2 py-0.5 text-[10px] bg-muted text-muted-foreground rounded"
+                  className="px-2 py-0.5 text-[10px] bg-white/10 text-white/70 rounded"
                 >
                   #{tag}
                 </span>
               ))}
               {activity.tags.length > 3 && (
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-[10px] text-white/50">
                   +{activity.tags.length - 3}
                 </span>
               )}
@@ -222,7 +227,7 @@ export default function ActivityBrowser({
       {filteredActivities.length === 0 && (
         <div className="text-center py-12">
           <div className="text-5xl mb-4">🔍</div>
-          <p className="text-muted-foreground">
+          <p className="text-white/65">
             No activities found. Try adjusting your filters.
           </p>
         </div>

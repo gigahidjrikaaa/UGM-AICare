@@ -1,10 +1,17 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useSyncExternalStore,
+} from 'react';
 import { en } from './en';
 import { id as idDict } from './id';
 
-type Locale = 'en' | 'id';
+export type Locale = 'en' | 'id';
 
 type I18nContextType = {
   locale: Locale;
@@ -28,33 +35,69 @@ type I18nProviderProps = {
 // Indonesian. English remains available via the locale dictionaries.
 const DEFAULT_LOCALE: Locale = 'id';
 
+const listeners = new Set<() => void>();
+const fallbackLocales = new Map<string, Locale>();
+
+function subscribeLocale(listener: () => void): () => void {
+  listeners.add(listener);
+  if (typeof window === 'undefined') {
+    return () => {
+      listeners.delete(listener);
+    };
+  }
+  const handleStorage = () => listener();
+  window.addEventListener('storage', handleStorage);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener('storage', handleStorage);
+  };
+}
+
+function emitLocaleChange(): void {
+  listeners.forEach((listener) => listener());
+}
+
 function readStoredLocale(storageKey: string): Locale {
   if (typeof window === 'undefined') return DEFAULT_LOCALE;
   try {
-    const saved = localStorage.getItem(storageKey);
-    return saved === 'en' || saved === 'id' ? saved : DEFAULT_LOCALE;
+    const saved = window.localStorage.getItem(storageKey);
+    if (saved === 'en' || saved === 'id') return saved;
+    return fallbackLocales.get(storageKey) ?? DEFAULT_LOCALE;
   } catch {
-    return DEFAULT_LOCALE;
+    return fallbackLocales.get(storageKey) ?? DEFAULT_LOCALE;
   }
 }
 
+function getServerSnapshot(): Locale {
+  return DEFAULT_LOCALE;
+}
+
 export function I18nProvider({ children, storageKey = 'app_locale' }: I18nProviderProps) {
-  const [locale, setLocaleState] = useState<Locale>(() => readStoredLocale(storageKey));
+  const getSnapshot = useCallback(() => readStoredLocale(storageKey), [storageKey]);
+  const locale = useSyncExternalStore(subscribeLocale, getSnapshot, getServerSnapshot);
 
-  const setLocale = useCallback((loc: Locale) => {
-    setLocaleState(loc);
-    // Only access localStorage on client side
-    if (typeof window === 'undefined') return;
-    
-    try { localStorage.setItem(storageKey, loc); } catch {}
-  }, [storageKey]);
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
-  const dict = DICTS[locale] || en;
+  const setLocale = useCallback(
+    (loc: Locale) => {
+      if (typeof window === 'undefined') return;
+      try {
+        window.localStorage.setItem(storageKey, loc);
+        fallbackLocales.delete(storageKey);
+      } catch {
+        fallbackLocales.set(storageKey, loc);
+      }
+      emitLocaleChange();
+    },
+    [storageKey],
+  );
+
+  const dict = DICTS[locale] ?? idDict;
 
   const t = useMemo(() => {
-    return (key: string, fallback?: string) => {
-      return dict[key] ?? fallback ?? key;
-    };
+    return (key: string, fallback?: string) => dict[key] ?? fallback ?? key;
   }, [dict]);
 
   const value = useMemo(() => ({ locale, t, setLocale }), [locale, t, setLocale]);

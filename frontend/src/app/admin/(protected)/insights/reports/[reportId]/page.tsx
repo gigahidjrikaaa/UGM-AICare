@@ -5,10 +5,11 @@
 
 import { ReportDetailClient } from './ReportDetailClient';
 
-export default function ReportDetailPage({
+export default async function ReportDetailPage({
   params,
 }: {
-  params: { reportId: string };
+  params: Promise<{ reportId: string }>;
 }) {
-  return <ReportDetailClient reportId={params.reportId} />;
+  const { reportId } = await params;
+  return <ReportDetailClient reportId={reportId} />;
 }

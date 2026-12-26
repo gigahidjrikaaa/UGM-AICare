@@ -49,9 +49,12 @@ export default function ProfessionalInfoCard({
       </h3>
       <div className="space-y-4">
         <div>
-          <label className="text-xs text-white/60 block mb-1">Full Name</label>
+          <label htmlFor="counselor-profile-name" className="text-xs text-white/60 block mb-1">
+            Full Name
+          </label>
           {isEditing ? (
             <input
+              id="counselor-profile-name"
               type="text"
               value={name}
               onChange={(e) => onNameChange(e.target.value)}
@@ -59,23 +62,26 @@ export default function ProfessionalInfoCard({
             />
           ) : (
             <div className="flex items-center gap-2">
-              <FiUser className="w-4 h-4 text-white/40" />
+              <FiUser className="w-4 h-4 text-white/40" aria-hidden="true" />
               <span className="text-sm text-white">{profile.name}</span>
             </div>
           )}
         </div>
         <div>
-          <label className="text-xs text-white/60 block mb-1">Email (account)</label>
+          <p className="text-xs text-white/60 block mb-1">Email (account)</p>
           <div className="flex items-center gap-2">
-            <FiMail className="w-4 h-4 text-white/40" />
+            <FiMail className="w-4 h-4 text-white/40" aria-hidden="true" />
             <span className="text-sm text-white">{profile.user?.email ?? '—'}</span>
           </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="text-xs text-white/60 block mb-1">Specialization</label>
+            <label htmlFor="counselor-profile-specialization" className="text-xs text-white/60 block mb-1">
+              Specialization
+            </label>
             {isEditing ? (
               <input
+                id="counselor-profile-specialization"
                 type="text"
                 value={specialization}
                 onChange={(e) => onSpecializationChange(e.target.value)}
@@ -87,9 +93,12 @@ export default function ProfessionalInfoCard({
             )}
           </div>
           <div>
-            <label className="text-xs text-white/60 block mb-1">Languages (comma-separated)</label>
+            <label htmlFor="counselor-profile-languages" className="text-xs text-white/60 block mb-1">
+              Languages (comma-separated)
+            </label>
             {isEditing ? (
               <input
+                id="counselor-profile-languages"
                 type="text"
                 value={languagesText}
                 onChange={(e) => onLanguagesTextChange(e.target.value)}
@@ -103,9 +112,12 @@ export default function ProfessionalInfoCard({
             )}
           </div>
           <div>
-            <label className="text-xs text-white/60 block mb-1">Years of Experience</label>
+            <label htmlFor="counselor-profile-experience" className="text-xs text-white/60 block mb-1">
+              Years of Experience
+            </label>
             {isEditing ? (
               <input
+                id="counselor-profile-experience"
                 type="number"
                 min={0}
                 max={70}
@@ -120,9 +132,12 @@ export default function ProfessionalInfoCard({
             )}
           </div>
           <div>
-            <label className="text-xs text-white/60 block mb-1">Consultation Fee (Rp)</label>
+            <label htmlFor="counselor-profile-fee" className="text-xs text-white/60 block mb-1">
+              Consultation Fee (Rp)
+            </label>
             {isEditing ? (
               <input
+                id="counselor-profile-fee"
                 type="number"
                 min={0}
                 value={consultationFee}
@@ -135,9 +150,12 @@ export default function ProfessionalInfoCard({
           </div>
         </div>
         <div>
-          <label className="text-xs text-white/60 block mb-1">Photo URL (https)</label>
+          <label htmlFor="counselor-profile-image-url" className="text-xs text-white/60 block mb-1">
+            Photo URL (https)
+          </label>
           {isEditing ? (
             <input
+              id="counselor-profile-image-url"
               type="url"
               value={imageUrl}
               onChange={(e) => onImageUrlChange(e.target.value)}
@@ -149,9 +167,12 @@ export default function ProfessionalInfoCard({
           )}
         </div>
         <div>
-          <label className="text-xs text-white/60 block mb-1">Bio</label>
+          <label htmlFor="counselor-profile-bio" className="text-xs text-white/60 block mb-1">
+            Bio
+          </label>
           {isEditing ? (
             <textarea
+              id="counselor-profile-bio"
               value={bio}
               onChange={(e) => onBioChange(e.target.value)}
               rows={4}

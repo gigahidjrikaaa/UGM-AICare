@@ -39,9 +39,12 @@ export const CareSafetyTab = React.memo(function CareSafetyTab({
             <p>{profile.contact.primary_email ?? "Not provided"}</p>
           </div>
           <div className="space-y-1">
-            <p className="text-xs uppercase tracking-wide text-white/50">Primary phone</p>
+            <label htmlFor="care-phone" className="block text-xs uppercase tracking-wide text-white/50">
+              Primary phone
+            </label>
             {isEditing ? (
               <input
+                id="care-phone"
                 value={form.phone}
                 onChange={(event) => onUpdateField("phone", event.target.value)}
                 className={inputBaseClass}
@@ -52,9 +55,12 @@ export const CareSafetyTab = React.memo(function CareSafetyTab({
             )}
           </div>
           <div className="space-y-1">
-            <p className="text-xs uppercase tracking-wide text-white/50">Alternate phone</p>
+            <label htmlFor="care-alt-phone" className="block text-xs uppercase tracking-wide text-white/50">
+              Alternate phone
+            </label>
             {isEditing ? (
               <input
+                id="care-alt-phone"
                 value={form.alternate_phone}
                 onChange={(event) => onUpdateField("alternate_phone", event.target.value)}
                 className={inputBaseClass}
@@ -81,8 +87,11 @@ export const CareSafetyTab = React.memo(function CareSafetyTab({
             {isEditing ? (
               <div className="grid gap-3 md:grid-cols-2">
                 <div className="space-y-2">
-                  <label className="text-xs uppercase tracking-wide text-white/50">Name</label>
+                  <label htmlFor="emergency-contact-name" className="block text-xs uppercase tracking-wide text-white/50">
+                    Name
+                  </label>
                   <input
+                    id="emergency-contact-name"
                     value={form.emergency_contact_name}
                     onChange={(event) => onUpdateField("emergency_contact_name", event.target.value)}
                     className={inputBaseClass}
@@ -90,8 +99,11 @@ export const CareSafetyTab = React.memo(function CareSafetyTab({
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs uppercase tracking-wide text-white/50">Relationship</label>
+                  <label htmlFor="emergency-contact-relationship" className="block text-xs uppercase tracking-wide text-white/50">
+                    Relationship
+                  </label>
                   <input
+                    id="emergency-contact-relationship"
                     value={form.emergency_contact_relationship}
                     onChange={(event) => onUpdateField("emergency_contact_relationship", event.target.value)}
                     className={inputBaseClass}
@@ -99,8 +111,11 @@ export const CareSafetyTab = React.memo(function CareSafetyTab({
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs uppercase tracking-wide text-white/50">Phone</label>
+                  <label htmlFor="emergency-contact-phone" className="block text-xs uppercase tracking-wide text-white/50">
+                    Phone
+                  </label>
                   <input
+                    id="emergency-contact-phone"
                     value={form.emergency_contact_phone}
                     onChange={(event) => onUpdateField("emergency_contact_phone", event.target.value)}
                     className={inputBaseClass}
@@ -108,8 +123,11 @@ export const CareSafetyTab = React.memo(function CareSafetyTab({
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs uppercase tracking-wide text-white/50">Email</label>
+                  <label htmlFor="emergency-contact-email" className="block text-xs uppercase tracking-wide text-white/50">
+                    Email
+                  </label>
                   <input
+                    id="emergency-contact-email"
                     type="email"
                     value={form.emergency_contact_email}
                     onChange={(event) => onUpdateField("emergency_contact_email", event.target.value)}
@@ -163,13 +181,16 @@ export const CareSafetyTab = React.memo(function CareSafetyTab({
             </p>
           </div>
           <div className="md:col-span-2 space-y-2">
-            <p className="text-xs uppercase tracking-wide text-white/50">My safety plan</p>
+            <label htmlFor="care-safety-plan-notes" className="block text-xs uppercase tracking-wide text-white/50">
+              My safety plan
+            </label>
             <p className="text-xs leading-relaxed text-white/40">
               Yours to write and keep — steps you plan to take when things feel heavy.
               Sharing it with your counselor makes it more useful.
             </p>
             {isEditing ? (
               <textarea
+                id="care-safety-plan-notes"
                 value={form.safety_plan_notes}
                 onChange={(event) => onUpdateField("safety_plan_notes", event.target.value)}
                 className={textareaBaseClass}
@@ -198,9 +219,12 @@ export const CareSafetyTab = React.memo(function CareSafetyTab({
         </p>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <div>
-            <p className="text-xs uppercase tracking-wide text-white/50">Therapist</p>
+            <label htmlFor="care-therapist-name" className="block text-xs uppercase tracking-wide text-white/50">
+              Therapist
+            </label>
             {isEditing ? (
               <input
+                id="care-therapist-name"
                 value={form.current_therapist_name}
                 onChange={(event) => onUpdateField("current_therapist_name", event.target.value)}
                 className={inputBaseClass}
@@ -211,9 +235,12 @@ export const CareSafetyTab = React.memo(function CareSafetyTab({
             )}
           </div>
           <div>
-            <p className="text-xs uppercase tracking-wide text-white/50">Therapist contact</p>
+            <label htmlFor="care-therapist-contact" className="block text-xs uppercase tracking-wide text-white/50">
+              Therapist contact
+            </label>
             {isEditing ? (
               <input
+                id="care-therapist-contact"
                 value={form.current_therapist_contact}
                 onChange={(event) => onUpdateField("current_therapist_contact", event.target.value)}
                 className={inputBaseClass}
@@ -224,9 +251,12 @@ export const CareSafetyTab = React.memo(function CareSafetyTab({
             )}
           </div>
           <div>
-            <p className="text-xs uppercase tracking-wide text-white/50">Therapy modality</p>
+            <label htmlFor="care-therapy-modality" className="block text-xs uppercase tracking-wide text-white/50">
+              Therapy modality
+            </label>
             {isEditing ? (
               <input
+                id="care-therapy-modality"
                 value={form.therapy_modality}
                 onChange={(event) => onUpdateField("therapy_modality", event.target.value)}
                 className={inputBaseClass}
@@ -237,9 +267,12 @@ export const CareSafetyTab = React.memo(function CareSafetyTab({
             )}
           </div>
           <div>
-            <p className="text-xs uppercase tracking-wide text-white/50">Session cadence</p>
+            <label htmlFor="care-therapy-frequency" className="block text-xs uppercase tracking-wide text-white/50">
+              Session cadence
+            </label>
             {isEditing ? (
               <input
+                id="care-therapy-frequency"
                 value={form.therapy_frequency}
                 onChange={(event) => onUpdateField("therapy_frequency", event.target.value)}
                 className={inputBaseClass}
@@ -250,9 +283,12 @@ export const CareSafetyTab = React.memo(function CareSafetyTab({
             )}
           </div>
           <div className="md:col-span-2 space-y-2">
-            <p className="text-xs uppercase tracking-wide text-white/50">Notes</p>
+            <label htmlFor="care-therapy-notes" className="block text-xs uppercase tracking-wide text-white/50">
+              Notes
+            </label>
             {isEditing ? (
               <textarea
+                id="care-therapy-notes"
                 value={form.therapy_notes}
                 onChange={(event) => onUpdateField("therapy_notes", event.target.value)}
                 className={textareaBaseClass}
@@ -278,8 +314,11 @@ export const CareSafetyTab = React.memo(function CareSafetyTab({
         </p>
         {isEditing ? (
           <div className="mt-4 space-y-2">
-            <label className="text-xs uppercase tracking-wide text-white/50">Team notes</label>
+            <label htmlFor="care-aicare-team-notes" className="block text-xs uppercase tracking-wide text-white/50">
+              Team notes
+            </label>
             <textarea
+              id="care-aicare-team-notes"
               value={form.aicare_team_notes}
               onChange={(event) => onUpdateField("aicare_team_notes", event.target.value)}
               className={textareaBaseClass}

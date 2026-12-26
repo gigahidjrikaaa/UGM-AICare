@@ -6,6 +6,7 @@ import { ArrowLeft, Gamepad2, Heart, Sparkles, Maximize2, Settings, Volume2, Vol
 import Link from 'next/link';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { FOCUS_RING } from '@/components/ui/a11y';
 
 /**
  * CareQuest World Page - Immersive Game Experience
@@ -42,16 +43,13 @@ export default function CareQuestWorldPage() {
         transition={{ delay: 0.3 }}
         className="absolute top-4 left-4 right-4 z-50 flex items-center justify-between"
       >
-        {/* Back Button */}
-        <Link href="/carequest">
-          <motion.button
-            whileHover={{ scale: 1.05, x: -5 }}
-            whileTap={{ scale: 0.95 }}
-            className="flex items-center gap-2 px-4 py-2.5 bg-black/40 backdrop-blur-xl rounded-xl border border-[#FFCA40]/30 hover:border-[#FFCA40]/60 transition-all shadow-2xl group"
-          >
-            <ArrowLeft className="w-5 h-5 text-[#FFCA40] group-hover:-translate-x-1 transition-transform" />
-            <span className="font-bold text-white">Exit World</span>
-          </motion.button>
+        {/* Back Link */}
+        <Link
+          href="/carequest"
+          className={`flex items-center gap-2 px-4 py-2.5 bg-black/40 backdrop-blur-xl rounded-xl border border-[#FFCA40]/30 hover:border-[#FFCA40]/60 transition-[border-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-[1.03] active:scale-[0.97] shadow-2xl group ${FOCUS_RING}`}
+        >
+          <ArrowLeft className="w-5 h-5 text-[#FFCA40] group-hover:-translate-x-1 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]" aria-hidden="true" />
+          <span className="font-bold text-white">Exit World</span>
         </Link>
 
         {/* Center Title */}
@@ -135,34 +133,43 @@ export default function CareQuestWorldPage() {
           {/* Quick Actions - Bottom Right Floating */}
           <div className="absolute bottom-4 right-4 z-30 flex flex-col gap-2">
             <motion.button
+              type="button"
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               onClick={() => setShowControls(!showControls)}
-              className="p-3 bg-black/50 backdrop-blur-xl rounded-xl border border-[#FFCA40]/30 hover:border-[#FFCA40]/60 transition-all shadow-xl"
+              aria-label={showControls ? 'Hide game controls' : 'Show game controls'}
+              aria-expanded={showControls}
+              className={`p-3 bg-black/50 backdrop-blur-xl rounded-xl border border-[#FFCA40]/30 hover:border-[#FFCA40]/60 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] shadow-xl ${FOCUS_RING}`}
             >
-              <Settings className="w-5 h-5 text-[#FFCA40]" />
+              <Settings className="w-5 h-5 text-[#FFCA40]" aria-hidden="true" />
             </motion.button>
 
             <motion.button
+              type="button"
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               onClick={() => setIsMuted(!isMuted)}
-              className="p-3 bg-black/50 backdrop-blur-xl rounded-xl border border-white/30 hover:border-white/60 transition-all shadow-xl"
+              aria-label={isMuted ? 'Unmute game audio' : 'Mute game audio'}
+              aria-pressed={isMuted}
+              className={`p-3 bg-black/50 backdrop-blur-xl rounded-xl border border-white/30 hover:border-white/60 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] shadow-xl ${FOCUS_RING}`}
             >
               {isMuted ? (
-                <VolumeX className="w-5 h-5 text-white" />
+                <VolumeX className="w-5 h-5 text-white" aria-hidden="true" />
               ) : (
-                <Volume2 className="w-5 h-5 text-white" />
+                <Volume2 className="w-5 h-5 text-white" aria-hidden="true" />
               )}
             </motion.button>
 
             <motion.button
+              type="button"
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               onClick={toggleFullscreen}
-              className="p-3 bg-black/50 backdrop-blur-xl rounded-xl border border-white/30 hover:border-white/60 transition-all shadow-xl"
+              aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+              aria-pressed={isFullscreen}
+              className={`p-3 bg-black/50 backdrop-blur-xl rounded-xl border border-white/30 hover:border-white/60 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] shadow-xl ${FOCUS_RING}`}
             >
-              <Maximize2 className="w-5 h-5 text-white" />
+              <Maximize2 className="w-5 h-5 text-white" aria-hidden="true" />
             </motion.button>
           </div>
         </motion.div>
@@ -185,8 +192,10 @@ export default function CareQuestWorldPage() {
                   <h3 className="text-xl font-bold text-[#FFCA40]">Game Controls</h3>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setShowControls(false)}
-                  className="text-white/60 hover:text-white transition-colors"
+                  aria-label="Close game controls"
+                  className={`rounded-lg px-2 py-1 text-white/60 hover:text-white transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${FOCUS_RING}`}
                 >
                   ✕
                 </button>

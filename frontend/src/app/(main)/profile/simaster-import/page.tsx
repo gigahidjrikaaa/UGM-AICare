@@ -57,7 +57,7 @@ export default function SimasterImportPage() {
 
   useEffect(() => {
     if (status === "unauthenticated") {
-      router.push("/auth/signin");
+      router.push("/signin");
     }
   }, [status, router]);
 
@@ -100,15 +100,15 @@ export default function SimasterImportPage() {
 
   if (status === "loading") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-transparent">
+      <div className="flex min-h-screen items-center justify-center bg-transparent pt-24">
         <FiLoader className="h-8 w-8 animate-spin text-[#FFCA40]" />
       </div>
     );
   }
 
   return (
-    <div className="relative min-h-screen bg-transparent">
-      <div className="relative z-10 mx-auto max-w-xl px-4 py-12">
+    <div className="relative min-h-screen bg-transparent pt-24">
+      <div className="relative z-10 mx-auto max-w-xl px-4 pb-12">
         <div className="rounded-2xl border border-white/10 bg-white/5 p-8 backdrop-blur-lg">
           <div className="mb-8 text-center">
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#FFCA40]/20">

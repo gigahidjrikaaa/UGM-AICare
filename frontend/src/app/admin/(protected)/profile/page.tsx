@@ -1,18 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { FiEdit, FiKey, FiRefreshCw, FiSave, FiShield } from "react-icons/fi";
+import { FiEdit, FiKey, FiRefreshCw, FiSave, FiShield, FiX } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 
-import {
-  changeAdminPassword,
-  fetchAdminProfile,
-  updateAdminProfile,
-} from "@/utils/adminApi";
-import type {
-  AdminProfileResponse,
-  AdminProfileUpdatePayload,
-} from "@/types/admin/profile";
+import { FOCUS_RING } from "@/components/ui/a11y";
+import { changeAdminPassword, fetchAdminProfile, updateAdminProfile } from "@/utils/adminApi";
+import type { AdminProfileResponse, AdminProfileUpdatePayload } from "@/types/admin/profile";
+
+const INPUT_CLASS =
+  "w-full rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-sm text-white placeholder-white/40 focus:border-[#FFCA40] focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/40 disabled:cursor-not-allowed disabled:opacity-60";
+
+const BTN_TRANSITION = "transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]";
 
 const initialProfileForm = {
   email: "",
@@ -24,14 +23,44 @@ const initialProfileForm = {
 };
 
 type ProfileForm = typeof initialProfileForm;
+type ProfileTextField = Exclude<keyof ProfileForm, "allowEmailCheckins">;
 
 const PRIMARY_KEY_FIELDS: Array<keyof ProfileForm> = ["email"];
+
+const PROFILE_TEXT_FIELDS: ReadonlyArray<{
+  key: ProfileTextField;
+  id: string;
+  label: string;
+  type: "email" | "text" | "tel";
+  placeholder: string;
+  required?: boolean;
+  fullWidth?: boolean;
+}> = [
+  { key: "email", id: "admin-profile-email", label: "Email address", type: "email", placeholder: "Enter your email address", required: true },
+  { key: "name", id: "admin-profile-name", label: "Display name", type: "text", placeholder: "Display name" },
+  { key: "firstName", id: "admin-profile-first-name", label: "First name", type: "text", placeholder: "First name" },
+  { key: "lastName", id: "admin-profile-last-name", label: "Last name", type: "text", placeholder: "Last name" },
+  { key: "phone", id: "admin-profile-phone", label: "Phone number", type: "tel", placeholder: "Phone number", fullWidth: true },
+];
 
 const initialPasswordForm = {
   currentPassword: "",
   newPassword: "",
   confirmPassword: "",
 };
+
+type PasswordField = keyof typeof initialPasswordForm;
+
+const PASSWORD_FIELDS: ReadonlyArray<{
+  key: PasswordField;
+  id: string;
+  label: string;
+  minLength?: number;
+}> = [
+  { key: "currentPassword", id: "admin-current-password", label: "Current password" },
+  { key: "newPassword", id: "admin-new-password", label: "New password", minLength: 8 },
+  { key: "confirmPassword", id: "admin-confirm-password", label: "Confirm new password", minLength: 8 },
+];
 
 function mapResponseToForm(profile: AdminProfileResponse): ProfileForm {
   return {
@@ -50,48 +79,54 @@ export default function AdminProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileSaving, setProfileSaving] = useState(false);
-
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [passwordForm, setPasswordForm] = useState(initialPasswordForm);
   const [passwordSaving, setPasswordSaving] = useState(false);
-
   const [timestamps, setTimestamps] = useState<{ createdAt?: string | null; updatedAt?: string | null }>({});
 
-  useEffect(() => {
-    async function load() {
-      try {
-        const data = await fetchAdminProfile();
-        const mappedProfile = mapResponseToForm(data);
-        setProfile(mappedProfile);
-        setOriginalProfile(mappedProfile);
-        setTimestamps({ createdAt: data.created_at, updatedAt: data.updated_at });
-      } catch (error) {
-        console.error("Failed to load admin profile", error);
-        toast.error((error as Error).message || "Failed to load profile");
-      } finally {
-        setProfileLoading(false);
-      }
+  const loadProfile = async () => {
+    setLoadError(null);
+    setProfileLoading(true);
+    try {
+      const data = await fetchAdminProfile();
+      const mapped = mapResponseToForm(data);
+      setProfile(mapped);
+      setOriginalProfile(mapped);
+      setTimestamps({ createdAt: data.created_at, updatedAt: data.updated_at });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to load profile";
+      setLoadError(message);
+      toast.error(message);
+    } finally {
+      setProfileLoading(false);
     }
-
-    load();
-  }, []);
-
-  const hasProfileChanges = useMemo(() => {
-    return JSON.stringify(profile) !== JSON.stringify(originalProfile);
-  }, [profile, originalProfile]);
-
-  const isFieldDisabled = (field: keyof ProfileForm) => {
-    return !isEditing || PRIMARY_KEY_FIELDS.includes(field);
   };
 
+  useEffect(() => {
+    void loadProfile();
+  }, []);
+
+  const hasProfileChanges = useMemo(
+    () => JSON.stringify(profile) !== JSON.stringify(originalProfile),
+    [profile, originalProfile],
+  );
+
+  const isFieldDisabled = (field: keyof ProfileForm) => !isEditing || PRIMARY_KEY_FIELDS.includes(field);
+
   const handleProfileChange = (field: keyof ProfileForm, value: string | boolean) => {
-    setProfile((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
+    setProfile((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleCancelEdit = () => {
+    setProfile(originalProfile);
+    setActionError(null);
+    setIsEditing(false);
   };
 
   const handleProfileSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setActionError(null);
     if (!hasProfileChanges) {
       toast.success("Profile is already up to date");
       setIsEditing(false);
@@ -99,7 +134,6 @@ export default function AdminProfilePage() {
     }
 
     setProfileSaving(true);
-
     const payload: AdminProfileUpdatePayload = {
       email: profile.email,
       name: profile.name || undefined,
@@ -111,32 +145,32 @@ export default function AdminProfilePage() {
 
     try {
       const updated = await updateAdminProfile(payload);
-      const mappedProfile = mapResponseToForm(updated);
-      setProfile(mappedProfile);
-      setOriginalProfile(mappedProfile);
+      const mapped = mapResponseToForm(updated);
+      setProfile(mapped);
+      setOriginalProfile(mapped);
       setTimestamps({ createdAt: updated.created_at, updatedAt: updated.updated_at });
       setIsEditing(false);
       toast.success("Profile updated successfully");
     } catch (error) {
-      console.error("Failed to update admin profile", error);
-      toast.error((error as Error).message || "Could not update profile");
+      const message = error instanceof Error ? error.message : "Could not update profile";
+      setActionError(message);
+      toast.error(message);
     } finally {
       setProfileSaving(false);
     }
   };
 
   const handlePasswordChange = (field: keyof typeof initialPasswordForm, value: string) => {
-    setPasswordForm((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
+    setPasswordForm((prev) => ({ ...prev, [field]: value }));
   };
 
   const handlePasswordSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
+    setActionError(null);
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      toast.error("New password and confirmation do not match");
+      const message = "New password and confirmation do not match";
+      setActionError(message);
+      toast.error(message);
       return;
     }
 
@@ -149,25 +183,19 @@ export default function AdminProfilePage() {
       toast.success("Password updated successfully");
       setPasswordForm(initialPasswordForm);
     } catch (error) {
-      console.error("Failed to update admin password", error);
-      toast.error((error as Error).message || "Could not update password");
+      const message = error instanceof Error ? error.message : "Could not update password";
+      setActionError(message);
+      toast.error(message);
     } finally {
       setPasswordSaving(false);
     }
   };
 
-  const handleActionButtonClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    if (!isEditing) {
-      event.preventDefault();
-      setIsEditing(true);
-    }
-  };
-
   if (profileLoading) {
     return (
-      <div className="flex items-center justify-center space-y-6 text-white/70">
+      <div role="status" className="flex items-center justify-center py-12 text-white/70">
         <div className="flex items-center gap-3">
-          <FiRefreshCw className="h-5 w-5 animate-spin" />
+          <FiRefreshCw className="h-5 w-5 animate-spin" aria-hidden="true" />
           <span>Loading profile...</span>
         </div>
       </div>
@@ -178,7 +206,7 @@ export default function AdminProfilePage() {
     <div className="mx-auto max-w-4xl space-y-8 text-white">
       <header className="space-y-2">
         <h1 className="flex items-center gap-2 text-3xl font-semibold">
-          <FiShield className="h-6 w-6 text-[#FFCA40]" />
+          <FiShield className="h-6 w-6 text-[#FFCA40]" aria-hidden="true" />
           Admin Profile
         </h1>
         <p className="text-sm text-white/70">
@@ -186,125 +214,117 @@ export default function AdminProfilePage() {
         </p>
       </header>
 
+      {(loadError || actionError) && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-400/40 bg-red-500/15 px-4 py-3 text-sm text-red-100"
+        >
+          <span>{loadError || actionError}</span>
+          {loadError ? (
+            <button
+              type="button"
+              onClick={() => void loadProfile()}
+              className={`rounded-lg border border-red-300/40 px-3 py-1 text-xs font-semibold hover:bg-red-500/20 ${FOCUS_RING}`}
+            >
+              Retry
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setActionError(null)}
+              aria-label="Dismiss error"
+              className={`rounded-lg p-1 text-red-200 hover:bg-red-500/20 ${FOCUS_RING}`}
+            >
+              <FiX className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      )}
+
       <section className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur">
-        <div className="mb-6 flex items-center justify-between">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-semibold text-white">Profile details</h2>
-          <button
-            type={isEditing ? "submit" : "button"}
-            form={isEditing ? "admin-profile-form" : undefined}
-            onClick={handleActionButtonClick}
-            disabled={profileSaving}
-            className={`${
-              isEditing
-                ? "inline-flex items-center gap-2 rounded-lg bg-[#FFCA40] px-4 py-2 text-sm font-semibold text-[#001D58] transition hover:bg-[#ffd45c]"
-                : "inline-flex items-center gap-2 rounded-lg border border-white/20 bg-transparent px-4 py-2 text-sm font-semibold text-white transition hover:border-[#FFCA40] hover:text-[#FFCA40]"
-            } disabled:cursor-not-allowed disabled:opacity-70`}
-          >
-            {isEditing ? (
-              profileSaving ? (
-                <>
-                  <FiRefreshCw className="h-4 w-4 animate-spin" />
-                  Saving...
-                </>
+          <div className="flex items-center gap-2">
+            {isEditing && (
+              <button
+                type="button"
+                onClick={handleCancelEdit}
+                disabled={profileSaving}
+                className={`inline-flex items-center gap-2 rounded-lg border border-white/20 bg-transparent px-4 py-2 text-sm font-semibold text-white ${BTN_TRANSITION} hover:border-white/40 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-70 ${FOCUS_RING}`}
+              >
+                <FiX className="h-4 w-4" aria-hidden="true" />
+                Cancel
+              </button>
+            )}
+            <button
+              type={isEditing ? "submit" : "button"}
+              form={isEditing ? "admin-profile-form" : undefined}
+              onClick={!isEditing ? () => setIsEditing(true) : undefined}
+              disabled={profileSaving}
+              className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold ${BTN_TRANSITION} disabled:cursor-not-allowed disabled:opacity-70 ${FOCUS_RING} ${
+                isEditing
+                  ? "bg-[#FFCA40] text-[#001D58] hover:bg-[#ffd45c]"
+                  : "border border-white/20 bg-transparent text-white hover:border-[#FFCA40] hover:text-[#FFCA40]"
+              }`}
+            >
+              {isEditing ? (
+                profileSaving ? (
+                  <>
+                    <FiRefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    Saving...
+                  </>
+                ) : (
+                  <>
+                    <FiSave className="h-4 w-4" aria-hidden="true" />
+                    Save
+                  </>
+                )
               ) : (
                 <>
-                  <FiSave className="h-4 w-4" />
-                  Save
+                  <FiEdit className="h-4 w-4" aria-hidden="true" />
+                  Edit
                 </>
-              )
-            ) : (
-              <>
-                <FiEdit className="h-4 w-4" />
-                Edit
-              </>
-            )}
-          </button>
+              )}
+            </button>
+          </div>
         </div>
 
         <form id="admin-profile-form" className="space-y-6" onSubmit={handleProfileSubmit}>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-white/80">Email address</label>
-              <input
-                type="email"
-                required
-                value={profile.email}
-                onChange={(event) => handleProfileChange("email", event.target.value)}
-                placeholder="Enter your email address"
-                title="Email address (locked)"
-                disabled={isFieldDisabled("email")}
-                className="w-full rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-sm text-white placeholder-white/40 focus:border-[#FFCA40] focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/40 disabled:cursor-not-allowed disabled:opacity-60"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-white/80">Display name</label>
-              <input
-                type="text"
-                value={profile.name}
-                onChange={(event) => handleProfileChange("name", event.target.value)}
-                placeholder="Display name"
-                title="Display name"
-                disabled={isFieldDisabled("name")}
-                className="w-full rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-sm text-white placeholder-white/40 focus:border-[#FFCA40] focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/40 disabled:cursor-not-allowed disabled:opacity-60"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-white/80">First name</label>
-              <input
-                type="text"
-                value={profile.firstName}
-                onChange={(event) => handleProfileChange("firstName", event.target.value)}
-                placeholder="First name"
-                title="First name"
-                disabled={isFieldDisabled("firstName")}
-                className="w-full rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-sm text-white placeholder-white/40 focus:border-[#FFCA40] focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/40 disabled:cursor-not-allowed disabled:opacity-60"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-white/80">Last name</label>
-              <input
-                type="text"
-                value={profile.lastName}
-                onChange={(event) => handleProfileChange("lastName", event.target.value)}
-                placeholder="Last name"
-                title="Last name"
-                disabled={isFieldDisabled("lastName")}
-                className="w-full rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-sm text-white placeholder-white/40 focus:border-[#FFCA40] focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/40 disabled:cursor-not-allowed disabled:opacity-60"
-              />
-            </div>
-
-            <div className="space-y-2 md:col-span-2">
-              <label className="text-sm font-medium text-white/80">Phone number</label>
-              <input
-                type="tel"
-                value={profile.phone}
-                onChange={(event) => handleProfileChange("phone", event.target.value)}
-                placeholder="Phone number"
-                title="Phone number"
-                disabled={isFieldDisabled("phone")}
-                className="w-full rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-sm text-white placeholder-white/40 focus:border-[#FFCA40] focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/40 disabled:cursor-not-allowed disabled:opacity-60"
-              />
-            </div>
+            {PROFILE_TEXT_FIELDS.map(({ key, id, label, type, placeholder, required, fullWidth }) => (
+              <div key={key} className={`space-y-2 ${fullWidth ? "md:col-span-2" : ""}`}>
+                <label htmlFor={id} className="block text-sm font-medium text-white/80">
+                  {label}
+                </label>
+                <input
+                  id={id}
+                  type={type}
+                  required={required}
+                  value={profile[key]}
+                  onChange={(event) => handleProfileChange(key, event.target.value)}
+                  placeholder={placeholder}
+                  disabled={isFieldDisabled(key)}
+                  className={INPUT_CLASS}
+                />
+              </div>
+            ))}
           </div>
 
-          <div className="flex items-center justify-between rounded-lg border border-white/10 bg-white/5 px-4 py-3">
+          <div className="flex items-center justify-between gap-4 rounded-lg border border-white/10 bg-white/5 px-4 py-3">
             <div>
               <h3 className="text-sm font-medium text-white">Email check-ins</h3>
               <p className="text-xs text-white/60">
                 Receive notifications and wellbeing reminders via email.
               </p>
             </div>
-            <label className="inline-flex cursor-pointer items-center gap-2 text-sm">
+            <label htmlFor="admin-profile-checkins" className="inline-flex cursor-pointer items-center gap-2 text-sm">
               <span className="text-white/70">Enabled</span>
               <input
+                id="admin-profile-checkins"
                 type="checkbox"
                 className="h-4 w-4"
                 checked={profile.allowEmailCheckins}
                 onChange={(event) => handleProfileChange("allowEmailCheckins", event.target.checked)}
-                title="Enable email check-ins"
                 disabled={isFieldDisabled("allowEmailCheckins")}
               />
             </label>
@@ -319,66 +339,45 @@ export default function AdminProfilePage() {
 
       <section className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur">
         <h2 className="mb-4 flex items-center gap-2 text-xl font-semibold text-white">
-          <FiKey className="h-5 w-5 text-[#FFCA40]" />
+          <FiKey className="h-5 w-5 text-[#FFCA40]" aria-hidden="true" />
           Change password
         </h2>
         <form className="space-y-4" onSubmit={handlePasswordSubmit}>
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-white/80">Current password</label>
-            <input
-              type="password"
-              required
-              value={passwordForm.currentPassword}
-              onChange={(event) => handlePasswordChange("currentPassword", event.target.value)}
-              placeholder="Current password"
-              title="Current password"
-              className="w-full rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-sm text-white placeholder-white/40 focus:border-[#FFCA40] focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/40"
-            />
-          </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-white/80">New password</label>
-              <input
-                type="password"
-                required
-                minLength={8}
-                value={passwordForm.newPassword}
-                onChange={(event) => handlePasswordChange("newPassword", event.target.value)}
-                placeholder="New password"
-                title="New password"
-                className="w-full rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-sm text-white placeholder-white/40 focus:border-[#FFCA40] focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/40"
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-white/80">Confirm new password</label>
-              <input
-                type="password"
-                required
-                minLength={8}
-                value={passwordForm.confirmPassword}
-                onChange={(event) => handlePasswordChange("confirmPassword", event.target.value)}
-                placeholder="Confirm new password"
-                title="Confirm new password"
-                className="w-full rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-sm text-white placeholder-white/40 focus:border-[#FFCA40] focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/40"
-              />
-            </div>
+            {PASSWORD_FIELDS.map(({ key, id, label, minLength }) => (
+              <div key={key} className={`space-y-2 ${key === "currentPassword" ? "md:col-span-2" : ""}`}>
+                <label htmlFor={id} className="block text-sm font-medium text-white/80">
+                  {label}
+                </label>
+                <input
+                  id={id}
+                  type="password"
+                  required
+                  minLength={minLength}
+                  value={passwordForm[key]}
+                  onChange={(event) => handlePasswordChange(key, event.target.value)}
+                  placeholder={label}
+                  className={INPUT_CLASS}
+                />
+              </div>
+            ))}
           </div>
 
-          <div className="flex items-center justify-between border-t border-white/10 pt-4 text-xs text-white/50">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-xs text-white/55">
             <p>Passwords must be at least 8 characters and include upper, lower, and numeric characters.</p>
             <button
               type="submit"
               disabled={passwordSaving}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-transparent px-4 py-2 text-sm font-semibold text-white transition hover:border-[#FFCA40] hover:text-[#FFCA40] disabled:cursor-not-allowed disabled:opacity-70"
+              className={`inline-flex items-center gap-2 rounded-lg border border-white/20 bg-transparent px-4 py-2 text-sm font-semibold text-white ${BTN_TRANSITION} hover:border-[#FFCA40] hover:text-[#FFCA40] disabled:cursor-not-allowed disabled:opacity-70 ${FOCUS_RING}`}
             >
               {passwordSaving ? (
                 <>
-                  <FiRefreshCw className="h-4 w-4 animate-spin" />
+                  <FiRefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />
                   Updating...
                 </>
               ) : (
                 <>
-                  <FiKey className="h-4 w-4" />
+                  <FiKey className="h-4 w-4" aria-hidden="true" />
                   Update password
                 </>
               )}

@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { FiMessageCircle, FiMessageSquare, FiTrendingUp, FiBookOpen, FiCalendar, FiShield, FiFolder, FiSearch, FiHeart, FiUsers } from 'react-icons/fi';
 import { FaStar, FaTrophy } from 'react-icons/fa';
 import Link from 'next/link';
+import { FOCUS_RING } from '@/components/ui/a11y';
 
 export default function AboutFeaturesPage() {
   return (
@@ -364,23 +365,17 @@ export default function AboutFeaturesPage() {
             Try it in the app
           </h2>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/signup">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.98 }}
-                className="px-10 py-4 bg-linear-to-r from-[#FFCA40] to-[#FFB700] text-[#001D58] rounded-full font-bold text-lg shadow-2xl shadow-[#FFCA40]/50"
-              >
-                Create an account
-              </motion.button>
+            <Link
+              href="/signup"
+              className={`inline-flex items-center justify-center px-10 py-4 bg-linear-to-r from-[#FFCA40] to-[#FFB700] text-[#001D58] rounded-full font-bold text-lg shadow-2xl shadow-[#FFCA40]/50 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-[1.03] active:scale-[0.98] ${FOCUS_RING}`}
+            >
+              Create an account
             </Link>
-            <Link href="/about">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.98 }}
-                className="px-10 py-4 bg-white/10 backdrop-blur-md text-white rounded-full font-semibold text-lg border border-white/20 hover:bg-white/20 transition-all"
-              >
-                Back to About
-              </motion.button>
+            <Link
+              href="/about"
+              className={`inline-flex items-center justify-center px-10 py-4 bg-white/10 backdrop-blur-md text-white rounded-full font-semibold text-lg border border-white/20 hover:bg-white/20 transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-[1.03] active:scale-[0.98] ${FOCUS_RING}`}
+            >
+              Back to About
             </Link>
           </div>
         </motion.section>

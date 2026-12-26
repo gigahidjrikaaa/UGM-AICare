@@ -7,6 +7,12 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        aurora: {
+          pink: '#FF75D1',
+          purple: '#C175FF',
+          blue: '#75BFFF',
+          cyan: '#75FFEE',
+        },
         ugm: {
           blue: {
             DEFAULT: '#001D58',

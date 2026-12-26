@@ -5,6 +5,7 @@ import { FiBookOpen } from 'react-icons/fi';
 import { InformationCircleIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import { INSTRUMENT_CONFIG, DIMENSION_LABELS } from '@/types/admin/screening';
+import { FOCUS_RING } from '@/components/ui/a11y';
 
 export default function AboutInstrumentsPage() {
     return (
@@ -84,14 +85,11 @@ export default function AboutInstrumentsPage() {
                     transition={{ duration: 0.6, delay: 0.4 }}
                     className="flex justify-center"
                 >
-                    <Link href="/about">
-                        <motion.button
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.98 }}
-                            className="px-8 py-3 bg-white/10 backdrop-blur-md text-white rounded-full font-semibold border border-white/20 hover:bg-white/20 transition-all shadow-lg"
-                        >
-                            Back to About
-                        </motion.button>
+                    <Link
+                        href="/about"
+                        className={`inline-flex items-center justify-center px-8 py-3 bg-white/10 backdrop-blur-md text-white rounded-full font-semibold border border-white/20 hover:bg-white/20 transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-[1.03] active:scale-[0.98] shadow-lg ${FOCUS_RING}`}
+                    >
+                        Back to About
                     </Link>
                 </motion.div>
             </div>

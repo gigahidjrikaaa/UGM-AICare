@@ -64,7 +64,7 @@ const navGroups = [
     items: [
       { name: 'Agent Decisions', icon: <FiEye size={17} />, href: '/admin/agent-decisions' },
       { name: 'Autopilot Queue', icon: <FiZap size={17} />, href: '/admin/autopilot' },
-      { name: 'Autopilot Policy', icon: <FiShield size={17} />, href: '/admin/policy' },
+      { name: 'Autopilot Policy', icon: <FiShield size={17} />, href: '/admin/autopilot?tab=policy' },
     ],
   },
   {
@@ -136,7 +136,10 @@ export default function AdminSidebar({
         </ul>
         {navGroups.map(group => (
           <details key={group.label + pathname} className="group/nav"
-            open={group.items.some(item => [item.href, ...('relatedPaths' in item ? item.relatedPaths ?? [] : [])].some(path => pathname === path || pathname.startsWith(path + '/')))}>
+            open={group.items.some(item => [item.href, ...('relatedPaths' in item ? item.relatedPaths ?? [] : [])].some(path => {
+              const basePath = path.split('?')[0];
+              return pathname === basePath || pathname.startsWith(basePath + '/');
+            }))}>
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl px-3 text-sm font-medium text-white/75 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-[#FFCA40] [&::-webkit-details-marker]:hidden">
               {group.label}
               <FiChevronDown aria-hidden="true" className="transition-transform group-open/nav:rotate-180" />

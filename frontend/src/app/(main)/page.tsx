@@ -41,7 +41,7 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen w-full bg-transparent text-white selection:bg-[#FFCA40] selection:text-[#001D58]">
+    <div className="min-h-screen w-full bg-transparent text-white selection:bg-[#FFCA40] selection:text-[#001D58]">
       {/*
         Landing Page Structure:
         1. Hero - First impression, main CTA
@@ -73,6 +73,6 @@ export default function Home() {
 
       {/* Final CTA */}
       <FinalCTASection />
-    </main>
+    </div>
   );
 }

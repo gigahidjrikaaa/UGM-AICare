@@ -1,4 +1,5 @@
 import type { ResourceCardProps } from "@/components/ui/ResourceCard";
+import { SEJIWA, UGM_CRISIS_CENTER, UGM_GMC } from "@/lib/crisisContacts";
 
 export interface PracticeCardProps {
   title: string;
@@ -49,16 +50,15 @@ export const selfGuidedPractices: PracticeCardProps[] = [
 
 export const ugmResources: ResourceCardProps[] = [
   {
-    name: "Gadjah Mada Medical Center (GMC)",
-    description:
-      "Medical and psychological services for the UGM community. Book ahead for counseling sessions.",
-    targetAudience: "UGM students & staff",
-    servicesOffered: ["Psychological Counseling", "Medical Consultation", "Health Checks"],
-    address: "SEKIP Blok L3, Sinduadi, Sleman, DIY",
-    phone: "+62 (0274) 551412",
-    whatsapp: "6281328786991",
-    website: "https://gmc.ugm.ac.id",
-    operatingHours: "Mon-Fri 07.30–20.00 • Sat 07.30–14.00",
+    name: UGM_GMC.name,
+    description: UGM_GMC.description,
+    targetAudience: UGM_GMC.targetAudience,
+    servicesOffered: [...UGM_GMC.servicesOffered],
+    address: UGM_GMC.address,
+    phone: UGM_GMC.displayPhone,
+    whatsapp: UGM_GMC.whatsappDigits,
+    website: UGM_GMC.website,
+    operatingHours: UGM_GMC.operatingHours,
   },
   {
     name: "HPU UGM (Health Promoting University)",
@@ -83,27 +83,27 @@ export const ugmResources: ResourceCardProps[] = [
     website: "https://psikologi.ugm.ac.id/ppm",
   },
   {
-    name: "UGM Student Affairs Crisis Line",
-    description:
-      "24/7 WhatsApp and phone line for urgent student support through Ditmawa.",
+    name: UGM_CRISIS_CENTER.title,
+    description: UGM_CRISIS_CENTER.descriptionEn,
     targetAudience: "UGM students",
     servicesOffered: ["Crisis Support", "Emergency Response"],
-    phone: "+62 812-2877-3800",
-    whatsapp: "6281228773800",
-    website: "https://ditmawa.ugm.ac.id",
-    operatingHours: "24/7",
+    phone: UGM_CRISIS_CENTER.displayPhone,
+    whatsapp: UGM_CRISIS_CENTER.whatsappDigits,
+    website: UGM_CRISIS_CENTER.website,
+    operatingHours: UGM_CRISIS_CENTER.hours,
   },
 ];
 
 export const nationalResources: ResourceCardProps[] = [
   {
-    name: "SEJIWA 119 ext. 8",
-    description: "National mental-health hotline with counselors on standby.",
+    name: `SEJIWA ${SEJIWA.displayPhone}`,
+    description: SEJIWA.descriptionEn,
     targetAudience: "Anyone in Indonesia",
     servicesOffered: ["Counseling", "Crisis Support"],
-    phone: "119 ext. 8",
-    website: "https://healing119.id",
-    operatingHours: "24/7",
+    phone: SEJIWA.displayPhone,
+    website: SEJIWA.website,
+    operatingHours: SEJIWA.hours,
+    notes: SEJIWA.extensionHintEn,
   },
   {
     name: "LISA Suicide Prevention (Bahasa)",

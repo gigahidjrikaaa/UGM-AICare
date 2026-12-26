@@ -50,14 +50,15 @@ function QuestionRow({
 }) {
   return (
     <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
-      <span className="text-sm text-foreground/90">{text}</span>
+      <span className="text-sm text-white/90">{text}</span>
       <select
+        aria-label={text}
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground"
+        className="rounded-xl border border-white/15 bg-[#06183D] px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/50"
       >
         {SCALE.map((option) => (
-          <option key={option.value} value={option.value}>
+          <option key={option.value} value={option.value} className="bg-[#06183D] text-white">
             {option.value} — {option.label}
           </option>
         ))}
@@ -131,23 +132,23 @@ export default function InsightsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <div className="container mx-auto max-w-3xl px-4 py-10">
         <motion.header
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           className="mb-8"
         >
-          <h1 className="text-3xl font-bold text-foreground">Your Wellness Insights</h1>
+          <h1 className="text-3xl font-bold text-white">Your Wellness Insights</h1>
         </motion.header>
 
         {/* What works for you */}
-        <section className="mb-8 rounded-2xl border border-border bg-card p-6">
-          <h2 className="text-lg font-semibold text-foreground">What works for you</h2>
+        <section className="mb-8 rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md">
+          <h2 className="text-lg font-semibold text-white">What works for you</h2>
           {loading ? (
-            <p className="mt-3 text-sm text-muted-foreground">Memuat…</p>
+            <p className="mt-3 text-sm text-white/60">Memuat…</p>
           ) : insights.length === 0 ? (
-            <p className="mt-3 text-sm text-muted-foreground">
+            <p className="mt-3 text-sm text-white/65">
               Belum ada cukup data. Setelah kamu mencoba beberapa aktivitas dan check-in,
               Aika akan menunjukkan apa yang paling membantu untukmu.
             </p>
@@ -156,11 +157,11 @@ export default function InsightsPage() {
               {insights.map((item) => (
                 <li
                   key={item.intervention_key}
-                  className="flex items-center justify-between rounded-xl bg-background/60 px-4 py-3"
+                  className="flex items-center justify-between rounded-xl border border-white/10 bg-[#06183D]/60 px-4 py-3"
                 >
                   <div>
-                    <p className="text-sm font-medium text-foreground">{item.label}</p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-sm font-medium text-white">{item.label}</p>
+                    <p className="text-xs text-white/60">
                       {item.improved}/{item.n} percobaan membaik
                     </p>
                   </div>
@@ -174,28 +175,28 @@ export default function InsightsPage() {
         </section>
 
         {/* Weekly check-in */}
-        <section className="rounded-2xl border border-border bg-card p-6">
+        <section className="mb-8 rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 className="text-lg font-semibold text-foreground">Weekly check-in</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <h2 className="text-lg font-semibold text-white">Weekly check-in</h2>
+              <p className="mt-1 text-sm text-white/65">
                 4 pertanyaan singkat (~30 detik) untuk memahami perasaanmu.
               </p>
             </div>
             <button
               type="button"
               onClick={toggleConsent}
-              className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
+              className={`shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                 consent
-                  ? 'bg-emerald-500/15 text-emerald-300'
-                  : 'bg-muted text-muted-foreground hover:text-foreground'
+                  ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
+                  : 'border-white/15 bg-white/5 text-white/75 hover:bg-white/10 hover:text-white'
               }`}
             >
               {consent ? 'Pengingat aktif' : 'Aktifkan pengingat'}
             </button>
           </div>
 
-          <div className="mt-5 divide-y divide-border">
+          <div className="mt-5 divide-y divide-white/10">
             {PHQ2_ITEMS.map((text, index) => (
               <QuestionRow
                 key={text}
@@ -222,7 +223,7 @@ export default function InsightsPage() {
             type="button"
             onClick={handleSubmit}
             disabled={submitting}
-            className="mt-6 rounded-full bg-[#FFCA40] px-6 py-3 text-sm font-semibold text-[#00153a] transition-opacity hover:opacity-90 disabled:opacity-50"
+            className="mt-6 rounded-full bg-[#FFCA40] px-6 py-3 text-sm font-semibold text-[#001D58] transition-opacity duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:opacity-90 disabled:opacity-50"
           >
             {submitting ? 'Mengirim…' : 'Kirim check-in'}
           </button>
@@ -235,13 +236,13 @@ export default function InsightsPage() {
         <FormalScreeningPanel />
 
         {/* Personalization consent */}
-        <section className="mt-8 rounded-2xl border border-border bg-card p-6">
+        <section className="mt-8 rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 className="text-lg font-semibold text-foreground">
+              <h2 className="text-lg font-semibold text-white">
                 Personalized suggestions
               </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-1 text-sm text-white/65">
                 Izinkan Aika menyesuaikan aktivitas yang disarankan berdasarkan apa yang
                 berhasil untukmu. Kamu bisa mematikannya kapan saja.
               </p>
@@ -249,10 +250,10 @@ export default function InsightsPage() {
             <button
               type="button"
               onClick={togglePersonalization}
-              className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
+              className={`shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                 personalization
-                  ? 'bg-emerald-500/15 text-emerald-300'
-                  : 'bg-muted text-muted-foreground hover:text-foreground'
+                  ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
+                  : 'border-white/15 bg-white/5 text-white/75 hover:bg-white/10 hover:text-white'
               }`}
             >
               {personalization ? 'Aktif' : 'Aktifkan'}

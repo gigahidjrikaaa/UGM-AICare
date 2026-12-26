@@ -10,18 +10,18 @@
  */
 
 import { useState, type ReactNode } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { 
   FiActivity, 
   FiPlay, 
   FiClock, 
   FiEye,
-  FiX,
   FiHeart,
   FiWind,
   FiTarget,
 } from 'react-icons/fi';
-import { activityRegistry, ActivityPlayer, type ActivityMetadata } from '@/components/activities';
+import { activityRegistry, ActivityPlayer } from '@/components/activities';
+import { AccessibleDialog } from '@/components/ui/AccessibleDialog';
 
 const CATEGORY_CONFIG: Record<string, { label: string; color: string; icon: ReactNode }> = {
   breathing: { 
@@ -206,58 +206,37 @@ export default function AdminActivitiesPage() {
       )}
 
       {/* Preview Modal */}
-      <AnimatePresence>
+      <AccessibleDialog
+        open={previewActivity !== null}
+        onClose={() => setPreviewActivity(null)}
+        title="Live Component Preview"
+        description="Native playback decoupled from main layout"
+        closeLabel="Close activity preview"
+        size="4xl"
+        zIndexClassName="z-[100]"
+        icon={
+          <div className="w-8 h-8 rounded-lg bg-[#FFCA40]/20 flex items-center justify-center border border-[#FFCA40]/30 text-[#FFCA40]">
+            <FiActivity className="w-4 h-4" aria-hidden="true" />
+          </div>
+        }
+        overlayClassName="bg-[#00081c]/90 backdrop-blur-md"
+        panelClassName="bg-[#001030] rounded-3xl border-white/20 shadow-black"
+        headerClassName="bg-white/5 p-5"
+        bodyClassName="p-0 custom-scrollbar relative bg-linear-to-b from-transparent to-black/20"
+      >
+        <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-[80px] pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-64 h-64 bg-purple-500/10 rounded-full blur-[80px] pointer-events-none" />
+
         {previewActivity && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-[#00081c]/90 backdrop-blur-md z-100 flex items-center justify-center p-4 sm:p-6"
-            onClick={() => setPreviewActivity(null)}
-          >
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.95, opacity: 0, y: 20 }}
-              className="bg-[#001030] overflow-hidden rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl shadow-black border border-white/20 relative"
-              onClick={e => e.stopPropagation()}
-            >
-              {/* Modal Header */}
-              <div className="flex items-center justify-between p-5 border-b border-white/10 bg-white/5 relative z-10">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-[#FFCA40]/20 flex items-center justify-center border border-[#FFCA40]/30 text-[#FFCA40]">
-                    <FiActivity className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h2 className="text-lg font-bold text-white leading-none">Live Component Preview</h2>
-                    <p className="text-xs text-white/50 mt-1">Native playback decoupled from main layout</p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setPreviewActivity(null)}
-                  className="p-2 bg-white/5 hover:bg-white/20 rounded-xl transition-colors text-white/50 hover:text-white"
-                >
-                  <FiX className="w-5 h-5" />
-                </button>
-              </div>
-              
-              {/* Modal Content */}
-              <div className="flex-1 overflow-y-auto custom-scrollbar relative bg-linear-to-b from-transparent to-black/20">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-[80px] pointer-events-none" />
-                <div className="absolute bottom-0 left-0 w-64 h-64 bg-purple-500/10 rounded-full blur-[80px] pointer-events-none" />
-                
-                <div className="min-h-125 flex flex-col relative z-10 w-full h-full max-h-[70vh]">
-                  <ActivityPlayer 
-                    activityId={previewActivity} 
-                    onExit={() => setPreviewActivity(null)}
-                    showHeader={false}
-                  />
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
+          <div className="min-h-125 flex flex-col relative z-10 w-full h-full max-h-[70vh]">
+            <ActivityPlayer
+              activityId={previewActivity}
+              onExit={() => setPreviewActivity(null)}
+              showHeader={false}
+            />
+          </div>
         )}
-      </AnimatePresence>
+      </AccessibleDialog>
     </div>
   );
 }

@@ -8,9 +8,10 @@ import AikaChatWidget from '@/components/admin/chat/AikaChatWidget';
 import { useAdminSessionGuard } from '@/hooks/useAdminSessionGuard';
 import { useAdminSessionExpiry } from '@/hooks/useSessionExpiry';
 import { AdminSSEProvider } from '@/contexts/AdminSSEContext';
-import { I18nProvider } from '@/i18n/I18nProvider';
+import { useI18n } from '@/i18n/I18nProvider';
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   // Monitor for backend token expiry and auto sign-out
@@ -31,7 +32,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       <div className="min-h-screen bg-linear-to-b from-[#001D58] to-[#00308F] flex items-center justify-center">
         <div className="animate-pulse flex flex-col items-center">
           <div className="h-12 w-12 rounded-full bg-white/20 mb-4 animate-bounce"></div>
-          <div className="text-white text-lg">Loading Admin Panel...</div>
+          <div className="text-white text-lg">{t('admin.layout.loading', 'Memuat Panel Admin...')}</div>
         </div>
       </div>
     );
@@ -42,8 +43,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     return (
       <div className="min-h-screen bg-linear-to-b from-[#001D58] to-[#00308F] flex items-center justify-center">
         <div className="flex flex-col items-center">
-          <div className="text-white text-lg mb-2">Session Expired</div>
-          <div className="text-white/60 text-sm">Redirecting to login...</div>
+          <div className="text-white text-lg mb-2">{t('admin.layout.session_expired', 'Sesi Berakhir')}</div>
+          <div className="text-white/60 text-sm">{t('admin.layout.redirecting', 'Mengalihkan ke halaman masuk...')}</div>
         </div>
       </div>
     );
@@ -52,19 +53,17 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   // Render layout if authenticated as admin
   return (
     <AdminSSEProvider>
-      <I18nProvider storageKey="admin_locale">
-        <div className="min-h-screen bg-linear-to-b from-[#001D58] to-[#00308F] text-white flex">
-          <AdminSidebar isMobileOpen={mobileNavOpen} onMobileClose={() => setMobileNavOpen(false)} />
-          <div className="flex-1 flex flex-col min-h-screen overflow-x-hidden relative">
-            <AdminHeader onMenuToggle={() => setMobileNavOpen(!mobileNavOpen)} />
-            <main className="min-w-0 flex-1 overflow-y-auto bg-[#001030]/30 p-4 md:p-6 lg:p-8">
-              {children}
-            </main>
-            <AdminFooter />
-            <AikaChatWidget />
-          </div>
+      <div className="min-h-screen bg-linear-to-b from-[#001D58] to-[#00308F] text-white flex">
+        <AdminSidebar isMobileOpen={mobileNavOpen} onMobileClose={() => setMobileNavOpen(false)} />
+        <div className="flex-1 flex flex-col min-h-screen overflow-x-hidden relative">
+          <AdminHeader onMenuToggle={() => setMobileNavOpen(!mobileNavOpen)} />
+          <main className="min-w-0 flex-1 overflow-y-auto bg-[#001030]/30 p-4 md:p-6 lg:p-8">
+            {children}
+          </main>
+          <AdminFooter />
+          <AikaChatWidget />
         </div>
-      </I18nProvider>
+      </div>
     </AdminSSEProvider>
   );
 }

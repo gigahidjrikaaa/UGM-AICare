@@ -169,9 +169,12 @@ export const PrivacyConsentTab = React.memo(function PrivacyConsentTab({
           </div>
           <div className="mt-4 space-y-3">
             <div>
-              <p className="text-xs uppercase tracking-wide text-white/50">Preferred language</p>
+              <label htmlFor="privacy-preferred-language" className="block text-xs uppercase tracking-wide text-white/50">
+                Preferred language
+              </label>
               {isEditing ? (
                 <input
+                  id="privacy-preferred-language"
                   value={form.preferred_language}
                   onChange={(event) => onUpdateField("preferred_language", event.target.value)}
                   className={inputBaseClass}
@@ -182,9 +185,12 @@ export const PrivacyConsentTab = React.memo(function PrivacyConsentTab({
               )}
             </div>
             <div>
-              <p className="text-xs uppercase tracking-wide text-white/50">Timezone</p>
+              <label htmlFor="privacy-timezone" className="block text-xs uppercase tracking-wide text-white/50">
+                Timezone
+              </label>
               {isEditing ? (
                 <input
+                  id="privacy-timezone"
                   value={form.preferred_timezone}
                   onChange={(event) => onUpdateField("preferred_timezone", event.target.value)}
                   className={inputBaseClass}
@@ -195,9 +201,12 @@ export const PrivacyConsentTab = React.memo(function PrivacyConsentTab({
               )}
             </div>
             <div>
-              <p className="text-xs uppercase tracking-wide text-white/50">Accessibility notes</p>
+              <label htmlFor="privacy-accessibility-needs" className="block text-xs uppercase tracking-wide text-white/50">
+                Accessibility notes
+              </label>
               {isEditing ? (
                 <textarea
+                  id="privacy-accessibility-needs"
                   value={form.accessibility_needs}
                   onChange={(event) => onUpdateField("accessibility_needs", event.target.value)}
                   className={textareaBaseClass}
@@ -212,9 +221,12 @@ export const PrivacyConsentTab = React.memo(function PrivacyConsentTab({
               )}
             </div>
             <div>
-              <p className="text-xs uppercase tracking-wide text-white/50">Preferred communication</p>
+              <label htmlFor="privacy-communication-prefs" className="block text-xs uppercase tracking-wide text-white/50">
+                Preferred communication
+              </label>
               {isEditing ? (
                 <textarea
+                  id="privacy-communication-prefs"
                   value={form.communication_preferences}
                   onChange={(event) => onUpdateField("communication_preferences", event.target.value)}
                   className={textareaBaseClass}
@@ -226,9 +238,12 @@ export const PrivacyConsentTab = React.memo(function PrivacyConsentTab({
               )}
             </div>
             <div>
-              <p className="text-xs uppercase tracking-wide text-white/50">Interface preferences</p>
+              <label htmlFor="privacy-interface-prefs" className="block text-xs uppercase tracking-wide text-white/50">
+                Interface preferences
+              </label>
               {isEditing ? (
                 <textarea
+                  id="privacy-interface-prefs"
                   value={form.interface_preferences}
                   onChange={(event) => onUpdateField("interface_preferences", event.target.value)}
                   className={textareaBaseClass}

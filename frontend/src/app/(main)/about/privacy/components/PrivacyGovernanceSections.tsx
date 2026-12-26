@@ -7,8 +7,9 @@ import { FiAlertTriangle, FiClipboard, FiGlobe, FiShield } from "react-icons/fi"
 
 const COMPLIANCE_ITEMS = [
   {
-    title: "GDPR-Inspired Design",
-    description: "While Indonesia doesn't have GDPR, we follow its principles for data protection, consent, and user rights.",
+    title: "Indonesia UU PDP Alignment",
+    description:
+      "Designed in alignment with Indonesia's Personal Data Protection Law — UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP) — covering lawful consent, data minimization, and user rights.",
     icon: <FiGlobe />,
   },
   {

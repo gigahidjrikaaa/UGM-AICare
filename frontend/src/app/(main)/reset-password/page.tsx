@@ -1,20 +1,44 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
+import axios from "axios";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { 
-  FiLock, 
-  FiAlertCircle, 
-  FiEye, 
-  FiEyeOff, 
-  FiArrowLeft, 
+import apiClient from "@/services/api";
+import {
+  FiLock,
+  FiAlertCircle,
+  FiEye,
+  FiEyeOff,
+  FiArrowLeft,
   FiCheckCircle,
-  FiLoader
+  FiLoader,
 } from "@/icons";
 
-export default function ResetPassword() {
+function ResetPasswordFallback() {
+  return (
+    <div className="min-h-screen bg-transparent text-white flex flex-col pt-24">
+      <div className="flex-1 flex items-center justify-center p-6">
+        <div className="bg-white/10 backdrop-blur-md p-8 rounded-2xl border border-white/20 shadow-lg max-w-md w-full text-center">
+          <FiLoader className="w-8 h-8 text-[#FFCA40] animate-spin mx-auto mb-4" />
+          <h2 className="text-xl font-semibold mb-2">Memeriksa Tautan</h2>
+          <p className="text-gray-300">Mohon tunggu, kami memeriksa tautan atur ulangmu...</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function extractApiError(err: unknown, fallback: string): string {
+  if (axios.isAxiosError(err)) {
+    const data = err.response?.data as { detail?: string; message?: string } | undefined;
+    return data?.detail || data?.message || fallback;
+  }
+  return fallback;
+}
+
+function ResetPasswordContent() {
   const [token, setToken] = useState<string | null>(null);
   const [email, setEmail] = useState<string>("");
   const [newPassword, setNewPassword] = useState("");
@@ -38,31 +62,26 @@ export default function ResetPassword() {
     }
 
     setToken(tokenParam);
-    validateToken(tokenParam);
+    void validateToken(tokenParam);
   }, [searchParams]);
 
   const validateToken = async (resetToken: string) => {
     try {
-      const apiUrl = process.env.INTERNAL_API_URL;
-      const response = await fetch(`${apiUrl}/api/v1/auth/validate-reset-token`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ token: resetToken }),
-      });
+      const { data } = await apiClient.post<{
+        valid?: boolean;
+        email?: string;
+        message?: string;
+      }>("/auth/validate-reset-token", { token: resetToken });
 
-      const data = await response.json();
-
-      if (response.ok && data.valid) {
+      if (data.valid) {
         setTokenValid(true);
         setEmail(data.email || "");
       } else {
         setError(data.message || "Tautan atur ulang tidak valid atau kedaluwarsa");
         setTokenValid(false);
       }
-    } catch {
-      setError("Gagal memvalidasi tautan atur ulang");
+    } catch (err: unknown) {
+      setError(extractApiError(err, "Gagal memvalidasi tautan atur ulang"));
       setTokenValid(false);
     } finally {
       setIsValidatingToken(false);
@@ -74,7 +93,6 @@ export default function ResetPassword() {
     setIsLoading(true);
     setError(null);
 
-    // Client-side validation
     if (!newPassword || !confirmPassword) {
       setError("Mohon isi semua kolom.");
       setIsLoading(false);
@@ -93,7 +111,6 @@ export default function ResetPassword() {
       return;
     }
 
-    // Password strength validation
     const hasUpperCase = /[A-Z]/.test(newPassword);
     const hasLowerCase = /[a-z]/.test(newPassword);
     const hasNumbers = /\d/.test(newPassword);
@@ -105,62 +122,40 @@ export default function ResetPassword() {
     }
 
     try {
-      const apiUrl = process.env.INTERNAL_API_URL;
-      const response = await fetch(`${apiUrl}/api/v1/auth/reset-password`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ 
-          token, 
+      const { data } = await apiClient.post<{ success?: boolean; message?: string }>(
+        "/auth/reset-password",
+        {
+          token,
           new_password: newPassword,
-          confirm_password: confirmPassword
-        }),
-      });
+          confirm_password: confirmPassword,
+        },
+      );
 
-      const data = await response.json();
-
-      if (response.ok && data.success) {
+      if (data.success) {
         setSuccess(true);
       } else {
         setError(data.message || "Gagal mengatur ulang kata sandi. Coba lagi.");
       }
     } catch (err: unknown) {
-      setError("Terjadi kesalahan tak terduga. Coba lagi.");
+      setError(extractApiError(err, "Terjadi kesalahan tak terduga. Coba lagi."));
       console.error("Password reset error:", err);
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Loading state while validating token
   if (isValidatingToken) {
-    return (
-      <div className="min-h-screen bg-transparent text-white flex flex-col pt-24">
-        <div className="flex-1 flex items-center justify-center p-6">
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="bg-white/10 backdrop-blur-md p-8 rounded-2xl border border-white/20 shadow-lg max-w-md w-full text-center"
-          >
-            <FiLoader className="w-8 h-8 text-[#FFCA40] animate-spin mx-auto mb-4" />
-            <h2 className="text-xl font-semibold mb-2">Memeriksa Tautan</h2>
-            <p className="text-gray-300">Mohon tunggu, kami memeriksa tautan atur ulangmu...</p>
-          </motion.div>
-        </div>
-      </div>
-    );
+    return <ResetPasswordFallback />;
   }
 
-  // Success state
   if (success) {
     return (
       <div className="min-h-screen bg-transparent text-white flex flex-col pt-24">
         <div className="flex-1 flex items-center justify-center p-6">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
             className="bg-white/10 backdrop-blur-md p-8 rounded-2xl border border-white/20 shadow-lg max-w-md w-full text-center"
           >
             <div className="flex justify-center mb-6">
@@ -174,7 +169,7 @@ export default function ResetPassword() {
             </p>
             <Link
               href="/signin"
-              className="w-full flex items-center justify-center px-4 py-3 bg-[#FFCA40] text-[#001D58] font-semibold rounded-lg hover:bg-opacity-90 transition-all duration-150"
+              className="w-full flex items-center justify-center px-4 py-3 bg-[#FFCA40] text-[#001D58] font-semibold rounded-lg hover:bg-opacity-90 transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
             >
               Lanjut ke Masuk
             </Link>
@@ -184,15 +179,14 @@ export default function ResetPassword() {
     );
   }
 
-  // Error state (invalid token or other errors)
   if (!tokenValid) {
     return (
       <div className="min-h-screen bg-transparent text-white flex flex-col pt-24">
         <div className="flex-1 flex items-center justify-center p-6">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
             className="bg-white/10 backdrop-blur-md p-8 rounded-2xl border border-white/20 shadow-lg max-w-md w-full text-center"
           >
             <div className="flex justify-center mb-6">
@@ -207,13 +201,13 @@ export default function ResetPassword() {
             <div className="space-y-4">
               <Link
                 href="/forgot-password"
-                className="w-full flex items-center justify-center px-4 py-3 bg-[#FFCA40] text-[#001D58] font-semibold rounded-lg hover:bg-opacity-90 transition-all duration-150"
+                className="w-full flex items-center justify-center px-4 py-3 bg-[#FFCA40] text-[#001D58] font-semibold rounded-lg hover:bg-opacity-90 transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
               >
                 Minta Tautan Baru
               </Link>
               <Link
                 href="/signin"
-                className="w-full px-4 py-3 text-white/70 hover:text-white border border-white/20 hover:border-white/40 rounded-lg transition-all duration-150"
+                className="block w-full px-4 py-3 text-white/70 hover:text-white border border-white/20 hover:border-white/40 rounded-lg transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
               >
                 <FiArrowLeft className="inline mr-2" />
                 Kembali ke Masuk
@@ -225,10 +219,8 @@ export default function ResetPassword() {
     );
   }
 
-  // Main reset password form
   return (
     <div className="min-h-screen bg-transparent text-white flex flex-col pt-24">
-      {/* Header */}
       <div className="p-6">
         <Link href="/signin" className="inline-flex items-center text-white/70 hover:text-white transition-colors">
           <FiArrowLeft className="mr-2" />
@@ -236,12 +228,11 @@ export default function ResetPassword() {
         </Link>
       </div>
 
-      {/* Main Content */}
       <div className="flex-1 flex items-center justify-center p-6">
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
           className="bg-white/10 backdrop-blur-md p-8 rounded-2xl border border-white/20 shadow-lg max-w-md w-full"
         >
           <div className="text-center mb-8">
@@ -252,14 +243,11 @@ export default function ResetPassword() {
             </div>
             <h1 className="text-2xl font-bold mb-2">Atur Ulang Kata Sandi</h1>
             {email && (
-              <p className="text-gray-300">
-                Atur ulang kata sandi untuk {email}
-              </p>
+              <p className="text-gray-300">Atur ulang kata sandi untuk {email}</p>
             )}
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* New Password */}
             <div>
               <label htmlFor="newPassword" className="block text-sm font-medium mb-2">
                 Kata Sandi Baru
@@ -271,12 +259,14 @@ export default function ResetPassword() {
                   type={showNewPassword ? "text" : "password"}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full pl-12 pr-12 py-3 bg-white/5 border border-white/20 rounded-lg focus:outline-none focus:border-[#FFCA40] focus:ring-2 focus:ring-[#FFCA40]/20 transition-all duration-150 text-white placeholder-gray-400"
+                  className="w-full pl-12 pr-12 py-3 bg-white/5 border border-white/20 rounded-lg focus:outline-none focus:border-[#FFCA40] focus:ring-2 focus:ring-[#FFCA40]/20 transition-colors duration-150 text-white placeholder-gray-400"
                   placeholder="Masukkan kata sandi baru"
                   required
                 />
                 <button
                   type="button"
+                  aria-label={showNewPassword ? "Sembunyikan kata sandi baru" : "Tampilkan kata sandi baru"}
+                  aria-pressed={showNewPassword}
                   onClick={() => setShowNewPassword(!showNewPassword)}
                   className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
                 >
@@ -285,7 +275,6 @@ export default function ResetPassword() {
               </div>
             </div>
 
-            {/* Confirm Password */}
             <div>
               <label htmlFor="confirmPassword" className="block text-sm font-medium mb-2">
                 Konfirmasi Kata Sandi
@@ -297,12 +286,14 @@ export default function ResetPassword() {
                   type={showConfirmPassword ? "text" : "password"}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full pl-12 pr-12 py-3 bg-white/5 border border-white/20 rounded-lg focus:outline-none focus:border-[#FFCA40] focus:ring-2 focus:ring-[#FFCA40]/20 transition-all duration-150 text-white placeholder-gray-400"
+                  className="w-full pl-12 pr-12 py-3 bg-white/5 border border-white/20 rounded-lg focus:outline-none focus:border-[#FFCA40] focus:ring-2 focus:ring-[#FFCA40]/20 transition-colors duration-150 text-white placeholder-gray-400"
                   placeholder="Ulangi kata sandi baru"
                   required
                 />
                 <button
                   type="button"
+                  aria-label={showConfirmPassword ? "Sembunyikan konfirmasi kata sandi" : "Tampilkan konfirmasi kata sandi"}
+                  aria-pressed={showConfirmPassword}
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
                 >
@@ -311,32 +302,30 @@ export default function ResetPassword() {
               </div>
             </div>
 
-            {/* Password Requirements */}
             <div className="bg-white/5 border border-white/10 rounded-lg p-4">
               <h3 className="text-sm font-medium mb-2">Persyaratan Kata Sandi:</h3>
               <ul className="text-xs text-gray-300 space-y-1">
                 <li className="flex items-center">
-                  <div className={`w-2 h-2 rounded-full mr-2 ${newPassword.length >= 8 ? 'bg-green-400' : 'bg-gray-500'}`} />
+                  <div className={`w-2 h-2 rounded-full mr-2 ${newPassword.length >= 8 ? "bg-green-400" : "bg-gray-500"}`} />
                   Minimal 8 karakter
                 </li>
                 <li className="flex items-center">
-                  <div className={`w-2 h-2 rounded-full mr-2 ${/[A-Z]/.test(newPassword) ? 'bg-green-400' : 'bg-gray-500'}`} />
+                  <div className={`w-2 h-2 rounded-full mr-2 ${/[A-Z]/.test(newPassword) ? "bg-green-400" : "bg-gray-500"}`} />
                   Satu huruf besar
                 </li>
                 <li className="flex items-center">
-                  <div className={`w-2 h-2 rounded-full mr-2 ${/[a-z]/.test(newPassword) ? 'bg-green-400' : 'bg-gray-500'}`} />
+                  <div className={`w-2 h-2 rounded-full mr-2 ${/[a-z]/.test(newPassword) ? "bg-green-400" : "bg-gray-500"}`} />
                   Satu huruf kecil
                 </li>
                 <li className="flex items-center">
-                  <div className={`w-2 h-2 rounded-full mr-2 ${/\d/.test(newPassword) ? 'bg-green-400' : 'bg-gray-500'}`} />
+                  <div className={`w-2 h-2 rounded-full mr-2 ${/\d/.test(newPassword) ? "bg-green-400" : "bg-gray-500"}`} />
                   Satu angka
                 </li>
               </ul>
             </div>
 
-            {/* Error Message */}
             {error && (
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="flex items-center p-4 bg-red-500/20 border border-red-500/30 rounded-lg"
@@ -346,11 +335,10 @@ export default function ResetPassword() {
               </motion.div>
             )}
 
-            {/* Submit Button */}
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full flex items-center justify-center px-4 py-3 bg-[#FFCA40] text-[#001D58] font-semibold rounded-lg hover:bg-opacity-90 focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/20 transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full flex items-center justify-center px-4 py-3 bg-[#FFCA40] text-[#001D58] font-semibold rounded-lg hover:bg-opacity-90 focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/20 transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoading ? (
                 <>
@@ -365,5 +353,13 @@ export default function ResetPassword() {
         </motion.div>
       </div>
     </div>
+  );
+}
+
+export default function ResetPassword() {
+  return (
+    <Suspense fallback={<ResetPasswordFallback />}>
+      <ResetPasswordContent />
+    </Suspense>
   );
 }

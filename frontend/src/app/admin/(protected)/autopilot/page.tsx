@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { FiCpu, FiRefreshCw } from "react-icons/fi";
 
@@ -49,8 +50,19 @@ const INITIAL_DIALOG: DialogConfig = {
   cancelLabel: "",
 };
 
-export default function AdminAutopilotPage() {
-  const [activeTab, setActiveTab] = useState<"actions" | "policy">("actions");
+function AdminAutopilotContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab");
+  const activeTab: "actions" | "policy" = tabParam === "policy" ? "policy" : "actions";
+
+  const handleTabChange = useCallback(
+    (nextTab: "actions" | "policy") => {
+      const target = nextTab === "policy" ? "/admin/autopilot?tab=policy" : "/admin/autopilot";
+      router.replace(target, { scroll: false });
+    },
+    [router],
+  );
 
   const [items, setItems] = useState<AdminAutopilotAction[]>([]);
   const [status, setStatus] = useState<AdminAutopilotStatus | null>(null);
@@ -238,7 +250,7 @@ export default function AdminAutopilotPage() {
         <div className="flex border-b border-white/10">
           <button
             type="button"
-            onClick={() => setActiveTab("actions")}
+            onClick={() => handleTabChange("actions")}
             className={`border-b-2 px-6 py-3 text-sm font-medium transition-colors ${
               activeTab === "actions"
                 ? "border-[#FFCA40] text-[#FFCA40]"
@@ -249,7 +261,7 @@ export default function AdminAutopilotPage() {
           </button>
           <button
             type="button"
-            onClick={() => setActiveTab("policy")}
+            onClick={() => handleTabChange("policy")}
             className={`border-b-2 px-6 py-3 text-sm font-medium transition-colors ${
               activeTab === "policy"
                 ? "border-[#FFCA40] text-[#FFCA40]"
@@ -298,5 +310,19 @@ export default function AdminAutopilotPage() {
         onCancel={closeDialog}
       />
     </div>
+  );
+}
+
+export default function AdminAutopilotPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center py-16">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#FFCA40]/30 border-t-[#FFCA40]" />
+        </div>
+      }
+    >
+      <AdminAutopilotContent />
+    </Suspense>
   );
 }

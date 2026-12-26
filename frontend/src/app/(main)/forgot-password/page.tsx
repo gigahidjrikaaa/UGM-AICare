@@ -1,15 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import axios from "axios";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { 
-  FiMail, 
-  FiAlertCircle, 
-  FiSend, 
-  FiArrowLeft, 
-  FiCheckCircle 
+import apiClient from "@/services/api";
+import {
+  FiMail,
+  FiAlertCircle,
+  FiSend,
+  FiArrowLeft,
+  FiCheckCircle,
 } from "@/icons";
 
 export default function ForgotPassword() {
@@ -23,14 +25,12 @@ export default function ForgotPassword() {
     setIsLoading(true);
     setError(null);
 
-    // Client-side validation
     if (!email) {
       setError("Mohon masukkan alamat email kamu.");
       setIsLoading(false);
       return;
     }
 
-    // Email format validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       setError("Masukkan alamat email yang valid.");
@@ -39,24 +39,19 @@ export default function ForgotPassword() {
     }
 
     try {
-      const apiUrl = process.env.INTERNAL_API_URL;
-      const response = await fetch(`${apiUrl}/api/v1/auth/forgot-password`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setSuccess(true);
-      } else {
-        setError(data.detail || "Gagal mengirim email atur ulang. Coba lagi.");
-      }
+      await apiClient.post("/auth/forgot-password", { email });
+      setSuccess(true);
     } catch (err: unknown) {
-      setError("Terjadi kesalahan tak terduga. Coba lagi.");
+      if (axios.isAxiosError(err)) {
+        const detail =
+          (err.response?.data as { detail?: string; message?: string } | undefined)
+            ?.detail ||
+          (err.response?.data as { detail?: string; message?: string } | undefined)
+            ?.message;
+        setError(detail || "Gagal mengirim email atur ulang. Coba lagi.");
+      } else {
+        setError("Terjadi kesalahan tak terduga. Coba lagi.");
+      }
       console.error("Forgot password error:", err);
     } finally {
       setIsLoading(false);
@@ -67,10 +62,10 @@ export default function ForgotPassword() {
     return (
       <div className="min-h-screen bg-transparent text-white flex flex-col pt-24">
         <div className="flex-1 flex items-center justify-center p-6">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
             className="bg-white/10 backdrop-blur-md p-8 rounded-2xl border border-white/20 shadow-lg max-w-md w-full text-center"
           >
             <div className="flex justify-center mb-6">
@@ -86,45 +81,42 @@ export default function ForgotPassword() {
             <div className="space-y-4">
               <Link
                 href="/signin"
-                className="w-full flex items-center justify-center px-4 py-3 bg-[#FFCA40] text-[#001D58] font-semibold rounded-lg hover:bg-opacity-90 transition-all duration-150"
+                className="w-full flex items-center justify-center px-4 py-3 bg-[#FFCA40] text-[#001D58] font-semibold rounded-lg hover:bg-opacity-90 transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
               >
                 <FiArrowLeft className="mr-2" />
                 Kembali ke Masuk
               </Link>
               <button
+                type="button"
                 onClick={() => {
                   setSuccess(false);
                   setEmail("");
                 }}
-                className="w-full px-4 py-3 text-white/70 hover:text-white border border-white/20 hover:border-white/40 rounded-lg transition-all duration-150"
+                className="w-full px-4 py-3 text-white/70 hover:text-white border border-white/20 hover:border-white/40 rounded-lg transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
               >
                 Kirim Email Lagi
               </button>
             </div>
           </motion.div>
         </div>
-        <footer className="py-4 px-6 text-center text-sm text-gray-400 border-t border-white/10">
-          <p>© UGM-AICare Team</p>
-        </footer>
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-transparent text-white flex flex-col pt-24">
-      {/* Content */}
       <div className="flex-1 flex items-center justify-center p-6">
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
           className="bg-white/10 backdrop-blur-md p-8 rounded-2xl border border-white/20 shadow-lg max-w-md w-full"
         >
           <div className="flex justify-center mb-6">
-            <Image 
-              src="/aika-avatar.png" 
-              alt="Aika" 
-              width={80} 
+            <Image
+              src="/aika-avatar.png"
+              alt="Aika"
+              width={80}
               height={80}
               className="rounded-full bg-[#FFCA40]/20 p-2"
             />
@@ -133,7 +125,7 @@ export default function ForgotPassword() {
           <p className="text-gray-300 text-center mb-8">
             Masukkan alamat email kamu dan kami akan mengirim tautan untuk mengatur ulang kata sandi.
           </p>
-          
+
           {error && (
             <motion.div
               initial={{ opacity: 0, y: -10 }}
@@ -170,7 +162,7 @@ export default function ForgotPassword() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full flex items-center justify-center px-4 py-3 bg-[#FFCA40] text-[#001D58] font-semibold rounded-lg hover:bg-opacity-90 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:ring-offset-2 focus:ring-offset-[#001D58] transition-all duration-150 disabled:opacity-70 disabled:cursor-not-allowed group"
+                className="w-full flex items-center justify-center px-4 py-3 bg-[#FFCA40] text-[#001D58] font-semibold rounded-lg hover:bg-opacity-90 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:ring-offset-2 focus:ring-offset-[#001D58] transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:opacity-70 disabled:cursor-not-allowed group"
               >
                 {isLoading ? (
                   <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[#001D58]"></div>
@@ -183,8 +175,8 @@ export default function ForgotPassword() {
           </form>
 
           <div className="mt-6 text-center">
-            <Link 
-              href="/signin" 
+            <Link
+              href="/signin"
               className="inline-flex items-center text-sm text-white/70 hover:text-white transition-colors"
             >
               <FiArrowLeft className="mr-2" size={16} />
@@ -197,11 +189,6 @@ export default function ForgotPassword() {
           </p>
         </motion.div>
       </div>
-      
-      {/* Footer */}
-      <footer className="py-4 px-6 text-center text-sm text-gray-400 border-t border-white/10">
-        <p>© UGM-AICare Team</p>
-      </footer>
     </div>
   );
 }

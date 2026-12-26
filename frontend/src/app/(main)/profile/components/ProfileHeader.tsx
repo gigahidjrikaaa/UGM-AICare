@@ -177,8 +177,11 @@ export const ProfileHeader = React.memo(function ProfileHeader({
             {isEditing && (
               <div className="mt-4 grid gap-4 text-sm text-white/80 md:grid-cols-2">
                 <div>
-                  <p className="text-xs uppercase tracking-wide text-white/50">Preferred name</p>
+                  <label htmlFor="profile-preferred-name" className="block text-xs uppercase tracking-wide text-white/50">
+                    Preferred name
+                  </label>
                   <input
+                    id="profile-preferred-name"
                     value={form.preferred_name}
                     onChange={(event) => onUpdateField("preferred_name", event.target.value)}
                     className={inputBaseClass}
@@ -186,8 +189,11 @@ export const ProfileHeader = React.memo(function ProfileHeader({
                   />
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-wide text-white/50">Pronouns</p>
+                  <label htmlFor="profile-pronouns" className="block text-xs uppercase tracking-wide text-white/50">
+                    Pronouns
+                  </label>
                   <input
+                    id="profile-pronouns"
                     value={form.pronouns}
                     onChange={(event) => onUpdateField("pronouns", event.target.value)}
                     className={inputBaseClass}
@@ -195,8 +201,11 @@ export const ProfileHeader = React.memo(function ProfileHeader({
                   />
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-wide text-white/50">Profile photo URL</p>
+                  <label htmlFor="profile-photo-url" className="block text-xs uppercase tracking-wide text-white/50">
+                    Profile photo URL
+                  </label>
                   <input
+                    id="profile-photo-url"
                     value={form.profile_photo_url}
                     onChange={(event) => onUpdateField("profile_photo_url", event.target.value)}
                     className={inputBaseClass}
@@ -204,8 +213,11 @@ export const ProfileHeader = React.memo(function ProfileHeader({
                   />
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-wide text-white/50">City / Location</p>
+                  <label htmlFor="profile-city" className="block text-xs uppercase tracking-wide text-white/50">
+                    City / Location
+                  </label>
                   <input
+                    id="profile-city"
                     value={form.city}
                     onChange={(event) => onUpdateField("city", event.target.value)}
                     className={inputBaseClass}
@@ -213,8 +225,11 @@ export const ProfileHeader = React.memo(function ProfileHeader({
                   />
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-wide text-white/50">University</p>
+                  <label htmlFor="profile-university" className="block text-xs uppercase tracking-wide text-white/50">
+                    University
+                  </label>
                   <input
+                    id="profile-university"
                     value={form.university}
                     onChange={(event) => onUpdateField("university", event.target.value)}
                     className={inputBaseClass}
@@ -222,8 +237,11 @@ export const ProfileHeader = React.memo(function ProfileHeader({
                   />
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-wide text-white/50">Major</p>
+                  <label htmlFor="profile-major" className="block text-xs uppercase tracking-wide text-white/50">
+                    Major
+                  </label>
                   <input
+                    id="profile-major"
                     value={form.major}
                     onChange={(event) => onUpdateField("major", event.target.value)}
                     className={inputBaseClass}
@@ -231,8 +249,11 @@ export const ProfileHeader = React.memo(function ProfileHeader({
                   />
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-wide text-white/50">Year of study</p>
+                  <label htmlFor="profile-year-of-study" className="block text-xs uppercase tracking-wide text-white/50">
+                    Year of study
+                  </label>
                   <input
+                    id="profile-year-of-study"
                     value={form.year_of_study}
                     onChange={(event) => onUpdateField("year_of_study", event.target.value)}
                     className={inputBaseClass}

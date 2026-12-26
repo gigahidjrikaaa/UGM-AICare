@@ -1,4 +1,11 @@
+import { commonEn } from './dictionaries/common';
+import { studentEn } from './dictionaries/student';
+import { staffEn } from './dictionaries/staff';
+
 export const en = {
+  ...commonEn,
+  ...studentEn,
+  ...staffEn,
   'nav.dashboard': 'Dashboard',
   'nav.appointments': 'Appointments',
   'nav.users': 'Users',

@@ -49,7 +49,7 @@ export default function BenefitsSection() {
         </div>
 
         {/* Content grid */}
-        <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-12 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
 
           {/* Main feature */}
           <div className="md:col-span-8 lg:col-span-8 bg-[#021029]/70 rounded-3xl p-8 border border-white/10 relative overflow-hidden">
@@ -64,9 +64,14 @@ export default function BenefitsSection() {
                 {t('landing.benefits.main.desc', 'Aika menyarankan langkah konkret yang bisa langsung dicoba: napas terpandu, grounding, dan cara mengubah cara pandang.')}
               </p>
               <div className="grid grid-cols-2 gap-4">
-                {['Manajemen Kecemasan', 'Stres Akademik', 'Higiene Tidur', 'Koneksi Sosial'].map((tag) => (
-                  <div key={tag} className="flex items-center gap-2 text-sm text-slate-300 bg-[#000B1F]/50 p-3 rounded-lg border border-white/5">
-                    {tag}
+                {[
+                  { key: 'landing.benefits.tag.anxiety', fallback: 'Manajemen Kecemasan' },
+                  { key: 'landing.benefits.tag.academic', fallback: 'Stres Akademik' },
+                  { key: 'landing.benefits.tag.sleep', fallback: 'Higiene Tidur' },
+                  { key: 'landing.benefits.tag.social', fallback: 'Koneksi Sosial' },
+                ].map((tag) => (
+                  <div key={tag.key} className="flex items-center gap-2 text-sm text-slate-300 bg-[#000B1F]/50 p-3 rounded-lg border border-white/5">
+                    {t(tag.key, tag.fallback)}
                   </div>
                 ))}
               </div>
