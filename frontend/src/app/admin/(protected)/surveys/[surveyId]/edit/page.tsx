@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
+import { FOCUS_RING } from '@/components/ui/a11y';
 import Input from '@/components/ui/Input';
 import Select from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/TextArea';
@@ -31,22 +32,34 @@ export default function SurveyEditorPage() {
   const surveyId = parseInt(params.surveyId, 10);
   const [survey, setSurvey] = useState<Survey | null>(null);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [optionInputs, setOptionInputs] = useState<string[]>([]);
 
   const load = useCallback(async () => {
+    if (Number.isNaN(surveyId)) {
+      setError('Invalid survey ID.');
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
+      setError(null);
       const s = await apiCall<Survey>(`/api/v1/admin/surveys/${surveyId}`);
       setSurvey({ ...s, questions: s.questions.map(q => ({ ...q, options: q.options || [] })) });
       setOptionInputs(new Array(s.questions.length).fill(''));
-    } catch {
-      toast.error('Failed to load survey');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to load survey';
+      setError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
   }, [surveyId]);
 
-  useEffect(() => { if (!isNaN(surveyId)) load(); }, [surveyId, load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const addQuestion = () => {
     if (!survey) return;
@@ -94,7 +107,7 @@ export default function SurveyEditorPage() {
   };
 
   const save = async () => {
-    if (!survey) return;
+    if (!survey || saving) return;
     // Validate MC
     for (const q of survey.questions) {
       if (q.question_type === 'multiple-choice') {
@@ -105,32 +118,66 @@ export default function SurveyEditorPage() {
         }
       }
     }
-    // Update base survey
-    await apiCall(`/api/v1/admin/surveys/${surveyId}` ,{
-      method: 'PUT',
-      body: JSON.stringify({ title: survey.title, description: survey.description, is_active: survey.is_active })
-    });
-    // Upsert questions
-    await apiCall(`/api/v1/admin/surveys/${surveyId}/questions/bulk`, {
-      method: 'PUT',
-      body: JSON.stringify(survey.questions.map(q => ({ id: q.id, question_text: q.question_text, question_type: q.question_type, options: q.options || [] })))
-    });
-    toast.success('Survey saved');
-    router.push('/admin/surveys');
+    try {
+      setSaving(true);
+      setError(null);
+      await apiCall(`/api/v1/admin/surveys/${surveyId}`, {
+        method: 'PUT',
+        body: JSON.stringify({ title: survey.title, description: survey.description, is_active: survey.is_active }),
+      });
+      await apiCall(`/api/v1/admin/surveys/${surveyId}/questions/bulk`, {
+        method: 'PUT',
+        body: JSON.stringify(
+          survey.questions.map((q) => ({
+            id: q.id,
+            question_text: q.question_text,
+            question_type: q.question_type,
+            options: q.options || [],
+          })),
+        ),
+      });
+      toast.success('Survey saved');
+      router.push('/admin/surveys');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to save survey';
+      setError(message);
+      toast.error(message);
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (loading) return <div className="text-white/70">Loading…</div>;
-  if (!survey) return <div className="text-white/70">Survey not found</div>;
+  if (!survey) {
+    return (
+      <div role="alert" className="rounded-xl border border-red-400/40 bg-red-500/10 p-6 text-sm text-red-100">
+        <p>{error ?? 'Survey not found.'}</p>
+        <div className="mt-4 flex gap-2">
+          <Button variant="outline" className="text-white" onClick={() => router.back()}>Back</Button>
+          {!Number.isNaN(surveyId) && (
+            <Button variant="primaryGold" onClick={() => void load()}>Retry</Button>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold text-white">Edit Survey</h1>
         <div className="flex gap-2">
-          <Button variant="outline" className="text-white" onClick={() => router.back()}>Cancel</Button>
-          <Button variant="primaryGold" onClick={save}>Save</Button>
+          <Button variant="outline" className="text-white" onClick={() => router.back()} disabled={saving}>Cancel</Button>
+          <Button variant="primaryGold" onClick={() => void save()} disabled={saving}>
+            {saving ? 'Saving…' : 'Save'}
+          </Button>
         </div>
       </div>
+      {error && (
+        <div role="alert" className="rounded-lg border border-red-400/40 bg-red-500/10 p-3 text-sm text-red-100">
+          {error}
+        </div>
+      )}
       <div className="bg-white/10 backdrop-blur-sm rounded-xl border border-white/20 overflow-hidden">
         <div className="p-6 space-y-4">
           <Input name="title" label="Title" value={survey.title} onChange={(e) => setSurvey({ ...survey, title: e.target.value })} className="w-full pl-3 pr-3 py-2 bg-white/8 border border-white/15 rounded-lg text-white" />
@@ -174,7 +221,14 @@ export default function SurveyEditorPage() {
                       {q.options.map((opt) => (
                         <span key={opt} className="inline-flex items-center gap-1 px-2 py-1 text-xs rounded-md bg-white/10 border border-white/20 text-white">
                           {opt}
-                          <button type="button" onClick={() => removeOption(i, opt)} className="text-red-400 hover:text-red-300">×</button>
+                          <button
+                            type="button"
+                            onClick={() => removeOption(i, opt)}
+                            aria-label={`Remove option ${opt}`}
+                            className={`inline-flex h-5 w-5 items-center justify-center rounded text-red-400 hover:bg-red-500/15 hover:text-red-300 ${FOCUS_RING}`}
+                          >
+                            ×
+                          </button>
                         </span>
                       ))}
                     </div>
@@ -182,10 +236,8 @@ export default function SurveyEditorPage() {
                 </div>
               )}
               {q.question_type === 'rating' && (
-                <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <Input name="rating_min" label="Scale min" type="number" placeholder="1" onChange={() => {}} value={''} className="hidden" />
-                  <Input name="rating_max" label="Scale max" type="number" placeholder="5" onChange={() => {}} value={''} className="hidden" />
-                  <div className="text-xs text-white/70">Tip: Rating scale will be interpreted from answers; you can guide users in the question text (e.g., &quot;1 = Sangat Tidak Setuju, 5 = Sangat Setuju&quot;).</div>
+                <div className="mt-3 text-xs text-white/70">
+                  Tip: Rating scale is interpreted from responses; clarify the scale in the question text (e.g., &quot;1 = Strongly Disagree, 5 = Strongly Agree&quot;).
                 </div>
               )}
             </div>

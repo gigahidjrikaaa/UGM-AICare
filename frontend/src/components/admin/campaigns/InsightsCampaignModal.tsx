@@ -223,8 +223,8 @@ export function InsightsCampaignModal({
                 </div>
 
                 {/* AI Rationale */}
-                <div className="p-4 bg-purple-500/10 border border-purple-500/20 rounded-xl">
-                  <h3 className="text-sm font-semibold text-purple-300 mb-2">AI Rationale</h3>
+                <div className="p-4 bg-[#75BFFF]/10 border border-[#75BFFF]/20 rounded-xl">
+                  <h3 className="text-sm font-semibold text-[#75BFFF] mb-2">AI Rationale</h3>
                   <p className="text-sm text-white/70">{generatedConfig.ai_rationale}</p>
                 </div>
 

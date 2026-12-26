@@ -6,8 +6,10 @@ import Link from "next/link";
 import { FiHeart, FiShield, FiUsers, FiZap, FiBookOpen } from "react-icons/fi";
 import { FaGraduationCap } from "react-icons/fa";
 import { FOCUS_RING } from "@/components/ui/a11y";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function AboutPage() {
+  const { t } = useI18n();
   return (
     <div className="min-h-screen bg-transparent pt-24 pb-14 px-4 sm:px-6 relative">
 
@@ -22,25 +24,25 @@ export default function AboutPage() {
               className="md:col-span-7"
             >
               <h1 className="text-4xl md:text-6xl font-bold text-white leading-tight mb-6">
-                A student-first framework for <span className="text-[#FFCA40]">university mental health support</span>
+                {t("about.hero_lead")}{" "}
+                <span className="text-[#FFCA40]">{t("about.hero_highlight")}</span>
               </h1>
               <p className="text-lg md:text-xl text-white/80 leading-relaxed">
-                UGM-AICare combines safety triage, supportive coaching, and case management workflows. The goal is not to replace counselors.
-                It is to reduce friction in help-seeking, detect risk earlier, and route students to the right support pathway.
+                {t("about.hero_desc")}
               </p>
 
               <div className="mt-8 flex flex-col sm:flex-row gap-3">
                 <Link
                   href="/aika"
-                  className="inline-flex items-center justify-center rounded-full px-6 py-3 font-semibold text-[#001D58] bg-[#FFCA40] hover:bg-[#FFCA40]/90 transition-colors"
+                  className={`inline-flex items-center justify-center rounded-full px-6 py-3 font-semibold text-[#001D58] bg-[#FFCA40] hover:bg-[#FFCA40]/90 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${FOCUS_RING}`}
                 >
-                  Talk to Aika
+                  {t("about.cta_aika")}
                 </Link>
                 <Link
                   href="/about/privacy"
-                  className="inline-flex items-center justify-center rounded-full px-6 py-3 font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/20 transition-colors"
+                  className={`inline-flex items-center justify-center rounded-full px-6 py-3 font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/20 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${FOCUS_RING}`}
                 >
-                  Privacy & Security
+                  {t("about.cta_privacy")}
                 </Link>
               </div>
             </motion.div>
@@ -65,7 +67,7 @@ export default function AboutPage() {
                   <div className="relative aspect-4/5 w-full overflow-hidden rounded-xl border border-white/15">
                     <Image
                       src="/aika-human.webp"
-                      alt="Aika companion illustration"
+                      alt={t("about.aika_image_alt")}
                       fill
                       className="object-cover"
                       priority
@@ -83,14 +85,18 @@ export default function AboutPage() {
                         />
                       </div>
                       <div className="min-w-0">
-                        <div className="text-sm font-semibold text-white leading-tight">Designed for UGM students</div>
-                        <div className="text-xs text-white/60">Support pathways, not generic chat</div>
+                        <div className="text-sm font-semibold text-white leading-tight">
+                          {t("about.badge_title")}
+                        </div>
+                        <div className="text-xs text-white/65">{t("about.badge_subtitle")}</div>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2">
                       <div className="h-2 w-2 rounded-full bg-[#FFCA40]" />
-                      <span className="text-xs font-medium text-white/70">Safety-first</span>
+                      <span className="text-xs font-medium text-white/70">
+                        {t("about.safety_tag")}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -110,12 +116,11 @@ export default function AboutPage() {
             <div className="bg-[#FFCA40]/20 rounded-full p-3">
               <FiHeart className="text-[#FFCA40] text-2xl" />
             </div>
-            <h2 className="text-3xl md:text-4xl font-bold text-white">Our Mission</h2>
+            <h2 className="text-3xl md:text-4xl font-bold text-white">{t("about.mission_title")}</h2>
           </div>
 
           <p className="text-white/90 text-lg leading-relaxed mb-6">
-            Many campus mental health services are forced into a reactive posture: help arrives late, workflows are fragmented, and risk signals are easy to miss.
-            UGM-AICare is built to shift the default from crisis response to earlier support.
+            {t("about.mission_desc")}
           </p>
 
           <div className="grid md:grid-cols-3 gap-6">
@@ -156,11 +161,11 @@ export default function AboutPage() {
             <div className="bg-[#FFCA40]/20 rounded-full p-3">
               <FiShield className="text-[#FFCA40] text-2xl" />
             </div>
-            <h2 className="text-3xl md:text-4xl font-bold text-white">Safety Agent Suite</h2>
+            <h2 className="text-3xl md:text-4xl font-bold text-white">{t("about.agents_title")}</h2>
           </div>
 
           <p className="text-white/90 text-lg mb-8">
-            The system is orchestrated as a workflow rather than a single chatbot. Each agent has a narrow job, and higher-risk cases can be escalated.
+            {t("about.agents_desc")}
           </p>
 
           <div className="grid md:grid-cols-2 gap-6">
@@ -187,7 +192,7 @@ export default function AboutPage() {
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.3 + idx * 0.1 }}
-                className="bg-white/5 backdrop-blur-md rounded-xl p-6 border border-white/10 hover:border-[#FFCA40]/50 transition-all"
+                className="bg-white/5 backdrop-blur-md rounded-xl p-6 border border-white/10 hover:border-[#FFCA40]/50 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
               >
                 <h3 className="text-xl font-bold text-white mb-3">{agent.name}</h3>
                 <p className="text-white/70 leading-relaxed">{agent.description}</p>
@@ -228,7 +233,7 @@ export default function AboutPage() {
             <div className="bg-[#FFCA40]/20 rounded-full p-3">
               <FaGraduationCap className="text-[#FFCA40] text-2xl" />
             </div>
-            <h2 className="text-3xl md:text-4xl font-bold text-white">Research Context</h2>
+            <h2 className="text-3xl md:text-4xl font-bold text-white">{t("about.research_title")}</h2>
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
@@ -255,43 +260,53 @@ export default function AboutPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.4 }}
         >
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-6">
             {[
               {
                 href: "/about/aika",
-                icon: <FiHeart />,
-                title: "Meet Aika",
-                color: "from-[#FFCA40] to-[#FFB700]"
+                icon: <FiHeart aria-hidden="true" />,
+                title: t("about.card_aika"),
+                color: "from-[#FFCA40] to-[#E6B22E]",
+                span: "lg:col-span-2",
               },
               {
                 href: "/about/instruments",
-                icon: <FiBookOpen />,
-                title: "Clinical Instruments",
-                color: "from-[#FF6B9D] to-[#B8A4FF]"
+                icon: <FiBookOpen aria-hidden="true" />,
+                title: t("about.card_instruments"),
+                color: "from-[#6A98F0] to-[#00308F]",
+                span: "lg:col-span-2",
               },
               {
                 href: "/about/features",
-                icon: <FiZap />,
-                title: "Features & Services",
-                color: "from-[#6A98F0] to-[#00308F]"
+                icon: <FiZap aria-hidden="true" />,
+                title: t("about.card_features"),
+                color: "from-[#1A56DB] to-[#001D58]",
+                span: "lg:col-span-2",
               },
               {
                 href: "/about/privacy",
-                icon: <FiShield />,
-                title: "Privacy & Security",
-                color: "from-[#FFCA40] to-[#6A98F0]"
+                icon: <FiShield aria-hidden="true" />,
+                title: t("about.card_privacy"),
+                color: "from-[#FFCA40] to-[#6A98F0]",
+                span: "lg:col-span-3",
               },
               {
                 href: "/about/research",
-                icon: <FaGraduationCap />,
-                title: "Research & Team",
-                color: "from-[#6A98F0] to-[#FFCA40]"
-              }
-            ].map((card, idx) => (
-              <Link key={idx} href={card.href}>
+                icon: <FaGraduationCap aria-hidden="true" />,
+                title: t("about.card_research"),
+                color: "from-[#6A98F0] to-[#FFCA40]",
+                span: "sm:col-span-2 lg:col-span-3",
+              },
+            ].map((card) => (
+              <Link
+                key={card.href}
+                href={card.href}
+                className={`block rounded-xl ${card.span} ${FOCUS_RING}`}
+              >
                 <motion.div
                   whileHover={{ y: -6 }}
-                  className="bg-white/10 rounded-xl p-6 border border-white/20 hover:border-[#FFCA40]/50 transition-colors h-full cursor-pointer"
+                  transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+                  className="bg-white/10 rounded-xl p-6 border border-white/20 hover:border-[#FFCA40]/50 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] h-full cursor-pointer"
                 >
                   <div className={`w-14 h-14 bg-linear-to-br ${card.color} rounded-xl flex items-center justify-center mb-4 text-white text-2xl`}>
                     {card.icon}
@@ -311,20 +326,20 @@ export default function AboutPage() {
           className="mt-16 text-center bg-linear-to-r from-[#FFCA40]/20 to-[#FFB700]/20 backdrop-blur-xl rounded-2xl p-12 border border-[#FFCA40]/30"
         >
           <h2 className="text-3xl font-bold text-white mb-8">
-            Want to explore the workflow?
+            {t("about.cta_title")}
           </h2>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               href="/aika"
               className={`inline-flex items-center justify-center px-8 py-4 bg-linear-to-r from-[#FFCA40] to-[#FFB700] text-[#001D58] rounded-full font-bold text-lg shadow-2xl shadow-[#FFCA40]/50 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-[1.03] active:scale-[0.98] ${FOCUS_RING}`}
             >
-              Talk to Aika
+              {t("about.cta_talk")}
             </Link>
             <Link
               href="/about/research"
               className={`inline-flex items-center justify-center px-8 py-4 bg-white/10 backdrop-blur-md text-white rounded-full font-semibold text-lg border border-white/20 hover:bg-white/20 transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-[1.03] active:scale-[0.98] ${FOCUS_RING}`}
             >
-              Read the research context
+              {t("about.cta_research")}
             </Link>
           </div>
         </motion.section>

@@ -35,7 +35,7 @@ export function AgentActivityBadge({ agents, processingTime }: AgentActivityBadg
       animate={{ opacity: 1, y: 0 }}
       className="flex items-center gap-2 text-xs text-white/70 bg-white/5 backdrop-blur-sm rounded-lg px-3 py-1.5 border border-white/10"
     >
-      <Activity className="h-3.5 w-3.5 text-purple-400" />
+      <Activity className="h-3.5 w-3.5 text-[#75BFFF]" />
       <span>
         Consulted: {agents.map(a => agentNames[a] || a).join(', ')}
       </span>
@@ -182,7 +182,7 @@ export function AikaAvatar() {
     <motion.div
       initial={{ scale: 0 }}
       animate={{ scale: 1 }}
-      className="relative shrink-0 w-8 h-8 rounded-full bg-linear-to-br from-purple-500 to-blue-500 flex items-center justify-center shadow-lg"
+      className="relative shrink-0 w-8 h-8 rounded-full bg-linear-to-br from-[#38BDF8] to-[#00308F] flex items-center justify-center shadow-lg"
     >
       <Brain className="h-4 w-4 text-white" />
       <motion.div
@@ -195,7 +195,7 @@ export function AikaAvatar() {
           repeat: Infinity,
           ease: "easeInOut",
         }}
-        className="absolute inset-0 rounded-full bg-purple-400/30"
+        className="absolute inset-0 rounded-full bg-[#75BFFF]/30"
       />
     </motion.div>
   );
@@ -208,7 +208,7 @@ export function AikaAvatar() {
 export function AikaPoweredBadge() {
   return (
     <div className="flex items-center gap-1.5 text-xs text-white/60">
-      <Brain className="h-3.5 w-3.5 text-purple-400" />
+      <Brain className="h-3.5 w-3.5 text-[#75BFFF]" />
       <span>Powered by Aika 💙</span>
     </div>
   );
@@ -234,11 +234,11 @@ export function MetadataDisplay({ metadata }: MetadataDisplayProps) {
     <motion.div
       initial={{ opacity: 0, y: -5 }}
       animate={{ opacity: 1, y: 0 }}
-      className="text-xs bg-linear-to-br from-purple-500/10 to-indigo-500/10 rounded-xl border border-purple-500/20 p-4 mt-2"
+      className="text-xs bg-linear-to-br from-[#75BFFF]/10 to-[#38BDF8]/10 rounded-xl border border-[#75BFFF]/20 p-4 mt-2"
     >
       {/* Header */}
       <div className="flex items-center gap-2 mb-3 pb-2 border-b border-white/10">
-        <Cpu className="h-4 w-4 text-purple-400" />
+        <Cpu className="h-4 w-4 text-[#75BFFF]" />
         <span className="font-semibold text-white/80">Technical Details</span>
         <span className="ml-auto text-[10px] text-white/40 font-mono">
           {metadata.processing_time_ms}ms

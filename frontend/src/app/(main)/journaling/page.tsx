@@ -197,13 +197,13 @@ export default function JournalingPage() {
               </div>
             </div>
 
-            <div className="bg-linear-to-br from-purple-500/20 to-pink-500/20 backdrop-blur-sm rounded-2xl border border-purple-500/30 p-5">
+            <div className="bg-linear-to-br from-[#FFCA40]/20 to-[#F59E0B]/20 backdrop-blur-sm rounded-2xl border border-[#FFCA40]/30 p-5">
               <div className="flex items-center gap-3">
-                <div className="h-12 w-12 rounded-xl bg-purple-500/30 flex items-center justify-center">
-                  <FiSearch size={24} className="text-purple-400" />
+                <div className="h-12 w-12 rounded-xl bg-[#FFCA40]/30 flex items-center justify-center">
+                  <FiSearch size={24} className="text-[#FFCA40]" />
                 </div>
                 <div>
-                  <p className="text-xs text-purple-300 uppercase tracking-wide">Consistency</p>
+                  <p className="text-xs text-[#FFE8A3] uppercase tracking-wide">Consistency</p>
                   <p className="text-2xl font-bold text-white">{Math.round((journalDaysThisMonth / daysInMonth) * 100)}%</p>
                 </div>
               </div>

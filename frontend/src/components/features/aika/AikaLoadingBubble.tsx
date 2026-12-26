@@ -46,9 +46,9 @@ const AGENT_CONFIG = {
   IA: { 
     name: 'Insights Agent', 
     icon: Sparkles,
-    color: 'text-purple-400',
-    bgColor: 'bg-purple-500/20',
-    borderColor: 'border-purple-500/30',
+    color: 'text-[#75BFFF]',
+    bgColor: 'bg-[#75BFFF]/20',
+    borderColor: 'border-[#75BFFF]/30',
     action: 'Menganalisis pola...' 
   },
   AIKA: { 

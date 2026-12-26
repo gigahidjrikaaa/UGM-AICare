@@ -71,7 +71,9 @@ export default function AppLayout({ children }: AppLayoutProps) {
     setSidebarOpen(!isSidebarOpen);
   };
 
-  if (status === 'loading' || isGrammarlyActive) {
+  const isPublicLanding = pathname === '/';
+
+  if ((status === 'loading' && !isPublicLanding) || isGrammarlyActive) {
     return <AppLoadingIndicator />;
   }
 
@@ -93,7 +95,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
       {/* Main content area wrapper */}
       <div
         className={cn(
-            "flex-1 flex flex-col overflow-hidden transition-filter duration-300 relative z-10",
+            "flex-1 flex flex-col overflow-hidden transition-[filter] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] relative z-10",
             isSidebarOpen ? "blur-sm pointer-events-none" : ""
         )}
         >

@@ -10,6 +10,7 @@ import {
   PatientPlanCard,
 } from './PatientTabCards';
 import { ErrorState, LoadingState, ScopeNotice } from './PatientTabPrimitives';
+import { FOCUS_RING } from '@/components/ui/a11y';
 import type {
   Appointment,
   AsyncCollectionState,
@@ -62,30 +63,47 @@ export default function PatientTabsContent({
 
   return (
     <>
-      <div className="flex space-x-1 border-b border-white/10 overflow-x-auto no-scrollbar">
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => onTabChange(tab.id as TabId)}
-            className={`flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 transition-all whitespace-nowrap ${
-              activeTab === tab.id
-                ? 'border-[#FFCA40] text-[#FFCA40]'
-                : 'border-transparent text-white/60 hover:text-white hover:bg-white/5'
-            }`}
-          >
-            {tab.label}
-            <span
-              className={`px-2 py-0.5 rounded-full text-xs ${
-                activeTab === tab.id ? 'bg-[#FFCA40]/20 text-[#FFCA40]' : 'bg-white/10 text-white/60'
+      <div
+        role="tablist"
+        aria-label="Patient details sections"
+        className="flex space-x-1 border-b border-white/10 overflow-x-auto no-scrollbar"
+      >
+        {tabs.map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              id={`patient-tab-${tab.id}`}
+              aria-selected={isActive}
+              aria-controls={`patient-panel-${tab.id}`}
+              onClick={() => onTabChange(tab.id as TabId)}
+              className={`min-h-11 flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] whitespace-nowrap ${FOCUS_RING} ${
+                isActive
+                  ? 'border-[#FFCA40] text-[#FFCA40]'
+                  : 'border-transparent text-white/60 hover:text-white hover:bg-white/5'
               }`}
             >
-              {tab.count}
-            </span>
-          </button>
-        ))}
+              {tab.label}
+              <span
+                className={`px-2 py-0.5 rounded-full text-xs ${
+                  isActive ? 'bg-[#FFCA40]/20 text-[#FFCA40]' : 'bg-white/10 text-white/60'
+                }`}
+              >
+                {tab.count}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
-      <div className="min-h-100">
+      <div
+        role="tabpanel"
+        id={`patient-panel-${activeTab}`}
+        aria-labelledby={`patient-tab-${activeTab}`}
+        className="min-h-100"
+      >
         {activeTab === 'cases' && (
           <div className="animate-in fade-in duration-300">
             <ScopeNotice message="Source: counselor-assigned cases where user_hash matches the selected patient." />
@@ -214,22 +232,24 @@ export default function PatientTabsContent({
               </div>
             ) : (
               <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
-                <table className="w-full">
-                  <thead className="bg-white/5 border-b border-white/10">
-                    <tr>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-white/70 uppercase">Date / Time</th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-white/70 uppercase">Type</th>
-                      <th className="px-4 py-3 text-center text-xs font-semibold text-white/70 uppercase">Status</th>
-                      <th className="px-4 py-3 text-center text-xs font-semibold text-white/70 uppercase">Duration</th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-white/70 uppercase">Notes</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/10">
-                    {aptsState.data.map((apt) => (
-                      <PatientAppointmentRow key={apt.appointment_id} apt={apt} />
-                    ))}
-                  </tbody>
-                </table>
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead className="bg-white/5 border-b border-white/10">
+                      <tr>
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-white/70 uppercase">Date / Time</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-white/70 uppercase">Type</th>
+                        <th className="px-4 py-3 text-center text-xs font-semibold text-white/70 uppercase">Status</th>
+                        <th className="px-4 py-3 text-center text-xs font-semibold text-white/70 uppercase">Duration</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-white/70 uppercase">Notes</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/10">
+                      {aptsState.data.map((apt) => (
+                        <PatientAppointmentRow key={apt.appointment_id} apt={apt} />
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             )}
           </div>

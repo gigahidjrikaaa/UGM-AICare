@@ -142,14 +142,14 @@ export default function HeroSection() {
               {/* Input — illustrative, rendered as a static bar on purpose */}
               <div className="px-5 pb-5">
                 <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3">
-                  <span className="flex-1 text-sm text-slate-500">
+                  <span className="flex-1 text-sm text-white/70">
                     {t('landing.hero.preview.input_placeholder', 'Tulis pesan kamu...')}
                   </span>
                   <FiSend className="w-4 h-4 text-[#FFCA40]" aria-hidden="true" />
                 </div>
               </div>
             </div>
-            <p className="text-center text-xs text-slate-500 mt-4">
+            <p className="text-center text-xs text-white/70 mt-4">
               {t('landing.hero.preview.caption', 'Ilustrasi percakapan dengan Aika')}
             </p>
           </motion.div>

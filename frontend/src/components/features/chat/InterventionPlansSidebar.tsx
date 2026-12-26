@@ -6,11 +6,10 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ChevronRight,
-  ChevronLeft,
   Sparkles,
   RefreshCw,
   AlertCircle,
@@ -22,6 +21,8 @@ import {
 } from 'lucide-react';
 import { useInterventionPlans } from '@/hooks/useInterventionPlans';
 import { PlanCard } from '@/components/resources/PlanCard';
+import { FOCUS_RING } from '@/components/ui/a11y';
+import { AIKA_SIDEBAR_EVENT } from '@/app/(main)/aika/components/AikaSidebarPanel';
 
 export type PanelViewMode = 'expanded' | 'compact' | 'minimized';
 
@@ -34,6 +35,16 @@ interface InterventionPlansSidebarProps {
   onViewModeChange?: (mode: PanelViewMode) => void;
 }
 
+const subscribeAikaSidebar = (onStoreChange: () => void) => {
+  window.addEventListener(AIKA_SIDEBAR_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener(AIKA_SIDEBAR_EVENT, onStoreChange);
+  };
+};
+const getAikaSidebarSnapshot = () =>
+  Boolean(document.querySelector('[data-aika-sidebar="open"]'));
+const getAikaSidebarServerSnapshot = () => false;
+
 export const InterventionPlansSidebar: React.FC<InterventionPlansSidebarProps> = ({
   alwaysVisible = false,
   isOpen = false,
@@ -42,6 +53,11 @@ export const InterventionPlansSidebar: React.FC<InterventionPlansSidebarProps> =
 }) => {
   const { data, isLoading, error, refetch } = useInterventionPlans(true);
   const [viewModeInternal, setViewModeInternal] = useState<PanelViewMode>('minimized');
+  const isAikaSidebarOpen = useSyncExternalStore(
+    subscribeAikaSidebar,
+    getAikaSidebarSnapshot,
+    getAikaSidebarServerSnapshot,
+  );
 
   // Wrapper to notify parent of view mode changes
   const setViewMode = (mode: PanelViewMode) => {
@@ -79,19 +95,24 @@ export const InterventionPlansSidebar: React.FC<InterventionPlansSidebarProps> =
       )
     : 0;
 
-  // Get width based on view mode
+  // Get width based on view mode (clamped for narrow mobile viewports)
   const getWidth = () => {
     switch (viewMode) {
       case 'minimized':
-        return 'w-16';
+        return 'w-14 sm:w-16';
       case 'compact':
-        return 'w-80';
+        return 'w-[min(20rem,calc(100vw-2rem))]';
       case 'expanded':
-        return 'w-96 lg:w-[420px]';
+        return 'w-[min(26.25rem,calc(100vw-2rem))] lg:w-[420px]';
       default:
-        return 'w-80';
+        return 'w-[min(20rem,calc(100vw-2rem))]';
     }
   };
+
+  // Shift left on desktop when AikaSidebarPanel is docked open so the panels never collide
+  const rightOffsetClass = isAikaSidebarOpen
+    ? 'right-3 sm:right-4 lg:right-[21rem] xl:right-[25rem]'
+    : 'right-3 sm:right-4';
 
   return (
     <AnimatePresence>
@@ -104,20 +125,20 @@ export const InterventionPlansSidebar: React.FC<InterventionPlansSidebarProps> =
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="fixed inset-0 bg-black/30 backdrop-blur-[2px] z-69 lg:hidden"
+              className="fixed inset-0 bg-black/30 backdrop-blur-[2px] z-59 lg:hidden"
               onClick={() => setViewMode('compact')}
               aria-hidden="true"
             />
           )}
 
-          {/* Floating Panel */}
+          {/* Floating Panel - Positioned below AikaSidebarPanel pull-tab (top-24) */}
           <motion.aside
             layout
             initial={{ x: 100, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: 100, opacity: 0 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className={`fixed right-4 top-24 bottom-24 ${getWidth()} bg-linear-to-b from-[#0a1628]/95 to-[#0d1d35]/95 backdrop-blur-xl rounded-2xl border border-white/10 shadow-2xl shadow-black/30 z-70 flex flex-col overflow-hidden transition-all duration-300`}
+            className={`fixed ${rightOffsetClass} top-40 bottom-24 ${getWidth()} bg-linear-to-b from-[#0a1628]/95 to-[#0d1d35]/95 backdrop-blur-xl rounded-2xl border border-white/10 shadow-2xl shadow-black/30 z-60 flex flex-col overflow-hidden transition-[width,right,transform,opacity] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]`}
           >
             {/* Minimized View */}
             {viewMode === 'minimized' ? (
@@ -127,11 +148,13 @@ export const InterventionPlansSidebar: React.FC<InterventionPlansSidebarProps> =
                 className="flex flex-col items-center justify-center h-full gap-4 p-2"
               >
                 <button
+                  type="button"
                   onClick={() => setViewMode('compact')}
-                  className="w-12 h-12 rounded-xl bg-ugm-gold/10 flex items-center justify-center hover:bg-ugm-gold/20 transition-colors group"
+                  aria-label="Buka Rencana Intervensi"
+                  className={`w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-ugm-gold/10 flex items-center justify-center hover:bg-ugm-gold/20 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group ${FOCUS_RING}`}
                   title="Buka Rencana Intervensi"
                 >
-                  <ListChecks className="w-5 h-5 text-ugm-gold group-hover:scale-110 transition-transform" />
+                  <ListChecks className="w-5 h-5 text-ugm-gold group-hover:scale-110 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]" aria-hidden="true" />
                 </button>
                 
                 {totalPlans > 0 && (
@@ -175,11 +198,13 @@ export const InterventionPlansSidebar: React.FC<InterventionPlansSidebarProps> =
                 {/* Only show close button if not always visible */}
                 {!alwaysVisible && (
                   <button
+                    type="button"
                     onClick={handleClose}
-                    className="w-8 h-8 rounded-lg flex items-center justify-center text-white/30 hover:text-white/60 hover:bg-white/5 transition-colors mt-auto"
+                    aria-label="Tutup"
+                    className={`min-h-11 min-w-11 rounded-lg flex items-center justify-center text-white/30 hover:text-white/60 hover:bg-white/5 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] mt-auto ${FOCUS_RING}`}
                     title="Tutup"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="w-4 h-4" aria-hidden="true" />
                   </button>
                 )}
               </motion.div>
@@ -187,50 +212,58 @@ export const InterventionPlansSidebar: React.FC<InterventionPlansSidebarProps> =
               <>
                 {/* Header */}
                 <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-white/2 shrink-0">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-ugm-gold/10 flex items-center justify-center">
-                      <ListChecks className="w-4 h-4 text-ugm-gold" />
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-8 h-8 shrink-0 rounded-lg bg-ugm-gold/10 flex items-center justify-center">
+                      <ListChecks className="w-4 h-4 text-ugm-gold" aria-hidden="true" />
                     </div>
-                    <div>
-                      <h2 className="text-xs font-semibold text-white">Rencana Intervensi</h2>
+                    <div className="min-w-0">
+                      <h2 className="text-xs font-semibold text-white truncate">Rencana Intervensi</h2>
                       <p className="text-[10px] text-white/40">{totalPlans} rencana aktif</p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-0.5 shrink-0">
                     <button
+                      type="button"
                       onClick={() => refetch()}
                       disabled={isLoading}
-                      className="p-1.5 rounded-lg text-white/40 hover:text-white/60 hover:bg-white/5 transition-colors disabled:opacity-50"
+                      aria-label="Refresh rencana intervensi"
+                      className={`p-2 rounded-lg text-white/40 hover:text-white/60 hover:bg-white/5 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:opacity-50 ${FOCUS_RING}`}
                       title="Refresh"
                     >
-                      <RefreshCw className={`h-3 w-3 ${isLoading ? 'animate-spin' : ''}`} />
+                      <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
                     </button>
                     <button
+                      type="button"
                       onClick={toggleViewMode}
-                      className="p-1.5 rounded-lg text-white/40 hover:text-white/60 hover:bg-white/5 transition-colors"
+                      aria-label={viewMode === 'expanded' ? 'Kompak' : 'Perbesar'}
+                      className={`p-2 rounded-lg text-white/40 hover:text-white/60 hover:bg-white/5 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${FOCUS_RING}`}
                       title={viewMode === 'expanded' ? 'Kompak' : 'Perbesar'}
                     >
                       {viewMode === 'expanded' ? (
-                        <Minimize2 className="h-3 w-3" />
+                        <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
                       ) : (
-                        <Maximize2 className="h-3 w-3" />
+                        <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
                       )}
                     </button>
                     <button
+                      type="button"
                       onClick={() => setViewMode('minimized')}
-                      className="p-1.5 rounded-lg text-white/40 hover:text-white/60 hover:bg-white/5 transition-colors"
+                      aria-label="Sembunyikan"
+                      className={`p-2 rounded-lg text-white/40 hover:text-white/60 hover:bg-white/5 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${FOCUS_RING}`}
                       title="Sembunyikan"
                     >
-                      <ChevronRight className="h-3 w-3" />
+                      <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                     {!alwaysVisible && (
                       <button
+                        type="button"
                         onClick={handleClose}
-                        className="p-1.5 rounded-lg text-white/40 hover:text-red-400/60 hover:bg-red-500/5 transition-colors"
+                        aria-label="Tutup"
+                        className={`p-2 rounded-lg text-white/40 hover:text-red-400/60 hover:bg-red-500/5 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${FOCUS_RING}`}
                         title="Tutup"
                       >
-                        <X className="h-3 w-3" />
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     )}
                   </div>
@@ -283,8 +316,9 @@ export const InterventionPlansSidebar: React.FC<InterventionPlansSidebarProps> =
                         {error.message || 'Silakan coba lagi.'}
                       </p>
                       <button
+                        type="button"
                         onClick={() => refetch()}
-                        className="px-3 py-1.5 bg-ugm-gold/10 border border-ugm-gold/30 text-ugm-gold text-[10px] font-medium rounded-lg hover:bg-ugm-gold/20 transition-all"
+                        className={`px-3 py-1.5 bg-ugm-gold/10 border border-ugm-gold/30 text-ugm-gold text-[10px] font-medium rounded-lg hover:bg-ugm-gold/20 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${FOCUS_RING}`}
                       >
                         Coba Lagi
                       </button>

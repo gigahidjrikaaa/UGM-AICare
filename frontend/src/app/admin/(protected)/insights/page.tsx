@@ -120,7 +120,7 @@ export default function InsightsPage() {
                           {report.report_type} Report
                         </span>
                         {report.sentiment_data?.llm_powered && (
-                          <span className="px-2 py-0.5 bg-purple-500/20 border border-purple-500/40 text-purple-300 text-xs font-semibold rounded-full">
+                          <span className="px-2 py-0.5 bg-[#FFCA40]/15 border border-[#FFCA40]/35 text-[#FFCA40] text-xs font-semibold rounded-full">
                             AI
                           </span>
                         )}

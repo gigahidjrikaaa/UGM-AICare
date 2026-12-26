@@ -1,12 +1,7 @@
-"use client";
-
-import { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
+import HeroSection from '@/components/landing/HeroSection';
 
-// Dynamic imports for code splitting and better performance
-const HeroSection = dynamic(() => import('@/components/landing/HeroSection'), {
-  loading: () => <HeroSkeleton />
-});
+// Dynamic imports for below-the-fold code splitting and better performance
 const TrustSection = dynamic(() => import('@/components/landing/TrustSection'));
 const BenefitsSection = dynamic(() => import('@/components/landing/BenefitsSection'));
 const HowItWorksSection = dynamic(() => import('@/components/landing/HowItWorksSection'));
@@ -14,32 +9,7 @@ const TestimonialsSection = dynamic(() => import('@/components/landing/Testimoni
 const FAQSection = dynamic(() => import('@/components/landing/FAQSection'));
 const FinalCTASection = dynamic(() => import('@/components/landing/FinalCTASection'));
 
-// Loading skeleton for hero section
-function HeroSkeleton() {
-  return (
-    <div className="min-h-screen bg-transparent flex items-center justify-center">
-      <div className="animate-pulse flex flex-col items-center text-center px-4">
-        <div className="h-8 w-48 bg-white/10 rounded-full mb-6" />
-        <div className="h-16 w-80 md:w-125 bg-white/10 rounded-lg mb-4" />
-        <div className="h-12 w-64 md:w-96 bg-white/10 rounded-lg mb-8" />
-        <div className="h-6 w-72 bg-white/10 rounded-lg mb-4" />
-        <div className="h-14 w-64 bg-[#FFCA40]/20 rounded-full" />
-      </div>
-    </div>
-  );
-}
-
 export default function Home() {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
-    return <HeroSkeleton />;
-  }
-
   return (
     <div className="min-h-screen w-full bg-transparent text-white selection:bg-[#FFCA40] selection:text-[#001D58]">
       {/*

@@ -135,9 +135,9 @@ export function CampaignMetricsModal({ campaignId, campaignName, onClose }: Camp
                   </div>
 
                   {/* Users Engaged */}
-                  <div className="p-4 bg-linear-to-br from-purple-500/20 to-purple-600/20 border border-purple-500/30 rounded-xl">
+                  <div className="p-4 bg-linear-to-br from-[#75BFFF]/20 to-[#38BDF8]/20 border border-[#75BFFF]/30 rounded-xl">
                     <div className="flex items-center gap-3">
-                      <XCircleIcon className="w-8 h-8 text-purple-400" />
+                      <XCircleIcon className="w-8 h-8 text-[#75BFFF]" />
                       <div>
                         <p className="text-white/60 text-xs font-medium">Users Engaged</p>
                         <p className="text-white text-2xl font-bold">{metrics.total_users_engaged}</p>
@@ -174,7 +174,7 @@ export function CampaignMetricsModal({ campaignId, campaignName, onClose }: Camp
                       <div className="flex-1">
                         <div className="flex items-center justify-between mb-2">
                           <span className="text-sm text-white/80">Users Engaged</span>
-                          <span className="text-sm font-medium text-purple-400">
+                          <span className="text-sm font-medium text-[#75BFFF]">
                             {metrics.total_users_engaged} ({getEngagedPercentage().toFixed(0)}%)
                           </span>
                         </div>
@@ -236,7 +236,7 @@ export function CampaignMetricsModal({ campaignId, campaignName, onClose }: Camp
                                 <td className="px-4 py-3 text-sm text-white/80">
                                   {metric.users_targeted}
                                 </td>
-                                <td className="px-4 py-3 text-sm text-purple-400">
+                                <td className="px-4 py-3 text-sm text-[#75BFFF]">
                                   {metric.users_engaged}
                                 </td>
                                 <td className="px-4 py-3 text-sm text-white/80">

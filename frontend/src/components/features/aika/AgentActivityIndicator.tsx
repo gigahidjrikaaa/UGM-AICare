@@ -39,10 +39,10 @@ const AGENT_COLORS = {
   },
   IA: {
     name: 'Insights',
-    color: '#8b5cf6', // Purple - for analytics
-    bgColor: 'bg-purple-500/20',
-    borderColor: 'border-purple-500',
-    textColor: 'text-purple-400',
+    color: '#75BFFF', // Sky - for analytics
+    bgColor: 'bg-[#75BFFF]/20',
+    borderColor: 'border-[#75BFFF]',
+    textColor: 'text-[#75BFFF]',
   },
   AIKA: {
     name: 'Aika Orchestrator',

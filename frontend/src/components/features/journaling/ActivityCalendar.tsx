@@ -90,7 +90,7 @@ export default function ActivityCalendar({
              // Apply activity markers (only for past/present days if desired, or all days)
              if (data && !isFutureDay) { // Example: only show markers for non-future days
                  if (data.hasJournal && data.hasConversation) {
-                     classes += " bg-purple-600/40 hover:bg-purple-600/60";
+                     classes += " bg-[#FFCA40]/30 hover:bg-[#FFCA40]/50";
                  } else if (data.hasJournal) {
                      classes += " bg-green-600/40 hover:bg-green-600/60";
                  } else if (data.hasConversation) {
@@ -194,7 +194,7 @@ export default function ActivityCalendar({
             <div className="flex justify-center space-x-3 mt-3 text-xs">
                  <span className="flex items-center"><span className="w-2.5 h-2.5 bg-green-600 rounded-full mr-1.5"></span> Journal</span>
                  <span className="flex items-center"><span className="w-2.5 h-2.5 bg-blue-600 rounded-full mr-1.5"></span> Chat</span>
-                 <span className="flex items-center"><span className="w-2.5 h-2.5 bg-purple-600 rounded-full mr-1.5"></span> Both</span>
+                 <span className="flex items-center"><span className="w-2.5 h-2.5 bg-[#FFCA40] rounded-full mr-1.5"></span> Both</span>
              </div>
         </div>
     );

@@ -1,25 +1,23 @@
 "use client";
 
-import React from "react";
+import React, { useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 
+import { FOCUS_RING } from "@/components/ui/a11y";
 import {
-  BsChatDots,
-  FiActivity,
-  FiArrowRight,
-  FiAward,
-  FiCalendar,
-  FiClock,
-  FiHeart,
-  FiMessageSquare,
-  FiRefreshCw,
-  FiShield,
-  FiTrendingUp,
+  BsChatDots, FiActivity, FiAlertTriangle, FiArrowRight, FiAward,
+  FiCalendar, FiClock, FiHeart, FiMessageSquare, FiRefreshCw,
+  FiShield, FiTrendingUp,
 } from "@/icons";
 import type { UserProfileOverviewResponse } from "@/types/profile";
 
+import {
+  getJournalStatsErrorSnapshot,
+  subscribeJournalStatsError,
+  triggerJournalStatsRetry,
+} from "../hooks/useDashboardData";
 import type { DashboardTimelineEntry, JournalStats, QuickAction } from "../types";
 import { DashboardBentoCard, JournalWidget, QuickActionCard } from "./DashboardWidgets";
 
@@ -59,8 +57,8 @@ export const AikaHeroBanner = React.memo(function AikaHeroBanner({
       animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
       transition={reduceMotion ? undefined : { duration: 0.45, ease: "easeOut" }}
     >
-      <Link href="/aika" className="block">
-        <div className="group relative overflow-hidden rounded-3xl bg-linear-to-r from-teal-500 via-cyan-500 to-blue-500 p-6 shadow-2xl transition-all duration-300 hover:scale-[1.01] hover:shadow-cyan-500/30">
+      <Link href="/aika" className={`block rounded-3xl ${FOCUS_RING}`}>
+        <div className="group relative overflow-hidden rounded-3xl bg-linear-to-r from-teal-500 via-cyan-500 to-blue-500 p-5 shadow-2xl transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-[1.01] hover:shadow-cyan-500/30 sm:p-6">
           {!reduceMotion && (
             <motion.div
               className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10"
@@ -70,9 +68,9 @@ export const AikaHeroBanner = React.memo(function AikaHeroBanner({
           )}
           <div className="absolute -bottom-5 -left-5 h-20 w-20 rounded-full bg-white/5" />
 
-          <div className="relative z-10 flex items-center gap-6">
+          <div className="relative z-10 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
             <div className="relative shrink-0">
-              <div className="h-20 w-20 overflow-hidden rounded-full border-4 border-white/30 shadow-xl">
+              <div className="h-16 w-16 overflow-hidden rounded-full border-4 border-white/30 shadow-xl sm:h-20 sm:w-20">
                 <Image
                   src="/aika-avatar.png"
                   alt="Aika - Your AI Companion"
@@ -85,8 +83,8 @@ export const AikaHeroBanner = React.memo(function AikaHeroBanner({
               <div className="absolute bottom-1 right-1 h-4 w-4 rounded-full border-2 border-white bg-green-400 animate-pulse" />
             </div>
 
-            <div className="flex-1">
-              <h2 className="text-2xl font-bold text-white">Talk with Aika</h2>
+            <div className="min-w-0 flex-1">
+              <h1 className="text-2xl font-bold text-white">Talk with Aika</h1>
               <p className="mt-1 text-white/80">
                 Your AI companion is ready to listen and support you, {firstName}
               </p>
@@ -98,10 +96,10 @@ export const AikaHeroBanner = React.memo(function AikaHeroBanner({
               )}
             </div>
 
-            <div className="flex items-center gap-2 rounded-xl bg-white px-6 py-3 font-semibold text-teal-600 shadow-lg transition-all group-hover:scale-105 group-hover:shadow-xl">
-              <BsChatDots className="h-5 w-5" />
+            <div className="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 font-semibold text-teal-600 shadow-lg transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105 group-hover:shadow-xl sm:w-auto">
+              <BsChatDots className="h-5 w-5" aria-hidden="true" />
               <span>Chat Now</span>
-              <FiArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              <FiArrowRight className="h-4 w-4 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-1" aria-hidden="true" />
             </div>
           </div>
         </div>
@@ -117,6 +115,11 @@ export const SupportHubSection = React.memo(function SupportHubSection({
   journalStats: JournalStats | null;
   reduceMotion: boolean;
 }) {
+  const journalStatsError = useSyncExternalStore(
+    subscribeJournalStatsError,
+    getJournalStatsErrorSnapshot,
+    () => null,
+  );
   return (
     <motion.div
       initial={reduceMotion ? undefined : { opacity: 0, y: 8 }}
@@ -124,7 +127,41 @@ export const SupportHubSection = React.memo(function SupportHubSection({
       transition={reduceMotion ? undefined : { duration: 0.45, delay: 0.1 }}
       className="grid gap-4 lg:grid-cols-3"
     >
-      <JournalWidget stats={journalStats} />
+      {!journalStats && journalStatsError ? (
+        <div
+          role="alert"
+          className="flex flex-col justify-between rounded-2xl border border-red-400/30 bg-red-500/10 p-6 shadow-lg backdrop-blur-sm"
+        >
+          <div className="flex items-start gap-3">
+            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-500/20 text-red-300">
+              <FiAlertTriangle className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="text-xs uppercase tracking-wide text-red-200/80">Today&apos;s Journal</p>
+              <h2 className="mt-0.5 text-base font-semibold text-white">Couldn&apos;t load summary</h2>
+              <p className="mt-1 text-sm text-red-100/80">{journalStatsError}</p>
+            </div>
+          </div>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={triggerJournalStatsRetry}
+              className={`inline-flex items-center gap-2 rounded-xl border border-red-300/40 bg-red-500/20 px-4 py-2 text-sm font-medium text-red-100 transition-[background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-red-500/30 ${FOCUS_RING}`}
+            >
+              <FiRefreshCw className="h-4 w-4" aria-hidden="true" />
+              Retry
+            </button>
+            <Link
+              href="/journaling"
+              className={`inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-white transition-[background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white/10 ${FOCUS_RING}`}
+            >
+              Open Journal
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <JournalWidget stats={journalStats} />
+      )}
       <DashboardBentoCard className="lg:col-span-2" reduceMotion={reduceMotion}>
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -134,15 +171,20 @@ export const SupportHubSection = React.memo(function SupportHubSection({
               Start with a path that fits your current state: quick emotional support, scheduled counselling, or private reflection.
             </p>
           </div>
-          <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-rose-400/20 text-rose-300">
-            <FiHeart className="h-6 w-6" />
+          <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-rose-400/20 text-rose-300">
+            <FiHeart className="h-6 w-6" aria-hidden="true" />
           </span>
         </div>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          {QUICK_ACTIONS.map((action) => (
-            <QuickActionCard key={action.href} action={action} />
-          ))}
+          {QUICK_ACTIONS.map((action, index) => {
+            const spanFull = QUICK_ACTIONS.length % 2 === 1 && index === QUICK_ACTIONS.length - 1;
+            return (
+              <div key={action.href} className={spanFull ? "sm:col-span-2" : undefined}>
+                <QuickActionCard action={action} />
+              </div>
+            );
+          })}
         </div>
       </DashboardBentoCard>
     </motion.div>
@@ -166,7 +208,7 @@ export const NextCheckInHeader = React.memo(function NextCheckInHeader({
       <div className="pointer-events-none absolute -left-10 -top-14 h-40 w-40 rounded-full bg-[#FFCA40]/10 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-12 right-10 h-48 w-48 rounded-full bg-cyan-400/10 blur-3xl" />
       <div className="space-y-6">
-        <h1 className="text-3xl font-semibold text-white">Ready for your next check-in, {firstName}?</h1>
+        <h2 className="text-3xl font-semibold text-white">Ready for your next check-in, {firstName}?</h2>
         <p className="text-sm text-white/70">
           Aika is available anytime. Start a session to sort through what&apos;s on your mind.
         </p>

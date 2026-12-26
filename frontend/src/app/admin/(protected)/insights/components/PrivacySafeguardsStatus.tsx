@@ -76,7 +76,7 @@ export function PrivacySafeguardsStatus() {
       <div className="p-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* k-anonymity Status */}
-          <div className="bg-white/5 border border-white/10 rounded-xl p-5 relative overflow-hidden group hover:bg-white/10 transition-all">
+          <div className="bg-white/5 border border-white/10 rounded-xl p-5 relative overflow-hidden group hover:bg-white/10 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]">
             <div className="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
               <svg className="w-16 h-16 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -90,9 +90,9 @@ export function PrivacySafeguardsStatus() {
             <p className="text-xs text-white/50 mt-1 font-mono relative z-10">Enforced on every IA query</p>
             <div className="mt-4 h-1.5 bg-white/10 rounded-full overflow-hidden relative z-10">
               <div
-                className={`h-full transition-all duration-500 ease-out ${status.k_anonymity > 0 ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)]'
+                className={`h-full w-full origin-left transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${status.k_anonymity > 0 ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)]'
                   }`}
-                style={{ width: status.k_anonymity > 0 ? '100%' : '0%' }}
+                style={{ transform: `scaleX(${status.k_anonymity > 0 ? 1 : 0})` }}
               ></div>
             </div>
             {status.k_anonymity === 0 && (
@@ -101,7 +101,7 @@ export function PrivacySafeguardsStatus() {
           </div>
 
           {/* Differential Privacy Budget */}
-          <div className="bg-white/5 border border-white/10 rounded-xl p-5 relative overflow-hidden group hover:bg-white/10 transition-all">
+          <div className="bg-white/5 border border-white/10 rounded-xl p-5 relative overflow-hidden group hover:bg-white/10 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]">
             <div className="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
               <svg className="w-16 h-16 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
@@ -121,9 +121,9 @@ export function PrivacySafeguardsStatus() {
             </p>
             <div className="mt-4 h-1.5 bg-white/10 rounded-full overflow-hidden relative z-10">
               <div
-                className={`h-full transition-all duration-500 ease-out ${epsilonPercent < 80 ? 'bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.5)]' : epsilonPercent < 95 ? 'bg-yellow-500' : 'bg-red-500'
+                className={`h-full w-full origin-left transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${epsilonPercent < 80 ? 'bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.5)]' : epsilonPercent < 95 ? 'bg-yellow-500' : 'bg-red-500'
                   }`}
-                style={{ width: `${Math.min(epsilonPercent, 100)}%` }}
+                style={{ transform: `scaleX(${Math.max(0, Math.min(epsilonPercent / 100, 1))})` }}
               ></div>
             </div>
             {epsilonPercent >= 95 && (
@@ -132,7 +132,7 @@ export function PrivacySafeguardsStatus() {
           </div>
 
           {/* Consent basis */}
-          <div className="bg-white/5 border border-white/10 rounded-xl p-5 relative overflow-hidden group hover:bg-white/10 transition-all">
+          <div className="bg-white/5 border border-white/10 rounded-xl p-5 relative overflow-hidden group hover:bg-white/10 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]">
             <div className="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
               <svg className="w-16 h-16 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />

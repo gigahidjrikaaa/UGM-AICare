@@ -105,7 +105,7 @@ export function IAQuerySelector({ onExecute, loading }: IAQuerySelectorProps) {
               id="query-select"
               value={selectedQuery}
               onChange={(e) => setSelectedQuery(e.target.value)}
-              className="block w-full rounded-xl bg-white/5 border border-white/10 text-white text-sm py-3 px-4 focus:border-[#FFCA40] focus:ring-1 focus:ring-[#FFCA40] disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:bg-white/10"
+              className="block w-full rounded-xl bg-white/5 border border-white/10 text-white text-sm py-3 px-4 focus:border-[#FFCA40] focus:ring-1 focus:ring-[#FFCA40] disabled:opacity-50 disabled:cursor-not-allowed transition-[color,background-color,border-color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white/10"
               disabled={loading}
             >
               <option value="" className="bg-[#00153a] text-white/50">-- Select a query --</option>
@@ -137,7 +137,7 @@ export function IAQuerySelector({ onExecute, loading }: IAQuerySelectorProps) {
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="block w-full rounded-xl bg-white/5 border border-white/10 text-white text-sm py-3 px-4 focus:border-[#FFCA40] focus:ring-1 focus:ring-[#FFCA40] disabled:opacity-50 transition-all hover:bg-white/10"
+                  className="block w-full rounded-xl bg-white/5 border border-white/10 text-white text-sm py-3 px-4 focus:border-[#FFCA40] focus:ring-1 focus:ring-[#FFCA40] disabled:opacity-50 transition-[color,background-color,border-color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white/10"
                   placeholder="Start date"
                   disabled={loading}
                 />
@@ -149,7 +149,7 @@ export function IAQuerySelector({ onExecute, loading }: IAQuerySelectorProps) {
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="block w-full rounded-xl bg-white/5 border border-white/10 text-white text-sm py-3 px-4 focus:border-[#FFCA40] focus:ring-1 focus:ring-[#FFCA40] disabled:opacity-50 transition-all hover:bg-white/10"
+                  className="block w-full rounded-xl bg-white/5 border border-white/10 text-white text-sm py-3 px-4 focus:border-[#FFCA40] focus:ring-1 focus:ring-[#FFCA40] disabled:opacity-50 transition-[color,background-color,border-color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white/10"
                   placeholder="End date"
                   disabled={loading}
                 />
@@ -167,7 +167,7 @@ export function IAQuerySelector({ onExecute, loading }: IAQuerySelectorProps) {
               id="severity-filter"
               value={severity}
               onChange={(e) => setSeverity(e.target.value)}
-              className="block w-full rounded-xl bg-white/5 border border-white/10 text-white text-sm py-3 px-4 focus:border-[#FFCA40] focus:ring-1 focus:ring-[#FFCA40] disabled:opacity-50 transition-all hover:bg-white/10"
+              className="block w-full rounded-xl bg-white/5 border border-white/10 text-white text-sm py-3 px-4 focus:border-[#FFCA40] focus:ring-1 focus:ring-[#FFCA40] disabled:opacity-50 transition-[color,background-color,border-color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white/10"
               disabled={loading}
             >
               <option value="" className="bg-[#00153a]">All Severities</option>
@@ -183,7 +183,7 @@ export function IAQuerySelector({ onExecute, loading }: IAQuerySelectorProps) {
           <button
             onClick={handleExecute}
             disabled={!selectedQuery || loading}
-            className="px-6 py-3 bg-[#FFCA40] text-[#001D58] text-sm rounded-xl hover:bg-white hover:text-[#001D58] font-bold disabled:bg-white/5 disabled:text-white/30 disabled:cursor-not-allowed transition-all shadow-lg shadow-[#FFCA40]/20"
+            className="px-6 py-3 bg-[#FFCA40] text-[#001D58] text-sm rounded-xl hover:bg-white hover:text-[#001D58] font-bold disabled:bg-white/5 disabled:text-white/30 disabled:cursor-not-allowed transition-[color,background-color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] shadow-lg shadow-[#FFCA40]/20"
           >
             {loading ? (
               <span className="flex items-center gap-2">

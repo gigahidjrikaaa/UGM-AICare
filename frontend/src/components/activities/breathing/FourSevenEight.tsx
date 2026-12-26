@@ -158,15 +158,15 @@ export default function FourSevenEight({
   
   const getPhaseColor = () => {
     switch (currentPhase) {
-      case 'inhale': return 'from-indigo-500 to-purple-500';
-      case 'hold': return 'from-purple-500 to-pink-500';
-      case 'exhale': return 'from-pink-500 to-indigo-500';
-      default: return 'from-indigo-500 to-purple-500';
+      case 'inhale': return 'from-[#75BFFF] to-[#38BDF8]';
+      case 'hold': return 'from-[#38BDF8] to-[#34D399]';
+      case 'exhale': return 'from-[#34D399] to-[#75BFFF]';
+      default: return 'from-[#75BFFF] to-[#38BDF8]';
     }
   };
   
   return (
-    <div className="flex flex-col items-center justify-center min-h-[500px] p-6 bg-gradient-to-br from-indigo-950 to-purple-950 rounded-3xl">
+    <div className="flex flex-col items-center justify-center min-h-[500px] p-6 bg-gradient-to-br from-[#001D58] to-[#021029] rounded-3xl">
       {/* Header */}
       <div className="text-center mb-8">
         <h2 className="text-2xl font-bold text-white mb-2">4-7-8 Breathing</h2>
@@ -242,7 +242,7 @@ export default function FourSevenEight({
                 </>
               ) : (
                 <>
-                  <div className="text-5xl mb-3">💜</div>
+                  <div className="text-5xl mb-3">🌬️</div>
                   <div className="text-lg font-medium text-white/80">
                     Ready to relax
                   </div>
@@ -258,11 +258,11 @@ export default function FourSevenEight({
         {Array.from({ length: totalCycles }).map((_, i) => (
           <div
             key={i}
-            className={`w-3 h-3 rounded-full transition-all ${
+            className={`w-3 h-3 rounded-full transition-[background-color,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${
               i < currentCycle - 1
-                ? 'bg-purple-400'
+                ? 'bg-[#FFCA40]'
                 : i === currentCycle - 1 && isActive
-                ? 'bg-purple-400/50 animate-pulse'
+                ? 'bg-[#FFCA40]/50 animate-pulse'
                 : 'bg-white/20'
             }`}
           />
@@ -274,7 +274,7 @@ export default function FourSevenEight({
         {!isActive && !isCompleted && (
           <button
             onClick={handleStart}
-            className="px-8 py-3 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white font-semibold rounded-xl transition-all transform hover:scale-105"
+            className="px-8 py-3 bg-gradient-to-r from-[#75BFFF] to-[#38BDF8] hover:from-[#5FAEF5] hover:to-[#0EA5E9] text-[#001D58] font-semibold rounded-xl transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] transform hover:scale-105"
           >
             {currentCycle > 1 ? 'Resume' : 'Start'}
           </button>
@@ -283,7 +283,7 @@ export default function FourSevenEight({
         {isActive && (
           <button
             onClick={handlePause}
-            className="px-8 py-3 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-xl transition-all"
+            className="px-8 py-3 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-xl transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
           >
             Pause
           </button>
@@ -292,7 +292,7 @@ export default function FourSevenEight({
         {isCompleted && (
           <button
             onClick={handleStart}
-            className="px-8 py-3 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-semibold rounded-xl transition-all transform hover:scale-105"
+            className="px-8 py-3 bg-gradient-to-r from-[#34D399] to-[#38BDF8] hover:from-emerald-400 hover:to-sky-400 text-[#001D58] font-semibold rounded-xl transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] transform hover:scale-105"
           >
             Do Again
           </button>
@@ -311,9 +311,9 @@ export default function FourSevenEight({
         <div className="mt-8 p-4 bg-white/5 rounded-xl max-w-sm">
           <h3 className="text-sm font-semibold text-white mb-2">The 4-7-8 Pattern:</h3>
           <ul className="text-xs text-white/60 space-y-1">
-            <li>• <span className="text-indigo-300">Inhale</span> quietly through your nose for <strong>4</strong> seconds</li>
-            <li>• <span className="text-purple-300">Hold</span> your breath for <strong>7</strong> seconds</li>
-            <li>• <span className="text-pink-300">Exhale</span> completely through mouth for <strong>8</strong> seconds</li>
+            <li>• <span className="text-[#75BFFF]">Inhale</span> quietly through your nose for <strong>4</strong> seconds</li>
+            <li>• <span className="text-[#38BDF8]">Hold</span> your breath for <strong>7</strong> seconds</li>
+            <li>• <span className="text-[#34D399]">Exhale</span> completely through mouth for <strong>8</strong> seconds</li>
             <li className="pt-2 text-white/40">Best used before sleep or when feeling anxious</li>
           </ul>
         </div>

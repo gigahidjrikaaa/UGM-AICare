@@ -10,6 +10,7 @@ import ReflectionPointsPanel from './ReflectionPointsModal'; // Corrected import
 import { getActiveJournalPrompts, saveJournalEntry, getMyJournalReflections } from '@/services/api';
 import type { JournalPromptResponse, JournalEntryItem, JournalReflectionPointResponse } from '@/types/api';
 import { toast } from 'react-hot-toast';
+import { FOCUS_RING } from '@/components/ui/a11y';
 import AffectiveGrid from './AffectiveGrid';
 
 interface JournalEntryModalProps {
@@ -187,24 +188,63 @@ export default function JournalEntryModal({
                             leaveFrom="opacity-100 scale-100"
                             leaveTo="opacity-0 scale-95"
                             >
-                            {/* Main Dialog Panel - Wider to accommodate side-by-side */}
-                            <Dialog.Panel className={`w-full rounded-xl bg-[#0a2a6e]/90 border border-white/20 shadow-2xl text-white flex overflow-hidden ${showReflectionPanel ? 'max-w-5xl' : 'max-w-lg'}`}>
-                                     {/* Right Side: Reflection Points Panel (Conditional) */}
-                                 { showReflectionPanel && (
-                                     <div className="w-1/3 min-w-md bg-ugm-blue-dark/30 border-l border-white/10 overflow-y-auto max-h-[80vh]">
-                                         <ReflectionPointsPanel
-                                             reflectionPoints={reflectionPoints}
-                                             entryDate={format(parseISO(entryDate), 'MMMM d, yyyy')}
-                                             isLoading={isFetchingReflections}
-                                             // You could add an onClose here if you want a dedicated close for this panel
-                                             // e.g., onClose={() => setReflectionPoints([])} to hide it
-                                         />
-                                     </div>
-                                     )}
-                                      
-                                    {/* Left Side: Journal Entry Form */}
-                                    <div className="flex-1 p-6 min-w-lg overflow-y-auto max-h-[80vh]">
-                                     {/* Affective State Selection */}
+                            {/* Main Dialog Panel - Responsive stacked on mobile, side-by-side on desktop */}
+                            <Dialog.Panel className={`w-full max-h-[90vh] rounded-xl bg-[#0a2a6e]/90 border border-white/20 shadow-2xl text-white flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden ${showReflectionPanel ? 'max-w-5xl' : 'max-w-2xl'}`}>
+                                {/* Reflection Points Panel (Conditional) */}
+                                {showReflectionPanel && (
+                                    <div className="order-2 lg:order-1 w-full lg:w-1/3 lg:min-w-72 bg-ugm-blue-dark/30 border-t lg:border-t-0 lg:border-r border-white/10 lg:overflow-y-auto lg:max-h-[85vh]">
+                                        <ReflectionPointsPanel
+                                            reflectionPoints={reflectionPoints}
+                                            entryDate={format(parseISO(entryDate), 'MMMM d, yyyy')}
+                                            isLoading={isFetchingReflections}
+                                        />
+                                    </div>
+                                )}
+
+                                {/* Journal Entry Form */}
+                                <div className="order-1 lg:order-2 flex-1 min-w-0 p-4 sm:p-6 lg:overflow-y-auto lg:max-h-[85vh]">
+                                    {/* Prompt Selector */}
+                                    <div className="mb-4">
+                                        <label
+                                            htmlFor="journal-prompt-select"
+                                            className="text-sm font-medium text-gray-300 mb-2 flex items-center"
+                                        >
+                                            <FiMessageSquare className="mr-2 text-[#FFCA40]" aria-hidden="true" />
+                                            Writing Prompt (optional)
+                                        </label>
+                                        <div className="relative">
+                                            <select
+                                                id="journal-prompt-select"
+                                                value={selectedPromptId ?? ''}
+                                                onChange={(e) => {
+                                                    const value = e.target.value;
+                                                    setSelectedPromptId(value ? Number(value) : null);
+                                                }}
+                                                disabled={isFetchingPrompts || isFetchingEntry || isLoading}
+                                                className={`w-full appearance-none bg-white/10 border border-white/20 rounded-md py-2.5 pl-3 pr-9 text-sm text-gray-200 disabled:opacity-50 ${FOCUS_RING}`}
+                                            >
+                                                <option value="" className="bg-[#0a2a6e] text-white">
+                                                    {isFetchingPrompts ? 'Loading prompts...' : 'Free writing (no prompt)'}
+                                                </option>
+                                                {prompts.map((prompt) => (
+                                                    <option key={prompt.id} value={prompt.id} className="bg-[#0a2a6e] text-white">
+                                                        {prompt.text}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                            <FiChevronDown
+                                                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
+                                                aria-hidden="true"
+                                            />
+                                        </div>
+                                        {selectedPromptText && (
+                                            <p className="mt-2 rounded-lg border border-[#FFCA40]/20 bg-[#FFCA40]/10 px-3 py-2 text-xs text-gray-200">
+                                                {selectedPromptText}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    {/* Affective State Selection */}
                                     <div className="mb-4">
                                         <label className="text-sm font-medium text-gray-300 mb-2 flex items-center">
                                             <FiSmile className="mr-2 text-[#FFCA40]" />

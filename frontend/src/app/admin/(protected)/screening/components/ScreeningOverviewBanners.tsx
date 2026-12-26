@@ -38,10 +38,10 @@ export function ScreeningOverviewBanners({
           </p>
         </div>
 
-        <div className="rounded-2xl border border-violet-500/20 bg-violet-500/5 p-6 backdrop-blur-md relative overflow-hidden group">
-          <div className="absolute -top-10 -right-10 w-40 h-40 bg-violet-500/10 rounded-full blur-3xl transition-transform group-hover:scale-150 duration-700" />
-          <h2 className="text-[11px] font-bold uppercase tracking-widest text-violet-400 mb-2 relative z-10 flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-violet-400" /> Processing Engine
+        <div className="rounded-2xl border border-[#38BDF8]/20 bg-[#38BDF8]/5 p-6 backdrop-blur-md relative overflow-hidden group">
+          <div className="absolute -top-10 -right-10 w-40 h-40 bg-[#38BDF8]/10 rounded-full blur-3xl transition-transform group-hover:scale-150 duration-700" />
+          <h2 className="text-[11px] font-bold uppercase tracking-widest text-[#38BDF8] mb-2 relative z-10 flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8]" /> Processing Engine
           </h2>
           <p className="text-sm text-white/70 leading-relaxed relative z-10 font-medium">
             Signals are evaluated passively by the STA during conversation wind-down. Insights are strictly aligned to standardized thresholds.

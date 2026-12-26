@@ -89,15 +89,14 @@ export default function HowItWorksSection() {
             <div className="relative">
                <div className="bg-[#0B162E]/70 rounded-3xl border border-white/10 overflow-hidden">
                   {/* Window chrome */}
-                  <div className="bg-[#000B1F]/70 p-4 border-b border-white/5 flex items-center justify-between">
-                     <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 rounded-full bg-red-400" />
-                        <div className="w-3 h-3 rounded-full bg-yellow-400" />
-                        <div className="w-3 h-3 rounded-full bg-green-400" />
-                     </div>
-                     <div className="text-xs font-bold text-slate-500 tracking-widest uppercase">
+                  <div className="bg-[#000B1F]/70 px-6 py-4 border-b border-white/5 flex items-center justify-between">
+                     <div className="flex items-center gap-2 text-xs font-bold text-slate-300 tracking-widest uppercase">
+                       <span className="w-2 h-2 rounded-full bg-[#34D399]" aria-hidden="true" />
                        {t('landing.how.preview.topbar', 'Dasbor Konselor')}
                      </div>
+                     <span className="text-[11px] font-medium text-slate-400">
+                       {t('landing.how.preview.badge_example', 'Contoh')}
+                     </span>
                   </div>
 
                   {/* Example summary — labeled as an example, no invented metrics */}
@@ -138,12 +137,12 @@ export default function HowItWorksSection() {
                         {t('landing.how.preview.notice', 'Konselor meninjau ringkasan sebelum kasus diteruskan.')}
                      </div>
 
-                     <button
-                       type="button"
-                       className="w-full py-3 bg-[#FFCA40] hover:bg-[#FFD770] text-[#000B1F] font-bold rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B162E]"
+                     <div
+                       aria-hidden="true"
+                       className="w-full py-3 text-center bg-[#FFCA40]/90 text-[#000B1F] font-bold rounded-xl select-none"
                      >
                         {t('landing.how.preview.cta', 'Terima Kasus & Buka Chat')}
-                     </button>
+                     </div>
                   </div>
                </div>
 

@@ -37,11 +37,11 @@ export function CounselorRemindersTab() {
   return (
     <div className="max-w-3xl">
       <div className="relative flex flex-col items-center overflow-hidden rounded-4xl border border-white/10 bg-white/5 p-8 text-center shadow-2xl backdrop-blur-md md:p-12">
-        <div className="pointer-events-none absolute right-0 top-0 h-80 w-80 -translate-y-1/2 translate-x-1/4 rounded-full bg-purple-500/5 blur-3xl" />
+        <div className="pointer-events-none absolute right-0 top-0 h-80 w-80 -translate-y-1/2 translate-x-1/4 rounded-full bg-[#75BFFF]/5 blur-3xl" />
 
         <div className="relative z-10 flex w-full max-w-xl flex-col items-center">
-          <div className="mb-6 rounded-3xl border border-purple-500/20 bg-purple-500/10 p-5 shadow-[0_0_30px_rgba(168,85,247,0.15)]">
-            <UserGroupIcon className="h-12 w-12 text-purple-400" />
+          <div className="mb-6 rounded-3xl border border-[#75BFFF]/20 bg-[#75BFFF]/10 p-5 shadow-[0_0_30px_rgba(117,191,255,0.15)]">
+            <UserGroupIcon className="h-12 w-12 text-[#75BFFF]" />
           </div>
 
           <h2 className="mb-4 text-3xl font-bold text-white">Counselor Reminders</h2>

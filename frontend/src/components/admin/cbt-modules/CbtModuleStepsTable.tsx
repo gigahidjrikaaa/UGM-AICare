@@ -74,7 +74,7 @@ const CbtModuleStepsTable: React.FC<CbtModuleStepsTableProps> = ({ moduleId }) =
                                 Build this module step-by-step. Mix information, open questions, and summaries. Keep language simple and supportive.
                             </p>
                         </div>
-                        <Button onClick={handleAddNew} className="inline-flex items-center gap-2 rounded-xl bg-[#FFCA40] px-5 py-2.5 text-sm font-semibold text-[#001D58] shadow-lg shadow-[#FFCA40]/20 transition-all hover:bg-[#FFCA40]/90 disabled:cursor-not-allowed disabled:opacity-50">
+                        <Button onClick={handleAddNew} className="inline-flex items-center gap-2 rounded-xl bg-[#FFCA40] px-5 py-2.5 text-sm font-semibold text-[#001D58] shadow-lg shadow-[#FFCA40]/20 transition-[background-color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#FFCA40]/90 disabled:cursor-not-allowed disabled:opacity-50">
                             <FiPlus className="mr-2" />
                             Add Step
                         </Button>

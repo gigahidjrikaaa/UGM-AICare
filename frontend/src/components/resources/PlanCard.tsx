@@ -7,6 +7,8 @@
 
 import React, { memo, useState } from 'react';
 import { CheckCircle2, Circle, Archive, ChevronDown, ChevronUp, Calendar, Sparkles, BookOpen, Clock } from 'lucide-react';
+import { AccessibleDialog } from '@/components/ui/AccessibleDialog';
+import { FOCUS_RING } from '@/components/ui/a11y';
 import { useCompleteStep, useArchivePlan } from '@/hooks/useInterventionPlans';
 import type { InterventionPlanRecord } from '@/services/interventionPlanApi';
 import styles from './PlanCard.module.css';
@@ -19,6 +21,7 @@ interface PlanCardProps {
 
 export const PlanCard: React.FC<PlanCardProps> = memo(function PlanCard({ plan, onUpdate, compact = false }) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false);
   const { completeStep, isLoading: isCompletingStep } = useCompleteStep();
   const { archivePlan, isLoading: isArchiving } = useArchivePlan();
 
@@ -32,17 +35,54 @@ export const PlanCard: React.FC<PlanCardProps> = memo(function PlanCard({ plan, 
     }
   };
 
-  const handleArchive = async () => {
-    if (!confirm('Apakah kamu yakin ingin mengarsipkan rencana ini?')) return;
-    
+  const handleConfirmArchive = async () => {
     try {
       await archivePlan(plan.id, () => {
+        setIsArchiveDialogOpen(false);
         if (onUpdate) onUpdate();
       });
     } catch (error) {
       console.error('Failed to archive plan:', error);
     }
   };
+
+  const archiveDialog = (
+    <AccessibleDialog
+      open={isArchiveDialogOpen}
+      onClose={() => {
+        if (!isArchiving) setIsArchiveDialogOpen(false);
+      }}
+      title="Arsipkan rencana ini?"
+      description="Rencana yang diarsipkan tidak akan tampil di daftar aktifmu."
+      size="sm"
+      closeLabel="Tutup dialog"
+      footer={
+        <>
+          <button
+            type="button"
+            onClick={() => setIsArchiveDialogOpen(false)}
+            disabled={isArchiving}
+            className={`rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-white/80 hover:bg-white/10 disabled:opacity-50 ${FOCUS_RING}`}
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleConfirmArchive()}
+            disabled={isArchiving}
+            className={`rounded-lg border border-red-400/40 bg-red-500/20 px-4 py-2 text-sm font-semibold text-red-200 hover:bg-red-500/30 disabled:opacity-50 ${FOCUS_RING}`}
+          >
+            {isArchiving ? 'Mengarsipkan…' : 'Arsipkan'}
+          </button>
+        </>
+      }
+    >
+      <p className="text-sm text-white/75">
+        Apakah kamu yakin ingin mengarsipkan{' '}
+        <span className="font-medium text-white">{plan.plan_title || 'Rencana Intervensi'}</span>?
+      </p>
+    </AccessibleDialog>
+  );
 
   const completedSteps = plan.completion_tracking?.completed_steps?.length || 0;
   const totalSteps = plan.plan_data?.plan_steps?.length || 0;
@@ -63,69 +103,75 @@ export const PlanCard: React.FC<PlanCardProps> = memo(function PlanCard({ plan, 
   // Compact view for minimized sidebar
   if (compact) {
     return (
-      <div className="bg-white/3 backdrop-blur-sm rounded-lg border border-white/10 p-3 hover:bg-white/5 transition-all group">
-        <div className="flex items-center gap-2.5">
-          {/* Progress Ring */}
-          <div className="relative w-10 h-10 shrink-0">
-            <svg className="w-10 h-10 -rotate-90">
-              <circle
-                cx="20"
-                cy="20"
-                r="16"
-                stroke="currentColor"
-                strokeWidth="3"
-                fill="none"
-                className="text-white/10"
-              />
-              <circle
-                cx="20"
-                cy="20"
-                r="16"
-                stroke="currentColor"
-                strokeWidth="3"
-                fill="none"
-                strokeDasharray={`${completionPercentage} 100`}
-                strokeLinecap="round"
-                className="text-ugm-gold"
-              />
-            </svg>
-            <span className="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-white/60">
-              {completionPercentage}%
-            </span>
-          </div>
-          
-          {/* Content */}
-          <div className="flex-1 min-w-0">
-            <h3 className="text-[11px] font-medium text-white/80 truncate leading-tight mb-0.5">
-              {plan.plan_title || 'Rencana Intervensi'}
-            </h3>
-            <div className="flex items-center gap-1.5">
-              <span className="text-[9px] text-white/40">
-                {completedSteps}/{totalSteps} langkah
-              </span>
-              <span className="w-1 h-1 rounded-full bg-white/20" />
-              <span className="text-[9px] text-white/30">
-                {formatDate(plan.created_at)}
+      <>
+        <div className="bg-white/3 backdrop-blur-sm rounded-lg border border-white/10 p-3 hover:bg-white/5 transition-[background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group">
+          <div className="flex items-center gap-2.5">
+            {/* Progress Ring */}
+            <div className="relative w-10 h-10 shrink-0">
+              <svg className="w-10 h-10 -rotate-90" aria-hidden="true">
+                <circle
+                  cx="20"
+                  cy="20"
+                  r="16"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  fill="none"
+                  className="text-white/10"
+                />
+                <circle
+                  cx="20"
+                  cy="20"
+                  r="16"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  fill="none"
+                  strokeDasharray={`${completionPercentage} 100`}
+                  strokeLinecap="round"
+                  className="text-ugm-gold"
+                />
+              </svg>
+              <span className="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-white/60">
+                {completionPercentage}%
               </span>
             </div>
+
+            {/* Content */}
+            <div className="flex-1 min-w-0">
+              <h3 className="text-[11px] font-medium text-white/80 truncate leading-tight mb-0.5">
+                {plan.plan_title || 'Rencana Intervensi'}
+              </h3>
+              <div className="flex items-center gap-1.5">
+                <span className="text-[9px] text-white/40">
+                  {completedSteps}/{totalSteps} langkah
+                </span>
+                <span className="w-1 h-1 rounded-full bg-white/20" />
+                <span className="text-[9px] text-white/30">
+                  {formatDate(plan.created_at)}
+                </span>
+              </div>
+            </div>
+
+            {/* Quick Actions */}
+            <button
+              type="button"
+              onClick={() => setIsArchiveDialogOpen(true)}
+              disabled={isArchiving}
+              className={`opacity-100 [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-focus-within:opacity-100 text-white/40 hover:text-red-400 transition-[opacity,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] p-1.5 rounded hover:bg-red-500/10 disabled:opacity-50 ${FOCUS_RING}`}
+              title="Arsipkan"
+              aria-label="Arsipkan rencana"
+            >
+              <Archive className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
           </div>
-          
-          {/* Quick Actions */}
-          <button
-            onClick={handleArchive}
-            disabled={isArchiving}
-            className="opacity-0 group-hover:opacity-100 text-white/30 hover:text-red-400 transition-all p-1 rounded hover:bg-red-500/10 disabled:opacity-50"
-            title="Arsipkan"
-          >
-            <Archive className="w-3 h-3" />
-          </button>
         </div>
-      </div>
+        {archiveDialog}
+      </>
     );
   }
 
   return (
-    <div className="bg-white/3 backdrop-blur-sm rounded-xl border border-white/10 overflow-hidden hover:bg-white/5 transition-all">
+    <>
+      <div className="bg-white/3 backdrop-blur-sm rounded-xl border border-white/10 overflow-hidden hover:bg-white/5 transition-[background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]">
       {/* Header */}
       <div className="p-4">
         <div className="flex items-start justify-between mb-3">
@@ -149,12 +195,14 @@ export const PlanCard: React.FC<PlanCardProps> = memo(function PlanCard({ plan, 
             </div>
           </div>
           <button
-            onClick={handleArchive}
+            type="button"
+            onClick={() => setIsArchiveDialogOpen(true)}
             disabled={isArchiving}
-            className="text-white/30 hover:text-red-400 transition-colors p-1.5 rounded-lg hover:bg-red-500/10 disabled:opacity-50"
+            className={`text-white/30 hover:text-red-400 transition-colors p-1.5 rounded-lg hover:bg-red-500/10 disabled:opacity-50 ${FOCUS_RING}`}
             title="Arsipkan rencana"
+            aria-label="Arsipkan rencana"
           >
-            <Archive className="w-4 h-4" />
+            <Archive className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -196,7 +244,7 @@ export const PlanCard: React.FC<PlanCardProps> = memo(function PlanCard({ plan, 
               return (
                 <div
                   key={index}
-                  className={`flex items-start gap-3 p-3 rounded-lg transition-all ${
+                  className={`flex items-start gap-3 p-3 rounded-lg transition-[background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                     isCompleted 
                       ? 'bg-emerald-500/10 border border-emerald-500/20' 
                       : 'bg-white/2 border border-white/5 hover:border-white/10'
@@ -224,9 +272,9 @@ export const PlanCard: React.FC<PlanCardProps> = memo(function PlanCard({ plan, 
 
             {/* Next Check-in */}
             {plan.plan_data?.next_check_in && (
-              <div className="mt-3 p-3 bg-purple-500/10 rounded-lg border border-purple-500/20">
-                <h4 className="text-[10px] font-medium text-purple-400 mb-1 flex items-center gap-1.5">
-                  <Clock className="w-3 h-3" />
+              <div className="mt-3 p-3 bg-cyan-500/10 rounded-lg border border-cyan-500/20">
+                <h4 className="text-[10px] font-medium text-cyan-300 mb-1 flex items-center gap-1.5">
+                  <Clock className="w-3 h-3" aria-hidden="true" />
                   Check-in Berikutnya
                 </h4>
                 <p className="text-xs text-white/70">
@@ -263,5 +311,7 @@ export const PlanCard: React.FC<PlanCardProps> = memo(function PlanCard({ plan, 
         )}
       </div>
     </div>
+    {archiveDialog}
+    </>
   );
 });

@@ -3,6 +3,7 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { FiCalendar, FiClock } from 'react-icons/fi';
 import { formatTime, SCHEDULE_HOURS, slotKey, WEEK_DAYS } from '../utils';
+import { FOCUS_RING } from '@/components/ui/a11y';
 import type { ScheduleSlot } from '../types';
 
 interface WeeklyAvailabilityCardProps {
@@ -39,7 +40,7 @@ export default function WeeklyAvailabilityCard({
                   {SCHEDULE_HOURS.map((hour) => (
                     <th
                       key={hour}
-                      className="px-0.5 pb-1 text-[9px] font-medium text-white/40"
+                      className="px-1 pb-2 text-xs font-medium text-white/50"
                       title={`${hour}:00`}
                     >
                       {hour}
@@ -56,7 +57,7 @@ export default function WeeklyAvailabilityCard({
                     {SCHEDULE_HOURS.map((hour) => {
                       const active = Boolean(availabilitySlots[slotKey(day, hour)]);
                       return (
-                        <td key={`${day}-${hour}`} className="px-0.5 pb-0.5">
+                        <td key={`${day}-${hour}`} className="p-0.5">
                           <button
                             type="button"
                             onClick={() =>
@@ -67,7 +68,7 @@ export default function WeeklyAvailabilityCard({
                             }
                             aria-pressed={active}
                             aria-label={`${day} ${hour}:00 ${active ? 'available' : 'unavailable'}`}
-                            className={`h-5 w-5 rounded transition-colors ${
+                            className={`h-11 w-11 min-h-11 min-w-11 rounded-md transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${FOCUS_RING} ${
                               active ? 'bg-[#FFCA40] hover:bg-[#ffd45c]' : 'bg-white/10 hover:bg-white/25'
                             }`}
                           />

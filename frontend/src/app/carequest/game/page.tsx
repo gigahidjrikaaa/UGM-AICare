@@ -46,29 +46,29 @@ export default function CareQuestWorldPage() {
         {/* Back Link */}
         <Link
           href="/carequest"
-          className={`flex items-center gap-2 px-4 py-2.5 bg-black/40 backdrop-blur-xl rounded-xl border border-[#FFCA40]/30 hover:border-[#FFCA40]/60 transition-[border-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-[1.03] active:scale-[0.97] shadow-2xl group ${FOCUS_RING}`}
+          className={`flex items-center gap-2 min-h-11 px-3 sm:px-4 py-2 bg-black/40 backdrop-blur-xl rounded-xl border border-[#FFCA40]/30 hover:border-[#FFCA40]/60 transition-[border-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-[1.03] active:scale-[0.97] shadow-2xl group ${FOCUS_RING}`}
         >
           <ArrowLeft className="w-5 h-5 text-[#FFCA40] group-hover:-translate-x-1 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]" aria-hidden="true" />
-          <span className="font-bold text-white">Exit World</span>
+          <span className="font-bold text-sm sm:text-base text-white">Exit<span className="hidden sm:inline"> World</span></span>
         </Link>
 
-        {/* Center Title */}
+        {/* Center Title (desktop only to prevent HUD overlap on narrow screens) */}
         <motion.div
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ delay: 0.5, type: 'spring' }}
-          className="absolute left-1/2 transform -translate-x-1/2 px-6 py-2 bg-black/40 backdrop-blur-xl rounded-xl border border-[#FFCA40]/30 shadow-2xl"
+          className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 px-6 py-2 bg-black/40 backdrop-blur-xl rounded-xl border border-[#FFCA40]/30 shadow-2xl"
         >
           <div className="flex items-center gap-2">
-            <Gamepad2 className="w-5 h-5 text-[#FFCA40] animate-pulse" />
-            <h1 className="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#FFCA40] via-[#FFD700] to-[#FFCA40]">
+            <Gamepad2 className="w-5 h-5 text-[#FFCA40] animate-pulse" aria-hidden="true" />
+            <h1 className="text-xl font-black text-[#FFCA40]">
               CareQuest World
             </h1>
           </div>
         </motion.div>
 
         {/* Resource HUD - Floating Right */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <motion.div
             initial={{ x: 100, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
@@ -77,11 +77,11 @@ export default function CareQuestWorldPage() {
             className="relative group"
           >
             <div className="absolute inset-0 bg-gradient-to-r from-[#FF6B9D] to-[#FFCA40] rounded-xl blur-lg opacity-40 group-hover:opacity-60 transition-opacity" />
-            <div className="relative flex items-center gap-2 bg-black/40 backdrop-blur-xl px-4 py-2.5 rounded-xl border border-[#FFCA40]/40 shadow-2xl">
-              <Heart className="w-5 h-5 text-[#FF6B9D] animate-pulse" />
+            <div className="relative flex items-center gap-1.5 sm:gap-2 bg-black/40 backdrop-blur-xl px-3 sm:px-4 py-2 bg-clip-padding rounded-xl border border-[#FFCA40]/40 shadow-2xl">
+              <Heart className="w-4 h-4 sm:w-5 sm:h-5 text-[#FF6B9D] animate-pulse" aria-hidden="true" />
               <div className="flex flex-col">
                 <span className="text-[10px] text-[#FFCA40] font-bold tracking-wider">JOY</span>
-                <span className="text-lg font-black text-white drop-shadow-lg leading-none">{joy.toFixed(0)}</span>
+                <span className="text-base sm:text-lg font-black text-white drop-shadow-lg leading-none">{joy.toFixed(0)}</span>
               </div>
             </div>
           </motion.div>
@@ -94,11 +94,11 @@ export default function CareQuestWorldPage() {
             className="relative group"
           >
             <div className="absolute inset-0 bg-gradient-to-r from-[#50E3C2] to-[#2DD4BF] rounded-xl blur-lg opacity-40 group-hover:opacity-60 transition-opacity" />
-            <div className="relative flex items-center gap-2 bg-black/40 backdrop-blur-xl px-4 py-2.5 rounded-xl border border-[#50E3C2]/40 shadow-2xl">
-              <Sparkles className="w-5 h-5 text-[#50E3C2]" />
+            <div className="relative flex items-center gap-1.5 sm:gap-2 bg-black/40 backdrop-blur-xl px-3 sm:px-4 py-2 bg-clip-padding rounded-xl border border-[#50E3C2]/40 shadow-2xl">
+              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-[#50E3C2]" aria-hidden="true" />
               <div className="flex flex-col">
                 <span className="text-[10px] text-[#50E3C2] font-bold tracking-wider">CARE</span>
-                <span className="text-lg font-black text-white drop-shadow-lg leading-none">{care.toFixed(0)}</span>
+                <span className="text-base sm:text-lg font-black text-white drop-shadow-lg leading-none">{care.toFixed(0)}</span>
               </div>
             </div>
           </motion.div>
@@ -106,7 +106,7 @@ export default function CareQuestWorldPage() {
       </motion.div>
 
       {/* Game Container - Dominant and Scalable */}
-      <div className="absolute inset-0 flex items-center justify-center p-4 pt-24 pb-4">
+      <div className="absolute inset-0 flex items-center justify-center p-3 sm:p-4 pt-20 sm:pt-24 pb-3 sm:pb-4">
         <motion.div
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
@@ -127,7 +127,7 @@ export default function CareQuestWorldPage() {
 
           {/* Phaser Game - Fills entire container and scales */}
           <div className="absolute inset-0 w-full h-full">
-            <PhaserGame />
+            <PhaserGame muted={isMuted} />
           </div>
 
           {/* Quick Actions - Bottom Right Floating */}
@@ -183,25 +183,25 @@ export default function CareQuestWorldPage() {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 100, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 200, damping: 25 }}
-            className="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-40"
+            className="absolute bottom-4 inset-x-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 z-40 flex justify-center"
           >
-            <div className="bg-black/60 backdrop-blur-2xl rounded-2xl border-2 border-[#FFCA40]/50 shadow-2xl p-6 min-w-[600px]">
+            <div className="w-full max-w-[600px] max-h-[70vh] overflow-y-auto bg-black/70 backdrop-blur-2xl rounded-2xl border-2 border-[#FFCA40]/50 shadow-2xl p-4 sm:p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                  <Gamepad2 className="w-6 h-6 text-[#FFCA40]" />
-                  <h3 className="text-xl font-bold text-[#FFCA40]">Game Controls</h3>
+                  <Gamepad2 className="w-5 h-5 sm:w-6 sm:h-6 text-[#FFCA40]" aria-hidden="true" />
+                  <h3 className="text-lg sm:text-xl font-bold text-[#FFCA40]">Game Controls</h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowControls(false)}
                   aria-label="Close game controls"
-                  className={`rounded-lg px-2 py-1 text-white/60 hover:text-white transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${FOCUS_RING}`}
+                  className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-white/60 hover:text-white transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${FOCUS_RING}`}
                 >
                   ✕
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div className="flex items-center gap-3 p-3 bg-white/5 rounded-xl border border-white/10">
                   <kbd className="px-4 py-2 bg-[#FFCA40]/20 rounded-lg text-[#FFCA40] font-mono text-sm font-bold border-2 border-[#FFCA40]/40 min-w-[60px] text-center">
                     ← ↑ → ↓

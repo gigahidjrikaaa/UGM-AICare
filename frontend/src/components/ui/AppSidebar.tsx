@@ -1,13 +1,14 @@
 // frontend/src/components/ui/AppSidebar.tsx
 "use client";
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { FiMessageSquare, HiX } from '@/icons';
-import { FiLink, FiCheckCircle } from 'react-icons/fi';
+import { FiArrowRight, FiLink, FiCheckCircle } from 'react-icons/fi';
+import { FOCUS_RING } from '@/components/ui/a11y';
 import { navGroups, navItemsForGroup, Z, type NavGroupId } from '@/lib/navigation';
 
 // Compact Wallet Section Component for Sidebar (decoupled from Web3 SDKs)
@@ -41,7 +42,7 @@ function CompactWalletSection({ onNavigate }: { onNavigate?: () => void }) {
       <Link
         href="/profile#wallet"
         onClick={onNavigate}
-        className="flex w-full items-center justify-center rounded-md border border-[#FFCA40]/20 bg-[#FFCA40]/10 px-3 py-2 text-xs font-medium text-[#FFCA40] transition-all hover:border-[#FFCA40]/40 hover:bg-[#FFCA40]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]"
+        className={`flex w-full items-center justify-center rounded-md border border-[#FFCA40]/20 bg-[#FFCA40]/10 px-3 py-2 text-xs font-medium text-[#FFCA40] transition-[border-color,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#FFCA40]/40 hover:bg-[#FFCA40]/20 ${FOCUS_RING}`}
       >
         {linkedAddress ? 'Kelola Dompet' : 'Hubungkan Dompet'}
       </Link>
@@ -60,11 +61,21 @@ export default function AppSidebar({ isOpen, onClose, onOpenFeedback }: AppSideb
   const { data: session } = useSession(); // Get session to check role
   const isAdmin = session?.user?.role === 'admin' || session?.user?.role === 'admin_viewer' || session?.user?.role === 'therapist';
 
-  // Close on Escape, matching ProfileDropdown's behavior
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+
+  // Close on Escape and restore focus to the trigger element
   useEffect(() => {
     if (!isOpen) return;
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeButtonRef.current?.focus();
+
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        onClose();
+        previousFocusRef.current?.focus();
+      }
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
@@ -100,8 +111,10 @@ export default function AppSidebar({ isOpen, onClose, onOpenFeedback }: AppSideb
             {/* Sidebar Header (with Close button for mobile) */}
             <div className="flex justify-end items-center p-4 border-b border-white/10">
               <button
+                ref={closeButtonRef}
+                type="button"
                 onClick={onClose}
-                className="p-2 rounded-full text-gray-300 hover:bg-white/10 hover:text-white transition-colors"
+                className={`min-h-11 min-w-11 flex items-center justify-center rounded-full text-gray-300 hover:bg-white/10 hover:text-white transition-colors ${FOCUS_RING}`}
                 aria-label="Close menu"
               >
                 <HiX size={24} />
@@ -119,7 +132,7 @@ export default function AppSidebar({ isOpen, onClose, onOpenFeedback }: AppSideb
 
                   return (
                     <section key={group.id} aria-label={group.title}>
-                      <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-wider text-white/40">
+                      <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-wider text-white/65">
                         {group.title}
                       </p>
                       <ul className="space-y-1.5">
@@ -132,7 +145,7 @@ export default function AppSidebar({ isOpen, onClose, onOpenFeedback }: AppSideb
                                 href={item.href}
                                 onClick={onClose}
                                 aria-current={isActive ? "page" : undefined}
-                                className={`relative flex items-center px-3 py-3 rounded-lg transition-colors duration-150 ${
+                                className={`relative flex items-center px-3 py-3 rounded-lg transition-colors duration-150 ${FOCUS_RING} ${
                                   isActive
                                     ? item.featured
                                       ? 'bg-[#FFCA40]/25 text-[#FFCA40] font-semibold border border-[#FFCA40]/40 shadow-[0_0_24px_rgba(255,202,64,0.18)]'
@@ -166,11 +179,12 @@ export default function AppSidebar({ isOpen, onClose, onOpenFeedback }: AppSideb
               {/* Feedback Button - Minimal */}
               {onOpenFeedback && (
                 <motion.button
+                  type="button"
                   onClick={() => {
                     onOpenFeedback();
                     onClose();
                   }}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-linear-to-r from-[#FFCA40]/10 to-[#FFCA40]/5 border border-[#FFCA40]/20 hover:border-[#FFCA40]/40 hover:bg-[#FFCA40]/15 transition-all duration-200 group"
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-linear-to-r from-[#FFCA40]/10 to-[#FFCA40]/5 border border-[#FFCA40]/20 hover:border-[#FFCA40]/40 hover:bg-[#FFCA40]/15 transition-[border-color,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group ${FOCUS_RING}`}
                   whileHover={{ scale: 1.01 }}
                   whileTap={{ scale: 0.99 }}
                 >
@@ -180,9 +194,10 @@ export default function AppSidebar({ isOpen, onClose, onOpenFeedback }: AppSideb
                   <span className="text-sm font-medium text-white/90 group-hover:text-white">
                     Beri Masukan
                   </span>
-                  <span className="ml-auto text-white/40 group-hover:text-[#FFCA40] transition-colors">
-                    →
-                  </span>
+                  <FiArrowRight
+                    className="ml-auto w-4 h-4 text-white/65 group-hover:text-[#FFCA40] transition-colors"
+                    aria-hidden="true"
+                  />
                 </motion.button>
               )}
 

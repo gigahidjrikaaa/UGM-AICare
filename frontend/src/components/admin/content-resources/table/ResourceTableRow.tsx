@@ -86,7 +86,7 @@ export const ResourceTableRow = React.memo(function ResourceTableRow({
           <button
             type="button"
             onClick={() => onView(resource)}
-            className="rounded-lg p-2 text-green-400 transition-all hover:bg-green-500/10 hover:text-green-300"
+            className="rounded-lg p-2 text-green-400 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-green-500/10 hover:text-green-300"
             title="View resource"
           >
             <FiEye className="h-4 w-4" />
@@ -94,7 +94,7 @@ export const ResourceTableRow = React.memo(function ResourceTableRow({
           <button
             type="button"
             onClick={() => onEdit(resource)}
-            className="rounded-lg p-2 text-blue-400 transition-all hover:bg-blue-500/10 hover:text-blue-300"
+            className="rounded-lg p-2 text-blue-400 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-blue-500/10 hover:text-blue-300"
             title="Edit resource"
           >
             <FiEdit className="h-4 w-4" />

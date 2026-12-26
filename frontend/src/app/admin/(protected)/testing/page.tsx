@@ -50,7 +50,7 @@ export default function AdminTestingPage() {
               key={tab.key}
               type="button"
               onClick={() => testing.setActiveTab(tab.key)}
-              className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-all ${
+              className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-[color,background-color,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                 testing.activeTab === tab.key
                   ? 'bg-[#FFCA40]/20 text-[#FFCA40]'
                   : 'border border-white/15 text-white/70 hover:border-white/30 hover:text-white'

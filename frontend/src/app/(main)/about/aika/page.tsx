@@ -47,18 +47,7 @@ export default function AboutAikaPage() {
               </p>
             </div>
             <div className="md:w-1/3 relative">
-              <motion.div
-                animate={{ 
-                  y: [0, -10, 0],
-                  rotate: [0, 2, 0, -2, 0]
-                }}
-                transition={{ 
-                  repeat: Infinity,
-                  duration: 8,
-                  ease: "easeInOut"
-                }}
-                className="relative h-[300px] w-[300px] mx-auto"
-              >
+              <div className="relative h-[300px] w-[300px] mx-auto">
                 <Image 
                   src="/aika-human.webp"
                   alt="Aika Character" 
@@ -70,7 +59,7 @@ export default function AboutAikaPage() {
                     <div className="h-3 w-3 bg-[#FFCA40] rounded-full animate-pulse"></div>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             </div>
           </div>
         </motion.section>
@@ -82,7 +71,7 @@ export default function AboutAikaPage() {
           transition={{ duration: 0.6, delay: 0.2 }}
           className="bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 p-8 md:p-12 mb-12"
         >
-          <h2 className="text-3xl font-bold text-white mb-8 text-center">Aika's Personality</h2>
+          <h2 className="text-3xl font-bold text-white mb-8 text-center">Aika&apos;s Personality</h2>
           
           <div className="grid md:grid-cols-3 gap-6">
             {[
@@ -231,7 +220,7 @@ export default function AboutAikaPage() {
             <h2 className="text-2xl font-bold text-white">Always Available</h2>
           </div>
           <p className="text-white/90 text-lg max-w-2xl mx-auto">
-            Aika is here for you 24/7, whether it's 2 AM before an exam or late night when you need someone to talk to. 
+            Aika is here for you 24/7, whether it&apos;s 2 AM before an exam or late night when you need someone to talk to. 
             No appointments needed, no waiting time—just genuine support whenever you need it.
           </p>
         </motion.section>
