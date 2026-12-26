@@ -7,7 +7,6 @@ import { useGameStore } from '@/store/gameStore';
 import { StatBar } from '@/components/carequest/StatBar';
 import { ProgressRing } from '@/components/carequest/ProgressRing';
 import { Sword, Zap, Trophy, Star, Shield } from 'lucide-react';
-import ParticleBackground from '@/components/ui/ParticleBackground';
 
 /**
  * CareQuest Hub — the landing for the therapeutic mini-game.
@@ -26,11 +25,6 @@ export default function CareQuestPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#001D58] via-[#00308F] to-[#002A7A] relative overflow-hidden">
-      {/* ParticleBackground for consistency with main site */}
-      <div className="fixed inset-0 pointer-events-none opacity-40">
-        <ParticleBackground count={50} colors={["#FFCA40", "#6A98F0", "#ffffff"]} minSize={2} maxSize={8} speed={0.8} />
-      </div>
-
       {/* Hero */}
       <section className="relative min-h-[70vh] flex items-center justify-center overflow-hidden py-12 pb-0">
         <div className="absolute inset-0 z-0">
