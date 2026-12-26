@@ -37,7 +37,7 @@ export default function CareQuestPage() {
             <div className="text-left space-y-6">
               <div className="relative">
                 <h1 className="text-6xl md:text-7xl lg:text-8xl font-black leading-none mb-3">
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FFCA40] via-[#FFD700] to-[#FFCA40]">
+                  <span className="text-[#FFCA40] tracking-tight">
                     CareQuest
                   </span>
                 </h1>
@@ -62,8 +62,11 @@ export default function CareQuestPage() {
 
               {/* CTA Button */}
               <div>
-                <Link href="/carequest/game" className="group inline-block">
-                  <div className="relative px-10 py-4 bg-gradient-to-r from-[#FFCA40] via-[#FFD700] to-[#FFCA40] text-[#001D58] text-xl md:text-2xl font-black rounded-xl shadow-xl border-2 border-[#FFE680] hover:shadow-2xl hover:scale-105 transition-all duration-200">
+                <Link
+                  href="/carequest/game"
+                  className="group inline-block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#001D58]"
+                >
+                  <div className="relative px-10 py-4 bg-[#FFCA40] text-[#001D58] text-xl md:text-2xl font-black rounded-xl shadow-xl border-2 border-[#FFE680] transition-[background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#FFD770] [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-2xl">
                     <span className="flex items-center gap-3">
                       <Sword className="w-6 h-6" />
                       PLAY CAREQUEST
@@ -81,7 +84,7 @@ export default function CareQuestPage() {
             {/* Right Column - Hero Character */}
             <div className="relative flex items-center justify-center lg:justify-end">
               <div className="relative w-72 h-72 md:w-96 md:h-96 lg:w-[450px] lg:h-[450px]">
-                <div className="absolute inset-0 bg-gradient-to-r from-[#FFCA40]/30 via-[#FFD700]/30 to-[#B8A4FF]/30 rounded-full blur-3xl opacity-60" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#FFCA40]/30 via-[#FFE8A3]/25 to-[#75BFFF]/25 rounded-full blur-3xl opacity-60" />
 
                 <div className="relative w-full h-full rounded-full overflow-hidden border-2 border-[#FFCA40]/70 shadow-2xl">
                   <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#001D58]/90 to-black/90">
@@ -100,7 +103,7 @@ export default function CareQuestPage() {
                   <Sword className="w-16 h-16 text-[#FFCA40] drop-shadow-xl" />
                 </div>
                 <div className="absolute -right-12 bottom-1/4 hidden lg:block opacity-70">
-                  <Shield className="w-16 h-16 text-[#B8A4FF] drop-shadow-xl" />
+                  <Shield className="w-16 h-16 text-[#75BFFF] drop-shadow-xl" />
                 </div>
               </div>
             </div>
@@ -114,7 +117,7 @@ export default function CareQuestPage() {
           <div className="max-w-3xl mx-auto">
             <div className="bg-white/10 backdrop-blur-md rounded-xl border border-white/20 p-5 shadow-lg">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-black text-transparent bg-clip-text bg-gradient-to-r from-[#FFCA40] to-[#FFD700] flex items-center gap-2">
+                <h3 className="text-lg font-black text-[#FFCA40] flex items-center gap-2">
                   <Trophy className="w-5 h-5 text-[#FFCA40] fill-[#FFCA40]" />
                   Your Progress
                 </h3>
