@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "react-hot-toast";
 import SignupProgress from "@/components/signup/SignupProgress";
+import AmbientParticleLayer from "@/components/ui/AmbientParticleLayer";
 import OnboardingWelcome from "@/components/onboarding/OnboardingWelcome";
 import OnboardingPrivacyStep from "@/components/onboarding/OnboardingPrivacyStep";
 import OnboardingSupportStep from "@/components/onboarding/OnboardingSupportStep";
@@ -60,8 +61,9 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-linear-to-br from-[#001D58] via-[#00308F] to-[#002A7A] px-4 py-10">
-      <div className="w-full max-w-xl">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-linear-to-br from-[#001D58] via-[#00308F] to-[#002A7A] px-4 py-10">
+      <AmbientParticleLayer />
+      <div className="relative z-10 w-full max-w-xl">
         <div className="mb-8 text-center">
           <p className="text-[11px] font-semibold uppercase tracking-widest text-[#FFCA40]/80">
             UGM-AICare

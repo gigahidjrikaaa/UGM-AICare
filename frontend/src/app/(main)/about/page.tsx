@@ -8,7 +8,7 @@ import { FaGraduationCap } from "react-icons/fa";
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-linear-to-b from-[#001D58] to-[#00308F] pt-24 pb-14 px-4 sm:px-6 relative">
+    <div className="min-h-screen bg-transparent pt-24 pb-14 px-4 sm:px-6 relative">
 
       <div className="max-w-6xl mx-auto relative z-10">
         {/* Hero */}

@@ -109,7 +109,7 @@ export default function SignUp() {
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-[#001D58] via-[#00308F] to-[#002A7A] flex relative pt-24">
+    <div className="min-h-screen bg-transparent flex relative pt-24">
       <PlatformFactsCarousel
         factIndex={factIndex}
         onSelect={setFactIndex}

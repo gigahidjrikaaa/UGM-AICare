@@ -24,7 +24,7 @@ export default function CareQuestPage() {
   const levelProgress = harmony % 100;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#001D58] via-[#00308F] to-[#002A7A] relative overflow-hidden">
+    <div className="min-h-screen bg-transparent relative overflow-hidden">
       {/* Hero */}
       <section className="relative min-h-[70vh] flex items-center justify-center overflow-hidden py-12 pb-0">
         <div className="absolute inset-0 z-0">

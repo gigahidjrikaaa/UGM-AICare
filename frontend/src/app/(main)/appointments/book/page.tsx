@@ -113,7 +113,7 @@ export default function BookAppointmentPage() {
 
   if (status === 'loading' || status === 'unauthenticated') {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-[#001D58] to-[#00308F] p-6 flex items-center justify-center">
+      <div className="min-h-screen bg-transparent p-6 flex items-center justify-center">
         <div className="animate-pulse flex flex-col items-center">
           <div className="h-12 w-12 rounded-full bg-white/20 mb-4" />
           <div className="h-4 w-48 bg-white/20 rounded mb-2" />
@@ -136,7 +136,7 @@ export default function BookAppointmentPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#001D58] to-[#00308F] pt-24 pb-10 px-4 sm:px-6">
+    <div className="min-h-screen bg-transparent pt-24 pb-10 px-4 sm:px-6">
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-10">
           <h1 className="text-3xl font-bold text-white">Schedule an Appointment</h1>
