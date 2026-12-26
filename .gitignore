@@ -56,7 +56,7 @@ backend/research_evaluation/runs/
 backend/test.db
 backups/
 build/
-config.py
+/config.py
 database/*.db
 database/migrations/
 dist/
