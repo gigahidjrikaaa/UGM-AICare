@@ -228,6 +228,33 @@ export const id = {
   'admin.badges.col.amount': 'Jumlah',
   'admin.badges.col.tx': 'Tx',
   'admin.badges.col.time': 'Waktu',
+
+  // Footer
+  'footer.tagline': 'Dukungan Kesehatan Mental Mahasiswa UGM',
+  'footer.description': 'Pendamping reflektif berbasis AI untuk mahasiswa UGM — membantu kamu melambat, merapikan pikiran, dan terhubung ke layanan kampus.',
+  'footer.crisis.prompt': 'Sedang dalam krisis atau butuh bantuan segera?',
+  'footer.crisis.hotline': 'Layanan SEJIWA · 119 ext. 8',
+  'footer.crisis.resources': 'Sumber Daya & Konseling UGM',
+  'footer.col.platform': 'Platform',
+  'footer.col.about': 'Tentang',
+  'footer.col.legal': 'Legal & Bahasa',
+  'footer.link.aika': 'Bicara dengan Aika',
+  'footer.link.signin': 'Masuk',
+  'footer.link.resources': 'Sumber Daya',
+  'footer.link.features': 'Fitur',
+  'footer.link.about_aika': 'Tentang Aika',
+  'footer.link.research': 'Riset & Metodologi',
+  'footer.link.instruments': 'Instrumen Klinis',
+  'footer.link.about_privacy': 'Privasi & Data',
+  'footer.link.privacy': 'Kebijakan Privasi',
+  'footer.link.terms': 'Syarat & Ketentuan',
+  'footer.link.about_short': 'Tentang',
+  'footer.link.privacy_short': 'Privasi',
+  'footer.link.terms_short': 'Syarat',
+  'footer.language.label': 'Bahasa',
+  'footer.copyright': 'Universitas Gadjah Mada',
+  'footer.disclaimer': 'Aika adalah asisten AI, bukan pengganti layanan medis atau psikologis profesional.',
+  'footer.back_to_top': 'Kembali ke atas',
 };
 
 export type Dict = typeof id;

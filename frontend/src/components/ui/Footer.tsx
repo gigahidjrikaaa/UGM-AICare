@@ -2,161 +2,191 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
+import { ArrowUp, ArrowUpRight, Github, PhoneCall } from 'lucide-react';
 import { FaLinkedinIn } from '@/icons';
-import { Heart, Shield, MessageCircle, Github } from 'lucide-react';
+import { useI18n } from '@/i18n/I18nProvider';
+import FooterLocaleToggle from './FooterLocaleToggle';
+
+const LINK_TRANSITION =
+  'transition-[color,background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none';
+const FOCUS_RING =
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#000D2B]';
 
 /**
- * Full marketing footer for the landing page.
- * Contains branding, feature highlights, navigation, and legal links.
+ * Grounded editorial footer for the landing page.
+ * Renders statically (no below-the-fold scroll reveals) with an immediate
+ * care strip, Indonesian-first navigation, locale toggle, and calm micro-interactions.
  */
 export default function Footer() {
+  const { t } = useI18n();
   const currentYear = new Date().getFullYear();
 
+  const handleBackToTop = () => {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const behavior: ScrollBehavior = prefersReducedMotion ? 'auto' : 'smooth';
+    const scrollContainer = document.getElementById('app-scroll-container');
+    if (scrollContainer && scrollContainer.scrollTop > 0) {
+      scrollContainer.scrollTo({ top: 0, behavior });
+      return;
+    }
+    window.scrollTo({ top: 0, behavior });
+  };
+
   return (
-    <footer className="relative bg-white/5 backdrop-blur-xl border-t border-white/10 text-white mt-auto">
-      {/* Decorative top border gradient */}
-      <div className="absolute top-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-[#FFCA40] to-transparent opacity-50" />
-      
-      {/* Main footer content */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          
-          {/* Brand Section */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            <Link href="/" className="inline-flex items-center group mb-3">
-              <Image 
-                src="/UGM_Lambang.png" 
-                alt="UGM Logo" 
-                width={36} 
-                height={36}
-                className="transition-transform duration-300 group-hover:scale-110"
+    <footer className="relative mt-auto border-t border-white/[0.08] bg-[#000D2B]/80 backdrop-blur-md text-white">
+      {/* Whisper-thin gold hairline accent */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-[#FFCA40]/35 to-transparent"
+      />
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-8">
+        {/* Crisis & immediate care strip */}
+        <div className="mb-10 flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2.5 text-xs sm:text-[13px] text-slate-200">
+            <PhoneCall className="h-4 w-4 shrink-0 text-[#FFCA40]" aria-hidden="true" />
+            <span>{t('footer.crisis.prompt', 'Sedang dalam krisis atau butuh bantuan segera?')}</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href="tel:119"
+              className={`inline-flex items-center gap-1.5 rounded-lg border border-[#FFCA40]/30 bg-[#FFCA40]/12 px-3 py-1.5 text-xs font-medium text-[#FFCA40] tabular-nums active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#FFCA40]/50 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#FFCA40]/18 ${LINK_TRANSITION} ${FOCUS_RING}`}
+            >
+              {t('footer.crisis.hotline', 'Layanan SEJIWA · 119 ext. 8')}
+            </a>
+            <Link
+              href="/resources"
+              className={`group inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-200 active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-white/20 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/[0.08] [@media(hover:hover)_and_(pointer:fine)]:hover:text-white ${LINK_TRANSITION} ${FOCUS_RING}`}
+            >
+              <span>{t('footer.crisis.resources', 'Sumber Daya & Konseling UGM')}</span>
+              <ArrowUpRight
+                className="h-3.5 w-3.5 text-slate-400 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-0.5"
+                aria-hidden="true"
               />
-              <div className="ml-2.5">
-                <h2 className="text-base font-bold text-white group-hover:text-[#FFCA40] transition-colors duration-300">
-                  UGM-AICare
-                </h2>
-                <p className="text-[10px] text-[#FFCA40]/80">Mental Health Support</p>
-              </div>
             </Link>
-            
-            <p className="text-xs text-gray-300/90 leading-relaxed max-w-xs mb-4">
-              AI-powered mental health companion for UGM students.
-            </p>
-
-            {/* Key Features - Compact */}
-            <div className="flex flex-wrap gap-2 mb-4">
-              <FeatureBadge icon={<MessageCircle size={12} />} text="24/7" />
-              <FeatureBadge icon={<Shield size={12} />} text="Private" />
-              <FeatureBadge icon={<Heart size={12} />} text="Empathetic" />
-            </div>
-
-            {/* Social Links */}
-            <div className="flex items-center gap-2">
-              <SocialLink 
-                href="https://linkedin.com/in/gigahidjrikaaa" 
-                icon={<FaLinkedinIn size={14} />} 
-                label="LinkedIn" 
-              />
-              <SocialLink 
-                href="https://github.com/gigahidjrikaaa/UGM-AICare" 
-                icon={<Github size={14} />} 
-                label="GitHub" 
-              />
-            </div>
-          </motion.div>
-
-          {/* Quick Links */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-          >
-            <h3 className="text-xs font-semibold text-[#FFCA40] uppercase tracking-wider mb-3">
-              Get Started
-            </h3>
-            <nav className="space-y-2">
-              <FooterLink href="/signin">Sign In</FooterLink>
-              <FooterLink href="/about">About Aika</FooterLink>
-              <FooterLink href="/resources">Resources</FooterLink>
-            </nav>
-          </motion.div>
-
-          {/* Support */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
-            <h3 className="text-xs font-semibold text-[#FFCA40] uppercase tracking-wider mb-3">
-              Support
-            </h3>
-            <nav className="space-y-2">
-              <FooterLink href="/privacy">Privacy Policy</FooterLink>
-              <FooterLink href="/terms">Terms of Service</FooterLink>
-            </nav>
-          </motion.div>
+          </div>
         </div>
 
-        {/* Bottom Section */}
-        <motion.div 
-          className="mt-8 pt-6 border-t border-white/10"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-        >
-          <div className="flex flex-col sm:flex-row justify-between items-center gap-3">
-            {/* UGM Logo & Copyright */}
-            <div className="flex items-center gap-3">
-              <Image 
-                src="/UGM_Tipografi.png" 
-                alt="UGM" 
-                width={60} 
-                height={16} 
-                className="opacity-70 bg-white/90 px-1.5 py-0.5 rounded"
+        {/* 12-column editorial grid */}
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+          {/* Brand column */}
+          <div className="md:col-span-5">
+            <Link
+              href="/"
+              className={`group inline-flex items-center rounded-lg mb-3 active:scale-[0.98] ${LINK_TRANSITION} ${FOCUS_RING}`}
+            >
+              <Image
+                src="/UGM_Lambang.png"
+                alt="UGM Logo"
+                width={36}
+                height={36}
+                className="shrink-0"
               />
-              <p className="text-[10px] text-gray-400">
-                © {currentYear} Universitas Gadjah Mada
-              </p>
-            </div>
+              <div className="ml-2.5">
+                <h2 className="text-base font-bold leading-tight text-white transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-[#FFCA40]">
+                  UGM-AICare
+                </h2>
+                <p className="text-xs text-[#FFCA40]/85">
+                  {t('footer.tagline', 'Dukungan Kesehatan Mental Mahasiswa UGM')}
+                </p>
+              </div>
+            </Link>
 
-            {/* Disclaimer */}
-            <p className="text-[10px] text-gray-400/70 italic text-center sm:text-right">
-              Aika is an AI assistant, not a substitute for professional medical advice.
+            <p className="mb-5 max-w-sm text-[13px] leading-relaxed text-slate-300/90">
+              {t(
+                'footer.description',
+                'Pendamping reflektif berbasis AI untuk mahasiswa UGM — membantu kamu melambat, merapikan pikiran, dan terhubung ke layanan kampus.',
+              )}
             </p>
+
+            <div className="flex items-center gap-2">
+              <SocialLink
+                href="https://github.com/gigahidjrikaaa/UGM-AICare"
+                icon={<Github className="h-4 w-4" aria-hidden="true" />}
+                label="GitHub"
+              />
+              <SocialLink
+                href="https://linkedin.com/in/gigahidjrikaaa"
+                icon={<FaLinkedinIn size={14} aria-hidden="true" />}
+                label="LinkedIn"
+              />
+            </div>
           </div>
-        </motion.div>
+
+          {/* Platform column */}
+          <div className="md:col-span-2">
+            <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#FFCA40]/90">
+              {t('footer.col.platform', 'Platform')}
+            </h3>
+            <nav className="space-y-2.5" aria-label={t('footer.col.platform', 'Platform')}>
+              <FooterLink href="/aika">{t('footer.link.aika', 'Bicara dengan Aika')}</FooterLink>
+              <FooterLink href="/signin">{t('footer.link.signin', 'Masuk')}</FooterLink>
+              <FooterLink href="/resources">{t('footer.link.resources', 'Sumber Daya')}</FooterLink>
+              <FooterLink href="/about/features">{t('footer.link.features', 'Fitur')}</FooterLink>
+            </nav>
+          </div>
+
+          {/* About column */}
+          <div className="md:col-span-2">
+            <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#FFCA40]/90">
+              {t('footer.col.about', 'Tentang')}
+            </h3>
+            <nav className="space-y-2.5" aria-label={t('footer.col.about', 'Tentang')}>
+              <FooterLink href="/about/aika">{t('footer.link.about_aika', 'Tentang Aika')}</FooterLink>
+              <FooterLink href="/about/research">{t('footer.link.research', 'Riset & Metodologi')}</FooterLink>
+              <FooterLink href="/about/instruments">{t('footer.link.instruments', 'Instrumen Klinis')}</FooterLink>
+              <FooterLink href="/about/privacy">{t('footer.link.about_privacy', 'Privasi & Data')}</FooterLink>
+            </nav>
+          </div>
+
+          {/* Legal & Language column */}
+          <div className="md:col-span-3">
+            <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#FFCA40]/90">
+              {t('footer.col.legal', 'Legal & Bahasa')}
+            </h3>
+            <nav className="space-y-2.5 mb-5" aria-label={t('footer.col.legal', 'Legal & Bahasa')}>
+              <FooterLink href="/privacy">{t('footer.link.privacy', 'Kebijakan Privasi')}</FooterLink>
+              <FooterLink href="/terms">{t('footer.link.terms', 'Syarat & Ketentuan')}</FooterLink>
+            </nav>
+            <div className="flex flex-col items-start gap-1.5">
+              <span className="text-[11px] text-slate-400">
+                {t('footer.language.label', 'Bahasa')}
+              </span>
+              <FooterLocaleToggle />
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom utility bar */}
+        <div className="mt-10 flex flex-col gap-4 border-t border-white/[0.08] pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-slate-400 tabular-nums">
+            © {currentYear} UGM-AICare · {t('footer.copyright', 'Universitas Gadjah Mada')}
+          </p>
+
+          <div className="flex items-center justify-between gap-4 sm:justify-end">
+            <p className="max-w-md text-xs text-slate-400/80 sm:text-right">
+              {t(
+                'footer.disclaimer',
+                'Aika adalah asisten AI, bukan pengganti layanan medis atau psikologis profesional.',
+              )}
+            </p>
+            <button
+              type="button"
+              onClick={handleBackToTop}
+              aria-label={t('footer.back_to_top', 'Kembali ke atas')}
+              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-slate-300 active:scale-[0.96] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#FFCA40]/40 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#FFCA40] ${LINK_TRANSITION} ${FOCUS_RING}`}
+            >
+              <ArrowUp className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
       </div>
     </footer>
   );
 }
 
-// Helper Components
-
-// Feature Badge - Compact version
-interface FeatureBadgeProps {
-  icon: React.ReactNode;
-  text: string;
-}
-
-function FeatureBadge({ icon, text }: FeatureBadgeProps) {
-  return (
-    <div className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] text-gray-300">
-      <span className="text-[#FFCA40]">{icon}</span>
-      <span>{text}</span>
-    </div>
-  );
-}
-
-// Social Link - Compact version
 interface SocialLinkProps {
   href: string;
   icon: React.ReactNode;
@@ -165,19 +195,18 @@ interface SocialLinkProps {
 
 function SocialLink({ href, icon, label }: SocialLinkProps) {
   return (
-    <a 
-      href={href} 
-      target="_blank" 
+    <a
+      href={href}
+      target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
-      className="w-7 h-7 rounded-lg bg-white/5 border border-white/10 hover:border-[#FFCA40]/50 flex items-center justify-center text-gray-300 hover:text-[#FFCA40] transition-colors duration-200"
+      className={`flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-slate-300 active:scale-[0.96] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#FFCA40]/40 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#FFCA40] ${LINK_TRANSITION} ${FOCUS_RING}`}
     >
       {icon}
     </a>
   );
 }
 
-// Footer Link
 interface FooterLinkProps {
   href: string;
   children: React.ReactNode;
@@ -185,9 +214,9 @@ interface FooterLinkProps {
 
 function FooterLink({ href, children }: FooterLinkProps) {
   return (
-    <Link 
-      href={href} 
-      className="text-xs text-gray-300 hover:text-[#FFCA40] transition-colors duration-200 block"
+    <Link
+      href={href}
+      className={`block w-fit rounded text-[13px] text-slate-300 active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#FFCA40] ${LINK_TRANSITION} ${FOCUS_RING}`}
     >
       {children}
     </Link>
