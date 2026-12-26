@@ -14,7 +14,7 @@ interface Column {
 interface TableData {
     table_name: string;
     columns: Column[];
-    data: any[];
+    data: Record<string, unknown>[];
     pagination: {
         page: number;
         limit: number;
@@ -48,6 +48,10 @@ interface DatabaseSchema {
     relationships: TableRelationship[];
 }
 
+function getErrorMessage(err: unknown, fallback: string): string {
+    return err instanceof Error && err.message ? err.message : fallback;
+}
+
 export default function DatabaseViewerPage() {
     const [tables, setTables] = useState<string[]>([]);
     const [selectedTable, setSelectedTable] = useState<string>('');
@@ -55,7 +59,7 @@ export default function DatabaseViewerPage() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [page, setPage] = useState(1);
-    const [limit, setLimit] = useState(50);
+    const [limit] = useState(50);
     const [schema, setSchema] = useState<DatabaseSchema | null>(null);
     const [schemaLoading, setSchemaLoading] = useState(false);
 
@@ -70,39 +74,24 @@ export default function DatabaseViewerPage() {
         fetchSchema();
     }, []);
 
-    // Close dropdown when clicking outside
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-                setIsDropdownOpen(false);
-            }
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) setIsDropdownOpen(false);
         }
         document.addEventListener("mousedown", handleClickOutside);
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
-        };
+        return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
-
-    // Fetch table data when selected table or page changes
     useEffect(() => {
-        if (selectedTable) {
-            fetchTableData(selectedTable, page, limit);
-        }
+        if (selectedTable) fetchTableData(selectedTable, page, limit);
     }, [selectedTable, page, limit]);
-
     const fetchTables = async () => {
         try {
             setLoading(true);
             const response = await api.get('/admin/database/tables');
-            // Sort tables alphabetically
             const sortedTables = (response.data as string[]).sort((a, b) => a.localeCompare(b));
             setTables(sortedTables);
-            if (sortedTables.length > 0 && !selectedTable) {
-                // Optionally select first table
-                // setSelectedTable(sortedTables[0]);
-            }
-        } catch (err: any) {
-            setError(err.message || 'Failed to fetch tables');
+        } catch (err: unknown) {
+            setError(getErrorMessage(err, 'Failed to fetch tables'));
         } finally {
             setLoading(false);
         }
@@ -115,9 +104,9 @@ export default function DatabaseViewerPage() {
             const response = await api.get(`/admin/database/tables/${tableName}`, {
                 params: { page: pageNum, limit: limitNum }
             });
-            setTableData(response.data);
-        } catch (err: any) {
-            setError(err.message || `Failed to fetch data for ${tableName}`);
+            setTableData(response.data as TableData);
+        } catch (err: unknown) {
+            setError(getErrorMessage(err, `Failed to fetch data for ${tableName}`));
             setTableData(null);
         } finally {
             setLoading(false);
@@ -129,8 +118,8 @@ export default function DatabaseViewerPage() {
             setSchemaLoading(true);
             const response = await api.get('/admin/database/schema');
             setSchema(response.data as DatabaseSchema);
-        } catch (err: any) {
-            setError(err.message || 'Failed to fetch schema relationships');
+        } catch (err: unknown) {
+            setError(getErrorMessage(err, 'Failed to fetch schema relationships'));
         } finally {
             setSchemaLoading(false);
         }
@@ -163,23 +152,28 @@ export default function DatabaseViewerPage() {
                 <div className="flex items-center gap-3">
                     {/* Custom Searchable Dropdown */}
                     <div className="relative w-64" ref={dropdownRef}>
-                        <div
-                            className="flex items-center justify-between px-4 py-2 border border-white/10 bg-white/5 rounded-lg text-sm cursor-pointer hover:border-blue-500 transition-colors"
+                        <button
+                            type="button"
+                            aria-haspopup="listbox"
+                            aria-expanded={isDropdownOpen}
+                            aria-label="Select database table"
+                            className="flex w-full items-center justify-between px-4 py-2 border border-white/20 bg-[#06183D] rounded-lg text-sm text-left text-white hover:border-[#FFCA40]/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/50 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
                             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                         >
-                            <span className={`truncate ${!selectedTable ? "text-white/40" : "text-white"}`}>
+                            <span className={`truncate ${!selectedTable ? "text-white/50" : "text-white"}`}>
                                 {selectedTable || "Select a table..."}
                             </span>
-                            <FiChevronDown className={`transition-transform ${isDropdownOpen ? "rotate-180" : ""}`} />
-                        </div>
+                            <FiChevronDown className={`shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${isDropdownOpen ? "rotate-180" : ""}`} />
+                        </button>
 
                         {isDropdownOpen && (
-                            <div className="absolute top-full left-0 mt-1 w-full border border-white/10 bg-white/5 rounded-lg shadow-xl z-50 max-h-80 flex flex-col overflow-hidden">
-                                <div className="p-2 border-b border-white/10 bg-white/5">
-                                    <div className="flex items-center px-2 rounded border border-white/10 bg-white/5 focus-within:ring-2 focus-within:ring-[#FFCA40]/30 focus-within:border-[#FFCA40]/50">
-                                        <FiSearch className="text-white/40 shrink-0" />
+                            <div className="absolute top-full left-0 mt-1 w-full border border-white/20 bg-[#06183D] text-white rounded-xl shadow-2xl z-50 max-h-80 flex flex-col overflow-hidden">
+                                <div className="p-2 border-b border-white/10 bg-[#00134A]">
+                                    <div className="flex items-center px-2 rounded-lg border border-white/15 bg-white/5 focus-within:ring-2 focus-within:ring-[#FFCA40]/40 focus-within:border-[#FFCA40]/50">
+                                        <FiSearch className="text-white/50 shrink-0" />
                                         <input
                                             type="text"
+                                            aria-label="Search tables"
                                             value={searchQuery}
                                             onChange={(e) => setSearchQuery(e.target.value)}
                                             placeholder="Search tables..."
@@ -189,20 +183,19 @@ export default function DatabaseViewerPage() {
                                         />
                                     </div>
                                 </div>
-                                <div className="overflow-y-auto flex-1 scrollbar-thin scrollbar-thumb-white/20">
+                                <div role="listbox" aria-label="Database tables" className="overflow-y-auto flex-1">
                                     {filteredTables.length === 0 ? (
-                                        <div className="px-4 py-3 text-white/40 text-sm text-center italic">
+                                        <div className="px-4 py-3 text-white/50 text-sm text-center italic">
                                             No tables found
                                         </div>
                                     ) : (
                                         filteredTables.map(table => (
-                                            <div
+                                            <button
                                                 key={table}
-                                                className={`px-4 py-2 cursor-pointer text-sm transition-colors flex items-center justify-between
-                                                    ${selectedTable === table 
-                                                        ? 'bg-[#FFCA40]/15 text-[#FFCA40] font-medium' 
-                                                        : 'hover:bg-white/10 text-white/80'
-                                                    }`}
+                                                type="button"
+                                                role="option"
+                                                aria-selected={selectedTable === table}
+                                                className={`w-full text-left px-4 py-2 text-sm transition-colors duration-150 flex items-center justify-between focus:outline-none focus-visible:bg-white/15 ${selectedTable === table ? 'bg-[#FFCA40]/15 text-[#FFCA40] font-medium' : 'hover:bg-white/10 text-white/90'}`}
                                                 onClick={() => {
                                                     setSelectedTable(table);
                                                     setPage(1);
@@ -210,9 +203,9 @@ export default function DatabaseViewerPage() {
                                                     setSearchQuery("");
                                                 }}
                                             >
-                                                {table}
-                                                {selectedTable === table && <div className="w-1.5 h-1.5 rounded-full bg-[#FFCA40]"></div>}
-                                            </div>
+                                                <span className="truncate">{table}</span>
+                                                {selectedTable === table && <span className="w-1.5 h-1.5 shrink-0 rounded-full bg-[#FFCA40]" aria-hidden="true" />}
+                                            </button>
                                         ))
                                     )}
                                 </div>
@@ -221,13 +214,15 @@ export default function DatabaseViewerPage() {
                     </div>
 
                     <button
+                        type="button"
+                        aria-label="Refresh data and schema"
                         onClick={() => {
                             if (selectedTable) {
                                 fetchTableData(selectedTable, page, limit);
                             }
                             fetchSchema();
                         }}
-                        className="p-2 text-white/50 hover:text-[#FFCA40] transition-colors border border-white/10 bg-white/5 rounded-lg"
+                        className="p-2 text-white/60 hover:text-[#FFCA40] transition-colors border border-white/10 bg-white/5 rounded-lg"
                         title="Refresh Data & Schema"
                     >
                         <FiRefreshCw className={loading ? "animate-spin" : ""} size={20} />
@@ -340,15 +335,15 @@ export default function DatabaseViewerPage() {
                                         >
                                             {tableData.columns.map((col) => {
                                                 const cellValue = row[col.name];
-                                                let displayValue = cellValue;
-
-                                                if (cellValue === null) displayValue = <span className="text-white/30 italic">null</span>;
+                                                let displayValue: React.ReactNode;
+                                                if (cellValue === null || cellValue === undefined) displayValue = <span className="text-white/30 italic">null</span>;
                                                 else if (typeof cellValue === 'boolean') displayValue = cellValue ? 'true' : 'false';
                                                 else if (typeof cellValue === 'object') displayValue = JSON.stringify(cellValue);
                                                 else if (String(cellValue).length > 50) displayValue = <span title={String(cellValue)}>{String(cellValue).substring(0, 50)}...</span>;
+                                                else displayValue = String(cellValue);
 
                                                 return (
-                                                    <td key={col.name} className="px-4 py-2.5 border-b border-white/10 text-white/70 max-w-xs truncate">
+                                                    <td key={col.name} className="px-4 py-2.5 border-b border-white/10 text-white/75 max-w-xs truncate">
                                                         {displayValue}
                                                     </td>
                                                 );
@@ -367,6 +362,8 @@ export default function DatabaseViewerPage() {
                         </div>
                         <div className="flex items-center gap-2">
                             <button
+                                type="button"
+                                aria-label="Previous page"
                                 onClick={() => setPage(p => Math.max(1, p - 1))}
                                 disabled={page === 1 || loading}
                                 className="p-2 rounded hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -374,6 +371,8 @@ export default function DatabaseViewerPage() {
                                 <FiChevronLeft />
                             </button>
                             <button
+                                type="button"
+                                aria-label="Next page"
                                 onClick={() => setPage(p => Math.min(tableData.pagination.total_pages, p + 1))}
                                 disabled={page >= tableData.pagination.total_pages || loading}
                                 className="p-2 rounded hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed"

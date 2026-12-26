@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { ArrowUp, ArrowUpRight, Github, PhoneCall } from 'lucide-react';
 import { FaLinkedinIn } from '@/icons';
 import { useI18n } from '@/i18n/I18nProvider';
+import { SEJIWA } from '@/lib/crisisContacts';
 import FooterLocaleToggle from './FooterLocaleToggle';
 
 const LINK_TRANSITION =
@@ -51,10 +52,12 @@ export default function Footer() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <a
-              href="tel:119"
+              href={SEJIWA.telHref}
+              title={SEJIWA.extensionHintId}
+              aria-label={`${t('footer.crisis.hotline', `Layanan ${SEJIWA.shortLabel}`)} (${SEJIWA.extensionHintId})`}
               className={`inline-flex items-center gap-1.5 rounded-lg border border-[#FFCA40]/30 bg-[#FFCA40]/12 px-3 py-1.5 text-xs font-medium text-[#FFCA40] tabular-nums active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#FFCA40]/50 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#FFCA40]/18 ${LINK_TRANSITION} ${FOCUS_RING}`}
             >
-              {t('footer.crisis.hotline', 'Layanan SEJIWA · 119 ext. 8')}
+              {t('footer.crisis.hotline', `Layanan ${SEJIWA.shortLabel}`)}
             </a>
             <Link
               href="/resources"

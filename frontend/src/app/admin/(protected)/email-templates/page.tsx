@@ -9,6 +9,7 @@
  */
 
 import { OutreachNav } from '@/components/ui/admin/AdminSectionNav';
+import { AccessibleDialog } from '@/components/ui/AccessibleDialog';
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { FiEdit2, FiMail, FiPlus, FiTrash2 } from 'react-icons/fi';
@@ -252,88 +253,98 @@ export default function AdminEmailTemplatesPage() {
         </section>
       )}
 
-      {editor && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-white/15 bg-[#001A4D] shadow-2xl">
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-              <h2 className="text-lg font-semibold text-white">
-                {editor.id === null ? 'Template baru' : `Edit: ${editor.key}`}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setEditor(null)}
-                className="rounded-lg px-2 py-1 text-white/60 transition hover:bg-white/10 hover:text-white"
-                aria-label="Tutup"
-              >
-                ✕
-              </button>
-            </div>
-            <div className="space-y-4 p-5">
-              <label className="block text-sm text-white/80">
+      <AccessibleDialog
+        open={editor !== null}
+        onClose={() => setEditor(null)}
+        title={editor?.id === null ? 'Template baru' : `Edit: ${editor?.key ?? ''}`}
+        closeLabel="Tutup"
+        size="xl"
+        zIndexClassName="z-[100]"
+        panelClassName="bg-[#001A4D] border-white/15"
+        bodyClassName="space-y-4 p-5"
+        footer={
+          <>
+            <AdminButton onClick={() => setEditor(null)}>Batal</AdminButton>
+            <AdminButton variant="primary" disabled={saving} onClick={() => void handleSave()}>
+              {saving ? 'Menyimpan…' : 'Simpan template'}
+            </AdminButton>
+          </>
+        }
+      >
+        {editor && (
+          <>
+            <div className="space-y-1">
+              <label htmlFor="email-tpl-key" className="block text-sm text-white/80">
                 Key {editor.id !== null && '(tidak bisa diubah)'}
-                <AdminInput
-                  value={editor.key}
-                  disabled={editor.id !== null}
-                  onChange={(e) => setEditor({ ...editor, key: e.target.value })}
-                  placeholder="mis. exam_week_checkin"
-                  className="mt-1 font-mono disabled:opacity-50"
-                />
               </label>
-              <label className="block text-sm text-white/80">
+              <AdminInput
+                id="email-tpl-key"
+                value={editor.key}
+                disabled={editor.id !== null}
+                onChange={(e) => setEditor({ ...editor, key: e.target.value })}
+                placeholder="mis. exam_week_checkin"
+                className="font-mono disabled:opacity-50"
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="email-tpl-label" className="block text-sm text-white/80">
                 Label (ditampilkan ke counselor)
-                <AdminInput
-                  value={editor.label}
-                  onChange={(e) => setEditor({ ...editor, label: e.target.value })}
-                  placeholder="mis. Check-in minggu ujian"
-                  className="mt-1"
-                />
               </label>
-              <label className="block text-sm text-white/80">
+              <AdminInput
+                id="email-tpl-label"
+                value={editor.label}
+                onChange={(e) => setEditor({ ...editor, label: e.target.value })}
+                placeholder="mis. Check-in minggu ujian"
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="email-tpl-subject" className="block text-sm text-white/80">
                 Subject
-                <AdminInput
-                  value={editor.subject}
-                  onChange={(e) => setEditor({ ...editor, subject: e.target.value })}
-                  placeholder="Halo {student_name}…"
-                  className="mt-1"
-                />
               </label>
-              <label className="block text-sm text-white/80">
+              <AdminInput
+                id="email-tpl-subject"
+                value={editor.subject}
+                onChange={(e) => setEditor({ ...editor, subject: e.target.value })}
+                placeholder="Halo {student_name}…"
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="email-tpl-body" className="block text-sm text-white/80">
                 Body (teks polos; dibungkus branding AICare otomatis)
-                <AdminTextarea
-                  value={editor.body_text}
-                  rows={8}
-                  onChange={(e) => setEditor({ ...editor, body_text: e.target.value })}
-                  placeholder={'Halo {student_name},\n\n{custom_message}'}
-                  className="mt-1 whitespace-pre-wrap font-mono text-xs"
-                />
               </label>
-              <label className="block text-sm text-white/80">
+              <AdminTextarea
+                id="email-tpl-body"
+                value={editor.body_text}
+                rows={8}
+                onChange={(e) => setEditor({ ...editor, body_text: e.target.value })}
+                placeholder={'Halo {student_name},\n\n{custom_message}'}
+                className="whitespace-pre-wrap font-mono text-xs"
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="email-tpl-desc" className="block text-sm text-white/80">
                 Deskripsi (opsional)
-                <AdminInput
-                  value={editor.description}
-                  onChange={(e) => setEditor({ ...editor, description: e.target.value })}
-                  className="mt-1"
-                />
               </label>
-              <label className="block text-sm text-white/80">
+              <AdminInput
+                id="email-tpl-desc"
+                value={editor.description}
+                onChange={(e) => setEditor({ ...editor, description: e.target.value })}
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="email-tpl-order" className="block text-sm text-white/80">
                 Urutan tampil
-                <AdminInput
-                  type="number"
-                  value={editor.sort_order}
-                  onChange={(e) => setEditor({ ...editor, sort_order: Number(e.target.value) || 0 })}
-                  className="mt-1"
-                />
               </label>
+              <AdminInput
+                id="email-tpl-order"
+                type="number"
+                value={editor.sort_order}
+                onChange={(e) => setEditor({ ...editor, sort_order: Number(e.target.value) || 0 })}
+              />
             </div>
-            <div className="flex justify-end gap-2 border-t border-white/10 p-5">
-              <AdminButton onClick={() => setEditor(null)}>Batal</AdminButton>
-              <AdminButton variant="primary" disabled={saving} onClick={() => void handleSave()}>
-                {saving ? 'Menyimpan…' : 'Simpan template'}
-              </AdminButton>
-            </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </AccessibleDialog>
     </div>
   );
 }

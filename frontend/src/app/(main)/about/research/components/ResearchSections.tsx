@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { FOCUS_RING } from "@/components/ui/a11y";
 import {
   FiAward,
   FiBookOpen,
@@ -348,23 +349,19 @@ export function CollaborationSection() {
         We welcome partnerships with researchers, universities, and mental health organizations. The source code is public on GitHub.
       </p>
       <div className="flex flex-col sm:flex-row gap-4 justify-center">
-        <Link href="https://github.com/gigahidjrikaaa/UGM-AICare" target="_blank" rel="noopener noreferrer">
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.98 }}
-            className="px-8 py-3 bg-gradient-to-r from-[#FFCA40] to-[#FFB700] text-[#001D58] rounded-full font-bold shadow-lg"
-          >
-            View on GitHub
-          </motion.button>
+        <Link
+          href="https://github.com/gigahidjrikaaa/UGM-AICare"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`inline-flex items-center justify-center px-8 py-3 bg-gradient-to-r from-[#FFCA40] to-[#FFB700] text-[#001D58] rounded-full font-bold shadow-lg transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-[1.03] active:scale-[0.98] ${FOCUS_RING}`}
+        >
+          View on GitHub
         </Link>
-        <Link href="/about">
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.98 }}
-            className="px-8 py-3 bg-white/10 backdrop-blur-md text-white rounded-full font-semibold border border-white/20 hover:bg-white/20 transition-all"
-          >
-            Back to About
-          </motion.button>
+        <Link
+          href="/about"
+          className={`inline-flex items-center justify-center px-8 py-3 bg-white/10 backdrop-blur-md text-white rounded-full font-semibold border border-white/20 hover:bg-white/20 transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-[1.03] active:scale-[0.98] ${FOCUS_RING}`}
+        >
+          Back to About
         </Link>
       </div>
     </motion.section>

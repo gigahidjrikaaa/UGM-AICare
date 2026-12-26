@@ -30,24 +30,24 @@ const iconMap = {
 
 const colorConfig = {
   pink: {
-    gradient: 'from-aurora-pink to-pink-400',
-    glow: 'shadow-aurora-pink/50',
-    text: 'text-aurora-pink',
+    gradient: 'from-ugm-aurora-pink to-pink-400',
+    glow: 'shadow-ugm-aurora-pink/50',
+    text: 'text-ugm-aurora-pink',
   },
   blue: {
-    gradient: 'from-aurora-blue to-blue-400',
-    glow: 'shadow-aurora-blue/50',
-    text: 'text-aurora-blue',
+    gradient: 'from-ugm-aurora-blue to-blue-400',
+    glow: 'shadow-ugm-aurora-blue/50',
+    text: 'text-ugm-aurora-blue',
   },
   purple: {
-    gradient: 'from-aurora-purple to-purple-400',
-    glow: 'shadow-aurora-purple/50',
-    text: 'text-aurora-purple',
+    gradient: 'from-ugm-aurora-purple to-purple-400',
+    glow: 'shadow-ugm-aurora-purple/50',
+    text: 'text-ugm-aurora-purple',
   },
   cyan: {
-    gradient: 'from-aurora-cyan to-cyan-400',
-    glow: 'shadow-aurora-cyan/50',
-    text: 'text-aurora-cyan',
+    gradient: 'from-ugm-aurora-cyan to-cyan-400',
+    glow: 'shadow-ugm-aurora-cyan/50',
+    text: 'text-ugm-aurora-cyan',
   },
 };
 

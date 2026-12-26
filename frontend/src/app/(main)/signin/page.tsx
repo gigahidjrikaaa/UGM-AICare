@@ -1,11 +1,13 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { signIn, useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
+
+import { sanitizeCallbackUrl } from "@/lib/safeCallbackUrl";
 
 import {
   FiAlertCircle,
@@ -21,8 +23,9 @@ import { SignInErrorReader } from "./components/SignInErrorReader";
 import { SignInInfoPanel } from "./components/SignInInfoPanel";
 import { MENTAL_HEALTH_TIPS, validateSignInCredentials } from "./constants";
 
-export default function SignIn() {
+function SignInContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { data: session, status } = useSession();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -31,15 +34,16 @@ export default function SignIn() {
   const [error, setError] = useState<string | null>(null);
   const [tipIndex, setTipIndex] = useState(0);
 
+  const rawCallbackUrl = searchParams.get("callbackUrl");
+
   useEffect(() => {
     if (status === "authenticated") {
-      if (session?.user?.role === "admin") {
-        router.push("/admin/conversations");
-      } else {
-        router.push("/dashboard");
-      }
+      const roleDefault =
+        session?.user?.role === "admin" ? "/admin/conversations" : "/dashboard";
+      const destination = sanitizeCallbackUrl(rawCallbackUrl, roleDefault);
+      router.push(destination);
     }
-  }, [status, session, router]);
+  }, [status, session, router, rawCallbackUrl]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -254,5 +258,13 @@ export default function SignIn() {
         </motion.div>
       </div>
     </div>
+  );
+}
+
+export default function SignIn() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-transparent pt-24" />}>
+      <SignInContent />
+    </Suspense>
   );
 }

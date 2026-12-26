@@ -6,6 +6,7 @@ import { FiMenu, FiSearch } from 'react-icons/fi';
 import { usePathname, useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { useSSEEventHandler } from '@/contexts/AdminSSEContext';
+import { useI18n } from '@/i18n/I18nProvider';
 import { apiCall } from '@/utils/adminApi';
 import { useProfilePicture } from '@/hooks/useProfilePicture';
 import type { AlertData, IAReportGeneratedData, SLABreachData } from '@/types/sse';
@@ -24,6 +25,7 @@ import { AdminMobileNav, AdminProfileMenu } from './header/AdminProfileMenu';
 export default function AdminHeader({ onMenuToggle }: { onMenuToggle?: () => void } = {}) {
   const { data: session } = useSession();
   const { src: profilePictureSrc } = useProfilePicture();
+  const { t } = useI18n();
   const [searchQuery, setSearchQuery] = useState('');
   const pathname = usePathname();
   const router = useRouter();
@@ -83,11 +85,11 @@ export default function AdminHeader({ onMenuToggle }: { onMenuToggle?: () => voi
       setHasLoadedAlerts(true);
     } catch (error) {
       console.error('Failed to fetch alerts:', error);
-      toast.error('Failed to load alerts');
+      toast.error(t('admin.header.load_alerts_error', 'Gagal memuat notifikasi'));
     } finally {
       setIsLoadingAlerts(false);
     }
-  }, []);
+  }, [t]);
 
   const markAlertSeen = useCallback(async (alert: AlertNotification) => {
     if (alert.is_seen) return;
@@ -111,11 +113,11 @@ export default function AdminHeader({ onMenuToggle }: { onMenuToggle?: () => voi
       setUnreadCount((count) => Math.max(0, count - 1));
     } catch (error) {
       console.error('Failed to mark alert as seen:', error);
-      toast.error('Failed to update alert');
+      toast.error(t('admin.header.update_alert_error', 'Gagal memperbarui notifikasi'));
     } finally {
       pendingSeenRef.current.delete(alert.id);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     fetchAlertsRef.current = fetchAlerts;
@@ -155,12 +157,12 @@ export default function AdminHeader({ onMenuToggle }: { onMenuToggle?: () => voi
         pushSSEAlert(
           createSSEAlertNotification({
             ...data,
-            defaultTitle: 'System Alert',
-            defaultMessage: 'A new alert was created.',
+            defaultTitle: t('admin.header.alert_default_title', 'Notifikasi Sistem'),
+            defaultMessage: t('admin.header.alert_default_msg', 'Notifikasi baru telah dibuat.'),
           })
         );
       },
-      [pushSSEAlert]
+      [pushSSEAlert, t]
     )
   );
 
@@ -171,12 +173,12 @@ export default function AdminHeader({ onMenuToggle }: { onMenuToggle?: () => voi
         pushSSEAlert(
           createSSEAlertNotification({
             ...data,
-            defaultTitle: 'SLA breach detected',
-            defaultMessage: 'A case has breached its SLA.',
+            defaultTitle: t('admin.header.sla_default_title', 'Pelanggaran SLA terdeteksi'),
+            defaultMessage: t('admin.header.sla_default_msg', 'Sebuah kasus telah melewati batas SLA.'),
           })
         );
       },
-      [pushSSEAlert]
+      [pushSSEAlert, t]
     )
   );
 
@@ -187,12 +189,12 @@ export default function AdminHeader({ onMenuToggle }: { onMenuToggle?: () => voi
         pushSSEAlert(
           createSSEAlertNotification({
             ...data,
-            defaultTitle: 'IA report generated',
-            defaultMessage: 'A new insights report is ready.',
+            defaultTitle: t('admin.header.ia_default_title', 'Laporan IA selesai dibuat'),
+            defaultMessage: t('admin.header.ia_default_msg', 'Laporan wawasan baru siap ditinjau.'),
           })
         );
       },
-      [pushSSEAlert]
+      [pushSSEAlert, t]
     )
   );
 
@@ -226,17 +228,19 @@ export default function AdminHeader({ onMenuToggle }: { onMenuToggle?: () => voi
       <div className="flex h-16 items-center justify-between px-4 md:px-6">
         <div className="flex min-w-0 items-center">
           <button
+            type="button"
             onClick={onMenuToggle}
-            className="mr-3 flex h-10 w-10 items-center justify-center rounded-full text-white/80 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/[0.08] hover:text-white active:scale-[0.94] md:hidden"
-            aria-label="Toggle mobile menu"
+            className="mr-3 flex h-10 w-10 items-center justify-center rounded-full text-white/80 transition-[color,background-color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white/[0.08] hover:text-white active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] focus-visible:ring-offset-2 focus-visible:ring-offset-[#001D58] md:hidden"
+            aria-label={t('admin.header.toggle_menu', 'Buka atau tutup menu seluler')}
           >
             <FiMenu size={18} />
           </button>
-          <div className="relative hidden max-w-xs flex-1 items-center rounded-full bg-white/[0.06] px-4 py-2 ring-1 ring-white/10 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] focus-within:bg-white/[0.09] focus-within:ring-[#FFCA40]/30 md:flex">
+          <div className="relative hidden max-w-xs flex-1 items-center rounded-full bg-white/[0.06] px-4 py-2 ring-1 ring-white/10 transition-[background-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus-within:bg-white/[0.09] focus-within:ring-[#FFCA40]/30 md:flex">
             <FiSearch className="mr-2.5 shrink-0 text-white/40" size={15} />
             <input
               type="text"
-              placeholder="Search cases…"
+              placeholder={t('admin.header.search_placeholder', 'Cari kasus…')}
+              aria-label={t('admin.header.search_aria', 'Cari kasus')}
               className="w-full border-none bg-transparent text-sm text-white outline-none placeholder:text-white/35"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -245,9 +249,9 @@ export default function AdminHeader({ onMenuToggle }: { onMenuToggle?: () => voi
             <button
               type="button"
               onClick={submitSearch}
-              className="ml-2 shrink-0 rounded-full bg-[#FFCA40]/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#FFCA40] transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-[#FFCA40]/25 active:scale-[0.95]"
+              className="ml-2 shrink-0 rounded-full bg-[#FFCA40]/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#FFCA40] transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#FFCA40]/25 active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]"
             >
-              Go
+              {t('admin.header.go', 'Cari')}
             </button>
           </div>
         </div>

@@ -206,8 +206,11 @@ export default function CounselorNotesPage() {
           <h3 className="text-lg font-semibold text-white mb-4">Add Note to Case</h3>
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-2">Case</label>
+              <label htmlFor="counselor-note-case" className="block text-sm font-medium text-white/70 mb-2">
+                Case
+              </label>
               <select
+                id="counselor-note-case"
                 value={selectedCaseId}
                 onChange={(e) => setSelectedCaseId(e.target.value)}
                 className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-sm text-white focus:border-[#FFCA40] focus:ring-1 focus:ring-[#FFCA40]"
@@ -225,8 +228,11 @@ export default function CounselorNotesPage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-2">Note</label>
+              <label htmlFor="counselor-note-text" className="block text-sm font-medium text-white/70 mb-2">
+                Note
+              </label>
               <textarea
+                id="counselor-note-text"
                 value={newNoteText}
                 onChange={(e) => setNewNoteText(e.target.value)}
                 placeholder="Enter your session note..."
@@ -250,7 +256,11 @@ export default function CounselorNotesPage() {
 
       {/* Search */}
       <div className="flex gap-3">
+        <label htmlFor="counselor-notes-search" className="sr-only">
+          Search notes by content or case ID
+        </label>
         <input
+          id="counselor-notes-search"
           type="text"
           placeholder="Search notes by content or case ID..."
           value={searchQuery}

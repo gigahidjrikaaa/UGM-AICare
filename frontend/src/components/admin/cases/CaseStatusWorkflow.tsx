@@ -70,10 +70,10 @@ export default function CaseStatusWorkflow({
   const availableStatuses = getAvailableStatuses();
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-[#06183D] border border-white/15 rounded-2xl shadow-2xl max-w-md w-full text-white">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+        <div className="px-6 py-4 border-b border-white/10">
           <h3 className="text-xl font-bold text-white">
             Update Case Status
           </h3>
@@ -82,20 +82,20 @@ export default function CaseStatusWorkflow({
         {/* Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-white/80 dark:text-white/70 mb-2">
+            <label className="block text-sm font-medium text-white/80 mb-2">
               Current Status
             </label>
-            <div className="px-3 py-2 bg-gray-100 rounded-md text-white">
+            <div className="px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-white capitalize">
               {currentStatus.replace('_', ' ')}
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-white/80 dark:text-white/70 mb-2">
-              New Status <span className="text-red-500">*</span>
+            <label htmlFor="case-new-status" className="block text-sm font-medium text-white/80 mb-2">
+              New Status <span className="text-red-400">*</span>
             </label>
             {availableStatuses.length === 0 ? (
-              <p className="text-sm text-white/40 dark:text-white/50 italic">
+              <p className="text-sm text-white/50 italic">
                 No status transitions available. Case is already closed.
               </p>
             ) : (
@@ -103,13 +103,13 @@ export default function CaseStatusWorkflow({
                 id="case-new-status"
                 value={newStatus}
                 onChange={(e) => setNewStatus(e.target.value as CaseStatus)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white text-white"
+                className="w-full px-3 py-2 border border-white/15 rounded-xl bg-[#001D58] text-white focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/50"
                 required
                 aria-label="Select new case status"
               >
-                <option value="">Select new status...</option>
+                <option value="" className="bg-[#06183D] text-white">Select new status...</option>
                 {availableStatuses.map((status) => (
-                  <option key={status} value={status}>
+                  <option key={status} value={status} className="bg-[#06183D] text-white">
                     {status.replace('_', ' ')}
                   </option>
                 ))}
@@ -118,24 +118,25 @@ export default function CaseStatusWorkflow({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-white/80 dark:text-white/70 mb-2">
+            <label htmlFor="case-status-note" className="block text-sm font-medium text-white/80 mb-2">
               Note (optional)
             </label>
             <textarea
+              id="case-status-note"
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Add a note explaining the status change..."
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white text-white"
+              className="w-full px-3 py-2 border border-white/15 rounded-xl bg-[#001D58] text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/50"
             />
           </div>
 
           {/* Workflow Help */}
-          <div className="bg-blue-50 dark:bg-blue-900 p-3 rounded-md">
-            <p className="text-sm text-blue-700 dark:text-blue-200">
+          <div className="bg-[#75BFFF]/10 border border-[#75BFFF]/25 p-3 rounded-xl">
+            <p className="text-xs text-[#BFE2FF]">
               <strong>Workflow:</strong> new → in_progress → resolved → closed
               <br />
-              <span className="text-xs">Emergency closure available from any status</span>
+              <span className="text-white/70">Emergency closure available from any status</span>
             </p>
           </div>
 
@@ -145,14 +146,14 @@ export default function CaseStatusWorkflow({
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="flex-1 px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 disabled:opacity-50"
+              className="flex-1 px-4 py-2 border border-white/15 bg-white/5 text-white rounded-xl hover:bg-white/10 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting || availableStatuses.length === 0 || newStatus === currentStatus}
-              className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
+              className="flex-1 px-4 py-2 bg-[#FFCA40] text-[#001D58] font-semibold rounded-xl hover:bg-[#FFCA40]/90 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:opacity-50"
             >
               {submitting ? 'Updating...' : 'Update Status'}
             </button>

@@ -42,8 +42,8 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: Array<{
     year: "numeric",
   });
   return (
-    <div className="rounded-lg border border-white/20 bg-[#001a47]/90 px-3 py-2 backdrop-blur-md">
-      <p className="text-[10px] text-white/50">{dateLabel}</p>
+    <div className="rounded-xl border border-white/20 bg-[#06183D]/95 px-3 py-2 text-white shadow-xl backdrop-blur-md">
+      <p className="text-[10px] text-white/70">{dateLabel}</p>
       <p className="text-xs font-medium text-white">{p.label}</p>
       {typeof p.risk === "number" && (
         <p className="text-[10px] text-[#75BFFF]">Risiko percakapan: {p.risk.toFixed(1)} / 4</p>
@@ -99,31 +99,31 @@ export default function TrajectoryCard() {
     <motion.section
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="mb-8 rounded-2xl border border-border bg-card p-6"
+      className="mb-8 rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold text-foreground">Perjalanan kondisimu</h2>
+        <h2 className="text-lg font-semibold text-white">Perjalanan kondisimu</h2>
         <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${chip.className}`}>
           {chip.label}
         </span>
       </div>
-      <p className="mt-1 text-xs text-muted-foreground">
+      <p className="mt-1 text-xs text-white/65">
         Gabungan hasil assessment percakapan dan instrumen formal (90 hari terakhir),
         pada skala 0-4. Bukan diagnosis — kalau terasa berat, hubungi konselor.
       </p>
 
-      {isLoading && <p className="mt-4 text-sm text-muted-foreground">Memuat…</p>}
+      {isLoading && <p className="mt-4 text-sm text-white/60">Memuat…</p>}
 
       {!isLoading && failed && (
-        <p className="mt-4 text-sm text-muted-foreground">
+        <p className="mt-4 text-sm text-white/65">
           Grafik belum bisa dimuat. Coba muat ulang halaman nanti.
         </p>
       )}
 
       {!isLoading && !failed && (data?.points.length ?? 0) === 0 && (
-        <div className="mt-4 rounded-xl border border-border bg-background/60 p-4">
-          <p className="flex items-start gap-2 text-sm text-muted-foreground">
-            <FiInfo className="mt-0.5 shrink-0" aria-hidden />
+        <div className="mt-4 rounded-xl border border-white/10 bg-[#06183D]/60 p-4">
+          <p className="flex items-start gap-2 text-sm text-white/70">
+            <FiInfo className="mt-0.5 shrink-0 text-[#FFCA40]" aria-hidden />
             Belum ada data untuk digrafikkan. Grafik ini akan terisi otomatis setelah kamu
             rutin mengobrol dengan Aika atau mengisi instrumen formal di bawah.
           </p>
@@ -135,23 +135,23 @@ export default function TrajectoryCard() {
           <div className="mt-4 h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.12)" vertical={false} />
                 <XAxis
                   dataKey="date"
-                  tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 10 }}
+                  tick={{ fill: "rgba(255,255,255,0.75)", fontSize: 10 }}
                   tickFormatter={(d: string) =>
                     new Date(d).toLocaleDateString("id-ID", { day: "numeric", month: "short" })
                   }
                   tickLine={false}
-                  axisLine={{ stroke: "rgba(255,255,255,0.15)" }}
+                  axisLine={{ stroke: "rgba(255,255,255,0.25)" }}
                 />
                 <YAxis
                   domain={[0, 4]}
                   ticks={[0, 1, 2, 3, 4]}
                   tickFormatter={(v: number) => LEVEL_TICKS[v]?.label ?? String(v)}
-                  tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 10 }}
+                  tick={{ fill: "rgba(255,255,255,0.75)", fontSize: 10 }}
                   tickLine={false}
-                  axisLine={false}
+                  axisLine={{ stroke: "rgba(255,255,255,0.2)" }}
                   width={64}
                 />
                 <Tooltip content={<ChartTooltip />} />
@@ -179,7 +179,7 @@ export default function TrajectoryCard() {
             </ResponsiveContainer>
           </div>
 
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-muted-foreground">
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-white/65">
             <span className="inline-flex items-center gap-1.5">
               <span className="inline-block h-0.5 w-4 rounded-full bg-[#75BFFF]" aria-hidden />
               Risiko percakapan

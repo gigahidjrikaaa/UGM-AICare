@@ -19,50 +19,50 @@ import type { CleanupReport, DatabaseHealth, SystemHealth } from './types';
 export function ApiPerformanceSection({ systemHealth }: { systemHealth: SystemHealth }) {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md">
         <h3 className="mb-4 flex items-center text-lg font-semibold text-white">
-          <Zap className="mr-2 h-5 w-5 text-blue-500" />
+          <Zap className="mr-2 h-5 w-5 text-[#75BFFF]" />
           Slowest Endpoints
         </h3>
         {systemHealth.top_slow_endpoints.length === 0 ? (
-          <p className="py-4 text-center text-white/40">No slow endpoints detected</p>
+          <p className="py-4 text-center text-white/55">No slow endpoints detected</p>
         ) : (
           <div className="space-y-3">
             {systemHealth.top_slow_endpoints.map((endpoint, index) => (
               <div
                 key={index}
-                className="flex items-center justify-between rounded-lg bg-gray-50 p-3"
+                className="flex items-center justify-between rounded-xl border border-white/10 bg-[#06183D]/70 p-3"
               >
                 <div>
                   <p className="font-medium text-white">{endpoint.endpoint}</p>
-                  <p className="text-sm text-white/70">{endpoint.requests} requests</p>
+                  <p className="text-sm text-white/65">{endpoint.requests} requests</p>
                 </div>
-                <span className="font-semibold text-orange-600">{endpoint.avg_response_time}</span>
+                <span className="font-semibold text-amber-300">{endpoint.avg_response_time}</span>
               </div>
             ))}
           </div>
         )}
       </div>
 
-      <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md">
         <h3 className="mb-4 flex items-center text-lg font-semibold text-white">
-          <XCircle className="mr-2 h-5 w-5 text-red-500" />
+          <XCircle className="mr-2 h-5 w-5 text-red-400" />
           Highest Error Rates
         </h3>
         {systemHealth.top_error_endpoints.length === 0 ? (
-          <p className="py-4 text-center text-white/40">No endpoints with errors</p>
+          <p className="py-4 text-center text-white/55">No endpoints with errors</p>
         ) : (
           <div className="space-y-3">
             {systemHealth.top_error_endpoints.map((endpoint, index) => (
               <div
                 key={index}
-                className="flex items-center justify-between rounded-lg bg-gray-50 p-3"
+                className="flex items-center justify-between rounded-xl border border-white/10 bg-[#06183D]/70 p-3"
               >
                 <div>
                   <p className="font-medium text-white">{endpoint.endpoint}</p>
-                  <p className="text-sm text-white/70">{endpoint.total_requests} requests</p>
+                  <p className="text-sm text-white/65">{endpoint.total_requests} requests</p>
                 </div>
-                <span className="font-semibold text-red-600">{endpoint.error_rate}</span>
+                <span className="font-semibold text-red-400">{endpoint.error_rate}</span>
               </div>
             ))}
           </div>
@@ -106,25 +106,25 @@ export function CodeQualitySection({ cleanupReport }: { cleanupReport: CleanupRe
   );
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+    <div className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md">
       <h3 className="mb-4 flex items-center text-lg font-semibold text-white">
-        <Code className="mr-2 h-5 w-5 text-green-500" />
+        <Code className="mr-2 h-5 w-5 text-emerald-400" />
         Code Quality Report
       </h3>
 
       <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="rounded-lg bg-blue-50 p-4 text-center">
-          <p className="text-2xl font-bold text-blue-600">
+        <div className="rounded-xl border border-[#75BFFF]/25 bg-[#75BFFF]/10 p-4 text-center">
+          <p className="text-2xl font-bold text-[#75BFFF]">
             {cleanupReport.summary.total_files_with_issues}
           </p>
           <p className="text-sm text-white/70">Files with issues</p>
         </div>
-        <div className="rounded-lg bg-yellow-50 p-4 text-center">
-          <p className="text-2xl font-bold text-yellow-600">{totalIssues}</p>
+        <div className="rounded-xl border border-[#FFCA40]/25 bg-[#FFCA40]/10 p-4 text-center">
+          <p className="text-2xl font-bold text-[#FFCA40]">{totalIssues}</p>
           <p className="text-sm text-white/70">Total issues</p>
         </div>
-        <div className="rounded-lg bg-green-50 p-4 text-center">
-          <p className="text-2xl font-bold text-green-600">
+        <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-4 text-center">
+          <p className="text-2xl font-bold text-emerald-400">
             {cleanupReport.recommendations.length}
           </p>
           <p className="text-sm text-white/70">Recommendations</p>
@@ -134,8 +134,8 @@ export function CodeQualitySection({ cleanupReport }: { cleanupReport: CleanupRe
       {cleanupReport.recommendations.length > 0 && (
         <div className="space-y-2">
           {cleanupReport.recommendations.map((recommendation, index) => (
-            <div key={index} className="rounded-lg bg-gray-50 p-3">
-              <p className="text-white/80">{recommendation}</p>
+            <div key={index} className="rounded-xl border border-white/10 bg-[#06183D]/70 p-3">
+              <p className="text-white/85">{recommendation}</p>
             </div>
           ))}
         </div>
@@ -159,23 +159,23 @@ export function AlertsAndSummarySection({
         )}
 
         {systemHealth && (
-          <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+          <div className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md">
             <h3 className="mb-4 flex items-center text-lg font-semibold text-white">
-              <BarChart3 className="mr-2 h-5 w-5 text-purple-500" />
+              <BarChart3 className="mr-2 h-5 w-5 text-[#C175FF]" />
               Performance Summary
             </h3>
 
             <div className="grid grid-cols-3 gap-4">
               <div className="text-center">
-                <p className="text-2xl font-bold text-red-600">{systemHealth.alerts.critical}</p>
+                <p className="text-2xl font-bold text-red-400">{systemHealth.alerts.critical}</p>
                 <p className="text-sm text-white/70">Critical</p>
               </div>
               <div className="text-center">
-                <p className="text-2xl font-bold text-yellow-600">{systemHealth.alerts.warning}</p>
+                <p className="text-2xl font-bold text-amber-300">{systemHealth.alerts.warning}</p>
                 <p className="text-sm text-white/70">Warning</p>
               </div>
               <div className="text-center">
-                <p className="text-2xl font-bold text-blue-600">{systemHealth.alerts.info}</p>
+                <p className="text-2xl font-bold text-[#75BFFF]">{systemHealth.alerts.info}</p>
                 <p className="text-sm text-white/70">Info</p>
               </div>
             </div>
@@ -184,9 +184,9 @@ export function AlertsAndSummarySection({
       </div>
 
       {databaseHealth?.recommendations && databaseHealth.recommendations.length > 0 && (
-        <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md">
           <h3 className="mb-4 flex items-center text-lg font-semibold text-white">
-            <Settings className="mr-2 h-5 w-5 text-indigo-500" />
+            <Settings className="mr-2 h-5 w-5 text-[#FFCA40]" />
             System Recommendations
           </h3>
 
@@ -197,10 +197,10 @@ export function AlertsAndSummarySection({
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
-                className="flex items-start space-x-3 rounded-lg bg-indigo-50 p-3"
+                className="flex items-start space-x-3 rounded-xl border border-white/10 bg-[#06183D]/70 p-3"
               >
-                <CheckCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-indigo-500" />
-                <p className="text-white/80">{recommendation}</p>
+                <CheckCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#FFCA40]" />
+                <p className="text-white/85">{recommendation}</p>
               </motion.div>
             ))}
           </div>

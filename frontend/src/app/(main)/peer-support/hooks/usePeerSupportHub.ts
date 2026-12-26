@@ -35,6 +35,10 @@ function extractErrorDetail(error: unknown): string {
   return '';
 }
 
+function appendUniqueMessage(prev: PeerMessage[], message: PeerMessage): PeerMessage[] {
+  return prev.some((m) => m.id === message.id) ? prev : [...prev, message];
+}
+
 function toChatMessages(items: PeerMessage[]): ChatThreadMessage[] {
   return items.map((m) => ({
     id: m.id,
@@ -98,8 +102,10 @@ export function usePeerSupportHub() {
       .then((msgs) => {
         if (active) setPeerMessages(msgs);
       })
-      .catch(() => {
-        /* silent — thread shows empty */
+      .catch((error) => {
+        if (active) {
+          toast.error(extractErrorDetail(error) || 'Gagal memuat pesan peer support.');
+        }
       });
     return () => {
       active = false;
@@ -113,8 +119,10 @@ export function usePeerSupportHub() {
       .then((msgs) => {
         if (active) setCounselorMessages(msgs);
       })
-      .catch(() => {
-        /* silent */
+      .catch((error) => {
+        if (active) {
+          toast.error(extractErrorDetail(error) || 'Gagal memuat pesan konselor.');
+        }
       });
     return () => {
       active = false;
@@ -133,18 +141,14 @@ export function usePeerSupportHub() {
       const threadType = String(data.thread_type ?? '');
       const threadId = Number(data.thread_id);
       if (threadType === 'pairing' && peerThread && pairing && threadId === pairing.id) {
-        setPeerMessages((prev) =>
-          prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming],
-        );
+        setPeerMessages((prev) => appendUniqueMessage(prev, incoming));
       }
       if (
         threadType === 'counseling' &&
         counselorThreadId !== null &&
         threadId === counselorThreadId
       ) {
-        setCounselorMessages((prev) =>
-          prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming],
-        );
+        setCounselorMessages((prev) => appendUniqueMessage(prev, incoming));
       }
     },
     [peerThread, pairing, counselorThreadId],
@@ -218,6 +222,7 @@ export function usePeerSupportHub() {
       if (!pairing) return null;
       try {
         const sent = await sendPairingMessage(pairing.id, content);
+        setPeerMessages((prev) => appendUniqueMessage(prev, sent));
         if (sent.crisis_flagged) setCrisisFlagged(true);
         return {
           id: sent.id,
@@ -226,7 +231,8 @@ export function usePeerSupportHub() {
           createdAt: sent.created_at,
           crisisFlagged: sent.crisis_flagged,
         };
-      } catch {
+      } catch (error) {
+        toast.error(extractErrorDetail(error) || 'Gagal mengirim pesan. Coba lagi.');
         return null;
       }
     },
@@ -238,6 +244,7 @@ export function usePeerSupportHub() {
       if (counselorThreadId === null) return null;
       try {
         const sent = await sendCounselingMessage(counselorThreadId, content);
+        setCounselorMessages((prev) => appendUniqueMessage(prev, sent));
         if (sent.crisis_flagged) setCrisisFlagged(true);
         return {
           id: sent.id,
@@ -246,7 +253,8 @@ export function usePeerSupportHub() {
           createdAt: sent.created_at,
           crisisFlagged: sent.crisis_flagged,
         };
-      } catch {
+      } catch (error) {
+        toast.error(extractErrorDetail(error) || 'Gagal mengirim pesan. Coba lagi.');
         return null;
       }
     },
@@ -255,18 +263,26 @@ export function usePeerSupportHub() {
 
   const handleClosePairing = useCallback(async () => {
     if (!pairing) return;
-    const result = await closePairing(pairing.id);
-    setPairing(result.pairing);
-    setPeerThread(false);
-    toast('Percakapan ditutup');
+    try {
+      const result = await closePairing(pairing.id);
+      setPairing(result.pairing);
+      setPeerThread(false);
+      toast('Percakapan ditutup');
+    } catch (error) {
+      toast.error(extractErrorDetail(error) || 'Gagal menutup percakapan. Coba lagi.');
+    }
   }, [pairing]);
 
   const handleCloseCounselorThread = useCallback(async () => {
     if (counselorThreadId === null) return;
-    await closeCounselingThread(counselorThreadId);
-    setCounselorThreadId(null);
-    setCounselorMessages([]);
-    toast('Thread ditutup');
+    try {
+      await closeCounselingThread(counselorThreadId);
+      setCounselorThreadId(null);
+      setCounselorMessages([]);
+      toast('Thread ditutup');
+    } catch (error) {
+      toast.error(extractErrorDetail(error) || 'Gagal menutup thread. Coba lagi.');
+    }
   }, [counselorThreadId]);
 
   return {

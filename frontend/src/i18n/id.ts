@@ -1,4 +1,11 @@
+import { commonId } from './dictionaries/common';
+import { studentId } from './dictionaries/student';
+import { staffId } from './dictionaries/staff';
+
 export const id = {
+  ...commonId,
+  ...studentId,
+  ...staffId,
   'nav.dashboard': 'Dasbor',
   'nav.appointments': 'Janji',
   'nav.users': 'Pengguna',

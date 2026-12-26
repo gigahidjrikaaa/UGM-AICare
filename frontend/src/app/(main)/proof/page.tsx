@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { toast } from "react-hot-toast";
 
 import { FiActivity, FiArrowLeft, FiInfo, FiRefreshCw } from "@/icons";
@@ -63,7 +63,7 @@ export default function ProofPage() {
   );
 
   return (
-    <main className="min-h-screen text-white">
+    <div className="min-h-screen text-white">
       <div className="mx-auto max-w-4xl space-y-8 px-4 pb-16 pt-24">
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div>
@@ -105,9 +105,7 @@ export default function ProofPage() {
           </div>
         </div>
 
-        <AnimatePresence>
-          {isInfoOpen && <ProofInfoModal onClose={() => setIsInfoOpen(false)} />}
-        </AnimatePresence>
+        <ProofInfoModal open={isInfoOpen} onClose={() => setIsInfoOpen(false)} />
 
         {!loading && items.length > 0 && (
           <motion.div
@@ -182,6 +180,6 @@ export default function ProofPage() {
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }

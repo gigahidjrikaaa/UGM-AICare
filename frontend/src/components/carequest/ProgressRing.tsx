@@ -30,22 +30,22 @@ const colorConfig = {
   blue: {
     stroke: '#75BFFF',
     glow: 'drop-shadow(0 0 8px rgba(117, 191, 255, 0.6))',
-    text: 'text-aurora-blue',
+    text: 'text-ugm-aurora-blue',
   },
   purple: {
     stroke: '#C175FF',
     glow: 'drop-shadow(0 0 8px rgba(193, 117, 255, 0.6))',
-    text: 'text-aurora-purple',
+    text: 'text-ugm-aurora-purple',
   },
   cyan: {
     stroke: '#75FFEE',
     glow: 'drop-shadow(0 0 8px rgba(117, 255, 238, 0.6))',
-    text: 'text-aurora-cyan',
+    text: 'text-ugm-aurora-cyan',
   },
   pink: {
     stroke: '#FF75D1',
     glow: 'drop-shadow(0 0 8px rgba(255, 117, 209, 0.6))',
-    text: 'text-aurora-pink',
+    text: 'text-ugm-aurora-pink',
   },
 };
 
@@ -142,7 +142,7 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
               </motion.div>
             )}
             {label && (
-              <div className="text-xs text-gray-400 mt-1">{label}</div>
+              <div className="text-xs text-white/60 mt-1">{label}</div>
             )}
           </>
         )}

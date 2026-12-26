@@ -1,6 +1,8 @@
 'use client';
 
-import { FiCheckCircle, FiX, FiXCircle } from 'react-icons/fi';
+import { FiCheckCircle, FiXCircle } from 'react-icons/fi';
+import { AccessibleDialog } from '@/components/ui/AccessibleDialog';
+import { FOCUS_RING } from '@/components/ui/a11y';
 import {
   formatCaseDate,
   isCaseClosable,
@@ -15,6 +17,7 @@ import type {
 } from '../types';
 
 interface CaseDetailModalProps {
+  open?: boolean;
   selectedCase: Case;
   assessments: CaseAssessmentsResponse | null | undefined;
   isLoadingAssessments: boolean;
@@ -33,6 +36,7 @@ interface CaseDetailModalProps {
 }
 
 export default function CaseDetailModal({
+  open = true,
   selectedCase,
   assessments,
   isLoadingAssessments,
@@ -50,25 +54,16 @@ export default function CaseDetailModal({
   onCloseCase,
 }: CaseDetailModalProps) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-      <div className="max-h-[90vh] w-full max-w-5xl overflow-hidden rounded-2xl border border-white/15 bg-[#001A4D] shadow-2xl">
-        <div className="flex items-start justify-between border-b border-white/10 p-5">
-          <div>
-            <h2 className="text-xl font-semibold text-white">Case Details</h2>
-            <p className="mt-1 text-sm text-white/60">
-              Case #{selectedCase.id.substring(0, 8)} · {selectedCase.status.replace('_', ' ')}
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="rounded-lg border border-white/20 p-2 text-white/70 hover:text-white"
-            aria-label="Close case details"
-          >
-            <FiX className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="max-h-[calc(90vh-180px)] overflow-y-auto p-5 space-y-4">
+    <AccessibleDialog
+      open={open}
+      onClose={onClose}
+      title="Case Details"
+      description={`Case #${selectedCase.id.substring(0, 8)} · ${selectedCase.status.replace('_', ' ')}`}
+      closeLabel="Close case details"
+      size="5xl"
+      panelClassName="bg-[#001A4D] border-white/15"
+      bodyClassName="space-y-4 p-5"
+    >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div className="rounded-lg border border-white/10 bg-white/5 p-3">
               <div className="text-xs text-white/50">Severity</div>
@@ -303,50 +298,62 @@ export default function CaseDetailModal({
                 </div>
               )}
 
-              <textarea
-                value={rejectNote}
-                onChange={(event) => onRejectNoteChange(event.target.value)}
-                rows={3}
-                placeholder={
-                  decisionMode === 'resolve' || selectedCase.status === 'resolved'
-                    ? 'Resolution notes (recommended): what was the outcome?'
-                    : 'Required if rejecting this case'
-                }
-                className="w-full rounded-lg border border-white/20 bg-[#001D58] px-3 py-2 text-sm text-white"
-              />
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="case-decision-note"
+                  className="block text-xs font-medium text-white/75"
+                >
+                  {decisionMode === 'resolve' || selectedCase.status === 'resolved'
+                    ? 'Resolution notes'
+                    : 'Closure / rejection note'}
+                </label>
+                <textarea
+                  id="case-decision-note"
+                  value={rejectNote}
+                  onChange={(event) => onRejectNoteChange(event.target.value)}
+                  rows={3}
+                  placeholder={
+                    decisionMode === 'resolve' || selectedCase.status === 'resolved'
+                      ? 'Resolution notes (recommended): what was the outcome?'
+                      : 'Required if rejecting this case'
+                  }
+                  className={`w-full rounded-lg border border-white/20 bg-[#001D58] px-3 py-2 text-sm text-white ${FOCUS_RING}`}
+                />
+              </div>
               <div className="flex flex-wrap gap-2">
                 {isCaseReceivable(selectedCase) && (
                   <button
+                    type="button"
                     onClick={onAcceptCase}
                     disabled={actingCaseId === selectedCase.id}
-                    className="inline-flex items-center gap-2 rounded-lg bg-emerald-500/20 px-3 py-2 text-sm text-emerald-300 border border-emerald-500/30 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className={`inline-flex items-center gap-2 rounded-lg bg-emerald-500/20 px-3 py-2 text-sm text-emerald-300 border border-emerald-500/30 disabled:opacity-50 disabled:cursor-not-allowed ${FOCUS_RING}`}
                   >
-                    <FiCheckCircle className="h-4 w-4" /> Accept Case
+                    <FiCheckCircle className="h-4 w-4" aria-hidden="true" /> Accept Case
                   </button>
                 )}
                 {isCaseResolvable(selectedCase) && decisionMode === 'resolve' && (
                   <button
+                    type="button"
                     onClick={onResolveCase}
                     disabled={actingCaseId === selectedCase.id}
-                    className="inline-flex items-center gap-2 rounded-lg bg-emerald-500/25 px-3 py-2 text-sm font-semibold text-emerald-200 border border-emerald-400/40 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className={`inline-flex items-center gap-2 rounded-lg bg-emerald-500/25 px-3 py-2 text-sm font-semibold text-emerald-200 border border-emerald-400/40 disabled:opacity-50 disabled:cursor-not-allowed ${FOCUS_RING}`}
                   >
-                    <FiCheckCircle className="h-4 w-4" /> Mark Resolved
+                    <FiCheckCircle className="h-4 w-4" aria-hidden="true" /> Mark Resolved
                   </button>
                 )}
                 {(decisionMode === 'close' || selectedCase.status === 'resolved') && (
                   <button
+                    type="button"
                     onClick={onCloseCase}
                     disabled={actingCaseId === selectedCase.id}
-                    className="inline-flex items-center gap-2 rounded-lg bg-red-500/20 px-3 py-2 text-sm text-red-300 border border-red-500/30 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className={`inline-flex items-center gap-2 rounded-lg bg-red-500/20 px-3 py-2 text-sm text-red-300 border border-red-500/30 disabled:opacity-50 disabled:cursor-not-allowed ${FOCUS_RING}`}
                   >
-                    <FiXCircle className="h-4 w-4" /> Close Case
+                    <FiXCircle className="h-4 w-4" aria-hidden="true" /> Close Case
                   </button>
                 )}
               </div>
             </div>
           )}
-        </div>
-      </div>
-    </div>
+    </AccessibleDialog>
   );
 }

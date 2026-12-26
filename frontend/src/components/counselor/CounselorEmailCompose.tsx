@@ -9,7 +9,9 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { FiAlertTriangle, FiArrowLeft, FiEye, FiMail, FiRefreshCw, FiX } from 'react-icons/fi';
+import { FiAlertTriangle, FiArrowLeft, FiEye, FiMail, FiRefreshCw } from 'react-icons/fi';
+import { AccessibleDialog } from '@/components/ui/AccessibleDialog';
+import { FOCUS_RING } from '@/components/ui/a11y';
 import {
   listEmailTemplates,
   listStudentEmailHistory,
@@ -22,6 +24,7 @@ import {
 } from '@/services/counselorEmailApi';
 
 type ComposeModalProps = {
+  open?: boolean;
   studentUserId: number;
   studentName: string;
   onClose: () => void;
@@ -29,6 +32,7 @@ type ComposeModalProps = {
 };
 
 export function CounselorEmailComposeModal({
+  open = true,
   studentUserId,
   studentName,
   onClose,
@@ -115,23 +119,64 @@ export function CounselorEmailComposeModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/15 bg-[#001A4D] shadow-2xl">
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-          <h2 className="flex items-center gap-2 text-lg font-semibold text-white">
-            <FiMail className="text-[#FFCA40]" /> Email {studentName}
-          </h2>
+    <AccessibleDialog
+      open={open}
+      onClose={onClose}
+      title={
+        <span className="flex items-center gap-2">
+          <FiMail className="text-[#FFCA40]" aria-hidden="true" /> Email {studentName}
+        </span>
+      }
+      closeLabel="Tutup"
+      size="2xl"
+      zIndexClassName="z-[100]"
+      panelClassName="bg-[#001A4D] border-white/15"
+      bodyClassName="space-y-4 p-5"
+      footer={
+        <>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-2 text-white/60 transition hover:bg-white/10 hover:text-white"
-            aria-label="Tutup"
+            className={`rounded-xl border border-white/20 px-4 py-2 text-sm text-white/70 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white/10 hover:text-white ${FOCUS_RING}`}
           >
-            <FiX className="h-4 w-4" />
+            Selesai
           </button>
-        </div>
-
-        <div className="space-y-4 p-5">
+          {preview === null ? (
+            <button
+              type="button"
+              onClick={() => selected && void loadPreview(selected.key, message)}
+              disabled={!selected || previewLoading}
+              className={`inline-flex items-center gap-2 rounded-xl border border-white/20 px-4 py-2 text-sm text-white/80 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white/10 disabled:opacity-50 ${FOCUS_RING}`}
+            >
+              {previewLoading ? (
+                <FiRefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <FiEye className="h-4 w-4" aria-hidden="true" />
+              )}
+              Pratinjau
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setPreview(null)}
+              className={`inline-flex items-center gap-2 rounded-xl border border-white/20 px-4 py-2 text-sm text-white/80 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white/10 ${FOCUS_RING}`}
+            >
+              <FiArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Kembali mengedit
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleSend}
+            disabled={sending || !selected}
+            className={`inline-flex items-center gap-2 rounded-xl bg-[#FFCA40] px-5 py-2 text-sm font-semibold text-[#001D58] transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:opacity-90 disabled:opacity-50 ${FOCUS_RING}`}
+          >
+            <FiMail className="h-4 w-4" aria-hidden="true" />
+            {sending ? 'Mengirim…' : 'Kirim email'}
+          </button>
+        </>
+      }
+    >
           {preview === null ? (
             <>
               {templates.length > 0 && (
@@ -229,48 +274,7 @@ export function CounselorEmailComposeModal({
               ({result.sent_today}/{result.daily_limit} hari ini)
             </div>
           )}
-        </div>
-
-        <div className="flex justify-end gap-2 border-t border-white/10 p-5">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl border border-white/20 px-4 py-2 text-sm text-white/70 transition hover:bg-white/10 hover:text-white"
-          >
-            Selesai
-          </button>
-          {preview === null ? (
-            <button
-              type="button"
-              onClick={() => selected && void loadPreview(selected.key, message)}
-              disabled={!selected || previewLoading}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-4 py-2 text-sm text-white/80 transition hover:bg-white/10 disabled:opacity-50"
-            >
-              {previewLoading ? <FiRefreshCw className="h-4 w-4 animate-spin" /> : <FiEye className="h-4 w-4" />}
-              Pratinjau
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setPreview(null)}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-4 py-2 text-sm text-white/80 transition hover:bg-white/10"
-            >
-              <FiArrowLeft className="h-4 w-4" />
-              Kembali mengedit
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={handleSend}
-            disabled={sending || !selected}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#FFCA40] px-5 py-2 text-sm font-semibold text-[#001D58] transition-opacity hover:opacity-90 disabled:opacity-50"
-          >
-            <FiMail className="h-4 w-4" />
-            {sending ? 'Mengirim…' : 'Kirim email'}
-          </button>
-        </div>
-      </div>
-    </div>
+    </AccessibleDialog>
   );
 }
 

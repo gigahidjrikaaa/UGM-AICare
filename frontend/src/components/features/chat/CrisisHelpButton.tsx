@@ -3,37 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { FiAlertTriangle, FiPhone, FiChevronUp, FiX } from "react-icons/fi";
-
-/**
- * Crisis numbers mirror backend/app/core/crisis_resources.py (single source
- * of truth on the backend); keep both in sync when a number changes.
- */
-const CRISIS_RESOURCES = [
-  {
-    title: "SEJIWA 119 tekan 8",
-    description: "Hotline kesehatan jiwa Kemenkes RI. Gratis, 24 jam.",
-    phone: "119 ext. 8",
-    tel: "119",
-  },
-  {
-    title: "112 Pusat Panggilan Darurat",
-    description: "Nomor darurat nasional (polisi, ambulans, pemadam). Gratis, 24 jam.",
-    phone: "112",
-    tel: "112",
-  },
-  {
-    title: "Crisis Centre UGM",
-    description: "Layanan krisis kampus untuk mahasiswa UGM.",
-    phone: "0851-0111-0800",
-    tel: "+6285101110800",
-  },
-  {
-    title: "119 Gawat Darurat Medis",
-    description: "Ambulans dan bantuan medis nasional. Gratis, 24 jam.",
-    phone: "119",
-    tel: "119",
-  },
-];
+import { CRISIS_HOTLINE_LIST } from "@/lib/crisisContacts";
 
 /**
  * Persistent in-chat emergency affordance. Crisis support must never depend
@@ -103,18 +73,20 @@ export function CrisisHelpButton() {
           </div>
 
           <ul className="space-y-2">
-            {CRISIS_RESOURCES.map((resource) => (
-              <li key={resource.title}>
+            {CRISIS_HOTLINE_LIST.map((resource) => (
+              <li key={resource.id}>
                 <a
-                  href={`tel:${resource.tel}`}
-                  className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/5 p-3 transition hover:border-white/25 hover:bg-white/10"
+                  href={resource.telHref}
+                  className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/5 p-3 transition-[border-color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-white/25 hover:bg-white/10"
                 >
                   <FiPhone className="mt-0.5 h-4 w-4 shrink-0 text-[#FFCA40]" aria-hidden />
                   <span className="min-w-0">
                     <span className="block text-sm font-semibold text-white">
-                      {resource.title} · {resource.phone}
+                      {resource.title} · {resource.displayPhone}
                     </span>
-                    <span className="mt-0.5 block text-xs text-white/60">{resource.description}</span>
+                    <span className="mt-0.5 block text-xs text-white/70">
+                      {resource.descriptionId}
+                    </span>
                   </span>
                 </a>
               </li>

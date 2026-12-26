@@ -93,42 +93,45 @@ export default function OCIDRedirectPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#0A0A0F]">
-      {/* SDK handles the code → token exchange. No children needed here. */}
-      <LoginCallBack
-        successCallback={handleSuccess}
-        errorCallback={handleError}
-        customErrorComponent={
-          <div className="flex flex-col items-center gap-3 text-red-400">
-            <FiAlertCircle className="h-10 w-10" />
-            <p className="text-sm">Authentication error — redirecting…</p>
-          </div>
-        }
-        customLoadingComponent={
-          <div className="flex flex-col items-center gap-4 text-white/60">
-            <FiLoader className="h-10 w-10 animate-spin text-[#FFCA40]" />
-            <p className="text-sm">Verifying your Open Campus ID…</p>
-          </div>
-        }
-      />
-
-      {/* Visible feedback while the exchange is pending */}
+    <main
+      role="status"
+      aria-live="polite"
+      className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#001D58] via-[#001644] to-[#001032] px-4"
+    >
+      {/* SDK handles the code → token exchange with a single centered status indicator. */}
       {!authDone && !authFailed && (
-        <div className="flex flex-col items-center gap-4 text-white/60">
-          <FiLoader className="h-10 w-10 animate-spin text-[#FFCA40]" />
-          <p className="text-sm">Completing Open Campus ID authentication…</p>
+        <LoginCallBack
+          successCallback={handleSuccess}
+          errorCallback={handleError}
+          customErrorComponent={
+            <div className="flex flex-col items-center gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 px-8 py-6 text-red-200 backdrop-blur-md">
+              <FiAlertCircle className="h-10 w-10 text-red-400" aria-hidden="true" />
+              <p className="text-sm">Authentication error — redirecting…</p>
+            </div>
+          }
+          customLoadingComponent={
+            <div className="flex flex-col items-center gap-4 rounded-2xl border border-white/10 bg-white/5 px-8 py-6 text-white/75 backdrop-blur-md">
+              <FiLoader className="h-10 w-10 animate-spin text-[#FFCA40]" aria-hidden="true" />
+              <p className="text-sm">Verifying your Open Campus ID…</p>
+            </div>
+          }
+        />
+      )}
+
+      {authDone && !authFailed && (
+        <div className="flex flex-col items-center gap-4 rounded-2xl border border-white/10 bg-white/5 px-8 py-6 text-white/75 backdrop-blur-md">
+          <FiLoader className="h-10 w-10 animate-spin text-[#FFCA40]" aria-hidden="true" />
+          <p className="text-sm">Completing Open Campus ID link…</p>
+          <BackendLinker />
         </div>
       )}
 
       {authFailed && (
-        <div className="flex flex-col items-center gap-3 text-red-400">
-          <FiAlertCircle className="h-10 w-10" />
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 px-8 py-6 text-red-200 backdrop-blur-md">
+          <FiAlertCircle className="h-10 w-10 text-red-400" aria-hidden="true" />
           <p className="text-sm">Authentication failed. Redirecting…</p>
         </div>
       )}
-
-      {/* BackendLinker only mounts after a successful code exchange */}
-      {authDone && <BackendLinker />}
-    </div>
+    </main>
   );
 }

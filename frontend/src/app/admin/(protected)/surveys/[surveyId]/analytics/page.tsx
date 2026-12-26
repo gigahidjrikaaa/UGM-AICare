@@ -45,9 +45,8 @@ export default function SurveyAnalyticsPage() {
   }, [surveyId, fetchAnalytics]);
 
   const handleDownloadCsv = async () => {
-    const isServer = typeof window === 'undefined';
-    const apiUrl = isServer ? (process.env.INTERNAL_API_URL as string) : (process.env.NEXT_PUBLIC_API_URL as string);
-    const res = await authenticatedFetch(`${apiUrl}/api/v1/admin/surveys/${surveyId}/responses/export`);
+    const apiOrigin = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '');
+    const res = await authenticatedFetch(`${apiOrigin}/api/v1/admin/surveys/${surveyId}/responses/export`);
     const text = await res.text();
     const blob = new Blob([text], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');

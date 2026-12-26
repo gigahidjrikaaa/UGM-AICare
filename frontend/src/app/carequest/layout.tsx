@@ -11,6 +11,7 @@ import { useProfilePicture } from '@/hooks/useProfilePicture';
 import { Home, Sword, Sparkles, Crown, Shield, Menu, X, ChevronDown, Pause, Play } from 'lucide-react';
 import ParticleBackground from '@/components/ui/ParticleBackground';
 import ProfileDropdown from '@/components/ui/ProfileDropdown';
+import { FOCUS_RING } from '@/components/ui/a11y';
 import { useState, useEffect } from 'react';
 
 /**
@@ -121,18 +122,17 @@ export default function CareQuestLayout({
             <div className="flex items-center justify-between">
               {/* Left: Exit + Logo */}
               <div className="flex items-center gap-2">
-                {/* Exit button - icon only with tooltip */}
-                <Link href="/">
-                  <button 
-                    className="group relative flex items-center justify-center w-9 h-9 bg-white/10 backdrop-blur-md rounded-md border border-white/20 hover:bg-white/15 hover:border-[#FFCA40]/50 transition-all"
-                    title="Exit to UGM-AICare"
-                  >
-                    <Home className="w-4 h-4 text-[#FFCA40]" />
-                    {/* Tooltip */}
-                    <span className="absolute left-full ml-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-50">
-                      Exit to UGM-AICare
-                    </span>
-                  </button>
+                {/* Exit link - icon only with tooltip */}
+                <Link
+                  href="/"
+                  aria-label="Exit to UGM-AICare"
+                  title="Exit to UGM-AICare"
+                  className={`group relative flex items-center justify-center w-9 h-9 bg-white/10 backdrop-blur-md rounded-md border border-white/20 hover:bg-white/15 hover:border-[#FFCA40]/50 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${FOCUS_RING}`}
+                >
+                  <Home className="w-4 h-4 text-[#FFCA40]" aria-hidden="true" />
+                  <span className="absolute left-full ml-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-50">
+                    Exit to UGM-AICare
+                  </span>
                 </Link>
 
                 {/* Compact Logo */}
@@ -271,9 +271,12 @@ export default function CareQuestLayout({
 
               {/* Mobile Menu Button */}
               <motion.button
+                type="button"
                 whileTap={{ scale: 0.9 }}
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden p-2 rounded-xl bg-white/10 backdrop-blur-md border border-white/20"
+                aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={mobileMenuOpen}
+                className={`lg:hidden p-2 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 ${FOCUS_RING}`}
               >
                 {mobileMenuOpen ? (
                   <X className="w-6 h-6 text-white" />

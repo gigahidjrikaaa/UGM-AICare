@@ -1,6 +1,7 @@
 "use client";
 
 import { useCounselorAlerts } from '@/contexts/CounselorAlertsContext';
+import { useI18n } from '@/i18n/I18nProvider';
 import { useSession } from 'next-auth/react';
 import { FiMenu, FiSearch } from 'react-icons/fi';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -18,6 +19,7 @@ import { CounselorProfileMenu } from './header/CounselorProfileMenu';
 
 export default function CounselorHeader({ onMenuToggle }: { onMenuToggle?: () => void } = {}) {
   const { data: session } = useSession();
+  const { t } = useI18n();
   const router = useRouter();
   const pathname = usePathname();
   const accessToken = (session as { accessToken?: string } | null)?.accessToken;
@@ -153,13 +155,16 @@ export default function CounselorHeader({ onMenuToggle }: { onMenuToggle?: () =>
 
   const counselorAlertsSummary = useMemo(() => {
     if (isLoadingAlerts && counselorAlerts.length === 0) {
-      return 'Loading alerts...';
+      return t('counselor.header.alerts_loading', 'Memuat notifikasi...');
     }
     if (counselorAlerts.length === 0) {
-      return 'No alerts yet';
+      return t('counselor.header.alerts_empty', 'Belum ada notifikasi');
     }
-    return `${notificationCount} unread`;
-  }, [counselorAlerts.length, isLoadingAlerts, notificationCount]);
+    return t('counselor.header.alerts_unread', '{count} belum dibaca').replace(
+      '{count}',
+      String(notificationCount),
+    );
+  }, [counselorAlerts.length, isLoadingAlerts, notificationCount, t]);
 
   const submitSearch = useCallback(() => {
     const trimmed = searchQuery.trim();
@@ -202,18 +207,21 @@ export default function CounselorHeader({ onMenuToggle }: { onMenuToggle?: () =>
     <header className="h-16 bg-white/5 backdrop-blur-sm border-b border-white/10 px-4 md:px-6 flex items-center justify-between sticky top-0 z-10">
       <div className="flex items-center gap-4 min-w-0">
         <button
+          type="button"
           onClick={onMenuToggle}
-          className="md:hidden text-white/80 hover:text-white"
-          aria-label="Open sidebar menu"
-          title="Open sidebar menu"
+          className="md:hidden text-white/80 hover:text-white rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] focus-visible:ring-offset-2 focus-visible:ring-offset-[#001D58]"
+          aria-label={t('counselor.header.open_menu', 'Buka menu samping')}
+          title={t('counselor.header.open_menu', 'Buka menu samping')}
         >
           <FiMenu size={24} />
-          <span className="sr-only">Open sidebar menu</span>
+          <span className="sr-only">{t('counselor.header.open_menu', 'Buka menu samping')}</span>
         </button>
         <div className="hidden lg:block">
-          <h1 className="text-sm font-medium text-white/60">Welcome back,</h1>
+          <h1 className="text-sm font-medium text-white/60">
+            {t('counselor.header.welcome_back', 'Selamat datang kembali,')}
+          </h1>
           <p className="text-lg font-semibold text-white">
-            {session?.user?.name || 'Counselor'}
+            {session?.user?.name || t('counselor.header.default_name', 'Konselor')}
           </p>
         </div>
 
@@ -224,16 +232,16 @@ export default function CounselorHeader({ onMenuToggle }: { onMenuToggle?: () =>
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
             onKeyDown={onSearchKeyDown}
-            placeholder="Search cases..."
-            aria-label="Search cases"
-            className="w-full bg-white/10 border border-white/15 rounded-lg pl-9 pr-10 py-2 text-sm text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/40 focus:border-[#FFCA40]/40"
+            placeholder={t('counselor.header.search_placeholder', 'Cari kasus...')}
+            aria-label={t('counselor.header.search_aria', 'Cari kasus')}
+            className="w-full bg-white/10 border border-white/15 rounded-lg pl-9 pr-14 py-2 text-sm text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/40 focus:border-[#FFCA40]/40"
           />
           <button
             type="button"
             onClick={submitSearch}
-            className="absolute right-2 rounded-md px-2 py-1 text-xs bg-[#FFCA40]/20 text-[#FFCA40] hover:bg-[#FFCA40]/30 transition-colors"
+            className="absolute right-2 rounded-md px-2 py-1 text-xs bg-[#FFCA40]/20 text-[#FFCA40] hover:bg-[#FFCA40]/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]"
           >
-            Go
+            {t('counselor.header.go', 'Cari')}
           </button>
         </div>
       </div>
@@ -262,13 +270,15 @@ export default function CounselorHeader({ onMenuToggle }: { onMenuToggle?: () =>
       {(isAlertsOpen || isProfileOpen) && (
         <button
           type="button"
-          aria-label="Dismiss overlays"
+          aria-label={t('counselor.header.dismiss_overlays', 'Tutup menu')}
           className="fixed inset-0 z-20 cursor-default"
           onClick={closeMenus}
         />
       )}
 
-      <div className="md:hidden sr-only">Current route: {pathname}</div>
+      <div className="md:hidden sr-only">
+        {t('counselor.header.current_route', 'Rute saat ini: {route}').replace('{route}', pathname)}
+      </div>
     </header>
   );
 }

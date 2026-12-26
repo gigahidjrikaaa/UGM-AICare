@@ -198,8 +198,12 @@ export const MessageBubble = React.memo(function MessageBubble({
               {message.toolIndicator ? (
                 <AikaThinkingCompact message={message.toolIndicator} />
               ) : (
-                <div className="flex items-center justify-start h-full px-3 py-2 text-ugm-blue-dark">
-                  <LoadingDots text="Aika sedang mengetik..." />
+                <div className="flex items-center justify-start h-full px-3 py-2 text-[#FFCA40]">
+                  <LoadingDots
+                    text="Aika sedang mengetik..."
+                    dotClassName="bg-[#FFCA40]"
+                    textClassName="text-xs font-medium text-[#FFCA40]/90"
+                  />
                 </div>
               )}
             </div>

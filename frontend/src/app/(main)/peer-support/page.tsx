@@ -48,24 +48,24 @@ export default function PeerSupportPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen">
         <PageSpinner label="Memuat pesan…" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <div className="container mx-auto max-w-4xl px-4 py-10">
         <motion.header initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground transition hover:text-foreground"
+            className="inline-flex items-center gap-2 text-sm text-white/70 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-white"
           >
             <FiArrowLeft /> Dashboard
           </Link>
-          <h1 className="mt-3 text-3xl font-bold text-foreground">Pesan</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
+          <h1 className="mt-3 text-3xl font-bold text-white">Pesan</h1>
+          <p className="mt-2 text-sm text-white/65">
             Chat dengan peer supporter terlatih atau langsung dengan konselor.
           </p>
         </motion.header>
@@ -80,10 +80,10 @@ export default function PeerSupportPage() {
                 role="tab"
                 aria-selected={tab === 'peer'}
                 onClick={() => setTab('peer')}
-                className={`relative inline-flex items-center gap-2 rounded-full border px-5 py-2 text-sm font-semibold transition ${
+                className={`relative inline-flex items-center gap-2 rounded-full border px-5 py-2 text-sm font-semibold transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                   tab === 'peer'
-                    ? 'border-[#FFCA40] bg-[#FFCA40] text-[#00153a]'
-                    : 'border-border bg-card text-muted-foreground hover:border-[#FFCA40]/50 hover:text-foreground'
+                    ? 'border-[#FFCA40] bg-[#FFCA40] text-[#001D58]'
+                    : 'border-white/15 bg-white/5 text-white/75 hover:border-[#FFCA40]/50 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 <FiUsers className="h-4 w-4" /> Peer Supporter
@@ -98,10 +98,10 @@ export default function PeerSupportPage() {
                 role="tab"
                 aria-selected={tab === 'counselor'}
                 onClick={() => setTab('counselor')}
-                className={`relative inline-flex items-center gap-2 rounded-full border px-5 py-2 text-sm font-semibold transition ${
+                className={`relative inline-flex items-center gap-2 rounded-full border px-5 py-2 text-sm font-semibold transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                   tab === 'counselor'
-                    ? 'border-[#FFCA40] bg-[#FFCA40] text-[#00153a]'
-                    : 'border-border bg-card text-muted-foreground hover:border-[#FFCA40]/50 hover:text-foreground'
+                    ? 'border-[#FFCA40] bg-[#FFCA40] text-[#001D58]'
+                    : 'border-white/15 bg-white/5 text-white/75 hover:border-[#FFCA40]/50 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 <FiMessageSquare className="h-4 w-4" /> Konselor
@@ -141,7 +141,7 @@ export default function PeerSupportPage() {
               />
             )}
 
-            <p className="mt-8 rounded-xl border border-border bg-card p-4 text-xs leading-relaxed text-muted-foreground">
+            <p className="mt-8 rounded-2xl border border-white/10 bg-white/5 p-4 text-xs leading-relaxed text-white/65 backdrop-blur-md">
               Keadaan darurat: SEJIWA 119 tekan 8 (gratis, 24 jam) atau Crisis Centre UGM
               0851-0111-0800. Semua pesan disaring otomatis untuk bahasa krisis dan percakapan
               peer support diawasi konselor.

@@ -5,6 +5,7 @@ import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { FiCalendar, FiClock, FiInfo, FiMapPin, FiUser } from 'react-icons/fi';
 import type { AppointmentType, Counselor } from '@/lib/appointments-api';
+import { SEJIWA, UGM_CRISIS_CENTER } from '@/lib/crisisContacts';
 import type { TimeSlotOption } from '../constants';
 
 interface ConfirmBookingStepProps {
@@ -101,7 +102,20 @@ export function ConfirmBookingStep({
               <li>Please arrive 15 minutes before your scheduled time</li>
               <li>Bring your UGM student/staff ID card</li>
               <li>Cancellation requires 24-hour notice</li>
-              <li>For emergencies, please call the UGM Crisis Line at (0274) 123-4567</li>
+              <li>
+                For emergencies, contact {UGM_CRISIS_CENTER.title} at{' '}
+                <a href={UGM_CRISIS_CENTER.telHref} className="text-[#FFCA40] hover:underline">
+                  {UGM_CRISIS_CENTER.displayPhone}
+                </a>{' '}
+                or SEJIWA{' '}
+                <a
+                  href={SEJIWA.telHref}
+                  aria-label={`${SEJIWA.displayPhone} (${SEJIWA.extensionHintEn})`}
+                  className="text-[#FFCA40] hover:underline"
+                >
+                  {SEJIWA.displayPhone}
+                </a>
+              </li>
             </ul>
           </div>
         </div>

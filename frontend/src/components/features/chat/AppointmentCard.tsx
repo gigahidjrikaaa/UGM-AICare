@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Appointment } from '@/types/chat';
 import { cn } from '@/lib/utils';
+import { SEJIWA, UGM_CRISIS_CENTER } from '@/lib/crisisContacts';
 import {
   Calendar,
   Clock,
@@ -259,18 +260,18 @@ export function AppointmentCard({ appointment, onCancel, onReschedule }: Appoint
         )}
 
         {/* Emergency Contact Info */}
-        <div className="bg-ugm-blue/5 border border-ugm-blue/20 rounded-xl p-4 mt-4">
-          <p className="text-xs font-semibold text-ugm-blue mb-2">Kontak Darurat</p>
-          <div className="space-y-1">
-            <p className="text-xs text-gray-600 flex items-center gap-2">
-              <Phone className="w-3 h-3" />
-              Crisis Centre UGM: <span className="font-semibold">0274-544571</span>
-            </p>
-            <p className="text-xs text-gray-600 flex items-center gap-2">
-              <Phone className="w-3 h-3" />
-              SMS/WhatsApp: <span className="font-semibold">0851-0111-0800</span>
-            </p>
-          </div>
+        <div className="bg-ugm-blue/5 border border-ugm-blue/20 rounded-xl p-4 mt-4 space-y-1">
+          <p className="text-xs font-semibold text-ugm-blue mb-1.5">Kontak Darurat</p>
+          <p className="text-xs text-gray-700 flex items-center gap-2">
+            <Phone className="w-3 h-3 shrink-0" aria-hidden />
+            {UGM_CRISIS_CENTER.title}:{' '}
+            <a href={UGM_CRISIS_CENTER.telHref} className="font-semibold text-ugm-blue hover:underline">{UGM_CRISIS_CENTER.displayPhone}</a>
+          </p>
+          <p className="text-xs text-gray-700 flex items-center gap-2">
+            <Phone className="w-3 h-3 shrink-0" aria-hidden />
+            SEJIWA:{' '}
+            <a href={SEJIWA.telHref} aria-label={`${SEJIWA.displayPhone} (${SEJIWA.extensionHintId})`} className="font-semibold text-ugm-blue hover:underline">{SEJIWA.displayPhone}</a>
+          </p>
         </div>
       </div>
 

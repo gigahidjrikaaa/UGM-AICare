@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 
 import { FiUser } from "@/icons";
+import { useI18n } from "@/i18n/I18nProvider";
 import SignupProgress from "@/components/signup/SignupProgress";
 import SignupStep1 from "@/components/signup/SignupStep1";
 import SignupStep2 from "@/components/signup/SignupStep2";
@@ -25,6 +26,7 @@ const TOTAL_STEPS = 4;
 
 export default function SignUp() {
   const router = useRouter();
+  const { t } = useI18n();
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState<SignupFormData>(INITIAL_SIGNUP_FORM);
   const [isLoading, setIsLoading] = useState(false);
@@ -51,12 +53,12 @@ export default function SignUp() {
   }, []);
 
   const handleNext = useCallback(() => {
-    const validationError = validateSignupStep(currentStep, formData);
+    const validationError = validateSignupStep(currentStep, formData, t);
     setError(validationError);
     if (!validationError) {
       setCurrentStep((prev) => Math.min(prev + 1, TOTAL_STEPS));
     }
-  }, [currentStep, formData]);
+  }, [currentStep, formData, t]);
 
   const handleBack = useCallback(() => {
     setCurrentStep((prev) => Math.max(prev - 1, 1));
@@ -66,7 +68,7 @@ export default function SignUp() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const validationError = validateSignupStep(4, formData);
+    const validationError = validateSignupStep(4, formData, t);
     if (validationError) {
       setError(validationError);
       return;
@@ -93,14 +95,22 @@ export default function SignUp() {
         allowEmailCheckins: formData.allowEmailCheckins,
       });
 
-      setSuccess("Akun berhasil dibuat! Mengalihkan ke halaman masuk...");
+      setSuccess(
+        t(
+          "signup.status.success",
+          "Akun berhasil dibuat! Mengalihkan ke halaman masuk...",
+        ),
+      );
       setTimeout(() => {
         router.push("/signin");
       }, 2000);
     } catch (err: unknown) {
       setError(
         (err instanceof Error && err.message) ||
-          "Terjadi kesalahan tak terduga. Coba lagi.",
+          t(
+            "signup.status.unexpected_error",
+            "Terjadi kesalahan tak terduga. Coba lagi.",
+          ),
       );
       console.error("Registration error:", err);
     } finally {
@@ -192,27 +202,29 @@ export default function SignUp() {
                   <div className="w-full border-t border-white/20" />
                 </div>
                 <div className="relative flex justify-center text-sm">
-                  <span className="px-2 bg-transparent text-white/60 text-xs">or</span>
+                  <span className="px-2 bg-transparent text-white/60 text-xs">
+                    {t("signup.footer.or", "atau")}
+                  </span>
                 </div>
               </div>
 
               <div className="text-center">
                 <Link
                   href="/signin-ugm"
-                  className="inline-flex items-center text-sm text-[#FFCA40] hover:text-[#FFAB00] transition-colors"
+                  className="inline-flex items-center text-sm text-[#FFCA40] hover:text-[#FFAB00] transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] focus-visible:ring-offset-2 focus-visible:ring-offset-[#001D58]"
                 >
                   <FiUser className="mr-2" size={16} />
-                  UGM Students - Sign in with Google
+                  {t("signup.footer.ugm_google", "Mahasiswa UGM - Masuk dengan Google")}
                 </Link>
               </div>
 
               <p className="text-white/70 text-sm text-center">
-                Already have an account?{" "}
+                {t("signup.footer.already_have", "Sudah punya akun?")}{" "}
                 <Link
                   href="/signin"
-                  className="text-[#FFCA40] hover:text-[#FFAB00] font-semibold transition-colors duration-200"
+                  className="text-[#FFCA40] hover:text-[#FFAB00] font-semibold transition-colors duration-200 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] focus-visible:ring-offset-2 focus-visible:ring-offset-[#001D58]"
                 >
-                  Sign in here
+                  {t("signup.footer.sign_in_here", "Masuk di sini")}
                 </Link>
               </p>
             </div>

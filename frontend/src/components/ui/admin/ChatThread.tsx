@@ -23,6 +23,7 @@ import {
   useState,
 } from "react";
 import { FiAlertTriangle, FiSend } from "react-icons/fi";
+import { CRISIS_BANNER_TEXT_ID } from "@/lib/crisisContacts";
 
 export interface ChatThreadMessage {
   id: number | string;
@@ -103,6 +104,7 @@ export default function ChatThread({
 }: ChatThreadProps) {
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const nearBottomRef = useRef(true);
 
@@ -138,15 +140,18 @@ export default function ChatThread({
     const content = draft.trim();
     if (!content || sending || composerDisabled) return;
     setDraft("");
+    setSendError(null);
     setSending(true);
     try {
       const result = await onSend(content);
       if (result === null) {
         // Restore the draft on failure so the user can retry.
         setDraft(content);
+        setSendError("Pesan gagal terkirim. Drafmu disimpan, silakan coba lagi.");
       }
     } catch {
       setDraft(content);
+      setSendError("Pesan gagal terkirim. Drafmu disimpan, silakan coba lagi.");
     } finally {
       setSending(false);
     }
@@ -162,14 +167,13 @@ export default function ChatThread({
     <div className={`flex h-full min-h-0 flex-col ${className}`}>
       {/* Crisis banner */}
       {crisisVisible && (
-        <div className="mx-4 mt-3 rounded-xl border border-red-500/40 bg-red-500/10 p-4">
-          <p className="flex items-center gap-2 text-sm font-semibold text-red-300">
-            <FiAlertTriangle className="h-4 w-4" aria-hidden /> Penting
+        <div className="mx-4 mt-3 rounded-xl border border-red-400/50 bg-red-500/15 p-4">
+          <p className="flex items-center gap-2 text-sm font-semibold text-red-200">
+            <FiAlertTriangle className="h-4 w-4 shrink-0" aria-hidden /> Penting
           </p>
-          <p className="mt-1 text-xs leading-relaxed text-red-200/90">
+          <p className="mt-1 text-xs leading-relaxed text-red-100">
             Percakapan ini disaring otomatis untuk bahasa krisis dan konselor telah
-            diberi tahu. Bantuan langsung: SEJIWA 119 tekan 8 (gratis, 24 jam) atau
-            Crisis Centre UGM 0851-0111-0800. Keadaan darurat: 112.
+            diberi tahu. Bantuan langsung: {CRISIS_BANNER_TEXT_ID}
           </p>
         </div>
       )}
@@ -185,19 +189,19 @@ export default function ChatThread({
       >
         {messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center px-6 text-center">
-            <p className="text-sm font-medium text-white/70">{emptyTitle}</p>
-            {emptyHint && <p className="mt-1 text-xs text-white/40">{emptyHint}</p>}
+            <p className="text-sm font-medium text-white/90">{emptyTitle}</p>
+            {emptyHint && <p className="mt-1 text-xs text-white/70">{emptyHint}</p>}
           </div>
         ) : (
           groups.map((group) => (
             <div key={group.dayKey}>
               {/* Day separator */}
               <div className="flex items-center gap-3 py-2" aria-hidden>
-                <span className="h-px flex-1 bg-white/10" />
-                <span className="text-[10px] font-medium uppercase tracking-wider text-white/35">
+                <span className="h-px flex-1 bg-white/15" />
+                <span className="text-[11px] font-medium uppercase tracking-wider text-white/70">
                   {group.dayLabel}
                 </span>
-                <span className="h-px flex-1 bg-white/10" />
+                <span className="h-px flex-1 bg-white/15" />
               </div>
 
               {group.items.map(({ message, time }) => {
@@ -208,16 +212,16 @@ export default function ChatThread({
                     <div
                       className={`max-w-[78%] rounded-2xl px-4 py-2.5 text-sm ${
                         message.failed
-                          ? "border border-red-500/40 bg-red-500/10 text-red-200"
+                          ? "border border-red-400/50 bg-red-500/15 text-red-100"
                           : mine
                             ? "rounded-br-sm bg-[#FFCA40] text-[#001D58]"
-                            : "rounded-bl-sm bg-white/10 text-white"
-                      } ${message.pending ? "opacity-60" : ""}`}
+                            : "rounded-bl-sm bg-white/12 text-white"
+                      } ${message.pending ? "opacity-70" : ""}`}
                     >
                       <p className="whitespace-pre-wrap break-words">{message.content}</p>
                       <p
-                        className={`mt-1 text-right text-[10px] ${
-                          mine && !message.failed ? "text-[#001D58]/60" : "text-white/35"
+                        className={`mt-1 text-right text-[11px] ${
+                          mine && !message.failed ? "text-[#001D58]/80" : "text-white/70"
                         }`}
                       >
                         {message.pending
@@ -236,9 +240,14 @@ export default function ChatThread({
       </div>
 
       {/* Composer */}
-      <div className="border-t border-white/10 p-3">
+      <div className="border-t border-white/15 p-3">
+        {sendError && (
+          <p role="alert" className="mb-1.5 text-xs text-red-200">
+            {sendError}
+          </p>
+        )}
         {nearLimit && (
-          <p className="mb-1.5 text-right text-[10px] text-white/40">
+          <p className="mb-1.5 text-right text-[11px] text-white/70">
             {draft.length}/{MAX_MESSAGE_LENGTH}
           </p>
         )}
@@ -246,7 +255,10 @@ export default function ChatThread({
           <input
             type="text"
             value={draft}
-            onChange={(e) => setDraft(e.target.value.slice(0, MAX_MESSAGE_LENGTH))}
+            onChange={(e) => {
+              if (sendError) setSendError(null);
+              setDraft(e.target.value.slice(0, MAX_MESSAGE_LENGTH));
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
@@ -257,14 +269,14 @@ export default function ChatThread({
             placeholder={composerDisabled ? "Percakapan ditutup" : composerPlaceholder}
             aria-label={composerPlaceholder}
             maxLength={MAX_MESSAGE_LENGTH}
-            className="flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/40 disabled:opacity-50 [color-scheme:dark]"
+            className="flex-1 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm text-white placeholder:text-white/60 focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/60 disabled:opacity-50 [color-scheme:dark]"
           />
           <button
             type="button"
             onClick={handleSend}
             disabled={!canSend}
             aria-label="Kirim pesan"
-            className="rounded-xl bg-[#FFCA40] p-2.5 text-[#001D58] transition-opacity hover:opacity-90 disabled:opacity-40"
+            className="rounded-xl bg-[#FFCA40] p-2.5 text-[#001D58] transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:opacity-90 disabled:opacity-40"
           >
             <FiSend className="h-4 w-4" aria-hidden />
           </button>

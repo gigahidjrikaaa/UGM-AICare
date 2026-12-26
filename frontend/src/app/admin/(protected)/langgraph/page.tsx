@@ -21,105 +21,109 @@ export default function LangGraphMonitoringPage() {
   const { data, error, refetch } = useLangGraphHealth(30);
 
   return (
-    <div className="space-y-6 font-mono text-white selection:bg-white/30">
-      
-      <div className="space-y-6">
-
-        {/* Page Header */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 border-b border-white/10 pb-4">
-          <div>
-            <h1 className="text-3xl font-bold text-white">LangGraph Observability</h1>
-            <p className="mt-1 text-sm text-white/60 font-mono uppercase tracking-widest">
-              Financial & Technical Telemetry
-            </p>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <div className="flex border border-white/20 text-xs">
-              {[7, 30, 90].map((days) => (
-                <button
-                  key={days}
-                  onClick={() => setAnalyticsDays(days)}
-                  className={`px-3 py-1 transition-colors uppercase ${
-                    analyticsDays === days
-                      ? 'bg-white text-[#001D58] font-bold'
-                      : 'bg-black text-white/50 hover:bg-white/10 hover:text-white'
-                  }`}
-                >
-                  {days}D
-                </button>
-              ))}
-            </div>
-
-            {/* Overall Status Badge */}
-            {data && (
-              <div className={`flex items-center gap-2 text-xs px-3 py-1 border uppercase font-bold tracking-widest ${
-                data.overall_status === 'healthy' ? 'border-emerald-500 text-emerald-500 bg-emerald-500/10' :
-                data.overall_status === 'degraded' ? 'border-yellow-500 text-yellow-500 bg-yellow-500/10' :
-                'border-red-500 text-red-500 bg-red-500/10'
-              }`}>
-                <div className={`h-1.5 w-1.5 ${
-                  data.overall_status === 'healthy' ? 'bg-emerald-500 shadow-[0_0_8px_#10b981]' :
-                  data.overall_status === 'degraded' ? 'bg-yellow-500 shadow-[0_0_8px_#eab308]' : 
-                  'bg-red-500 shadow-[0_0_8px_#ef4444]'
-                }`}></div>
-                SYS:{data.overall_status}
-              </div>
-            )}
-          </div>
+    <div className="space-y-6 text-white">
+      {/* Page Header */}
+      <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md">
+        <div>
+          <h1 className="text-3xl font-bold text-white">LangGraph Observability</h1>
+          <p className="mt-1 text-sm text-white/60">
+            Financial & technical telemetry across active agent graphs.
+          </p>
         </div>
 
-        {/* Financial & Health Ribbon */}
-        <AnalyticsOverview days={analyticsDays} />
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex rounded-xl border border-white/10 bg-white/5 p-1 text-xs" role="group" aria-label="Telemetry window">
+            {[7, 30, 90].map((days) => (
+              <button
+                type="button"
+                key={days}
+                onClick={() => setAnalyticsDays(days)}
+                className={`rounded-lg px-3 py-1.5 font-medium transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                  analyticsDays === days
+                    ? 'bg-[#FFCA40] text-[#001D58] font-semibold'
+                    : 'text-white/65 hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                {days}D
+              </button>
+            ))}
+          </div>
 
-        {/* Error State */}
-        {error && (
-          <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-red-300 text-xs flex justify-between items-center uppercase tracking-widest">
-            <p>ERR_CONNECTION: Failed to sync telemetry ({error})</p>
+          {/* Overall Status Badge */}
+          {data && (
+            <div className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium capitalize ${
+              data.overall_status === 'healthy' ? 'border-emerald-500/20 text-emerald-400 bg-emerald-500/10' :
+              data.overall_status === 'degraded' ? 'border-amber-500/20 text-amber-400 bg-amber-500/10' :
+              'border-red-500/20 text-red-400 bg-red-500/10'
+            }`}>
+              <span className={`h-2 w-2 rounded-full ${
+                data.overall_status === 'healthy' ? 'bg-emerald-400' :
+                data.overall_status === 'degraded' ? 'bg-amber-400' :
+                'bg-red-400'
+              }`} aria-hidden="true" />
+              System: {data.overall_status}
+            </div>
+          )}
+        </div>
+      </header>
+
+      {/* Financial & Health Ribbon */}
+      <AnalyticsOverview days={analyticsDays} />
+
+      {/* Error State */}
+      {error && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-100">
+          <p>Failed to sync telemetry: {error}</p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="rounded-lg border border-red-400/40 px-3 py-1.5 text-xs font-semibold text-red-200 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-red-500/20"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* Main Content Grid */}
+      <div className="grid grid-cols-12 gap-6">
+        <section className="col-span-12 lg:col-span-6 space-y-3 rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md">
+          <h2 className="text-sm font-semibold text-white/80 border-b border-white/10 pb-3">
+            Agentic Architecture Topology
+          </h2>
+          <AgenticArchitectureGraph
+            onNodeClick={setSelectedAgentId}
+            healthData={data}
+          />
+        </section>
+
+        <section className="col-span-12 lg:col-span-6 space-y-3 rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md">
+          <h2 className="text-sm font-semibold text-white/80 border-b border-white/10 pb-3">
+            Recent Execution Trace
+          </h2>
+          <ExecutionHistoryTable limit={15} />
+        </section>
+      </div>
+
+      {selectedAgentId && (
+        <section className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md text-sm">
+          <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-3">
+            <span className="font-semibold text-white">Selected Node Inspector</span>
             <button
-              onClick={() => refetch()}
-              className="px-4 py-1 border border-red-500 hover:bg-red-500/20 transition-colors"
+              type="button"
+              onClick={() => setSelectedAgentId(null)}
+              className="rounded-lg border border-white/10 bg-white/5 px-3 py-1 text-xs text-white/75 hover:bg-white/10 hover:text-white transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
             >
-              Retry
+              Close
             </button>
           </div>
-        )}
-
-        {/* Main Content Grid */}
-        <div className="grid grid-cols-12 gap-6">
-          {/* Top Row: Graph (Left) & Minimal Grid (Right) */}
-          <div className="col-span-12 lg:col-span-6 space-y-2">
-            <h2 className="text-xs text-white/50 uppercase tracking-widest border-b border-white/10 pb-2">
-              Agentic Architecture Topology
-            </h2>
-            <AgenticArchitectureGraph
-              onNodeClick={setSelectedAgentId}
-              healthData={data}
-            />
+          <div className="text-white/75 space-y-1">
+            <p><span className="font-semibold text-[#FFCA40]">Node ID:</span> {selectedAgentId}</p>
+            <p className="text-xs text-white/60">
+              Deep-dive execution traces are available in the execution table above.
+            </p>
           </div>
-
-          <div className="col-span-12 lg:col-span-6 space-y-2">
-            <h2 className="text-xs text-white/50 uppercase tracking-widest border-b border-white/10 pb-2">
-              Recent Execution Trace
-            </h2>
-            <ExecutionHistoryTable limit={15} />
-          </div>
-        </div>
-
-        {selectedAgentId && (
-          <div className="border border-white/20 bg-black p-4 text-xs">
-            <div className="flex justify-between items-center border-b border-white/20 pb-2 mb-2">
-              <span className="uppercase text-white/50 tracking-widest">Selected Node Inspector</span>
-              <button onClick={() => setSelectedAgentId(null)} className="text-white hover:text-red-500 uppercase">CLOSE [X]</button>
-            </div>
-            <div className="text-white/80">
-              <span className="text-white font-bold uppercase tracking-widest">NODE ID: {selectedAgentId}</span><br/>
-              TELEMETRY DUMP:<br/>
-              (Deep dive traces available in the grid above. View detailed API responses here if connected to backend)
-            </div>
-          </div>
-        )}
-      </div>
+        </section>
+      )}
     </div>
   );
 }

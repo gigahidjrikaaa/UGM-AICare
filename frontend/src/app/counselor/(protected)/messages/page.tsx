@@ -8,9 +8,9 @@
  * are marked server-side when the thread is opened.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { FiSend } from 'react-icons/fi';
+import { FiAlertCircle, FiRefreshCw } from 'react-icons/fi';
 import ChatThread, { type ChatThreadMessage } from '@/components/ui/admin/ChatThread';
 import { apiCall } from '@/utils/adminApi';
 
@@ -32,30 +32,38 @@ interface ThreadMessage {
   created_at: string;
 }
 
+function getStudentThreadLabel(thread: CounselorThreadItem): string {
+  const subject = thread.subject?.trim();
+  if (subject) {
+    return subject;
+  }
+  return `Student #${thread.id}`;
+}
+
 export default function CounselorMessagesPage() {
   const [threads, setThreads] = useState<CounselorThreadItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [threadsError, setThreadsError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [messages, setMessages] = useState<ChatThreadMessage[]>([]);
   const [messagesLoading, setMessagesLoading] = useState(false);
+  const [messagesError, setMessagesError] = useState<string | null>(null);
 
-  // The counselor's own user id — messages with sender_id === me are "mine".
-  // The backend serializes the counselor user id inside the thread payload,
-  // but ChatThread just needs a stable comparison key; use the session via
-  // apiCall-me instead: the thread's own sender messages come from the
-  // counselor, so we resolve it once.
   const [myUserId, setMyUserId] = useState<number | undefined>(undefined);
-  const bottomRef = useRef<HTMLDivElement>(null);
 
   const loadThreads = useCallback(async () => {
     try {
       setLoading(true);
+      setThreadsError(null);
       const data = await apiCall<{ threads: CounselorThreadItem[]; me?: number }>(
         '/api/v1/peer/counselor-threads/inbox',
       );
       setThreads(data.threads || []);
       if (data.me != null) setMyUserId(Number(data.me));
-    } catch {
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to load message threads.';
+      setThreadsError(message);
       toast.error('Failed to load message threads');
     } finally {
       setLoading(false);
@@ -68,9 +76,8 @@ export default function CounselorMessagesPage() {
 
   const loadThread = useCallback(async (threadId: number) => {
     setMessagesLoading(true);
+    setMessagesError(null);
     try {
-      // Opening the thread marks it read server-side; refresh the list so
-      // unread badges clear.
       const rows = await apiCall<ThreadMessage[]>(
         `/api/v1/peer/threads/counseling/${threadId}/messages`,
       );
@@ -85,7 +92,10 @@ export default function CounselorMessagesPage() {
       setThreads((prev) =>
         prev.map((t) => (t.id === threadId ? { ...t, unread_for_me: 0 } : t)),
       );
-    } catch {
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to load messages.';
+      setMessagesError(message);
       toast.error('Failed to load messages');
     } finally {
       setMessagesLoading(false);
@@ -95,14 +105,9 @@ export default function CounselorMessagesPage() {
   useEffect(() => {
     if (selectedId === null) return;
     void loadThread(selectedId);
-    // Gentle polling keeps the thread fresh without SSE wiring here.
     const interval = window.setInterval(() => void loadThread(selectedId), 10000);
     return () => window.clearInterval(interval);
   }, [selectedId, loadThread]);
-
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: 'end' });
-  }, [messages]);
 
   const handleSend = useCallback(
     async (content: string): Promise<ChatThreadMessage | null> => {
@@ -146,19 +151,38 @@ export default function CounselorMessagesPage() {
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center py-16">
+        <div className="flex items-center justify-center py-16" role="status" aria-label="Loading threads">
           <div className="inline-block h-12 w-12 animate-spin rounded-full border-4 border-white/20 border-t-[#FFCA40]" />
+        </div>
+      ) : threadsError ? (
+        <div
+          role="alert"
+          className="flex flex-col items-center gap-4 rounded-2xl border border-red-500/30 bg-red-500/10 p-8 text-center"
+        >
+          <FiAlertCircle className="h-8 w-8 text-red-400" aria-hidden="true" />
+          <div className="space-y-1">
+            <p className="text-base font-semibold text-white">Could not load message threads</p>
+            <p className="text-sm text-red-200">{threadsError}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void loadThreads()}
+            className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-white/20"
+          >
+            <FiRefreshCw className="h-4 w-4" aria-hidden="true" />
+            Retry
+          </button>
         </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-3">
           {/* Thread list */}
           <div className="space-y-4">
             <section>
-              <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-white/50">
+              <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-white/60">
                 Active ({active.length})
               </h2>
               {sortedActive.length === 0 ? (
-                <p className="rounded-xl border border-white/10 bg-white/5 p-6 text-center text-sm text-white/50">
+                <p className="rounded-xl border border-white/10 bg-white/5 p-6 text-center text-sm text-white/60">
                   No active threads yet.
                 </p>
               ) : (
@@ -168,15 +192,15 @@ export default function CounselorMessagesPage() {
                       key={thread.id}
                       type="button"
                       onClick={() => setSelectedId(thread.id)}
-                      className={`w-full rounded-xl border p-4 text-left transition ${
+                      className={`w-full rounded-xl border p-4 text-left transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                         selectedId === thread.id
                           ? 'border-[#FFCA40] bg-[#FFCA40]/10'
                           : 'border-white/10 bg-white/5 hover:border-white/25'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <p className="text-sm font-medium text-white/85">
-                          {thread.counselor_name || `Counselor #${thread.counselor_id}`}
+                        <p className="truncate text-sm font-medium text-white/90">
+                          {getStudentThreadLabel(thread)}
                         </p>
                         {thread.unread_for_me > 0 && (
                           <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white">
@@ -184,8 +208,8 @@ export default function CounselorMessagesPage() {
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 text-xs text-white/50">
-                        Student thread ·{' '}
+                      <p className="mt-1 text-xs text-white/60">
+                        Student thread #{thread.id} ·{' '}
                         {new Date(
                           thread.last_message_at ?? thread.created_at,
                         ).toLocaleDateString()}
@@ -198,7 +222,7 @@ export default function CounselorMessagesPage() {
 
             {closed.length > 0 && (
               <section>
-                <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-white/50">
+                <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-white/60">
                   Closed ({closed.length})
                 </h2>
                 <div className="space-y-2">
@@ -207,10 +231,10 @@ export default function CounselorMessagesPage() {
                       key={thread.id}
                       type="button"
                       onClick={() => setSelectedId(thread.id)}
-                      className="w-full rounded-xl border border-white/10 bg-white/5 p-3 text-left text-xs text-white/60 transition hover:border-white/25"
+                      className="w-full rounded-xl border border-white/10 bg-white/5 p-3 text-left text-xs text-white/70 transition-colors hover:border-white/25"
                     >
                       <span className="font-mono">
-                        {thread.counselor_name || `#${thread.id}`}
+                        {getStudentThreadLabel(thread)}
                       </span>
                       <span className="ml-2">{thread.status}</span>
                     </button>
@@ -223,27 +247,49 @@ export default function CounselorMessagesPage() {
           {/* Thread panel */}
           <div className="lg:col-span-2">
             {selected === null ? (
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-12 text-center text-sm text-white/50">
+              <div className="rounded-2xl border border-white/10 bg-white/5 p-12 text-center text-sm text-white/60">
                 Select a thread to open the conversation.
               </div>
             ) : (
               <div className="flex h-[70vh] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#001A4D]">
                 <div className="flex items-center justify-between border-b border-white/10 px-5 py-3">
-                  <p className="text-sm font-semibold text-white">
-                    {selected.subject || 'Student conversation'}
+                  <p className="truncate text-sm font-semibold text-white">
+                    {getStudentThreadLabel(selected)}
                   </p>
-                  <span className="text-xs font-normal text-white/50">{selected.status}</span>
+                  <span className="text-xs font-normal text-white/60">{selected.status}</span>
                 </div>
-                <div className="min-h-0 flex-1">
-                  <ChatThread
-                    messages={messages}
-                    currentUserId={myUserId}
-                    onSend={handleSend}
-                    emptyTitle="No messages yet."
-                    emptyHint="Messages between the student and you appear here."
-                    composerPlaceholder="Reply to student…"
-                  />
-                </div>
+                {messagesError ? (
+                  <div
+                    role="alert"
+                    className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center"
+                  >
+                    <FiAlertCircle className="h-6 w-6 text-red-400" aria-hidden="true" />
+                    <p className="text-sm text-red-200">{messagesError}</p>
+                    <button
+                      type="button"
+                      onClick={() => void loadThread(selected.id)}
+                      className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/20"
+                    >
+                      <FiRefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                      Retry
+                    </button>
+                  </div>
+                ) : messagesLoading && messages.length === 0 ? (
+                  <div className="flex flex-1 items-center justify-center" role="status" aria-label="Loading messages">
+                    <div className="h-8 w-8 animate-spin rounded-full border-4 border-white/20 border-t-[#FFCA40]" />
+                  </div>
+                ) : (
+                  <div className="min-h-0 flex-1">
+                    <ChatThread
+                      messages={messages}
+                      currentUserId={myUserId}
+                      onSend={handleSend}
+                      emptyTitle="No messages yet."
+                      emptyHint="Messages between the student and you appear here."
+                      composerPlaceholder="Reply to student…"
+                    />
+                  </div>
+                )}
               </div>
             )}
           </div>
