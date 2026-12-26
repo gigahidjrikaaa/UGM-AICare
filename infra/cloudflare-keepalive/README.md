@@ -5,7 +5,7 @@ Lightweight Cloudflare Worker with a Cron Trigger that pings the Render Free bac
 - **Worker name**: `ugm-aicare-render-keepalive`
 - **Schedule**: `*/10 * * * *` (UTC)
 - **Status URL**: `https://ugm-aicare-render-keepalive.gigahidjrikaaa.workers.dev/` (read-only JSON; does not trigger outbound fetches)
-- **Default variable**: `TARGET_HEALTH_URL=https://ugm-aicare-backend.onrender.com/health`
+- **Default variable**: `TARGET_HEALTH_URL=https://ugm-aicare-backend-3boa.onrender.com/health`
 
 ## Updating the Target URL
 

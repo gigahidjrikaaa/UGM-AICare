@@ -70,7 +70,7 @@ services:
 
       # Service URLs & OAuth Client ID (public, matches Vercel frontend)
       - key: BACKEND_URL
-        value: https://ugm-aicare-backend.onrender.com
+        value: https://ugm-aicare-backend-3boa.onrender.com
       - key: GOOGLE_CLIENT_ID
         value: 440509292612-k7ructcm722clv06ikcrd1v1p4gc4qma.apps.googleusercontent.com
       - key: METRICS_BEARER_TOKEN
