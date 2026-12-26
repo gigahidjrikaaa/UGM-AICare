@@ -123,7 +123,7 @@ const nextConfig = {
         hostname: 'api.dicebear.com',
       },
     ],
-    // Disable unoptimized images
+    // Vercel Hobby includes built-in next/image optimization.
     unoptimized: false,
     // Increase image format options
     formats: ['image/webp']
@@ -230,4 +230,4 @@ const nextConfig = {
   },
 };
 
-module.exports = nextConfig;
+export default nextConfig;

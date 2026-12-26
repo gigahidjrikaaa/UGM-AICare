@@ -1,0 +1,93 @@
+# Render Blueprint for UGM-AICare FastAPI Backend
+# Wire this service to Cloudflare R2 (content-resources) and the Cloudflare Workers frontend.
+# Set all `sync: false` environment variables in the Render Dashboard before deploying.
+
+services:
+  - type: web
+    name: ugm-aicare-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      # Runtime & Security Hardening
+      - key: APP_ENV
+        value: production
+      - key: ALLOW_DEV_CREDENTIALS
+        value: "false"
+      - key: OAUTH_REQUIRE_ID_TOKEN
+        value: "true"
+      - key: ENABLE_ADMIN_DATABASE_VIEWER
+        value: "false"
+      - key: ENABLE_ADMIN_TESTING_ENDPOINTS
+        value: "false"
+      # 1 async UvicornWorker avoids OOM on 512 MB Free plan & duplicate APScheduler jobs
+      - key: WORKERS
+        value: "1"
+      - key: GUNICORN_TIMEOUT
+        value: "120"
+      - key: LOG_LEVEL
+        value: INFO
+
+      # Cloudflare R2 Object Storage
+      - key: R2_ACCOUNT_ID
+        value: 867d5e14b3aa21137a63e86b371ef420
+      - key: R2_BUCKET
+        value: content-resources
+      - key: OBJECT_STORAGE_AUTO_CREATE_BUCKET
+        value: "false"
+
+      # Frontend Origin & CORS (Vercel production + optional custom domain)
+      - key: FRONTEND_URL
+        value: https://ugm-aicare.vercel.app
+      - key: ALLOWED_ORIGINS
+        value: https://ugm-aicare.vercel.app,https://aicare.sumbu.xyz
+
+      # Feature Flags
+      - key: RAG_ENABLED
+        value: "true"
+      - key: DP_ENABLED
+        value: "true"
+      - key: RATE_LIMIT_ENABLED
+        value: "true"
+      - key: CACHE_ENABLED
+        value: "true"
+      - key: AUTOPILOT_ENABLED
+        value: "true"
+      - key: PROACTIVE_TRIGGERS_ENABLED
+        value: "true"
+      - key: FORMAL_SCREENING_ENABLED
+        value: "true"
+
+      # Secrets & Instance-Specific Values (configure in Render Dashboard)
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: BACKEND_URL
+        sync: false
+      - key: JWT_SECRET_KEY
+        sync: false
+      - key: EMAIL_ENCRYPTION_KEY
+        sync: false
+      - key: INTERNAL_API_KEY
+        sync: false
+      - key: METRICS_BEARER_TOKEN
+        sync: false
+      - key: GOOGLE_GENAI_API_KEY
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: COUNSELOR_EMAIL
+        sync: false
+      - key: COUNSELOR_PASSWORD
+        sync: false

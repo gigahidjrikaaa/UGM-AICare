@@ -59,8 +59,6 @@ interface NextAuthUserInfo {
   image?: string | null;
 }
 
-const INTERNAL_API_URL = process.env.INTERNAL_API_URL;
-
 const determineRoleFromEmail = (email?: string | null) => {
   if (email && email.toLowerCase().endsWith("@ugm.ac.id")) {
     return "user";
@@ -72,11 +70,12 @@ async function exchangeGoogleAccountToken(
   account: { provider: string; providerAccountId: string; idToken?: string },
   user: { email?: string | null; name?: string | null; role?: string | null; image?: string | null },
 ): Promise<OAuthExchangeResponse> {
-  if (!INTERNAL_API_URL) {
+  const internalApiUrl = process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_URL;
+  if (!internalApiUrl) {
     throw new Error("INTERNAL_API_URL is not configured");
   }
 
-  const response = await fetch(`${INTERNAL_API_URL}/api/v1/auth/oauth/token`, {
+  const response = await fetch(`${internalApiUrl}/api/v1/auth/oauth/token`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -126,7 +125,7 @@ export const authOptions: NextAuthOptions = {
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
-        const apiUrl = process.env.INTERNAL_API_URL;
+        const apiUrl = process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_URL;
         if (!apiUrl) {
           throw new Error("INTERNAL_API_URL is not configured");
         }
