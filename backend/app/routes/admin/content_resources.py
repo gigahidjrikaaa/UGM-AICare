@@ -40,6 +40,13 @@ def _parse_tags(raw_tags: Optional[str]) -> list[str]:
     return [tag.strip() for tag in (raw_tags or "").split(",") if tag.strip()]
 
 
+def _safe_content_disposition_filename(raw: Optional[str], fallback: str) -> str:
+    """Strip path separators, control chars, and quotes for safe Content-Disposition."""
+    candidate = (raw or "").replace("\\", "/").rsplit("/", 1)[-1]
+    cleaned = "".join(ch for ch in candidate if ord(ch) >= 32 and ch not in {'"', ";", "\r", "\n"}).strip()
+    return cleaned or fallback
+
+
 @router.post("/content-resources", response_model=ContentResourceItem, status_code=status.HTTP_201_CREATED)
 async def create_content_resource(
     background_tasks: BackgroundTasks,
@@ -198,11 +205,11 @@ async def download_content_resource_file(
     resource = await resource_service.ensure_resource_exists(db, resource_id)
 
     media_type = resource.mime_type or "application/octet-stream"
-    filename = resource.source or f"resource-{resource_id}"
+    filename = _safe_content_disposition_filename(resource.source, f"resource-{resource_id}")
 
-    if resource.storage_backend == "minio" and resource.object_storage_key:
-        bucket = resource.object_storage_bucket or resource_service.get_minio_bucket_name()
-        binary = await resource_service.download_from_minio(bucket, resource.object_storage_key)
+    if resource.storage_backend in resource_service.OBJECT_STORAGE_BACKENDS and resource.object_storage_key:
+        bucket = resource.object_storage_bucket or resource_service.get_storage_bucket_name()
+        binary = await resource_service.download_from_storage(bucket, resource.object_storage_key)
     else:
         raise HTTPException(status_code=404, detail="Resource has no stored binary")
 
@@ -259,9 +266,9 @@ async def update_content_resource(
     db_resource.type = new_type
 
     if ingestion_result:
-        if db_resource.storage_backend == "minio" and db_resource.object_storage_key:
-            bucket_to_delete = db_resource.object_storage_bucket or resource_service.get_minio_bucket_name()
-            await resource_service.delete_from_minio(bucket_to_delete, db_resource.object_storage_key)
+        if db_resource.storage_backend in resource_service.OBJECT_STORAGE_BACKENDS and db_resource.object_storage_key:
+            bucket_to_delete = db_resource.object_storage_bucket or resource_service.get_storage_bucket_name()
+            await resource_service.delete_from_storage(bucket_to_delete, db_resource.object_storage_key)
 
         db_resource.content = ingestion_result.get("processed_content", "")
         db_resource.resource_metadata = ingestion_result.get("metadata", {})
@@ -291,9 +298,9 @@ async def delete_content_resource(
     logger.info("Admin %s deleting content resource %s", admin_user.id, resource_id)
     db_resource = await resource_service.ensure_resource_exists(db, resource_id)
 
-    if db_resource.storage_backend == "minio" and db_resource.object_storage_key:
-        bucket = db_resource.object_storage_bucket or resource_service.get_minio_bucket_name()
-        await resource_service.delete_from_minio(bucket, db_resource.object_storage_key)
+    if db_resource.storage_backend in resource_service.OBJECT_STORAGE_BACKENDS and db_resource.object_storage_key:
+        bucket = db_resource.object_storage_bucket or resource_service.get_storage_bucket_name()
+        await resource_service.delete_from_storage(bucket, db_resource.object_storage_key)
 
     await db.delete(db_resource)
     await db.commit()

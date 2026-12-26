@@ -19,7 +19,7 @@ python-multipart>=0.0.32  # Updated to fix CVE-2024-24762 and CVE-2024-53981
 # HTTP Client
 requests==2.34.2
 httpx>=0.28.0,<1.0.0  # Updated for anyio>=4 compatibility
-minio==7.2.20
+boto3>=1.35.0,<2.0.0
 beautifulsoup4==4.15.0
 
 # Database and ORM

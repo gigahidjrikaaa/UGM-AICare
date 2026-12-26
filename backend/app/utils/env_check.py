@@ -81,7 +81,17 @@ def check_env(verbose: bool | None = None):
         "REDIS_PASSWORD",
         "REDIS_SSL",
 
-        # Object storage (MinIO / S3-compatible)
+        # Object storage (Cloudflare R2 / S3-compatible / legacy MinIO)
+        "R2_ACCOUNT_ID",
+        "R2_ACCESS_KEY_ID",
+        "R2_SECRET_ACCESS_KEY",
+        "R2_BUCKET",
+        "OBJECT_STORAGE_ENDPOINT",
+        "OBJECT_STORAGE_ACCESS_KEY_ID",
+        "OBJECT_STORAGE_SECRET_ACCESS_KEY",
+        "OBJECT_STORAGE_BUCKET",
+        "OBJECT_STORAGE_REGION",
+        "OBJECT_STORAGE_BACKEND",
         "MINIO_ENDPOINT",
         "MINIO_ACCESS_KEY",
         "MINIO_SECRET_KEY",
@@ -134,7 +144,16 @@ def check_env(verbose: bool | None = None):
             continue
         if not verbose:
             continue
-        if var in ["REDIS_URL", "REDIS_HOST", "REDIS_PORT", "MINIO_ENDPOINT", "MINIO_BUCKET"]:
+        if var in [
+            "REDIS_URL",
+            "REDIS_HOST",
+            "REDIS_PORT",
+            "OBJECT_STORAGE_ENDPOINT",
+            "OBJECT_STORAGE_BUCKET",
+            "R2_BUCKET",
+            "MINIO_ENDPOINT",
+            "MINIO_BUCKET",
+        ]:
             if var in {"REDIS_URL"}:
                 safe_value = _redact_url_credentials(value)
                 logger.debug(f"ENV CHECK: {var} is SET to: \"{safe_value}\"")
