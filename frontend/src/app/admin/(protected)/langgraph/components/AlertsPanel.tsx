@@ -11,6 +11,8 @@
 'use client';
 
 import { useEffect } from 'react';
+import toast from 'react-hot-toast';
+import { FOCUS_RING } from '@/components/ui/a11y';
 import { useLangGraphAnalytics } from '../hooks/useLangGraphAnalytics';
 
 export function AlertsPanel() {
@@ -28,8 +30,9 @@ export function AlertsPanel() {
   const handleResolve = async (alertId: number) => {
     try {
       await resolveAlert(alertId);
+      toast.success('Alert resolved');
     } catch {
-      alert('Failed to resolve alert');
+      toast.error('Failed to resolve alert');
     }
   };
 
@@ -102,7 +105,7 @@ export function AlertsPanel() {
           activeAlerts.map((alert) => (
             <div
               key={alert.id}
-              className={`p-4 rounded-xl border backdrop-blur-sm transition-all hover:scale-[1.02] ${getSeverityStyles(alert.severity)}`}
+              className={`p-4 rounded-xl border backdrop-blur-sm transition-[transform,border-color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-[1.01] ${getSeverityStyles(alert.severity)}`}
             >
               <div className="flex justify-between items-start mb-2">
                 <div className="flex items-center gap-2">
@@ -125,8 +128,9 @@ export function AlertsPanel() {
                   {alert.severity} Priority
                 </span>
                 <button
+                  type="button"
                   onClick={() => handleResolve(alert.id)}
-                  className="text-xs font-bold hover:underline opacity-80 hover:opacity-100 transition-opacity"
+                  className={`rounded px-1.5 py-0.5 text-xs font-bold hover:underline opacity-80 hover:opacity-100 transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${FOCUS_RING}`}
                 >
                   Dismiss
                 </button>

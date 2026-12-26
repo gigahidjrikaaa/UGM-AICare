@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { en } from './en';
 import { id as idDict } from './id';
+import { publicPagesEn, publicPagesId } from './dictionaries/publicPages';
 import { I18nProvider, useI18n } from './I18nProvider';
 import { formatDate, formatDateTime, formatYear } from './formatDate';
 
@@ -44,6 +45,25 @@ describe('i18n dictionaries', () => {
         `Empty id key: ${key}`,
       ).toBeGreaterThan(0);
     }
+  });
+
+  it('exposes all publicPages keys in both en and id dictionaries with non-empty values', () => {
+    const publicEnKeys = Object.keys(publicPagesEn).sort();
+    const publicIdKeys = Object.keys(publicPagesId).sort();
+
+    expect(publicEnKeys).toEqual(publicIdKeys);
+    for (const key of publicEnKeys) {
+      expect(key in en, `Missing publicPages key in en: ${key}`).toBe(true);
+      expect(key in idDict, `Missing publicPages key in id: ${key}`).toBe(true);
+      expect(en[key as keyof typeof en].trim().length).toBeGreaterThan(0);
+      expect(idDict[key as keyof typeof idDict].trim().length).toBeGreaterThan(0);
+    }
+
+    expect(en['error.title']).not.toBe(idDict['error.title']);
+    expect(en['access_denied.talk_aika']).toBe('Talk to Aika');
+    expect(idDict['access_denied.talk_aika']).toBe('Bicara dengan Aika');
+    expect(en['counselor_profile.book_with']).toContain('{name}');
+    expect(idDict['counselor_profile.book_with']).toContain('{name}');
   });
 });
 

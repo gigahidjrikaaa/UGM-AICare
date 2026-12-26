@@ -97,8 +97,8 @@ export function AICampaignModal({ onClose, onSuccess }: AICampaignModalProps) {
           {/* Header */}
           <div className="flex items-center justify-between p-6 border-b border-white/10 bg-white/5">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-linear-to-br from-purple-500 to-pink-500 rounded-xl">
-                <SparklesIcon className="w-6 h-6 text-white" />
+              <div className="p-2 bg-linear-to-br from-[#FFCA40] to-[#F59E0B] rounded-xl">
+                <SparklesIcon className="w-6 h-6 text-[#001D58]" />
               </div>
               <div>
                 <h2 className="text-2xl font-bold text-white">Create Campaign with AI</h2>
@@ -131,7 +131,7 @@ export function AICampaignModal({ onClose, onSuccess }: AICampaignModalProps) {
                       value={campaignName}
                       onChange={(e) => setCampaignName(e.target.value)}
                       placeholder="e.g., Wellness Check-in for Inactive Students"
-                      className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-purple-500/50"
+                      className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/50"
                     />
                   </div>
 
@@ -145,7 +145,7 @@ export function AICampaignModal({ onClose, onSuccess }: AICampaignModalProps) {
                       onChange={(e) => setCampaignDescription(e.target.value)}
                       placeholder="Describe the purpose and goals of this campaign. What do you want to achieve? Who should it target? E.g., 'Reach out to students who haven't logged in for a week to check on their mental health and encourage them to engage with support services.'"
                       rows={6}
-                      className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-purple-500/50 resize-none"
+                      className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/50 resize-none"
                     />
                     <p className="mt-2 text-xs text-white/40">
                       💡 Tip: Be specific about the target audience, timing, and desired outcome
@@ -154,7 +154,7 @@ export function AICampaignModal({ onClose, onSuccess }: AICampaignModalProps) {
                 </div>
 
                 {/* AI Features Info */}
-                <div className="p-4 bg-linear-to-r from-purple-500/10 to-pink-500/10 border border-purple-500/20 rounded-xl">
+                <div className="p-4 bg-linear-to-r from-[#FFCA40]/10 to-[#75BFFF]/10 border border-[#FFCA40]/20 rounded-xl">
                   <h3 className="text-sm font-semibold text-white mb-2 flex items-center gap-2">
                     <SparklesIcon className="w-4 h-4" />
                     AI Will Generate:
@@ -266,11 +266,11 @@ export function AICampaignModal({ onClose, onSuccess }: AICampaignModalProps) {
               <button
                 onClick={handleGenerate}
                 disabled={isGenerating || !campaignName.trim() || !campaignDescription.trim()}
-                className="px-6 py-2.5 bg-linear-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-semibold rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                className="px-6 py-2.5 bg-linear-to-r from-[#FFCA40] to-[#F59E0B] hover:from-[#FFD770] hover:to-amber-400 text-[#001D58] font-semibold rounded-xl transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
               >
                 {isGenerating ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <div className="w-4 h-4 border-2 border-[#001D58]/30 border-t-[#001D58] rounded-full animate-spin" />
                     Generating...
                   </>
                 ) : (

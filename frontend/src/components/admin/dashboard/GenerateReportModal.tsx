@@ -173,7 +173,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
                   <div className="rounded-2xl bg-white/[0.03] p-4 ring-1 ring-white/[0.08]">
                     <div className="flex items-center justify-between gap-4">
                       <div className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-purple-500/10 text-purple-300 ring-1 ring-purple-500/25">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#75BFFF]/10 text-[#75BFFF] ring-1 ring-[#75BFFF]/25">
                           <CpuChipIcon className="h-4 w-4" />
                         </span>
                         <div>
@@ -192,7 +192,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
                         aria-checked={useLLM}
                         onClick={() => setUseLLM(!useLLM)}
                         className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${
-                          useLLM ? 'bg-purple-500' : 'bg-white/15'
+                          useLLM ? 'bg-[#FFCA40]' : 'bg-white/15'
                         }`}
                       >
                         <motion.span
@@ -255,7 +255,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
                         of triage assessments, generate trending topics, calculate sentiment scores,
                         and identify high-risk cases.
                         {useLLM && (
-                          <span className="mt-1 block text-purple-300/90">
+                          <span className="mt-1 block text-[#75BFFF]/90">
                             Gemini will provide intelligent summaries, pattern recognition, and actionable recommendations.
                           </span>
                         )}

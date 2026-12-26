@@ -58,7 +58,7 @@ const PROCESS_STEPS = [
     icon: FiDatabase,
     title: "5. On-Chain",
     desc: "Result verified on blockchain",
-    color: "text-purple-400",
+    color: "text-[#75BFFF]",
   },
 ] as const;
 
@@ -258,7 +258,7 @@ export function AutopilotActionsTab({
         <div className="rounded-xl border border-white/10 bg-white/5 p-4">
           <div className="mb-1 text-sm text-white/60">Success Rate</div>
           <div className="flex items-center gap-2 text-xl font-bold text-white">
-            <FiTrendingUp className="text-purple-400" />
+            <FiTrendingUp className="text-[#34D399]" />
             {successRate}%
           </div>
           <div className="mt-2 text-xs text-white/40">
@@ -277,7 +277,7 @@ export function AutopilotActionsTab({
         </h2>
 
         <div className="relative">
-          <div className="absolute left-0 top-1/2 z-0 hidden h-0.5 w-full -translate-y-1/2 bg-linear-to-r from-emerald-500/20 via-[#FFCA40]/20 to-purple-500/20 md:block" />
+          <div className="absolute left-0 top-1/2 z-0 hidden h-0.5 w-full -translate-y-1/2 bg-linear-to-r from-emerald-500/20 via-[#FFCA40]/20 to-[#75BFFF]/20 md:block" />
 
           <div className="relative z-10 grid grid-cols-1 gap-4 md:grid-cols-5">
             {PROCESS_STEPS.map((step) => (

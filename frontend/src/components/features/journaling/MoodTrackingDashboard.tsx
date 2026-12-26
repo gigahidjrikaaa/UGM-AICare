@@ -188,14 +188,14 @@ export default function AffectiveTrackingDashboard({ days = 30, className = '' }
           </div>
         </div>
 
-        <div className="bg-linear-to-br from-purple-500/15 to-fuchsia-500/15 rounded-xl p-5 border border-purple-500/25">
+        <div className="bg-linear-to-br from-[#FFCA40]/15 to-[#F59E0B]/15 rounded-xl p-5 border border-[#FFCA40]/25">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-purple-300 text-sm font-medium mb-1">Volume</p>
+              <p className="text-[#FFCA40] text-sm font-medium mb-1">Volume</p>
               <p className="text-3xl font-bold text-white">{analytics.total_entries}</p>
-              <p className="text-xs text-purple-300 mt-2">entries this period</p>
+              <p className="text-xs text-[#FFE8A3] mt-2">entries this period</p>
             </div>
-            <FiActivity className="text-purple-300" size={22} />
+            <FiActivity className="text-[#FFCA40]" size={22} />
           </div>
         </div>
       </div>

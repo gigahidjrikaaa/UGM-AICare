@@ -2,6 +2,7 @@
 
 import React from "react";
 import { motion } from "framer-motion";
+import { FOCUS_RING } from "@/components/ui/a11y";
 
 import { PLATFORM_FACTS } from "../constants";
 
@@ -41,7 +42,7 @@ export const PlatformFactsCarousel = React.memo(function PlatformFactsCarousel({
           transition={{ duration: 0.7 }}
           className="relative flex flex-col items-center"
         >
-          <div className="w-80 rounded-2xl overflow-hidden shadow-2xl border border-white/15 bg-white/8 backdrop-blur-md">
+          <div className="w-full max-w-80 rounded-2xl overflow-hidden shadow-2xl border border-white/15 bg-white/8 backdrop-blur-md">
             <div className="w-full bg-linear-to-br from-[#FFCA40]/20 to-[#001d58]/60 flex items-center justify-center py-12">
               <span className="w-20 h-20 rounded-2xl bg-white/10 flex items-center justify-center text-[#FFCA40]">
                 <ActiveIcon className="w-10 h-10" />
@@ -64,7 +65,7 @@ export const PlatformFactsCarousel = React.memo(function PlatformFactsCarousel({
               type="button"
               onClick={() => onSelect(index)}
               aria-label={`Lihat info ${index + 1}`}
-              className={`w-2 h-2 rounded-full transition-all duration-300 ${
+              className={`w-2 h-2 rounded-full transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${FOCUS_RING} ${
                 index === factIndex
                   ? "bg-[#FFCA40] scale-125"
                   : "bg-white/30 hover:bg-white/50"
@@ -77,7 +78,7 @@ export const PlatformFactsCarousel = React.memo(function PlatformFactsCarousel({
           <button
             type="button"
             onClick={onPrev}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center transition-all duration-200"
+            className={`min-h-11 min-w-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${FOCUS_RING}`}
             aria-label="Info sebelumnya"
           >
             <span className="text-white text-sm">‹</span>
@@ -88,7 +89,7 @@ export const PlatformFactsCarousel = React.memo(function PlatformFactsCarousel({
           <button
             type="button"
             onClick={onNext}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center transition-all duration-200"
+            className={`min-h-11 min-w-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${FOCUS_RING}`}
             aria-label="Info berikutnya"
           >
             <span className="text-white text-sm">›</span>

@@ -83,7 +83,7 @@ const CbtModulesTable = () => {
                                 cognitive restructuring, problem solving, and mindfulness.
                             </p>
                         </div>
-                        <Button onClick={handleAddNew} className="inline-flex items-center gap-2 rounded-xl bg-[#FFCA40] px-5 py-2.5 text-sm font-semibold text-[#001D58] shadow-lg shadow-[#FFCA40]/20 transition-all hover:bg-[#FFCA40]/90 disabled:cursor-not-allowed disabled:opacity-50">
+                        <Button onClick={handleAddNew} className="inline-flex items-center gap-2 rounded-xl bg-[#FFCA40] px-5 py-2.5 text-sm font-semibold text-[#001D58] shadow-lg shadow-[#FFCA40]/20 transition-[background-color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#FFCA40]/90 disabled:cursor-not-allowed disabled:opacity-50">
                             <FiPlus className="mr-2" />
                             Add Module
                         </Button>

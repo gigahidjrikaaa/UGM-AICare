@@ -137,7 +137,7 @@ export function SessionRiskAssessmentSection({
       <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
         <div>
           <h2 className="text-base font-semibold text-white flex items-center gap-2">
-            <svg className="w-5 h-5 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-5 h-5 text-[#75BFFF]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
             </svg>
             STA Risk Assessment
@@ -147,11 +147,11 @@ export function SessionRiskAssessmentSection({
         <button
           onClick={onTriggerAssessment}
           disabled={triggeringAssessment || assessmentLoading}
-          className="px-3 py-1.5 text-[11px] font-medium bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-300 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
+          className="px-3 py-1.5 text-[11px] font-medium bg-[#75BFFF]/15 hover:bg-[#75BFFF]/25 border border-[#75BFFF]/30 text-[#75BFFF] rounded-lg transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
         >
           {triggeringAssessment ? (
             <>
-              <div className="w-3 h-3 border-2 border-purple-300/30 border-t-purple-300 rounded-full animate-spin" />
+              <div className="w-3 h-3 border-2 border-[#75BFFF]/30 border-t-[#75BFFF] rounded-full animate-spin" />
               Analyzing...
             </>
           ) : (
@@ -169,8 +169,8 @@ export function SessionRiskAssessmentSection({
           </div>
         ) : !assessment ? (
           <div className="text-center py-12">
-            <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-purple-500/10 flex items-center justify-center">
-              <svg className="w-6 h-6 text-purple-400/50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-[#75BFFF]/10 flex items-center justify-center">
+              <svg className="w-6 h-6 text-[#75BFFF]/50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
               </svg>
             </div>

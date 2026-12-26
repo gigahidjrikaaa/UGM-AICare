@@ -1,18 +1,21 @@
 'use client';
 
 /**
- * Peer Support inbox (counselor portal).
+ * Peer Support oversight inbox (counselor portal).
  *
- * Supporters see their active pairings and open the thread; supervisors see
- * the same view for pairings they supervise. Escalate hands the case up and
- * alerts the counselor pool. Uses the shared ChatThread component for the
- * golden-standard messaging UX.
+ * Assigned counselors supervise peer-support pairings, inspect messages,
+ * reply when intervention is needed, and escalate pairings to the broader
+ * counselor pool. Uses AccessibleDialog for escalation confirmation and
+ * ChatThread for messaging.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useSession } from 'next-auth/react';
 import toast from 'react-hot-toast';
-import { apiCall } from '@/utils/adminApi';
+import { AccessibleDialog } from '@/components/ui/AccessibleDialog';
+import { FOCUS_RING } from '@/components/ui/a11y';
 import ChatThread, { type ChatThreadMessage } from '@/components/ui/admin/ChatThread';
+import { apiCall } from '@/utils/adminApi';
 
 interface PairingItem {
   id: number;
@@ -23,7 +26,7 @@ interface PairingItem {
   close_reason?: string | null;
 }
 
-interface ThreadMessage {
+interface BackendMessage {
   id: number;
   sender_id: number;
   content: string;
@@ -31,19 +34,27 @@ interface ThreadMessage {
 }
 
 export default function PeerSupportInboxPage() {
+  const { data: session } = useSession();
   const [pairings, setPairings] = useState<PairingItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [messages, setMessages] = useState<ChatThreadMessage[]>([]);
   const [messagesLoading, setMessagesLoading] = useState(false);
+  const [threadError, setThreadError] = useState<string | null>(null);
+  const [isEscalateDialogOpen, setIsEscalateDialogOpen] = useState(false);
+  const [isEscalating, setIsEscalating] = useState(false);
 
   const loadPairings = useCallback(async () => {
     try {
       setLoading(true);
+      setError(null);
       const rows = await apiCall<PairingItem[]>('/api/v1/peer/assignments');
       setPairings(rows || []);
-    } catch {
-      toast.error('Failed to load peer assignments');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to load peer assignments';
+      setError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -53,18 +64,14 @@ export default function PeerSupportInboxPage() {
     void loadPairings();
   }, [loadPairings]);
 
-  const loadThread = useCallback(async (pairingId: number) => {
+  const loadThread = useCallback(async (pairingId: number, cancelledRef?: { current: boolean }) => {
     setMessagesLoading(true);
+    setThreadError(null);
     try {
-      interface BackendMessage {
-        id: number;
-        sender_id: number;
-        content: string;
-        created_at: string;
-      }
       const rows = await apiCall<BackendMessage[]>(
         `/api/v1/peer/threads/pairing/${pairingId}/messages`,
       );
+      if (cancelledRef?.current) return;
       setMessages(
         (rows || []).map((m) => ({
           id: m.id,
@@ -73,38 +80,38 @@ export default function PeerSupportInboxPage() {
           createdAt: m.created_at,
         })),
       );
-    } catch {
-      toast.error('Failed to load thread');
+    } catch (err) {
+      if (cancelledRef?.current) return;
+      const message = err instanceof Error ? err.message : 'Failed to load thread';
+      setThreadError(message);
+      toast.error(message);
     } finally {
-      setMessagesLoading(false);
+      if (!cancelledRef?.current) {
+        setMessagesLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
-    if (selectedId === null) return;
-    void loadThread(selectedId);
-    // Gentle polling keeps the inbox fresh without SSE wiring here.
-    const interval = window.setInterval(() => void loadThread(selectedId), 10000);
-    return () => window.clearInterval(interval);
-  }, [selectedId, loadThread]);
-
-  useEffect(() => {
-    if (messages.length > 0) {
-      const el = document.getElementById('peer-inbox-bottom');
-      el?.scrollIntoView({ block: 'end' });
+    if (selectedId === null) {
+      setMessages([]);
+      setThreadError(null);
+      return;
     }
-  }, [messages]);
+    const cancelledRef = { current: false };
+    setMessages([]);
+    void loadThread(selectedId, cancelledRef);
+    const interval = window.setInterval(() => void loadThread(selectedId, cancelledRef), 10000);
+    return () => {
+      cancelledRef.current = true;
+      window.clearInterval(interval);
+    };
+  }, [selectedId, loadThread]);
 
   const handleSend = useCallback(
     async (content: string): Promise<ChatThreadMessage | null> => {
       if (selectedId === null) return null;
       try {
-        interface BackendMessage {
-          id: number;
-          sender_id: number;
-          content: string;
-          created_at: string;
-        }
         const sent = await apiCall<BackendMessage>(
           `/api/v1/peer/threads/pairing/${selectedId}/messages`,
           { method: 'POST', body: JSON.stringify({ content }) },
@@ -123,19 +130,20 @@ export default function PeerSupportInboxPage() {
     [selectedId],
   );
 
-  const escalate = async () => {
-    if (selectedId === null) return;
-    if (!confirm('Escalate this pairing to professional counselors? The thread will be closed.')) {
-      return;
-    }
+  const handleConfirmEscalate = async () => {
+    if (selectedId === null || isEscalating) return;
+    setIsEscalating(true);
     try {
       await apiCall(`/api/v1/peer/threads/pairing/${selectedId}/escalate`, { method: 'POST' });
       toast.success('Escalated to counselors');
+      setIsEscalateDialogOpen(false);
       setSelectedId(null);
       setMessages([]);
-      loadPairings();
-    } catch {
-      toast.error('Escalation failed');
+      await loadPairings();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Escalation failed');
+    } finally {
+      setIsEscalating(false);
     }
   };
 
@@ -148,11 +156,28 @@ export default function PeerSupportInboxPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-white">Peer Support</h1>
+        <h1 className="text-3xl font-bold text-white">Peer Support Supervision</h1>
         <p className="mt-1 text-sm text-white/60">
-          Your 1-on-1 pairings. Conversations are supervised by the assigned counselor.
+          Monitor assigned peer-support pairings, step into threads when needed, or escalate a case to the counselor pool.
         </p>
       </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-400/40 bg-red-500/10 p-4 text-sm text-red-100"
+        >
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => void loadPairings()}
+            disabled={loading}
+            className={`rounded-lg border border-red-300/40 bg-red-500/20 px-3 py-1.5 text-xs font-medium text-red-100 hover:bg-red-500/30 disabled:opacity-50 ${FOCUS_RING}`}
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {loading ? (
         <div className="flex items-center justify-center py-16">
@@ -160,14 +185,13 @@ export default function PeerSupportInboxPage() {
         </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-3">
-          {/* Pairing list */}
           <div className="space-y-3">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-white/50">
               Active ({active.length})
             </h2>
             {active.length === 0 ? (
               <p className="rounded-xl border border-white/10 bg-white/5 p-6 text-center text-sm text-white/50">
-                No active pairings yet.
+                No active pairings assigned yet.
               </p>
             ) : (
               active.map((pairing) => (
@@ -175,7 +199,7 @@ export default function PeerSupportInboxPage() {
                   key={pairing.id}
                   type="button"
                   onClick={() => setSelectedId(pairing.id)}
-                  className={`w-full rounded-xl border p-4 text-left transition ${
+                  className={`w-full rounded-xl border p-4 text-left transition-[border-color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${FOCUS_RING} ${
                     selectedId === pairing.id
                       ? 'border-[#FFCA40] bg-[#FFCA40]/10'
                       : 'border-white/10 bg-white/5 hover:border-white/25'
@@ -200,7 +224,11 @@ export default function PeerSupportInboxPage() {
                     key={pairing.id}
                     type="button"
                     onClick={() => setSelectedId(pairing.id)}
-                    className="w-full rounded-xl border border-white/10 bg-white/5 p-3 text-left text-xs transition hover:border-white/25"
+                    className={`w-full rounded-xl border p-3 text-left text-xs transition-[border-color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${FOCUS_RING} ${
+                      selectedId === pairing.id
+                        ? 'border-[#FFCA40]/60 bg-[#FFCA40]/10'
+                        : 'border-white/10 bg-white/5 hover:border-white/25'
+                    }`}
                   >
                     <span className="font-mono text-white/60">
                       {pairing.student_hashed || `#${pairing.id}`}
@@ -212,11 +240,10 @@ export default function PeerSupportInboxPage() {
             )}
           </div>
 
-          {/* Thread */}
           <div className="lg:col-span-2">
             {selected === null ? (
               <div className="rounded-2xl border border-white/10 bg-white/5 p-12 text-center text-sm text-white/50">
-                Select a pairing to open the conversation.
+                Select a pairing to inspect or join the conversation.
               </div>
             ) : (
               <div className="flex h-[70vh] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#001A4D]">
@@ -228,22 +255,38 @@ export default function PeerSupportInboxPage() {
                   {selected.status === 'active' && (
                     <button
                       type="button"
-                      onClick={escalate}
-                      className="rounded-lg border border-orange-500/40 bg-orange-500/10 px-3 py-1.5 text-xs font-semibold text-orange-300 transition hover:bg-orange-500/20"
+                      onClick={() => setIsEscalateDialogOpen(true)}
+                      className={`rounded-lg border border-orange-500/40 bg-orange-500/10 px-3 py-1.5 text-xs font-semibold text-orange-300 transition-[background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-orange-500/20 ${FOCUS_RING}`}
                     >
-                      Escalate to counselor
+                      Escalate pairing
                     </button>
                   )}
                 </div>
+                {threadError && (
+                  <div
+                    role="alert"
+                    className="mx-4 mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-400/40 bg-red-500/10 px-3 py-2 text-xs text-red-100"
+                  >
+                    <span>{threadError}</span>
+                    <button
+                      type="button"
+                      onClick={() => void loadThread(selected.id)}
+                      disabled={messagesLoading}
+                      className={`rounded border border-red-300/40 bg-red-500/20 px-2.5 py-1 text-xs font-medium hover:bg-red-500/30 disabled:opacity-50 ${FOCUS_RING}`}
+                    >
+                      Retry
+                    </button>
+                  </div>
+                )}
                 <div className="min-h-0 flex-1">
                   <ChatThread
                     messages={messages}
-                    currentUserId={undefined}
+                    currentUserId={session?.user?.id}
                     onSend={handleSend}
                     composerDisabled={selected.status !== 'active'}
-                    composerPlaceholder="Reply as peer supporter…"
-                    emptyTitle="No messages yet."
-                    emptyHint="Messages between you and the student appear here."
+                    composerPlaceholder="Reply as supervising counselor…"
+                    emptyTitle={messagesLoading ? 'Loading messages…' : 'No messages yet.'}
+                    emptyHint="Messages between the student, peer supporter, and supervising counselor appear here."
                   />
                 </div>
               </div>
@@ -251,6 +294,40 @@ export default function PeerSupportInboxPage() {
           </div>
         </div>
       )}
-      </div>
+
+      <AccessibleDialog
+        open={isEscalateDialogOpen}
+        onClose={() => {
+          if (!isEscalating) setIsEscalateDialogOpen(false);
+        }}
+        title="Escalate this pairing?"
+        description="The peer-support thread will be closed and flagged for the professional counselor pool."
+        size="sm"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setIsEscalateDialogOpen(false)}
+              disabled={isEscalating}
+              className={`rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-white/80 hover:bg-white/10 disabled:opacity-50 ${FOCUS_RING}`}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleConfirmEscalate()}
+              disabled={isEscalating}
+              className={`rounded-lg border border-orange-400/40 bg-orange-500/20 px-4 py-2 text-sm font-semibold text-orange-200 hover:bg-orange-500/30 disabled:opacity-50 ${FOCUS_RING}`}
+            >
+              {isEscalating ? 'Escalating…' : 'Escalate pairing'}
+            </button>
+          </>
+        }
+      >
+        <p className="text-sm text-white/75">
+          Confirm escalation for <span className="font-mono text-white">{threadTitle}</span>. This closes the current peer thread.
+        </p>
+      </AccessibleDialog>
+    </div>
   );
 }

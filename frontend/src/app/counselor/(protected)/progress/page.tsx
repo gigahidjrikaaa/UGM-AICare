@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { FOCUS_RING } from '@/components/ui/a11y';
 import {
   FiActivity,
   FiAlertTriangle,
@@ -52,23 +53,23 @@ export default function CounselorProgressPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const loadProgress = async () => {
-      try {
-        setLoading(true);
-        const response = await apiCall<ProgressResponse>('/api/v1/counselor/progress');
-        setItems(response.items || []);
-        setError(null);
-      } catch (loadError) {
-        console.error('Failed to load counselor progress:', loadError);
-        setError('Failed to load progress data');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadProgress();
+  const loadProgress = useCallback(async () => {
+    try {
+      setLoading(true);
+      const response = await apiCall<ProgressResponse>('/api/v1/counselor/progress');
+      setItems(response.items || []);
+      setError(null);
+    } catch (loadError) {
+      console.error('Failed to load counselor progress:', loadError);
+      setError('Failed to load progress data');
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void loadProgress();
+  }, [loadProgress]);
 
   const summary = useMemo(() => {
     const improving = items.filter((item) => item.trend === 'improving').length;
@@ -117,8 +118,9 @@ export default function CounselorProgressPage() {
           <p className="mb-2 font-semibold text-red-200">Unable to load progress data</p>
           <p className="mb-4 text-sm text-red-100/75">{error}</p>
           <button
-            onClick={() => window.location.reload()}
-            className="rounded-lg border border-red-500/30 bg-red-500/20 px-4 py-2 text-sm font-medium text-red-200 transition-colors hover:bg-red-500/30"
+            type="button"
+            onClick={() => void loadProgress()}
+            className={`rounded-lg border border-red-500/30 bg-red-500/20 px-4 py-2 text-sm font-medium text-red-200 transition-colors hover:bg-red-500/30 ${FOCUS_RING}`}
           >
             Try Again
           </button>
@@ -217,12 +219,17 @@ export default function CounselorProgressPage() {
                 {item.risk_scores.length > 0 ? (
                   <div className="mt-4 rounded-xl border border-white/10 bg-white/5 p-4">
                     <p className="mb-2 text-xs uppercase tracking-wider text-white/50">Recent Risk Trend</p>
-                    <div className="flex h-14 items-end gap-1">
+                    <div
+                      role="img"
+                      aria-label={`Recent risk scores: ${item.risk_scores.slice(-10).map((score) => score.toFixed(1)).join(', ')} (${trendConfig[item.trend].label})`}
+                      className="flex h-14 items-end gap-1"
+                    >
                       {item.risk_scores.slice(-10).map((score, index) => {
                         const height = Math.max(8, Math.min(56, score * 8));
                         return (
                           <div
                             key={`${item.user_hash}-risk-${index}`}
+                            aria-hidden="true"
                             className={`flex-1 rounded-sm ${item.trend === 'declining' ? 'bg-red-400/75' : item.trend === 'improving' ? 'bg-green-400/75' : 'bg-yellow-300/75'}`}
                             style={{ height: `${height}px` }}
                             title={`Risk score: ${score.toFixed(2)}`}

@@ -1,8 +1,10 @@
 "use client";
 
-import { motion } from 'framer-motion';
+import { useReducedMotion } from 'framer-motion';
 import { Disclosure } from '@headlessui/react';
+import { ArrowRight } from 'lucide-react';
 import { CaretGlyph, CompassGlyph } from '@/components/landing/CustomGlyphs';
+import { FOCUS_RING } from '@/components/ui/a11y';
 import { useI18n } from '@/i18n/I18nProvider';
 import Link from 'next/link';
 
@@ -41,6 +43,7 @@ const faqs = [
 
 export default function FAQSection() {
   const { t } = useI18n();
+  const shouldReduceMotion = useReducedMotion();
 
   return (
     <section className="py-24 bg-transparent relative border-t border-white/5">
@@ -71,8 +74,12 @@ export default function FAQSection() {
                         {t('landing.faq.more_subtitle', 'Bicara dengan Aika atau hubungi tim dukungan.')}
                     </p>
 
-                    <Link href="/aika" className="inline-flex items-center text-[#FFCA40] font-bold text-sm hover:underline relative z-10">
-                        {t('landing.final.cta', 'Mulai percakapan')} &rarr;
+                    <Link
+                      href="/aika"
+                      className={`inline-flex items-center gap-1.5 text-[#FFCA40] font-bold text-sm hover:underline relative z-10 rounded-sm ${FOCUS_RING}`}
+                    >
+                        {t('landing.final.cta', 'Mulai percakapan')}
+                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </Link>
                 </div>
             </div>
@@ -96,15 +103,22 @@ export default function FAQSection() {
                                 </div>
                               </Disclosure.Button>
 
-                              <Disclosure.Panel
-                                className="px-8 pb-8 text-slate-400 leading-relaxed"
-                                as={motion.div}
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: 'auto' }}
-                                exit={{ opacity: 0, height: 0 }}
+                              <div
+                                className={`grid ${shouldReduceMotion ? '' : 'transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none'} ${
+                                  open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                                }`}
+                                aria-hidden={!open}
                               >
-                                {t(faq.aKey, faq.aDefault)}
-                              </Disclosure.Panel>
+                                <Disclosure.Panel static className="overflow-hidden">
+                                  <div
+                                    className={`px-8 pb-8 text-slate-400 leading-relaxed ${shouldReduceMotion ? '' : 'transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none'} ${
+                                      open ? 'translate-y-0' : '-translate-y-1'
+                                    }`}
+                                  >
+                                    {t(faq.aKey, faq.aDefault)}
+                                  </div>
+                                </Disclosure.Panel>
+                              </div>
                             </div>
                           )}
                         </Disclosure>

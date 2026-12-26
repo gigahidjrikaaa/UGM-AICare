@@ -5,7 +5,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { toast } from "react-hot-toast";
 
-import { FiActivity, FiArrowLeft, FiInfo, FiRefreshCw } from "@/icons";
+import { FOCUS_RING } from "@/components/ui/a11y";
+import { FiActivity, FiAlertTriangle, FiArrowLeft, FiInfo, FiRefreshCw } from "@/icons";
 import { listProofActions, type ProofActionItem } from "@/services/proofApi";
 
 import { ProofInfoModal } from "./components/ProofInfoModal";
@@ -15,14 +16,18 @@ import { isFailed, isPending, matchesFilter, type FilterTab } from "./types";
 export default function ProofPage() {
   const [items, setItems] = useState<ProofActionItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterTab>("all");
   const [isInfoOpen, setIsInfoOpen] = useState(false);
 
   const fetchActions = useCallback(async () => {
+    setError(null);
     try {
       const response = await listProofActions({ limit: 100 });
       setItems(response.items);
-    } catch {
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Failed to load proof timeline.";
+      setError(message);
       toast.error("Failed to load proof timeline.");
     } finally {
       setLoading(false);
@@ -160,6 +165,23 @@ export default function ProofPage() {
 
         {loading ? (
           <ProofTimelineSkeleton />
+        ) : error ? (
+          <div
+            role="alert"
+            className="rounded-2xl border border-red-400/30 bg-red-500/10 px-6 py-12 text-center"
+          >
+            <FiAlertTriangle className="mx-auto mb-3 h-10 w-10 text-red-300" aria-hidden="true" />
+            <h2 className="text-lg font-semibold text-white">Unable to load proof timeline</h2>
+            <p className="mx-auto mt-1 max-w-md text-sm text-red-100/80">{error}</p>
+            <button
+              type="button"
+              onClick={handleRefresh}
+              className={`mt-5 inline-flex items-center gap-2 rounded-full border border-red-300/40 bg-red-500/20 px-5 py-2 text-sm font-medium text-red-100 transition-[background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-red-500/30 ${FOCUS_RING}`}
+            >
+              <FiRefreshCw className="h-4 w-4" aria-hidden="true" />
+              Retry
+            </button>
+          </div>
         ) : filtered.length === 0 ? (
           <div className="rounded-2xl border border-white/10 bg-white/5 py-16 text-center">
             <FiActivity className="mx-auto mb-3 h-10 w-10 text-white/20" />

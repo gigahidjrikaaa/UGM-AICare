@@ -7,6 +7,7 @@ import { Copy, Check, RotateCcw, Clock } from 'lucide-react';
 import type { Message } from '@/types/chat';
 import { cn } from '@/lib/utils';
 import { LoadingDots } from '@/components/ui/LoadingDots';
+import { FOCUS_RING } from '@/components/ui/a11y';
 import { useLiveTalkStore } from '@/store/useLiveTalkStore';
 import { AikaThinkingCompact } from './AikaThinkingIndicator';
 import { MarkdownContent } from './messageBubble/MarkdownContent';
@@ -249,17 +250,20 @@ export const MessageBubble = React.memo(function MessageBubble({
             <span>{format(message.timestamp, 'HH:mm', { locale: id })}</span>
 
             {canShowActions && (
-              <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+              <div className="flex items-center gap-1.5 opacity-100 transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-focus-within:opacity-100">
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-black/20 text-white/70 backdrop-blur hover:bg-black/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ugm-gold/50"
+                  className={cn(
+                    'inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/25 text-white/75 backdrop-blur transition-[background-color,color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-white/30 hover:bg-black/40 hover:text-white',
+                    FOCUS_RING
+                  )}
                   aria-label="Salin pesan"
                 >
                   {copied ? (
-                    <Check className="h-4 w-4 text-ugm-gold" />
+                    <Check className="h-4 w-4 text-ugm-gold" aria-hidden="true" />
                   ) : (
-                    <Copy className="h-4 w-4" />
+                    <Copy className="h-4 w-4" aria-hidden="true" />
                   )}
                 </button>
                 <button
@@ -269,12 +273,13 @@ export const MessageBubble = React.memo(function MessageBubble({
                   }}
                   disabled={!canRegenerate}
                   className={cn(
-                    'inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-black/20 text-white/70 backdrop-blur hover:bg-black/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ugm-gold/50',
+                    'inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/25 text-white/75 backdrop-blur transition-[background-color,color,border-color,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-white/30 hover:bg-black/40 hover:text-white',
+                    FOCUS_RING,
                     !canRegenerate && 'cursor-not-allowed opacity-40'
                   )}
                   aria-label="Ulangi jawaban"
                 >
-                  <RotateCcw className="h-4 w-4" />
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
             )}

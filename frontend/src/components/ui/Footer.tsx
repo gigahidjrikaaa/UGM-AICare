@@ -179,7 +179,7 @@ export default function Footer() {
               type="button"
               onClick={handleBackToTop}
               aria-label={t('footer.back_to_top', 'Kembali ke atas')}
-              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-slate-300 active:scale-[0.96] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#FFCA40]/40 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#FFCA40] ${LINK_TRANSITION} ${FOCUS_RING}`}
+              className={`inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-slate-300 active:scale-[0.96] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#FFCA40]/40 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#FFCA40] ${LINK_TRANSITION} ${FOCUS_RING}`}
             >
               <ArrowUp className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -203,7 +203,7 @@ function SocialLink({ href, icon, label }: SocialLinkProps) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
-      className={`flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-slate-300 active:scale-[0.96] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#FFCA40]/40 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#FFCA40] ${LINK_TRANSITION} ${FOCUS_RING}`}
+      className={`flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-slate-300 active:scale-[0.96] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#FFCA40]/40 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#FFCA40] ${LINK_TRANSITION} ${FOCUS_RING}`}
     >
       {icon}
     </a>

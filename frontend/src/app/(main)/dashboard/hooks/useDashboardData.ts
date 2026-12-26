@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
 
 import apiClient, { fetchUserProfileOverview } from "@/services/api";
@@ -16,6 +16,32 @@ import {
   type JournalStats,
 } from "../types";
 
+type ErrorListener = () => void;
+
+let currentJournalStatsError: string | null = null;
+let currentJournalStatsRetry: (() => void) | null = null;
+const journalStatsErrorListeners = new Set<ErrorListener>();
+
+function setSharedJournalStatsError(next: string | null) {
+  currentJournalStatsError = next;
+  journalStatsErrorListeners.forEach((listener) => listener());
+}
+
+export function subscribeJournalStatsError(listener: ErrorListener) {
+  journalStatsErrorListeners.add(listener);
+  return () => {
+    journalStatsErrorListeners.delete(listener);
+  };
+}
+
+export function getJournalStatsErrorSnapshot(): string | null {
+  return currentJournalStatsError;
+}
+
+export function triggerJournalStatsRetry() {
+  currentJournalStatsRetry?.();
+}
+
 export function useDashboardData() {
   const [profile, setProfile] = useState<UserProfileOverviewResponse | null>(null);
   const [profileLoading, setProfileLoading] = useState(true);
@@ -23,6 +49,7 @@ export function useDashboardData() {
   const [badgeCount, setBadgeCount] = useState<number | null>(null);
   const [latestBadgeDate, setLatestBadgeDate] = useState<string | null>(null);
   const [journalStats, setJournalStats] = useState<JournalStats | null>(null);
+  const [journalStatsError, setJournalStatsError] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadProfile() {
@@ -71,57 +98,70 @@ export function useDashboardData() {
     });
   }, []);
 
-  useEffect(() => {
-    async function loadJournalStats() {
-      try {
-        const today = new Date();
-        const currentMonth = today.getMonth();
-        const currentYear = today.getFullYear();
-        const monthStr = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}`;
+  const loadJournalStats = useCallback(async () => {
+    setJournalStatsError(null);
+    setSharedJournalStatsError(null);
+    try {
+      const today = new Date();
+      const currentMonth = today.getMonth();
+      const currentYear = today.getFullYear();
+      const monthStr = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}`;
 
-        const [activityResponse, entriesResponse] = await Promise.all([
-          apiClient.get<{
-            summary: { [dateStr: string]: { hasJournal: boolean; hasConversation: boolean } };
-            currentStreak: number;
-            longestStreak: number;
-          }>(`/activity-summary/?month=${monthStr}`),
-          apiClient.get<JournalEntryItem[]>("/journal/"),
-        ]);
+      const [activityResponse, entriesResponse] = await Promise.all([
+        apiClient.get<{
+          summary: { [dateStr: string]: { hasJournal: boolean; hasConversation: boolean } };
+          currentStreak: number;
+          longestStreak: number;
+        }>(`/activity-summary/?month=${monthStr}`),
+        apiClient.get<JournalEntryItem[]>("/journal/"),
+      ]);
 
-        const todayStr = today.toISOString().split("T")[0];
-        const todayHasEntry = activityResponse.data.summary[todayStr]?.hasJournal || false;
-        const entriesThisMonth = Object.values(activityResponse.data.summary).filter((d) => d.hasJournal).length;
+      const todayStr = today.toISOString().split("T")[0];
+      const todayHasEntry = activityResponse.data.summary[todayStr]?.hasJournal || false;
+      const entriesThisMonth = Object.values(activityResponse.data.summary).filter((d) => d.hasJournal).length;
 
-        let recentAffectiveLabel: string | null = null;
-        let recentPadSummary: string | null = null;
-        if (entriesResponse.data && entriesResponse.data.length > 0) {
-          const sortedEntries = entriesResponse.data.sort(
-            (a, b) => new Date(b.entry_date).getTime() - new Date(a.entry_date).getTime(),
-          );
-          const latestEntry = sortedEntries[0];
+      let recentAffectiveLabel: string | null = null;
+      let recentPadSummary: string | null = null;
+      if (entriesResponse.data && entriesResponse.data.length > 0) {
+        const sortedEntries = entriesResponse.data.sort(
+          (a, b) => new Date(b.entry_date).getTime() - new Date(a.entry_date).getTime(),
+        );
+        const latestEntry = sortedEntries[0];
 
-          if (typeof latestEntry.valence === "number" && typeof latestEntry.arousal === "number") {
-            recentAffectiveLabel = describePadState(latestEntry.valence, latestEntry.arousal);
-            recentPadSummary = `V ${formatPadCoordinate(latestEntry.valence)} · A ${formatPadCoordinate(latestEntry.arousal)}`;
-          }
+        if (typeof latestEntry.valence === "number" && typeof latestEntry.arousal === "number") {
+          recentAffectiveLabel = describePadState(latestEntry.valence, latestEntry.arousal);
+          recentPadSummary = `V ${formatPadCoordinate(latestEntry.valence)} · A ${formatPadCoordinate(latestEntry.arousal)}`;
         }
-
-        setJournalStats({
-          todayHasEntry,
-          currentStreak: activityResponse.data.currentStreak || 0,
-          entriesThisMonth,
-          recentAffectiveLabel,
-          recentPadSummary,
-        });
-      } catch (error) {
-        console.error("Failed to load journal stats", error);
       }
-    }
 
-    loadJournalStats().catch(() => {
-      /* handled above */
-    });
+      setJournalStats({
+        todayHasEntry,
+        currentStreak: activityResponse.data.currentStreak || 0,
+        entriesThisMonth,
+        recentAffectiveLabel,
+        recentPadSummary,
+      });
+    } catch (error) {
+      console.error("Failed to load journal stats", error);
+      const message = "We couldn't load your journal summary right now.";
+      setJournalStatsError(message);
+      setSharedJournalStatsError(message);
+      toast.error("Could not load your journal summary");
+    }
   }, []);
+
+  useEffect(() => {
+    currentJournalStatsRetry = () => {
+      void loadJournalStats();
+    };
+    void loadJournalStats();
+    return () => {
+      if (currentJournalStatsRetry) {
+        currentJournalStatsRetry = null;
+      }
+      setSharedJournalStatsError(null);
+    };
+  }, [loadJournalStats]);
 
   const firstName = useMemo(() => {
     if (!profile) return "Friend";
@@ -160,6 +200,8 @@ export function useDashboardData() {
     badgeCount,
     latestBadgeDate,
     journalStats,
+    journalStatsError,
+    retryJournalStats: loadJournalStats,
     firstName,
     timelineEntries,
     upcomingAppointments,

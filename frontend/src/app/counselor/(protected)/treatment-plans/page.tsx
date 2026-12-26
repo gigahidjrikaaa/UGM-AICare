@@ -48,6 +48,7 @@ const riskLabels: Record<number, { label: string; color: string }> = {
   1: { label: 'Moderate', color: 'text-yellow-300' },
   2: { label: 'High', color: 'text-orange-300' },
   3: { label: 'Critical', color: 'text-red-300' },
+  4: { label: 'Severe', color: 'text-red-400' },
 };
 
 export default function CounselorTreatmentPlansPage() {
@@ -123,7 +124,7 @@ export default function CounselorTreatmentPlansPage() {
           <p className="text-red-300/70 text-sm mb-4">{error}</p>
           <button
             onClick={loadPlans}
-            className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 rounded-lg text-sm text-red-300 transition-all"
+            className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 rounded-lg text-sm text-red-300 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
           >
             Try Again
           </button>
@@ -148,7 +149,7 @@ export default function CounselorTreatmentPlansPage() {
         <div className="flex items-center gap-3">
           <button
             onClick={loadPlans}
-            className="p-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-white/70 hover:text-white transition-all"
+            className="p-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-white/70 hover:text-white transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
             title="Refresh"
           >
             <FiRefreshCw className="w-4 h-4" />
@@ -217,7 +218,7 @@ export default function CounselorTreatmentPlansPage() {
             return (
               <div
                 key={plan.id}
-                className="bg-white/5 backdrop-blur border border-white/10 rounded-2xl p-6 hover:bg-white/10 transition-all"
+                className="bg-white/5 backdrop-blur border border-white/10 rounded-2xl p-6 hover:bg-white/10 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
               >
                 {/* Header */}
                 <div className="flex items-start justify-between gap-4 mb-4">
@@ -258,8 +259,8 @@ export default function CounselorTreatmentPlansPage() {
                   </div>
                   <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-[#FFCA40] to-[#FFD55C] transition-all"
-                      style={{ width: `${progressPct}%` }}
+                      className="h-full w-full origin-left bg-gradient-to-r from-[#FFCA40] to-[#FFD55C] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
+                      style={{ transform: `scaleX(${Math.max(0, Math.min(1, progressPct / 100))})` }}
                     ></div>
                   </div>
                 </div>

@@ -37,10 +37,10 @@ const colorConfig = {
     bgGlow: 'shadow-green-500/20',
   },
   purple: {
-    stroke: '#a855f7',
-    fill: '#a855f7',
-    gradient: 'from-purple-500 to-pink-500',
-    bgGlow: 'shadow-purple-500/20',
+    stroke: '#FFCA40',
+    fill: '#FFCA40',
+    gradient: 'from-[#FFCA40] to-amber-400',
+    bgGlow: 'shadow-[#FFCA40]/20',
   },
   orange: {
     stroke: '#f97316',
@@ -164,7 +164,7 @@ export function TrendChart({
           <div>
             <h4 className="text-sm font-medium text-white/70 mb-1">{title}</h4>
             <div className="flex items-baseline gap-3">
-              <span className={`text-2xl font-bold bg-linear-to-r ${config.gradient} bg-clip-text text-transparent`}>
+              <span className="text-2xl font-bold text-[#FFCA40]">
                 {stats.current.toFixed(1)}{suffix}
               </span>
               {stats.change !== 0 && (

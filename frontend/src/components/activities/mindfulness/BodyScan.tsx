@@ -55,7 +55,7 @@ export default function BodyScan({ onComplete, onProgress, onExit }: ActivityPro
   const step = SCAN_STEPS[stepIndex];
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-125 p-6 bg-linear-to-br from-slate-900 to-indigo-950 rounded-3xl">
+    <div className="flex flex-col items-center justify-center min-h-125 p-6 bg-linear-to-br from-[#021029] to-[#001D58] rounded-3xl">
       <div className="text-center mb-8">
         <h2 className="text-2xl font-bold text-white mb-2">Body Scan Meditation</h2>
         <p className="text-white/70 text-sm">
@@ -66,7 +66,7 @@ export default function BodyScan({ onComplete, onProgress, onExit }: ActivityPro
       <div className="w-full max-w-md mb-8">
         <div className="h-2 w-full bg-white/10 rounded-full overflow-hidden">
           <motion.div
-            className="h-full bg-linear-to-r from-purple-500 to-indigo-500"
+            className="h-full bg-linear-to-r from-[#38BDF8] to-[#34D399]"
             animate={{ width: `${progress}%` }}
             transition={{ duration: 0.25 }}
           />
@@ -121,7 +121,7 @@ export default function BodyScan({ onComplete, onProgress, onExit }: ActivityPro
         {!hasStarted && !isCompleted && (
           <button
             onClick={handleStart}
-            className="px-8 py-3 bg-linear-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white font-semibold rounded-xl transition-all"
+            className="px-8 py-3 bg-linear-to-r from-[#FFCA40] to-[#F59E0B] hover:from-[#FFD770] hover:to-amber-400 text-[#001D58] font-semibold rounded-xl transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
           >
             Begin
           </button>

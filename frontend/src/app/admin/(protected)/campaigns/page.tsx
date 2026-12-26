@@ -3,8 +3,9 @@
 import { useCallback, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
 import {
-  ChartBarIcon,
+  CheckCircleIcon,
   PlayIcon,
   PlusIcon,
   RocketLaunchIcon,
@@ -18,6 +19,7 @@ import {
   CampaignMetricsModal,
   ExecuteCampaignModal,
 } from '@/components/admin/campaigns';
+import { FOCUS_RING } from '@/components/ui/a11y';
 import { OutreachNav } from '@/components/ui/admin/AdminSectionNav';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { deleteCampaign, getCampaigns } from '@/services/adminCampaignApi';
@@ -63,7 +65,11 @@ export default function CampaignsPage() {
   const deleteMutation = useMutation({
     mutationFn: deleteCampaign,
     onSuccess: () => {
+      toast.success('Campaign deleted');
       queryClient.invalidateQueries({ queryKey: ['campaigns'] });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to delete campaign');
     },
   });
 
@@ -85,7 +91,11 @@ export default function CampaignsPage() {
     if (!deleteTargetId) return;
     const id = deleteTargetId;
     setDeleteTargetId(null);
-    await deleteMutation.mutateAsync(id);
+    try {
+      await deleteMutation.mutateAsync(id);
+    } catch {
+      // Handled by deleteMutation.onError toast.
+    }
   }, [deleteMutation, deleteTargetId]);
 
   const handleViewMetrics = useCallback((campaign: Campaign) => {
@@ -122,30 +132,36 @@ export default function CampaignsPage() {
     setFilters((prev) => ({ ...prev, page }));
   }, []);
 
-  const stats = useMemo(
-    () => [
+  const stats = useMemo(() => {
+    const items = data?.items ?? [];
+    const total = data?.total ?? 0;
+    const isPageScoped = total > items.length;
+    const pageScopeNote = isPageScoped ? 'Current page' : undefined;
+
+    return [
       {
         title: 'Total Campaigns',
-        value: data?.total || 0,
-        icon: <RocketLaunchIcon className="h-6 w-6 text-purple-400" />,
-        bg: 'bg-purple-500/10',
+        value: total,
+        subtitle: undefined,
+        icon: <RocketLaunchIcon className="h-6 w-6 text-[#FFCA40]" aria-hidden="true" />,
+        bg: 'bg-[#FFCA40]/10',
       },
       {
         title: 'Active Campaigns',
-        value: data?.items?.filter((c) => c.status === 'active').length || 0,
-        icon: <PlayIcon className="h-6 w-6 text-emerald-400" />,
+        value: items.filter((c) => c.status === 'active').length,
+        subtitle: pageScopeNote,
+        icon: <PlayIcon className="h-6 w-6 text-emerald-400" aria-hidden="true" />,
         bg: 'bg-emerald-500/10',
       },
       {
-        title: 'Avg. Success Rate',
-        value: '84%',
-        subtitle: 'Based on historical data',
-        icon: <ChartBarIcon className="h-6 w-6 text-blue-400" />,
-        bg: 'bg-blue-500/10',
+        title: 'Completed Campaigns',
+        value: items.filter((c) => c.status === 'completed').length,
+        subtitle: pageScopeNote,
+        icon: <CheckCircleIcon className="h-6 w-6 text-cyan-300" aria-hidden="true" />,
+        bg: 'bg-cyan-500/10',
       },
-    ],
-    [data],
-  );
+    ];
+  }, [data]);
 
   if (error) {
     return (
@@ -161,7 +177,7 @@ export default function CampaignsPage() {
           <button
             type="button"
             onClick={() => queryClient.invalidateQueries({ queryKey: ['campaigns'] })}
-            className="rounded-xl bg-[#FFCA40] px-6 py-3 font-semibold text-[#001D58] shadow-lg shadow-[#FFCA40]/20 transition-all hover:bg-[#FFCA40]/90"
+            className={`rounded-xl bg-[#FFCA40] px-6 py-3 font-semibold text-[#001D58] shadow-lg shadow-[#FFCA40]/20 transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#FFCA40]/90 ${FOCUS_RING}`}
           >
             Try Again
           </button>
@@ -196,21 +212,18 @@ export default function CampaignsPage() {
             <button
               type="button"
               onClick={() => setShowAIModal(true)}
-              className="group relative flex items-center gap-2 overflow-hidden rounded-xl border border-white/10 bg-white/5 px-5 py-2.5 font-medium text-white transition-all hover:bg-white/10"
+              className={`group relative flex items-center gap-2 overflow-hidden rounded-xl border border-white/15 bg-white/5 px-5 py-2.5 font-medium text-white transition-[background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white/10 ${FOCUS_RING}`}
             >
-              <SparklesIcon className="h-5 w-5 text-purple-400 group-hover:animate-pulse" />
+              <SparklesIcon className="h-5 w-5 text-[#FFCA40]" aria-hidden="true" />
               <span>Generate with AI</span>
             </button>
             <button
               type="button"
               onClick={handleCreateCampaign}
-              className="group relative"
+              className={`flex items-center gap-2 rounded-xl bg-[#FFCA40] px-5 py-2.5 font-semibold text-[#001D58] shadow-sm transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#FFCA40]/90 ${FOCUS_RING}`}
             >
-              <div className="absolute inset-0 rounded-xl bg-[#FFCA40] opacity-40 blur transition-opacity duration-300 group-hover:opacity-60" />
-              <div className="relative flex items-center gap-2 rounded-xl bg-[#FFCA40] px-5 py-2.5 font-semibold text-[#001D58] shadow-sm transition-all hover:bg-[#FFCA40]/90">
-                <PlusIcon className="h-5 w-5" />
-                <span>Create Campaign</span>
-              </div>
+              <PlusIcon className="h-5 w-5" aria-hidden="true" />
+              <span>Create Campaign</span>
             </button>
           </div>
         </motion.div>

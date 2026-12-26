@@ -44,10 +44,10 @@ const rarityConfig = {
     text: 'text-aurora-blue',
   },
   epic: {
-    gradient: 'from-aurora-purple to-purple-600',
-    glow: 'shadow-aurora-purple/50',
-    border: 'border-aurora-purple/70',
-    text: 'text-aurora-purple',
+    gradient: 'from-[#75BFFF] to-[#38BDF8]',
+    glow: 'shadow-[#75BFFF]/40',
+    border: 'border-[#75BFFF]/70',
+    text: 'text-[#75BFFF]',
   },
   legendary: {
     gradient: 'from-ugm-gold via-yellow-400 to-ugm-gold',
@@ -137,9 +137,7 @@ export const RewardBadge: React.FC<RewardBadgeProps> = ({
               <Icon
                 className={cn(
                   sizes.icon,
-                  'bg-gradient-to-br',
-                  config.gradient,
-                  'bg-clip-text text-transparent'
+                  rarity === 'legendary' ? 'text-[#FFCA40]' : config.text
                 )}
                 strokeWidth={2}
               />

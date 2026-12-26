@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
 import { FiMessageCircle, FiMessageSquare, FiTrendingUp, FiBookOpen, FiCalendar, FiShield, FiFolder, FiSearch, FiHeart, FiUsers } from 'react-icons/fi';
 import { FaStar, FaTrophy } from 'react-icons/fa';
 import Link from 'next/link';
@@ -95,7 +96,7 @@ export default function AboutFeaturesPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 + idx * 0.1 }}
-                className="bg-white/5 rounded-xl p-6 border border-white/10 hover:bg-white/10 transition-all"
+                className="bg-white/5 rounded-xl p-6 border border-white/10 hover:bg-white/10 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
               >
                 <div className="flex items-center gap-3 mb-4">
                   <span className="w-12 h-12 bg-[#FFCA40]/20 rounded-lg flex items-center justify-center text-[#FFCA40] text-xl shrink-0">
@@ -124,15 +125,15 @@ export default function AboutFeaturesPage() {
               <div className="bg-white/10 px-4 py-2 rounded-lg">
                 <p className="text-white font-semibold">User Message</p>
               </div>
-              <div className="text-[#FFCA40] text-2xl">→</div>
+              <ArrowRight className="w-6 h-6 text-[#FFCA40] rotate-90 md:rotate-0 shrink-0" aria-hidden="true" />
               <div className="bg-white/10 px-4 py-2 rounded-lg">
                 <p className="text-white font-semibold">STA (Triage)</p>
               </div>
-              <div className="text-[#FFCA40] text-2xl">→</div>
+              <ArrowRight className="w-6 h-6 text-[#FFCA40] rotate-90 md:rotate-0 shrink-0" aria-hidden="true" />
               <div className="bg-white/10 px-4 py-2 rounded-lg">
                 <p className="text-white font-semibold">TCA / CMA</p>
               </div>
-              <div className="text-[#FFCA40] text-2xl">→</div>
+              <ArrowRight className="w-6 h-6 text-[#FFCA40] rotate-90 md:rotate-0 shrink-0" aria-hidden="true" />
               <div className="bg-white/10 px-4 py-2 rounded-lg">
                 <p className="text-white font-semibold">Response</p>
               </div>
@@ -256,7 +257,7 @@ export default function AboutFeaturesPage() {
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.4 + idx * 0.1 }}
-                className="flex items-start gap-4 bg-white/5 rounded-xl p-6 border border-white/10 hover:bg-white/10 transition-all"
+                className="flex items-start gap-4 bg-white/5 rounded-xl p-6 border border-white/10 hover:bg-white/10 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
               >
                 <div className="w-12 h-12 bg-[#FFCA40]/20 rounded-lg flex items-center justify-center text-[#FFCA40] text-2xl shrink-0">
                   {resource.icon}

@@ -5,15 +5,40 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { formatDistanceToNow } from 'date-fns';
-import { ArrowLeft, ChevronLeft, ChevronRight, Calendar, Filter, ChevronDown, FileText, Download, Trash2, RefreshCw } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Calendar, Filter, FileText, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
+import { FOCUS_RING } from '@/components/ui/a11y';
 import { listInsightsReports } from '@/services/adminDashboardApi';
 import type { InsightsReport } from '@/services/adminDashboardApi';
 import toast from 'react-hot-toast';
 
 const REPORT_TYPES = ['weekly', 'monthly', 'ad_hoc'];
+
+type PaginationEntry = number | 'ellipsis-left' | 'ellipsis-right';
+
+function getPaginationItems(currentPage: number, totalPages: number): PaginationEntry[] {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, index) => index + 1);
+  }
+
+  const items: PaginationEntry[] = [1];
+  const windowStart = Math.max(2, currentPage - 1);
+  const windowEnd = Math.min(totalPages - 1, currentPage + 1);
+
+  if (windowStart > 2) {
+    items.push('ellipsis-left');
+  }
+  for (let page = windowStart; page <= windowEnd; page += 1) {
+    items.push(page);
+  }
+  if (windowEnd < totalPages - 1) {
+    items.push('ellipsis-right');
+  }
+  items.push(totalPages);
+  return items;
+}
 
 export function ReportsListClient() {
   const [reports, setReports] = useState<InsightsReport[]>([]);
@@ -57,6 +82,10 @@ export function ReportsListClient() {
 
   const totalPages = Math.ceil(total / filters.limit);
   const currentPage = Math.floor(filters.offset / filters.limit) + 1;
+  const paginationItems = useMemo(
+    () => getPaginationItems(currentPage, totalPages),
+    [currentPage, totalPages],
+  );
 
   return (
     <div className="space-y-6">
@@ -174,8 +203,8 @@ export function ReportsListClient() {
                             )}
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <Download size={18} className="text-white/40 hover:text-white transition-colors" />
+                        <div className="flex items-center text-white/40">
+                          <ChevronRight size={18} aria-hidden="true" />
                         </div>
                       </div>
                     </div>
@@ -191,43 +220,52 @@ export function ReportsListClient() {
                   </span>
                   <div className="flex items-center gap-2">
                     <button
+                      type="button"
+                      aria-label="Previous page"
                       onClick={() => setFilters(prev => ({ ...prev, offset: Math.max(0, prev.offset - prev.limit) }))}
                       disabled={currentPage === 1}
-                      className="p-2 rounded-lg bg-white/5 border border-white/10 text-white/70 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-white/10 transition-colors"
+                      className={`p-2 rounded-lg bg-white/5 border border-white/10 text-white/70 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-white/10 transition-colors ${FOCUS_RING}`}
                     >
-                      <ArrowLeft size={16} />
+                      <ChevronLeft size={16} aria-hidden="true" />
                     </button>
-                    {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                      const pageNum = i + 1;
-                      const isCurrent = pageNum === currentPage;
-                      const isNearStart = pageNum <= 2 || Math.abs(pageNum - currentPage) <= 2;
-                      
-                      if (!isNearStart && i === 2) {
-                        return <span key="ellipsis-1" className="text-white/50">...</span>;
+                    {paginationItems.map((entry) => {
+                      if (typeof entry !== 'number') {
+                        return (
+                          <span key={entry} className="px-1 text-white/50" aria-hidden="true">
+                            ...
+                          </span>
+                        );
                       }
-                      if (!isNearStart) return null;
-
+                      const isCurrent = entry === currentPage;
                       return (
                         <button
-                          key={pageNum}
-                          onClick={() => setFilters(prev => ({ ...prev, offset: (pageNum - 1) * prev.limit }))}
-                          className={`min-w-[40px] p-2 rounded-lg transition-colors ${
+                          key={entry}
+                          type="button"
+                          aria-current={isCurrent ? 'page' : undefined}
+                          onClick={() => setFilters(prev => ({ ...prev, offset: (entry - 1) * prev.limit }))}
+                          className={`min-w-[40px] p-2 rounded-lg transition-colors ${FOCUS_RING} ${
                             isCurrent
                               ? 'bg-[#FFCA40]/20 border border-[#FFCA40]/40 text-[#FFCA40]'
                               : 'bg-white/5 border border-white/10 text-white/70 hover:bg-white/10 hover:text-white/80'
                           }`}
                         >
-                          {pageNum}
+                          {entry}
                         </button>
                       );
                     })}
-                    {totalPages > 5 && <span className="text-white/50">...</span>}
                     <button
-                      onClick={() => setFilters(prev => ({ ...prev, offset: prev.offset + prev.limit }))}
-                      disabled={currentPage === totalPages}
-                      className="p-2 rounded-lg bg-white/5 border border-white/10 text-white/70 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-white/10 transition-colors"
+                      type="button"
+                      aria-label="Next page"
+                      onClick={() =>
+                        setFilters(prev => ({
+                          ...prev,
+                          offset: Math.min((totalPages - 1) * prev.limit, prev.offset + prev.limit),
+                        }))
+                      }
+                      disabled={currentPage >= totalPages}
+                      className={`p-2 rounded-lg bg-white/5 border border-white/10 text-white/70 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-white/10 transition-colors ${FOCUS_RING}`}
                     >
-                      <ChevronRight size={16} />
+                      <ChevronRight size={16} aria-hidden="true" />
                     </button>
                   </div>
                 </div>

@@ -69,7 +69,7 @@ const CbtModuleForm: React.FC<CbtModuleFormProps> = ({ module, onSuccess }) => {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 required
-                className="w-full pl-10 pr-3 py-3 bg-white/8 border border-white/15 rounded-xl text-white placeholder-white/40 focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50 outline-none transition-all duration-300 backdrop-blur-sm hover:bg-white/10"
+                className="w-full pl-10 pr-3 py-3 bg-white/8 border border-white/15 rounded-xl text-white placeholder-white/40 focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50 outline-none transition-[color,background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] backdrop-blur-sm hover:bg-white/10"
             />
             <p className="text-xs text-white/50 -mt-2">Use clear, student-facing language. This appears wherever the module is listed.</p>
 
@@ -82,7 +82,7 @@ const CbtModuleForm: React.FC<CbtModuleFormProps> = ({ module, onSuccess }) => {
                     onChange={(e) => setDescription(e.target.value)}
                     required
                     rows={4}
-                    className="w-full min-h-[150px] p-3 bg-white/8 border border-white/15 rounded-xl text-white placeholder-white/40 focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50 outline-none transition-all duration-300 backdrop-blur-sm hover:bg-white/10"
+                    className="w-full min-h-[150px] p-3 bg-white/8 border border-white/15 rounded-xl text-white placeholder-white/40 focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50 outline-none transition-[color,background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] backdrop-blur-sm hover:bg-white/10"
                 />
                 <p className="text-xs text-white/50">Tip: Focus on outcomes (e.g., “Belajar mengenali pola pikir yang tidak membantu dan menggantinya dengan perspektif yang lebih seimbang”).</p>
             </div>

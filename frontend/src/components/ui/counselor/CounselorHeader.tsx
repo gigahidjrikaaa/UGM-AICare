@@ -32,6 +32,11 @@ export default function CounselorHeader({ onMenuToggle }: { onMenuToggle?: () =>
   const [counselorAlerts, setCounselorAlerts] = useState<CounselorAlertItem[]>([]);
   const [isLoadingAlerts, setIsLoadingAlerts] = useState(false);
   const pendingSeenRef = useRef(new Set<string>());
+  const isAlertsOpenRef = useRef(isAlertsOpen);
+
+  useEffect(() => {
+    isAlertsOpenRef.current = isAlertsOpen;
+  }, [isAlertsOpen]);
 
   const closeMenus = useCallback(() => {
     setIsAlertsOpen(false);
@@ -119,39 +124,31 @@ export default function CounselorHeader({ onMenuToggle }: { onMenuToggle?: () =>
   useEffect(() => {
     if (refetchSignal > 0) {
       void fetchUnreadStats();
-      if (isAlertsOpen) {
+      if (isAlertsOpenRef.current) {
         void fetchAlerts();
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [refetchSignal]);
+  }, [refetchSignal, fetchAlerts, fetchUnreadStats]);
 
   useEffect(() => {
     void fetchUnreadStats();
 
-    const interval = setInterval(() => {
+    const refreshIfVisible = () => {
       if (document.visibilityState !== 'visible') return;
       void fetchUnreadStats();
-      if (isAlertsOpen) {
-        void fetchAlerts();
-      }
-    }, 30000);
-
-    const onVisibilityChange = () => {
-      if (document.visibilityState !== 'visible') return;
-      void fetchUnreadStats();
-      if (isAlertsOpen) {
+      if (isAlertsOpenRef.current) {
         void fetchAlerts();
       }
     };
 
-    document.addEventListener('visibilitychange', onVisibilityChange);
+    const interval = setInterval(refreshIfVisible, 30000);
+    document.addEventListener('visibilitychange', refreshIfVisible);
 
     return () => {
       clearInterval(interval);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
+      document.removeEventListener('visibilitychange', refreshIfVisible);
     };
-  }, [fetchAlerts, fetchUnreadStats, isAlertsOpen]);
+  }, [fetchAlerts, fetchUnreadStats]);
 
   const counselorAlertsSummary = useMemo(() => {
     if (isLoadingAlerts && counselorAlerts.length === 0) {
@@ -209,7 +206,7 @@ export default function CounselorHeader({ onMenuToggle }: { onMenuToggle?: () =>
         <button
           type="button"
           onClick={onMenuToggle}
-          className="md:hidden text-white/80 hover:text-white rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] focus-visible:ring-offset-2 focus-visible:ring-offset-[#001D58]"
+          className="md:hidden min-h-11 min-w-11 inline-flex items-center justify-center text-white/80 hover:text-white rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] focus-visible:ring-offset-2 focus-visible:ring-offset-[#001D58]"
           aria-label={t('counselor.header.open_menu', 'Buka menu samping')}
           title={t('counselor.header.open_menu', 'Buka menu samping')}
         >

@@ -126,7 +126,7 @@ const ContentResourceForm: React.FC<ContentResourceFormProps> = ({ resource, onS
           onChange={handleChange}
           required
           placeholder="e.g., Cognitive Behavioral Therapy Techniques"
-          className="w-full pl-10 pr-3 py-3 bg-white/8 border border-white/15 rounded-xl text-white placeholder-white/40 focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50 outline-none transition-all duration-300 backdrop-blur-sm hover:bg-white/10"
+          className="w-full pl-10 pr-3 py-3 bg-white/8 border border-white/15 rounded-xl text-white placeholder-white/40 focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50 outline-none transition-[color,background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] backdrop-blur-sm hover:bg-white/10"
         />
         <p className="mt-1.5 text-xs text-white/50">Clear, descriptive title that helps identify the content</p>
       </div>
@@ -162,7 +162,7 @@ const ContentResourceForm: React.FC<ContentResourceFormProps> = ({ resource, onS
           value={formData.description}
           onChange={handleChange}
           placeholder="Brief summary of what this resource covers"
-          className="w-full pl-10 pr-3 py-3 bg-white/8 border border-white/15 rounded-xl text-white placeholder-white/40 focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50 outline-none transition-all duration-300 backdrop-blur-sm hover:bg-white/10"
+          className="w-full pl-10 pr-3 py-3 bg-white/8 border border-white/15 rounded-xl text-white placeholder-white/40 focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50 outline-none transition-[color,background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] backdrop-blur-sm hover:bg-white/10"
         />
         <p className="mt-1.5 text-xs text-white/50">Helps other admins quickly understand the resource's purpose</p>
       </div>
@@ -175,7 +175,7 @@ const ContentResourceForm: React.FC<ContentResourceFormProps> = ({ resource, onS
           value={formData.tags}
           onChange={handleChange}
           placeholder="anxiety, depression, coping-skills, therapy"
-          className="w-full pl-10 pr-3 py-3 bg-white/8 border border-white/15 rounded-xl text-white placeholder-white/40 focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50 outline-none transition-all duration-300 backdrop-blur-sm hover:bg-white/10"
+          className="w-full pl-10 pr-3 py-3 bg-white/8 border border-white/15 rounded-xl text-white placeholder-white/40 focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50 outline-none transition-[color,background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] backdrop-blur-sm hover:bg-white/10"
         />
         <p className="mt-1.5 text-xs text-white/50">
           Comma-separated keywords for better organization. Common tags: anxiety, depression, stress, therapy, self-care, mindfulness
@@ -194,7 +194,7 @@ const ContentResourceForm: React.FC<ContentResourceFormProps> = ({ resource, onS
             onChange={handleChange}
             required
             placeholder="Enter your mental health content here...&#10;&#10;Example:&#10;Deep breathing is an effective technique for managing anxiety. To practice:&#10;1. Find a comfortable position&#10;2. Inhale slowly through your nose for 4 counts&#10;3. Hold for 4 counts&#10;4. Exhale through your mouth for 6 counts&#10;5. Repeat for 5 minutes"
-            className="w-full min-h-[200px] p-3 bg-white/8 border border-white/15 rounded-xl text-white placeholder-white/40 focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50 outline-none transition-all duration-300 backdrop-blur-sm hover:bg-white/10 resize-y"
+            className="w-full min-h-[200px] p-3 bg-white/8 border border-white/15 rounded-xl text-white placeholder-white/40 focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50 outline-none transition-[color,background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] backdrop-blur-sm hover:bg-white/10 resize-y"
           />
           <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-3">
             <div className="flex gap-2">
@@ -222,7 +222,7 @@ const ContentResourceForm: React.FC<ContentResourceFormProps> = ({ resource, onS
             onChange={handleChange}
             required
             placeholder="https://www.nimh.nih.gov/health/topics/anxiety-disorders"
-            className="w-full pl-10 pr-3 py-3 bg-white/8 border border-white/15 rounded-xl text-white placeholder-white/40 focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50 outline-none transition-all duration-300 backdrop-blur-sm hover:bg-white/10"
+            className="w-full pl-10 pr-3 py-3 bg-white/8 border border-white/15 rounded-xl text-white placeholder-white/40 focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50 outline-none transition-[color,background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] backdrop-blur-sm hover:bg-white/10"
           />
           <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-3">
             <div className="flex gap-2">
@@ -285,7 +285,7 @@ const ContentResourceForm: React.FC<ContentResourceFormProps> = ({ resource, onS
 
       {error && <ErrorMessage message={error} />}
 
-      <Button type="submit" disabled={isLoading} className="w-full flex items-center justify-center px-4 py-3 bg-linear-to-r from-[#FFCA40] to-[#FFD700] text-[#001D58] font-semibold rounded-xl hover:from-[#FFD700] hover:to-[#FFCA40] focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:ring-offset-2 focus:ring-offset-transparent transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed group shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+      <Button type="submit" disabled={isLoading} className="w-full flex items-center justify-center px-4 py-3 bg-linear-to-r from-[#FFCA40] to-[#FFD700] text-[#001D58] font-semibold rounded-xl hover:from-[#FFD700] hover:to-[#FFCA40] focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:ring-offset-2 focus:ring-offset-transparent transition-[background-color,box-shadow,transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:opacity-70 disabled:cursor-not-allowed group shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
         {isLoading ? 'Saving...' : 'Save Resource'}
       </Button>
     </form>

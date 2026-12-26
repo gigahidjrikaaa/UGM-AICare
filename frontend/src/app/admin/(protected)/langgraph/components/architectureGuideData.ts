@@ -119,10 +119,10 @@ export const CASE_SCENARIOS: CaseScenario[] = [
     emoji: '📊',
     title: 'Analytics Query (Admin / Counselor)',
     trigger: 'intent = analytics_query · role = admin | counselor',
-    triggerColor: 'text-purple-400',
-    borderColor: 'border-purple-500/20',
-    bgColor: 'bg-purple-500/5',
-    badgeColor: 'bg-purple-900/40 text-purple-300',
+    triggerColor: 'text-[#75BFFF]',
+    borderColor: 'border-[#75BFFF]/20',
+    bgColor: 'bg-[#75BFFF]/5',
+    badgeColor: 'bg-[#75BFFF]/20 text-[#75BFFF]',
     example: '"Topik apa yang paling sering muncul minggu ini?"',
     steps: [
       {
@@ -133,7 +133,7 @@ export const CASE_SCENARIOS: CaseScenario[] = [
       {
         node: 'IA (execute_ia)',
         detail: 'k-anonymity (k≥5) + differential privacy applied to aggregate query',
-        color: 'bg-purple-500/20 text-purple-300',
+        color: 'bg-[#75BFFF]/20 text-[#75BFFF]',
       },
       {
         node: 'Synthesize',
@@ -149,10 +149,10 @@ export const CASE_SCENARIOS: CaseScenario[] = [
     emoji: '🔍',
     title: 'Post-Conversation Screening',
     trigger: 'conversation_ended = true · background task (NOT a graph node)',
-    triggerColor: 'text-indigo-400',
-    borderColor: 'border-indigo-500/20',
-    bgColor: 'bg-indigo-500/5',
-    badgeColor: 'bg-indigo-900/40 text-indigo-300',
+    triggerColor: 'text-[#38BDF8]',
+    borderColor: 'border-[#38BDF8]/20',
+    bgColor: 'bg-[#38BDF8]/5',
+    badgeColor: 'bg-[#38BDF8]/20 text-[#38BDF8]',
     example: '"sampai jumpa" / 5 minutes of inactivity / explicit session end',
     steps: [
       {
@@ -163,7 +163,7 @@ export const CASE_SCENARIOS: CaseScenario[] = [
       {
         node: 'STA Background',
         detail: 'Analyzes full conversation history — PHQ-9, GAD-7, DASS-21 extraction',
-        color: 'bg-indigo-500/20 text-indigo-300',
+        color: 'bg-[#38BDF8]/20 text-[#38BDF8]',
       },
       {
         node: 'DB Persist',
@@ -307,7 +307,7 @@ export const THEORY_ITEMS = [
   },
   {
     tag: 'Nodes',
-    badgeClass: 'bg-purple-500/20 text-purple-400',
+    badgeClass: 'bg-[#34D399]/20 text-[#34D399]',
     title: 'The Agents',
     body: 'Async functions that process state. Each node may call Gemini, a DB, or an external subgraph.',
   },

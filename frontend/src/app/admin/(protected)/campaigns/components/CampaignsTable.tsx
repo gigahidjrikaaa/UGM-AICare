@@ -64,8 +64,8 @@ const CampaignRow = memo(function CampaignRow({
     >
       <td className="px-6 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/5 bg-linear-to-br from-indigo-500/20 to-purple-500/20 transition-colors group-hover:border-white/20">
-            <RocketLaunchIcon className="h-5 w-5 text-indigo-300" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/5 bg-linear-to-br from-[#75BFFF]/20 to-[#38BDF8]/20 transition-colors group-hover:border-white/20">
+            <RocketLaunchIcon className="h-5 w-5 text-[#75BFFF]" />
           </div>
           <div>
             <div className="font-semibold text-white transition-colors group-hover:text-[#FFCA40]">
@@ -123,7 +123,7 @@ const CampaignRow = memo(function CampaignRow({
           <button
             type="button"
             onClick={() => onHistory(campaign)}
-            className="rounded-lg p-2 text-purple-400 transition-colors hover:bg-purple-400/10"
+            className="rounded-lg p-2 text-[#75BFFF] transition-colors hover:bg-[#75BFFF]/10"
             title="Execution History"
           >
             <ClockIcon className="h-5 w-5" />

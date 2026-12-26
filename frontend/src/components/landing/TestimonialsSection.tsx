@@ -30,7 +30,7 @@ const capabilities = [
     id: 'privacy',
     tagKey: 'landing.stories.c3.tag',
     tagFallback: 'Privasi sejak desain',
-    color: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
+    color: 'bg-[#75BFFF]/10 text-[#75BFFF] border-[#75BFFF]/20',
     titleKey: 'landing.stories.c3.title',
     titleFallback: 'Datamu tetap milikmu',
     textKey: 'landing.stories.c3.text',
@@ -51,7 +51,7 @@ export default function TestimonialsSection() {
             <div className="max-w-2xl">
                 <h2 className="text-3xl lg:text-5xl font-black text-white mb-6 leading-tight">
                     {t('landing.stories.title', 'Yang Aika')} <br/>
-                    <span className="text-transparent bg-clip-text bg-linear-to-r from-[#FFCA40] to-[#FFD770]">
+                    <span className="text-[#FFCA40]">
                         {t('landing.stories.highlight', 'lakukan hari ini')}
                     </span>
                 </h2>

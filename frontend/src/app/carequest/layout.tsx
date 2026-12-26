@@ -146,10 +146,10 @@ export default function CareQuestLayout({
                     />
                   </div>
                   <div className="hidden md:block">
-                    <h1 className="text-xl font-black text-transparent bg-clip-text bg-linear-to-r from-[#FFCA40] via-[#FFD700] to-[#FFCA40]">
+                    <h1 className="text-xl font-black text-[#FFCA40]">
                       CareQuest
                     </h1>
-                    <p className="text-[9px] text-[#FFCA40]/70 font-semibold tracking-wide leading-none">
+                    <p className="text-xs text-[#FFCA40]/70 font-semibold tracking-wide leading-none">
                       MENTAL HEALTH SAGA
                     </p>
                   </div>

@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { FiFilter, FiRefreshCw, FiUsers } from 'react-icons/fi';
+import { FiAlertTriangle, FiFilter, FiRefreshCw, FiUsers } from 'react-icons/fi';
+import { FOCUS_RING } from '@/components/ui/a11y';
 import { AdminPageHeader } from '@/components/ui/admin/kit';
 import { apiCall } from '@/utils/adminApi';
 import { CrmContactsTable } from './components/CrmContactsTable';
@@ -18,17 +19,19 @@ export default function AdminCRMPage() {
   const [users, setUsers] = useState<CrmUser[]>([]);
   const [stats, setStats] = useState<CrmUserStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const [activeOnly, setActiveOnly] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
-  const [totalWithEmail, setTotalWithEmail] = useState(0);
-  const [totalWithPhone, setTotalWithPhone] = useState(0);
+  const [pageWithEmail, setPageWithEmail] = useState(0);
+  const [pageWithPhone, setPageWithPhone] = useState(0);
 
   const fetchUsers = useCallback(async () => {
     try {
       setLoading(true);
+      setError(null);
       const queryParams = new URLSearchParams({
         page: currentPage.toString(),
         limit: CRM_ITEMS_PER_PAGE.toString(),
@@ -44,11 +47,13 @@ export default function AdminCRMPage() {
       setUsers(data.users);
       setStats(data.stats);
       setTotalCount(data.total_count);
-      setTotalWithEmail(data.users.filter((u) => u.email).length);
-      setTotalWithPhone(data.users.filter((u) => u.phone).length);
-    } catch (error) {
-      console.error('Error fetching users:', error);
-      toast.error(error instanceof Error ? error.message : 'Failed to load users');
+      setPageWithEmail(data.users.filter((u) => Boolean(u.email)).length);
+      setPageWithPhone(data.users.filter((u) => Boolean(u.phone)).length);
+    } catch (err) {
+      console.error('Error fetching users:', err);
+      const message = err instanceof Error ? err.message : 'Failed to load users';
+      setError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -128,12 +133,39 @@ export default function AdminCRMPage() {
         }
       />
 
+      {error && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-400/40 bg-red-500/10 p-4 text-sm text-red-100"
+        >
+          <div className="flex items-center gap-2">
+            <FiAlertTriangle className="h-4 w-4 shrink-0 text-red-300" aria-hidden="true" />
+            <span>{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void fetchUsers()}
+            disabled={loading}
+            className={`rounded-lg border border-red-300/40 bg-red-500/20 px-3 py-1.5 text-xs font-medium text-red-100 transition-colors hover:bg-red-500/30 disabled:opacity-50 ${FOCUS_RING}`}
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       {stats && (
-        <CrmStatsCards
-          stats={stats}
-          totalWithEmail={totalWithEmail}
-          totalWithPhone={totalWithPhone}
-        />
+        <div className="space-y-2">
+          <CrmStatsCards
+            stats={stats}
+            totalWithEmail={pageWithEmail}
+            totalWithPhone={pageWithPhone}
+          />
+          {totalCount > users.length && (
+            <p className="text-xs text-white/55">
+              &ldquo;Total Contacts&rdquo; and &ldquo;Active (30d)&rdquo; cover all records. &ldquo;With Email&rdquo; and &ldquo;With Phone&rdquo; count only the {users.length} contact{users.length === 1 ? '' : 's'} loaded on page {currentPage} of {Math.max(1, totalPages)}.
+            </p>
+          )}
+        </div>
       )}
 
       {showFilters && (

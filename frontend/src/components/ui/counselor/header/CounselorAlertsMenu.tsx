@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { FiBell } from 'react-icons/fi';
+import { FOCUS_RING } from '@/components/ui/a11y';
 import {
   formatAlertTime,
   severityDotClass,
@@ -35,8 +36,9 @@ export const CounselorAlertsMenu = React.memo(function CounselorAlertsMenu({
       <button
         type="button"
         onClick={onToggle}
-        className="relative p-2 text-white/70 hover:text-white transition-colors"
+        className={`relative min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg p-2 text-white/70 hover:text-white transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${FOCUS_RING}`}
         aria-label="View notifications"
+        aria-expanded={isOpen}
         title="View notifications"
       >
         <FiBell size={20} />
@@ -49,7 +51,7 @@ export const CounselorAlertsMenu = React.memo(function CounselorAlertsMenu({
       </button>
 
       {isOpen && (
-        <div className="absolute right-14 top-12 w-80 rounded-xl border border-white/10 bg-[#00153f] shadow-2xl p-3 z-30">
+        <div className="absolute right-0 sm:right-2 top-12 w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-white/10 bg-[#00153f] shadow-2xl p-3 z-30">
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-sm font-semibold text-white">Alerts</h3>
             <span className="text-xs text-white/60">{summaryText}</span>

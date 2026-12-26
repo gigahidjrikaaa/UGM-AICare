@@ -1,6 +1,7 @@
 'use client';
 
 import { memo } from 'react';
+import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { FiEdit, FiStar, FiTrash2 } from 'react-icons/fi';
 import type * as api from '@/lib/appointments-api';
@@ -35,14 +36,14 @@ export const CounselorRow = memo(function CounselorRow({
         <div className="flex items-center">
           <div className="shrink-0 h-10 w-10">
             {counselor.image_url ? (
-              <>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  className="h-10 w-10 rounded-full object-cover ring-2 ring-white/10"
-                  src={counselor.image_url}
-                  alt={counselor.name}
-                />
-              </>
+              <Image
+                width={40}
+                height={40}
+                unoptimized
+                className="h-10 w-10 rounded-full object-cover ring-2 ring-white/10"
+                src={counselor.image_url}
+                alt={counselor.name}
+              />
             ) : (
               <div className="h-10 w-10 rounded-full bg-linear-to-br from-blue-500 to-cyan-500 flex items-center justify-center ring-2 ring-white/10">
                 <span className="text-white font-semibold">
