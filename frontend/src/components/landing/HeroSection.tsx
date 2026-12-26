@@ -6,7 +6,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import type { Variants } from 'framer-motion';
 import { ArrowScribbleGlyph } from '@/components/landing/CustomGlyphs';
 import { FiSend } from '@/icons';
-import ParticleBackground from '@/components/ui/ParticleBackground';
+import HeroBackdrop from '@/components/landing/HeroBackdrop';
 import { useI18n } from '@/i18n/I18nProvider';
 
 // The page's one orchestrated entrance — everything below the fold renders static.
@@ -15,20 +15,25 @@ const containerVariants: Variants = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.15
+      staggerChildren: 0.08,
+      delayChildren: 0.1
     }
   }
 };
 
 const itemVariants: Variants = {
-  hidden: { y: 16, opacity: 0 },
+  hidden: { y: 12, opacity: 0 },
   visible: {
     y: 0,
     opacity: 1,
-    transition: { duration: 0.45, ease: "easeOut" }
+    transition: { duration: 0.35, ease: [0.23, 1, 0.32, 1] }
   }
 };
+
+const CTA_TRANSITION =
+  'transition-[color,background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none';
+const CTA_FOCUS =
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#001D58]';
 
 export default function HeroSection() {
   const shouldReduceMotion = useReducedMotion();
@@ -36,22 +41,14 @@ export default function HeroSection() {
 
   return (
     <section className="relative min-h-screen flex items-center overflow-hidden bg-transparent">
-      {/* Particle layer — the one ambient background, hero only */}
-      <div className="absolute inset-0 z-0 pointer-events-none">
-        <ParticleBackground
-          count={shouldReduceMotion ? 0 : 40}
-          colors={["#FFCA40", "#6A98F0", "#ffffff"]}
-          minSize={2}
-          maxSize={8}
-          speed={1}
-        />
-      </div>
+      {/* Pure-CSS atmospheric glow + masked grid — strictly scoped to Hero */}
+      <HeroBackdrop />
 
       {/* Main content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10 w-full pt-24 pb-16 lg:pt-28 lg:pb-24">
         <motion.div
           variants={containerVariants}
-          initial="hidden"
+          initial={shouldReduceMotion ? false : "hidden"}
           animate="visible"
           className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center"
         >
@@ -84,17 +81,19 @@ export default function HeroSection() {
               variants={itemVariants}
               className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-2"
             >
-              <Link href="/aika" className="w-full sm:w-auto">
-                <button className="w-full sm:w-auto px-8 py-4 bg-[#FFCA40] text-[#000B1F] rounded-xl font-bold text-lg shadow-[0_0_20px_rgba(255,202,64,0.3)] hover:bg-[#FFD770] transition-colors flex items-center justify-center gap-2">
-                  {t('landing.hero.cta_primary', 'Mulai percakapan')}
-                  <ArrowScribbleGlyph className="w-5 h-5" />
-                </button>
+              <Link
+                href="/aika"
+                className={`w-full sm:w-auto px-8 py-4 bg-[#FFCA40] text-[#000B1F] rounded-xl font-bold text-lg shadow-[0_0_20px_rgba(255,202,64,0.22)] active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#FFD770] flex items-center justify-center gap-2 ${CTA_TRANSITION} ${CTA_FOCUS}`}
+              >
+                {t('landing.hero.cta_primary', 'Mulai percakapan')}
+                <ArrowScribbleGlyph className="w-5 h-5" />
               </Link>
 
-              <Link href="/about" className="w-full sm:w-auto">
-                <button className="w-full sm:w-auto px-8 py-4 bg-transparent border border-white/20 text-white rounded-xl font-semibold text-lg hover:bg-white/5 hover:border-white/30 transition-colors">
-                  {t('landing.hero.cta_secondary', 'Pelajari cara kerjanya')}
-                </button>
+              <Link
+                href="/about"
+                className={`w-full sm:w-auto px-8 py-4 bg-transparent border border-white/20 text-white rounded-xl font-semibold text-lg active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/5 [@media(hover:hover)_and_(pointer:fine)]:hover:border-white/30 flex items-center justify-center ${CTA_TRANSITION} ${CTA_FOCUS}`}
+              >
+                {t('landing.hero.cta_secondary', 'Pelajari cara kerjanya')}
               </Link>
             </motion.div>
 
