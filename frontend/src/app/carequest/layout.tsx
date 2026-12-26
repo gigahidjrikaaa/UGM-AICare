@@ -90,7 +90,7 @@ export default function CareQuestLayout({
   return (
     <div className="min-h-screen bg-linear-to-br from-[#001D58] via-[#00308F] to-[#002A7A] relative overflow-hidden">
       {/* Single-canvas UGM lantern background — pauses during gameplay & reduced motion */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden opacity-75">
+      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden opacity-75">
         <ParticleBackground
           count={28}
           colors={["#FFCA40", "#FFE8A3", "#FFCA40", "#FFE8A3", "#75BFFF"]}

@@ -13,7 +13,7 @@ import {
 
 export default function AboutResearchPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#001D58] to-[#00308F] pt-24 pb-10 px-4 sm:px-6 relative">
+    <div className="min-h-screen bg-transparent pt-24 pb-10 px-4 sm:px-6 relative">
       <div className="max-w-6xl mx-auto relative z-10">
         <motion.div
           initial={{ opacity: 0, y: -20 }}

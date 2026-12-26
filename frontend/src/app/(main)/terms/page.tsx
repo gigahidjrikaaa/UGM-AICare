@@ -1,6 +1,6 @@
 export default function TermsPage() {
   return (
-    <main className="min-h-screen bg-linear-to-b from-[#001D58] to-[#00308F] pt-24 pb-16 px-4">
+    <main className="min-h-screen bg-transparent pt-24 pb-16 px-4">
       <div className="mx-auto max-w-3xl text-white">
         <h1 className="text-3xl font-bold mb-2">Ketentuan Layanan</h1>
         <p className="text-white/60 text-sm mb-10">

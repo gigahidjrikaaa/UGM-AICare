@@ -9,6 +9,7 @@ import { toast } from 'react-hot-toast';
 import Header from '@/components/ui/Header';
 import AppSidebar from '@/components/ui/AppSidebar';
 import FooterWrapper from '@/components/ui/FooterWrapper';
+import AmbientParticleLayer from '@/components/ui/AmbientParticleLayer';
 import FeedbackForm from '@/components/features/feedback/FeedBackForm';
 import { cn } from '@/lib/utils';
 import NoSsr from '@/components/layout/NoSsr';
@@ -75,7 +76,8 @@ export default function AppLayout({ children }: AppLayoutProps) {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-linear-to-br from-[#001d58] via-[#0a2a6e] to-[#173a7a]">
+    <div className="relative flex h-screen overflow-hidden bg-linear-to-br from-[#001d58] via-[#0a2a6e] to-[#173a7a]">
+      <AmbientParticleLayer />
 
       {/* Render Sidebar only if authenticated */}
       {status === 'authenticated' && (

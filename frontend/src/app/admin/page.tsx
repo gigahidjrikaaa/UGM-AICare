@@ -15,6 +15,7 @@ import {
 } from "@/icons";
 import { signIn, useSession } from "next-auth/react";
 import Image from "next/image";
+import AmbientParticleLayer from "@/components/ui/AmbientParticleLayer";
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState(process.env.NEXT_PUBLIC_ADMIN_EMAIL_DEFAULT || "");
@@ -90,12 +91,13 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-linear-to-b from-[#001D58] to-[#00308F] flex flex-col items-center justify-center p-3 sm:p-4">
+    <div className="relative min-h-screen overflow-hidden bg-linear-to-b from-[#001D58] to-[#00308F] flex flex-col items-center justify-center p-3 sm:p-4">
+      <AmbientParticleLayer />
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="w-full max-w-sm sm:max-w-md"
+        className="relative z-10 w-full max-w-sm sm:max-w-md"
       >
         <div className="bg-white/10 backdrop-blur-md p-6 sm:p-8 md:p-10 rounded-xl shadow-2xl border border-white/20">
           <div className="flex flex-col items-center mb-6">

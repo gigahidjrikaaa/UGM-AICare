@@ -127,7 +127,7 @@ export default function JournalingPage() {
   const daysInMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 0).getDate();
 
   return (
-    <div className="min-h-screen bg-linear-to-b from-[#001D58] to-[#00308F]">
+    <div className="min-h-screen bg-transparent">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-24 pb-12">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
