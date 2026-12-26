@@ -229,6 +229,33 @@ export const en = {
   'admin.badges.col.amount': 'Amount',
   'admin.badges.col.tx': 'Tx',
   'admin.badges.col.time': 'Time',
+
+  // Footer
+  'footer.tagline': 'Mental Health Support for UGM Students',
+  'footer.description': 'An AI-powered reflective companion for UGM students — helping you slow down, organize your thoughts, and connect with campus care.',
+  'footer.crisis.prompt': 'In crisis or need immediate support?',
+  'footer.crisis.hotline': 'SEJIWA Hotline · 119 ext. 8',
+  'footer.crisis.resources': 'UGM Counseling & Resources',
+  'footer.col.platform': 'Platform',
+  'footer.col.about': 'About',
+  'footer.col.legal': 'Legal & Language',
+  'footer.link.aika': 'Talk with Aika',
+  'footer.link.signin': 'Sign In',
+  'footer.link.resources': 'Resources',
+  'footer.link.features': 'Features',
+  'footer.link.about_aika': 'About Aika',
+  'footer.link.research': 'Research & Methods',
+  'footer.link.instruments': 'Clinical Instruments',
+  'footer.link.about_privacy': 'Privacy & Data',
+  'footer.link.privacy': 'Privacy Policy',
+  'footer.link.terms': 'Terms of Service',
+  'footer.link.about_short': 'About',
+  'footer.link.privacy_short': 'Privacy',
+  'footer.link.terms_short': 'Terms',
+  'footer.language.label': 'Language',
+  'footer.copyright': 'Universitas Gadjah Mada',
+  'footer.disclaimer': 'Aika is an AI assistant, not a substitute for professional medical or psychological care.',
+  'footer.back_to_top': 'Back to top',
 };
 
 export type Dict = typeof en;
