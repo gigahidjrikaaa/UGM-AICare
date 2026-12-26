@@ -48,6 +48,19 @@ The repository is commonly deployed with distinct subdomains:
 
 For local development, a typical configuration is `NEXTAUTH_URL=http://localhost:22000` and `NEXT_PUBLIC_API_URL=http://localhost:22001`.
 
+### Live Cloud Deployment Stack
+
+For the current free-tier demo/portfolio deployment (co-located in Singapore):
+
+- **Frontend:** Vercel Hobby — `https://ugm-aicare.vercel.app` (`sin1`)
+- **Backend:** Render Free (Docker, `WORKERS=1`) — `https://ugm-aicare-backend-3boa.onrender.com` (`singapore`)
+- **Cache / Rate Limits / Scheduler Locks:** Render Key Value (`free`, Valkey 8, `allkeys-lru`, internal network — replaces Upstash Redis)
+- **Database:** Neon PostgreSQL (`pgvector`, SSL)
+- **Object Storage:** Cloudflare R2 private bucket (`content-resources`, APAC)
+- **Keep-Alive:** Cloudflare Cron Worker (`*/10 * * * *`) pinging `/health`
+
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for architecture details, environment variable names, OAuth setup, and upgrade notes.
+
 ### 1.1 The Challenge
 
 University mental health services globally face a "reactive capacity crisis." Traditional support systems are:

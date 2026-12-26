@@ -79,8 +79,12 @@ services:
       # Secrets & Instance-Specific Values (configure in Render Dashboard)
       - key: DATABASE_URL
         sync: false
+      # Render Key Value (Valkey 8) internal private-network URL
       - key: REDIS_URL
-        sync: false
+        fromService:
+          type: keyvalue
+          name: ugm-aicare-cache
+          property: connectionString
       - key: JWT_SECRET_KEY
         sync: false
       - key: EMAIL_ENCRYPTION_KEY
@@ -101,3 +105,12 @@ services:
         sync: false
       - key: COUNSELOR_PASSWORD
         sync: false
+
+  # Ephemeral Redis-compatible store (Valkey 8) for caching, rate limiting,
+  # DP budget tracking, and APScheduler locks. Replaces Upstash Redis.
+  - type: keyvalue
+    name: ugm-aicare-cache
+    plan: free
+    region: singapore
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: [] # Internal Render private network only
