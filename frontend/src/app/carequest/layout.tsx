@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useGameStore } from '@/store/gameStore';
 import { useWellnessState } from '@/hooks/useQuests';
 import { useProfilePicture } from '@/hooks/useProfilePicture';
-import { Home, Sword, Sparkles, Crown, Shield, Menu, X, ChevronDown } from 'lucide-react';
+import { Home, Sword, Sparkles, Crown, Shield, Menu, X, ChevronDown, Pause, Play } from 'lucide-react';
 import ParticleBackground from '@/components/ui/ParticleBackground';
 import ProfileDropdown from '@/components/ui/ProfileDropdown';
 import { useState, useEffect } from 'react';
@@ -35,6 +35,29 @@ export default function CareQuestLayout({
   const { joy, harmony, setWellnessState } = useGameStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [ambiencePaused, setAmbiencePaused] = useState(false);
+
+  const isGameRoute = pathname === '/carequest/game';
+
+  useEffect(() => {
+    try {
+      setAmbiencePaused(window.localStorage.getItem('carequest_ambience_paused') === '1');
+    } catch {
+      // storage unavailable
+    }
+  }, []);
+
+  const toggleAmbience = () => {
+    setAmbiencePaused((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('carequest_ambience_paused', next ? '1' : '0');
+      } catch {
+        // storage unavailable
+      }
+      return next;
+    });
+  };
 
   // Sync wellness state from backend to game store
   useEffect(() => {
@@ -66,9 +89,15 @@ export default function CareQuestLayout({
 
   return (
     <div className="min-h-screen bg-linear-to-br from-[#001D58] via-[#00308F] to-[#002A7A] relative overflow-hidden">
-      {/* Animated Background Effects */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden opacity-30">
-        <ParticleBackground count={60} colors={["#FFCA40", "#B8A4FF", "#50E3C2"]} minSize={2} maxSize={8} speed={0.5} />
+      {/* Single-canvas UGM lantern background — pauses during gameplay & reduced motion */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden opacity-75">
+        <ParticleBackground
+          count={28}
+          colors={["#FFCA40", "#FFE8A3", "#FFCA40", "#FFE8A3", "#75BFFF"]}
+          speed={0.85}
+          paused={isGameRoute || ambiencePaused}
+          interactive={!isGameRoute}
+        />
       </div>
 
       {/* Decorative Corner Ornaments */}
@@ -319,9 +348,27 @@ export default function CareQuestLayout({
       )}
 
       {/* Main content */}
-      <main className={`relative z-10 ${pathname === '/carequest/game' ? 'h-screen' : 'py-6'}`}>
+      <main className={`relative z-10 ${isGameRoute ? 'h-screen' : 'py-6'}`}>
         {children}
       </main>
+
+      {/* Quiet ambient motion toggle on hub pages (44px tap target) */}
+      {!isGameRoute && (
+        <button
+          type="button"
+          onClick={toggleAmbience}
+          aria-pressed={ambiencePaused}
+          aria-label={ambiencePaused ? 'Resume ambient particles' : 'Pause ambient particles'}
+          className="fixed bottom-4 right-4 z-50 inline-flex h-11 items-center gap-2 rounded-full border border-white/15 bg-[#00134A]/80 px-4 text-xs font-medium text-slate-200 backdrop-blur-md transition-[color,background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none active:scale-[0.96] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#FFCA40]/40 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#FFCA40] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#001D58]"
+        >
+          {ambiencePaused ? (
+            <Play className="h-3.5 w-3.5" aria-hidden="true" />
+          ) : (
+            <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+          )}
+          <span>{ambiencePaused ? 'Play' : 'Pause'}</span>
+        </button>
+      )}
     </div>
   );
 }
