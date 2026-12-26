@@ -95,12 +95,21 @@ async def verify_google_id_token(id_token: str) -> dict[str, Any]:
 
     try:
         public_key = jwk.construct(matching_key)
+        # verify_at_hash is disabled because this backend only verifies the
+        # signed OIDC ID token and never consumes Google's OAuth access_token.
         claims = jwt.decode(
             id_token,
             public_key,
             algorithms=["RS256"],
             audience=client_id,
-            options={"require": ["exp", "iat", "aud", "iss", "sub"]},
+            options={
+                "verify_at_hash": False,
+                "require_exp": True,
+                "require_iat": True,
+                "require_aud": True,
+                "require_iss": True,
+                "require_sub": True,
+            },
         )
     except JWTError as exc:
         raise HTTPException(
