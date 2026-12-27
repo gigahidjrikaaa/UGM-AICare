@@ -39,9 +39,9 @@ export default function BenefitsSection() {
 
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-14">
-          <h2 className="text-3xl lg:text-5xl font-bold text-white mb-6">
+          <h2 className="text-3xl lg:text-5xl font-bold text-white mb-6 text-balance">
             {t('landing.benefits.title_line1', 'Bukan ceramah.')}{' '}
-            <span className="text-[#FFCA40]">{t('landing.benefits.title_line2', 'Tempat untuk memulai.')}</span>
+            {t('landing.benefits.title_line2', 'Tempat untuk memulai.')}
           </h2>
           <p className="text-slate-400 text-lg leading-relaxed">
             {t('landing.benefits.subtitle', 'Dirancang untuk mahasiswa UGM: dukungan praktis sekarang, dan jalur yang jelas ke bantuan profesional saat kamu menginginkannya.')}
@@ -79,12 +79,13 @@ export default function BenefitsSection() {
           </div>
 
           {/* Side panel */}
-          <div className="md:col-span-4 lg:col-span-4 bg-[#FFCA40] text-[#000B1F] rounded-3xl border border-white/10 relative overflow-hidden p-8 flex flex-col justify-center min-h-[280px]">
-            <div className="absolute top-0 right-0 p-6 opacity-10">
-              <CompassGlyph className="w-28 h-28" />
+          <div className="md:col-span-4 lg:col-span-4 bg-[#04112E]/85 text-white rounded-3xl border border-[#FFCA40]/35 relative overflow-hidden p-8 flex flex-col justify-center min-h-[260px]">
+            <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-[#FFCA40]/12 blur-3xl" />
+            <div className="w-12 h-12 rounded-xl border border-[#FFCA40]/30 bg-[#FFCA40]/10 flex items-center justify-center mb-6 relative z-10">
+              <CompassGlyph className="w-6 h-6 text-[#FFCA40]" />
             </div>
-            <h3 className="text-xl font-bold mb-2 relative z-10">{t('landing.benefits.side.title', 'Tersedia kapan saja')}</h3>
-            <p className="text-sm text-[#000B1F]/80 relative z-10">{t('landing.benefits.side.desc', 'Dukungan yang muat di sela kuliah, sesuai jadwalmu.')}</p>
+            <h3 className="text-xl font-bold mb-2 relative z-10 text-white">{t('landing.benefits.side.title', 'Tersedia kapan saja')}</h3>
+            <p className="text-sm text-slate-300 leading-relaxed relative z-10">{t('landing.benefits.side.desc', 'Dukungan yang muat di sela kuliah, sesuai jadwalmu.')}</p>
           </div>
 
           {/* Bottom row */}

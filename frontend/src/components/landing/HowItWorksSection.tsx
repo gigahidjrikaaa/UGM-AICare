@@ -12,9 +12,9 @@ export default function HowItWorksSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <div className="mb-16 text-center">
-           <h2 className="text-3xl lg:text-5xl font-bold text-white mb-6 leading-tight">
+           <h2 className="text-3xl lg:text-5xl font-bold text-white mb-6 leading-tight text-balance">
              {t('landing.how.title_line1', 'Sederhana.')}{' '}
-             <span className="text-[#FFCA40]">{t('landing.how.title_line2', 'Tiga langkah.')}</span>
+             {t('landing.how.title_line2', 'Tiga langkah.')}
            </h2>
            <p className="text-slate-400 text-lg max-w-2xl mx-auto">
              {t('landing.how.subtitle', 'Mulai kecil. Kamu bisa berhenti kapan saja, atau lanjut kalau ingin.')}

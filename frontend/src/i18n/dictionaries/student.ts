@@ -90,6 +90,8 @@ export const studentEn = {
   'quests.loading': 'Loading daily quests...',
   'quests.empty':
     'No quests today. Reach out to a counselor if you need extra support.',
+  'quests.daily_fallback':
+    'Take a slow breath. One small step today is already enough.',
 
   // Survey page
   'survey.loading_aria': 'Loading survey',
@@ -197,6 +199,8 @@ export const studentId: Record<keyof typeof studentEn, string> = {
   'quests.loading': 'Memuat quest harian...',
   'quests.empty':
     'Tidak ada quest hari ini. Coba hubungi konselor jika kamu membutuhkan dukungan tambahan.',
+  'quests.daily_fallback':
+    'Ambil napas sejenak. Satu langkah kecil hari ini sudah cukup berarti.',
 
   // Survey page
   'survey.loading_aria': 'Memuat survei',

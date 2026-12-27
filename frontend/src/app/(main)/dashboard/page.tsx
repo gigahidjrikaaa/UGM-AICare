@@ -8,7 +8,6 @@ import { useProactiveMessages } from "@/contexts/ProactiveMessagesContext";
 import {
   AikaHeroBanner,
   AppointmentsAndActivityGrid,
-  NextCheckInHeader,
   SupportHubSection,
 } from "./components/DashboardSections";
 import { BadgesCard, StreakCard, WellnessTrendCard } from "./components/DashboardWidgets";
@@ -80,8 +79,6 @@ export default function DashboardPage() {
         </motion.div>
 
         <SupportHubSection journalStats={journalStats} reduceMotion={reduceMotion} />
-
-        <NextCheckInHeader firstName={firstName} reduceMotion={reduceMotion} />
 
         <QuestBoard />
 

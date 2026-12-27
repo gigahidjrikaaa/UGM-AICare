@@ -54,9 +54,9 @@ export default function FAQSection() {
             {/* Left Column: Header & Support Card */}
             <div className="lg:col-span-5 space-y-8">
                 <div>
-                    <h2 className="text-4xl lg:text-5xl font-black text-white mb-6 leading-tight">
+                    <h2 className="text-4xl lg:text-5xl font-bold text-white mb-6 leading-tight text-balance">
                         {t('landing.faq.title_line1', 'Punya pertanyaan?')} <br/>
-                        <span className="text-[#FFCA40]">{t('landing.faq.title_line2', 'Ini jawaban singkatnya.')}</span>
+                        {t('landing.faq.title_line2', 'Ini jawaban singkatnya.')}
                     </h2>
                     <p className="text-slate-400 text-lg leading-relaxed mb-8">
                         {t('landing.faq.subtitle', 'Beberapa hal yang sering ditanyakan mahasiswa sebelum mencoba Aika.')}

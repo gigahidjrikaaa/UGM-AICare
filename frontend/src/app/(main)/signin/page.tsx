@@ -97,16 +97,16 @@ function SignInContent() {
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
-          className="bg-white/8 backdrop-blur-2xl p-6 lg:p-8 rounded-2xl border border-white/15 shadow-2xl max-w-lg w-full"
+          className="bg-[#04112E]/90 p-6 lg:p-8 rounded-3xl border border-white/10 shadow-2xl max-w-lg w-full"
         >
           <div className="text-center mb-4 lg:hidden">
-            <div className="mx-auto w-12 h-12 bg-linear-to-br from-[#FFCA40] to-[#FFD700] rounded-xl flex items-center justify-center mb-2 shadow-lg">
+            <div className="mx-auto w-12 h-12 rounded-2xl border border-[#FFCA40]/35 bg-[#071A42] flex items-center justify-center mb-3 shadow-lg">
               <Image
-                src="/aicare_logo.png"
+                src="/UGM_Lambang.png"
                 alt="UGM-AICare"
-                width={24}
-                height={24}
-                className="w-6 h-6"
+                width={28}
+                height={28}
+                className="w-7 h-7 object-contain"
               />
             </div>
             <h1 className="text-xl font-bold text-white mb-1">Selamat Datang Kembali</h1>
@@ -146,7 +146,7 @@ function SignInContent() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-3 py-3 bg-white/8 border border-white/15 rounded-xl text-white placeholder-white/40 focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50 outline-none transition-[background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] backdrop-blur-sm hover:bg-white/10"
+                  className="w-full pl-10 pr-3 py-3 bg-[#071A42] border border-white/15 rounded-xl text-white placeholder-white/45 focus:ring-2 focus:ring-[#FFCA40]/40 focus:border-[#FFCA40]/60 outline-none transition-[background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-white/25"
                   placeholder="Masukkan alamat email kamu"
                 />
               </div>
@@ -166,7 +166,7 @@ function SignInContent() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-10 py-3 bg-white/8 border border-white/15 rounded-xl text-white placeholder-white/40 focus:ring-2 focus:ring-[#FFCA40]/50 focus:border-[#FFCA40]/50 outline-none transition-[background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] backdrop-blur-sm hover:bg-white/10"
+                  className="w-full pl-10 pr-10 py-3 bg-[#071A42] border border-white/15 rounded-xl text-white placeholder-white/45 focus:ring-2 focus:ring-[#FFCA40]/40 focus:border-[#FFCA40]/60 outline-none transition-[background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-white/25"
                   placeholder="Masukkan kata sandi kamu"
                 />
                 <button
@@ -202,29 +202,26 @@ function SignInContent() {
           </form>
 
           <div className="mt-5 space-y-3">
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-white/20" />
-              </div>
-              <div className="relative flex justify-center text-sm">
-                <span className="px-3 bg-linear-to-br from-[#001d58] via-[#0a2a6e] to-[#173a7a] text-white/60 text-xs">atau lanjutkan dengan</span>
-              </div>
+            <div className="flex items-center gap-3">
+              <div className="h-px flex-1 bg-white/15" />
+              <span className="text-xs text-white/60 whitespace-nowrap">atau lanjutkan dengan</span>
+              <div className="h-px flex-1 bg-white/15" />
             </div>
 
             <div className="text-center">
               <Link
                 href="/signin-ugm"
-                className="inline-flex items-center justify-center w-full px-3 py-2.5 bg-white/10 border border-white/20 rounded-xl text-white hover:bg-white/15 transition-colors duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group backdrop-blur-sm"
+                className="inline-flex min-h-11 items-center justify-center w-full px-3 py-2.5 bg-white/5 border border-white/15 rounded-xl text-white hover:bg-white/10 hover:border-white/25 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
               >
-                <FiShield className="mr-2 w-4 h-4 text-[#FFCA40]" />
-                <span className="font-medium text-sm">Mahasiswa UGM - Lanjutkan dengan Google</span>
+                <FiShield className="mr-2 w-4 h-4 shrink-0 text-[#FFCA40]" />
+                <span className="font-medium text-sm">Mahasiswa UGM — Masuk dengan Google</span>
               </Link>
             </div>
 
             <div className="text-center">
-              <div className="text-white/60 text-sm">
+              <div className="text-white/65 text-sm">
                 Belum punya akun?{" "}
-                <Link href="/signup" className="text-[#FFCA40] hover:text-[#FFCA40]/80 transition-colors font-medium">
+                <Link href="/signup" className="text-[#FFCA40] hover:text-[#FFD55C] transition-colors font-medium">
                   Daftar di sini
                 </Link>
               </div>
@@ -232,26 +229,26 @@ function SignInContent() {
           </div>
 
           <div className="mt-6 pt-4 border-t border-white/10">
-            <div className="flex items-center justify-center space-x-4 text-white/40">
-              <div className="flex items-center space-x-1">
-                <div className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse" />
-                <span className="text-xs">Secure Connection</span>
+            <div className="flex items-center justify-center space-x-4 text-white/60">
+              <div className="flex items-center space-x-1.5">
+                <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full" />
+                <span className="text-xs">Koneksi Aman</span>
               </div>
-              <div className="flex items-center space-x-1">
+              <div className="flex items-center space-x-1.5">
                 <FiShield className="w-3 h-3" />
-                <span className="text-xs">Privacy Protected</span>
+                <span className="text-xs">Privasi Terjaga</span>
               </div>
             </div>
           </div>
 
-          <p className="text-xs text-center text-white/40 mt-4">
-            By signing in, you agree to our{" "}
-            <Link href="/terms" className="text-[#FFCA40] hover:text-[#FFCA40]/80 transition-colors">
-              Terms of Service
+          <p className="text-xs text-center text-white/55 mt-4">
+            Dengan masuk, kamu menyetujui{" "}
+            <Link href="/terms" className="text-[#FFCA40] hover:text-[#FFD55C] transition-colors">
+              Syarat &amp; Ketentuan
             </Link>{" "}
-            and{" "}
-            <Link href="/privacy" className="text-[#FFCA40] hover:text-[#FFCA40]/80 transition-colors">
-              Privacy Policy
+            dan{" "}
+            <Link href="/privacy" className="text-[#FFCA40] hover:text-[#FFD55C] transition-colors">
+              Kebijakan Privasi
             </Link>
             .
           </p>

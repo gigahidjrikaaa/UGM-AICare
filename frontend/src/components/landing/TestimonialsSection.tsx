@@ -49,11 +49,9 @@ export default function TestimonialsSection() {
         {/* Section Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-14 gap-8">
             <div className="max-w-2xl">
-                <h2 className="text-3xl lg:text-5xl font-black text-white mb-6 leading-tight">
-                    {t('landing.stories.title', 'Yang Aika')} <br/>
-                    <span className="text-[#FFCA40]">
-                        {t('landing.stories.highlight', 'lakukan hari ini')}
-                    </span>
+                <h2 className="text-3xl lg:text-5xl font-bold text-white mb-6 leading-tight text-balance">
+                    {t('landing.stories.title', 'Yang Aika')}{' '}
+                    {t('landing.stories.highlight', 'lakukan hari ini')}
                 </h2>
                 <p className="text-slate-400 text-lg leading-relaxed max-w-lg">
                     {t('landing.stories.subtitle', 'Penanganan keselamatan, alat coping sehari-hari, dan privasi. Rinciannya ada di tiap kartu.')}

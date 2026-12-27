@@ -11,7 +11,6 @@ import {
   RiskLevelIndicator,
   EscalationNotification,
 } from '@/components/features/aika/AikaComponents';
-import { Textarea } from '@/components/ui/TextArea';
 import { FOCUS_RING } from '@/components/ui/a11y';
 import { cn } from '@/lib/utils';
 import type { ActivityLog } from '@/types/activity';
@@ -90,12 +89,12 @@ function AikaComposer({
 
   return (
     <div className="w-full shrink-0">
-      <div className="flex items-end gap-2 sm:gap-3 rounded-full border border-white/20 bg-white/10 px-4 py-2 sm:py-2.5 shadow-lg backdrop-blur-xl transition-[border-color,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus-within:border-[#FFCA40]/50">
+      <div className="flex items-end gap-2 sm:gap-3 rounded-full border border-white/20 bg-[#04112E]/90 px-4 py-2 sm:py-2.5 shadow-lg backdrop-blur-xl transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus-within:border-[#FFCA40]/70 focus-within:ring-2 focus-within:ring-[#FFCA40]/20">
         <div
-          className="flex-1"
+          className="flex-1 flex items-center"
           onClick={() => textareaRef.current?.focus()}
         >
-          <Textarea
+          <textarea
             ref={textareaRef}
             value={inputValue}
             onChange={(e) => onInputChange(e.target.value)}
@@ -103,7 +102,7 @@ function AikaComposer({
             placeholder={isBusy ? 'Aika sedang mengetik...' : 'Ketik pesan...'}
             aria-label="Tulis pesan untuk Aika"
             rows={1}
-            className="w-full resize-none border-0 bg-transparent px-0 text-sm sm:text-[15px] text-white placeholder:text-white/40 focus:border-0 focus:outline-none focus:ring-0 focus-visible:border-0 focus-visible:outline-none focus-visible:ring-0"
+            className="w-full resize-none border-0 bg-transparent px-1 py-1.5 text-sm sm:text-[15px] text-white placeholder:text-white/50 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
             style={{
               minHeight: '32px',
               maxHeight: '120px',

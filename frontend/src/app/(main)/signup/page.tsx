@@ -133,7 +133,7 @@ export default function SignUp() {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6 }}
-            className="bg-white/10 backdrop-blur-md rounded-2xl shadow-2xl border border-white/20 p-8"
+            className="bg-[#04112E]/90 rounded-3xl shadow-2xl border border-white/10 p-6 sm:p-8"
           >
             <SignupProgress currentStep={currentStep} totalSteps={TOTAL_STEPS} />
 
@@ -197,24 +197,21 @@ export default function SignUp() {
             </AnimatePresence>
 
             <div className="mt-8 space-y-4">
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-white/20" />
-                </div>
-                <div className="relative flex justify-center text-sm">
-                  <span className="px-2 bg-transparent text-white/60 text-xs">
-                    {t("signup.footer.or", "atau")}
-                  </span>
-                </div>
+              <div className="flex items-center gap-3">
+                <div className="h-px flex-1 bg-white/15" />
+                <span className="text-xs text-white/60 whitespace-nowrap">
+                  {t("signup.footer.or", "atau")}
+                </span>
+                <div className="h-px flex-1 bg-white/15" />
               </div>
 
               <div className="text-center">
                 <Link
                   href="/signin-ugm"
-                  className="inline-flex items-center text-sm text-[#FFCA40] hover:text-[#FFAB00] transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] focus-visible:ring-offset-2 focus-visible:ring-offset-[#001D58]"
+                  className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-sm font-medium text-white transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-white/25 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] focus-visible:ring-offset-2 focus-visible:ring-offset-[#001D58]"
                 >
-                  <FiUser className="mr-2" size={16} />
-                  {t("signup.footer.ugm_google", "Mahasiswa UGM - Masuk dengan Google")}
+                  <FiUser className="mr-2 shrink-0 text-[#FFCA40]" size={16} />
+                  {t("signup.footer.ugm_google", "Mahasiswa UGM — Masuk dengan Google")}
                 </Link>
               </div>
 

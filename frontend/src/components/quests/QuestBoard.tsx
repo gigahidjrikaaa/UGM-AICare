@@ -72,7 +72,7 @@ function QuestCard({
   const canComplete = quest.status === "active" && !isCompleting;
 
   return (
-    <div className="flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-white/3 p-4 shadow-lg shadow-[#00153a]/15 backdrop-blur-sm transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#FFCA40]/40">
+    <div className="flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#071A42]/75 p-4 shadow-lg transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#FFCA40]/40">
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-2 text-sm font-semibold text-white">
@@ -170,7 +170,21 @@ export default function QuestBoard({ className }: QuestBoardProps) {
     return [];
   }, []);
 
-  const dialogueLines = normalizeMessage(dailyMessage?.message);
+  const rawLines = normalizeMessage(dailyMessage?.message);
+  const isRawApiError = (line: string) =>
+    /error:\s*all gemini|INVALID_ARGUMENT|API key not valid|googleapis\.com|google\.rpc\.ErrorInfo|'code':\s*4\d\d|"code":\s*4\d\d/i.test(
+      line,
+    );
+  const sanitizedLines = rawLines.filter((line) => !isRawApiError(line));
+  const dialogueLines =
+    dailyMessage && sanitizedLines.length === 0
+      ? [
+          t(
+            "quests.daily_fallback",
+            "Ambil napas sejenak. Satu langkah kecil hari ini sudah cukup berarti.",
+          ),
+        ]
+      : sanitizedLines;
 
   const handleComplete = useCallback(
     async (questId: number) => {
@@ -191,7 +205,7 @@ export default function QuestBoard({ className }: QuestBoardProps) {
 
   return (
     <section
-      className={`rounded-3xl border border-white/10 bg-linear-to-br from-[#001d58]/70 via-[#0a2a6e]/60 to-[#173a7a]/70 p-6 backdrop-blur ${className ?? ""}`}
+      className={`rounded-3xl border border-white/10 bg-[#04112E]/85 p-6 shadow-xl ${className ?? ""}`}
     >
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>

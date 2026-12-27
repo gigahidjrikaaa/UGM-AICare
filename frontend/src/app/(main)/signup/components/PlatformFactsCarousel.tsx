@@ -42,19 +42,16 @@ export const PlatformFactsCarousel = React.memo(function PlatformFactsCarousel({
           transition={{ duration: 0.7 }}
           className="relative flex flex-col items-center"
         >
-          <div className="w-full max-w-80 rounded-2xl overflow-hidden shadow-2xl border border-white/15 bg-white/8 backdrop-blur-md">
-            <div className="w-full bg-linear-to-br from-[#FFCA40]/20 to-[#001d58]/60 flex items-center justify-center py-12">
-              <span className="w-20 h-20 rounded-2xl bg-white/10 flex items-center justify-center text-[#FFCA40]">
-                <ActiveIcon className="w-10 h-10" />
+          <div className="w-full max-w-80 rounded-3xl overflow-hidden shadow-2xl border border-white/10 bg-[#04112E]/85 p-6">
+            <div className="mb-5 flex items-center gap-3">
+              <span className="w-11 h-11 shrink-0 rounded-xl border border-[#FFCA40]/25 bg-[#FFCA40]/10 flex items-center justify-center text-[#FFCA40]">
+                <ActiveIcon className="w-5 h-5" />
               </span>
+              <h3 className="text-lg font-semibold text-white leading-snug">{currentFact.title}</h3>
             </div>
-
-            <div className="p-6 text-white">
-              <h3 className="text-xl font-bold mb-2">{currentFact.title}</h3>
-              <p className="text-white/80 text-sm leading-relaxed">
-                {currentFact.message}
-              </p>
-            </div>
+            <p className="text-slate-300 text-sm leading-relaxed">
+              {currentFact.message}
+            </p>
           </div>
         </motion.div>
 

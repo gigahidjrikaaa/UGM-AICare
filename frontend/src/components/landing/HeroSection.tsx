@@ -57,7 +57,7 @@ export default function HeroSection() {
             <div className="space-y-4">
               <motion.h1
                 variants={itemVariants}
-                className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.15] tracking-tight"
+                className="text-balance text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.15] tracking-tight"
               >
                 {t('landing.hero.title_line1', 'Saat kampus terasa berat,')}
                 <br />
