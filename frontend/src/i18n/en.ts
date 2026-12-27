@@ -3,6 +3,7 @@ import { studentEn } from './dictionaries/student';
 import { staffEn } from './dictionaries/staff';
 import { publicPagesEn } from './dictionaries/publicPages';
 import { staffPagesEn } from './dictionaries/staffPages';
+import { authEn } from './dictionaries/auth';
 
 export const en = {
   ...commonEn,
@@ -10,6 +11,7 @@ export const en = {
   ...staffEn,
   ...publicPagesEn,
   ...staffPagesEn,
+  ...authEn,
   'nav.dashboard': 'Dashboard',
   'nav.appointments': 'Appointments',
   'nav.users': 'Users',

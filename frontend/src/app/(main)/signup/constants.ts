@@ -1,13 +1,3 @@
-import type React from "react";
-import {
-  FiAlertTriangle,
-  FiInfo,
-  FiMessageSquare,
-  FiShield,
-  FiTrash2,
-  FiUsers,
-} from "@/icons";
-
 export interface SignupFormData {
   email: string;
   password: string;
@@ -42,47 +32,37 @@ export const INITIAL_SIGNUP_FORM: SignupFormData = {
   agreeToTerms: false,
 };
 
-export interface PlatformFact {
-  icon: React.ComponentType<{ className?: string }>;
-  title: string;
-  message: string;
+export interface PasswordRuleStatus {
+  hasMinLength: boolean;
+  hasUpperAndLower: boolean;
+  hasNumber: boolean;
+  hasSpecial: boolean;
+  isValid: boolean;
 }
-
-export const PLATFORM_FACTS: PlatformFact[] = [
-  {
-    icon: FiMessageSquare,
-    title: "Apa yang Aika lakukan",
-    message: "Aika membantu kamu merapikan apa yang ada di pikiranmu dan memilih satu langkah praktis berikutnya.",
-  },
-  {
-    icon: FiShield,
-    title: "Privasi",
-    message: "Percakapan terenkripsi saat dikirim. Membagikan apa pun ke konselor bersifat opt-in.",
-  },
-  {
-    icon: FiUsers,
-    title: "Jembatan ke layanan kampus",
-    message: "Saat kamu ingin dukungan profesional, Aika membantumu menjangkau layanan UGM (GMC/HPU).",
-  },
-  {
-    icon: FiAlertTriangle,
-    title: "Saat krisis",
-    message: "Hubungi 112 atau SEJIWA (119) segera. Aika bisa menampilkan sumber daya krisis, tetapi bukan penanganan darurat.",
-  },
-  {
-    icon: FiTrash2,
-    title: "Datamu",
-    message: "Kamu mengatur apa yang dibagikan, dan bisa meminta penghapusan datamu.",
-  },
-  {
-    icon: FiInfo,
-    title: "Yang bukan Aika",
-    message: "Langkah awal, bukan pengganti perawatan profesional atau darurat.",
-  },
-];
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/;
+
+export function evaluatePasswordRules(password: string): PasswordRuleStatus {
+  const hasMinLength = password.length >= 8;
+  const hasUpperAndLower = /[a-z]/.test(password) && /[A-Z]/.test(password);
+  const hasNumber = /\d/.test(password);
+  const hasSpecial = /[@$!%*?&]/.test(password);
+  const isValid =
+    hasMinLength &&
+    hasUpperAndLower &&
+    hasNumber &&
+    hasSpecial &&
+    PASSWORD_REGEX.test(password);
+
+  return {
+    hasMinLength,
+    hasUpperAndLower,
+    hasNumber,
+    hasSpecial,
+    isValid,
+  };
+}
 
 type TranslateFn = (key: string, fallback?: string) => string;
 
