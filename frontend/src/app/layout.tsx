@@ -136,11 +136,13 @@ export default async function RootLayout({
                   <ClientOnlyToaster
                     position="top-right"
                     reverseOrder={false}
+                    containerStyle={{ top: 76 }}
                     toastOptions={{
                       duration: 5000,
                       style: {
-                        background: 'rgba(54, 54, 54, 0.7)',
+                        background: 'rgba(4, 17, 46, 0.94)',
                         color: '#fff',
+                        border: '1px solid rgba(255, 255, 255, 0.12)',
                       },
                     }}
                   />

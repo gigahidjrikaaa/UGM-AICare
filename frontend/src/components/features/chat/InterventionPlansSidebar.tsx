@@ -99,7 +99,7 @@ export const InterventionPlansSidebar: React.FC<InterventionPlansSidebarProps> =
   const getWidth = () => {
     switch (viewMode) {
       case 'minimized':
-        return 'w-14 sm:w-16';
+        return 'w-auto lg:w-16';
       case 'compact':
         return 'w-[min(20rem,calc(100vw-2rem))]';
       case 'expanded':
@@ -113,6 +113,13 @@ export const InterventionPlansSidebar: React.FC<InterventionPlansSidebarProps> =
   const rightOffsetClass = isAikaSidebarOpen
     ? 'right-3 sm:right-4 lg:right-[21rem] xl:right-[25rem]'
     : 'right-3 sm:right-4';
+
+  // On mobile (< lg), collapse the minimized rail into a compact floating pill above
+  // the composer so it never covers Aika's greeting bubble or Thinking Trace toggle.
+  const positionClass =
+    viewMode === 'minimized'
+      ? `${rightOffsetClass} bottom-[7.25rem] top-auto h-auto rounded-full lg:top-40 lg:bottom-24 lg:rounded-2xl`
+      : `${rightOffsetClass} top-24 bottom-24 lg:top-40 rounded-2xl`;
 
   return (
     <AnimatePresence>
@@ -138,35 +145,35 @@ export const InterventionPlansSidebar: React.FC<InterventionPlansSidebarProps> =
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: 100, opacity: 0 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className={`fixed ${rightOffsetClass} top-40 bottom-24 ${getWidth()} bg-linear-to-b from-[#0a1628]/95 to-[#0d1d35]/95 backdrop-blur-xl rounded-2xl border border-white/10 shadow-2xl shadow-black/30 z-60 flex flex-col overflow-hidden transition-[width,right,transform,opacity] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]`}
+            className={`fixed ${positionClass} ${getWidth()} bg-[#04112E]/95 backdrop-blur-xl border border-white/10 shadow-2xl shadow-black/30 z-60 flex flex-col overflow-hidden transition-[width,right,transform,opacity] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]`}
           >
             {/* Minimized View */}
             {viewMode === 'minimized' ? (
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="flex flex-col items-center justify-center h-full gap-4 p-2"
+                className="flex flex-row lg:flex-col items-center justify-center lg:h-full gap-2.5 lg:gap-4 px-2.5 py-1.5 lg:p-2"
               >
                 <button
                   type="button"
                   onClick={() => setViewMode('compact')}
                   aria-label="Buka Rencana Intervensi"
-                  className={`w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-ugm-gold/10 flex items-center justify-center hover:bg-ugm-gold/20 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group ${FOCUS_RING}`}
+                  className={`w-9 h-9 lg:w-12 lg:h-12 rounded-full lg:rounded-xl bg-ugm-gold/15 flex items-center justify-center hover:bg-ugm-gold/25 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group ${FOCUS_RING}`}
                   title="Buka Rencana Intervensi"
                 >
-                  <ListChecks className="w-5 h-5 text-ugm-gold group-hover:scale-110 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]" aria-hidden="true" />
+                  <ListChecks className="w-4 h-4 lg:w-5 lg:h-5 text-ugm-gold group-hover:scale-110 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]" aria-hidden="true" />
                 </button>
                 
                 {totalPlans > 0 && (
-                  <div className="flex flex-col items-center gap-1">
-                    <span className="text-xs font-bold text-ugm-gold">{totalPlans}</span>
-                    <span className="text-[9px] text-white/40">Aktif</span>
+                  <div className="flex flex-row lg:flex-col items-center gap-1 pr-1 lg:pr-0">
+                    <span className="text-xs font-bold text-ugm-gold tabular-nums">{totalPlans}</span>
+                    <span className="text-xs lg:text-[10px] text-white/70">Aktif</span>
                   </div>
                 )}
                 
-                {/* Mini Progress Ring */}
+                {/* Mini Progress Ring (desktop rail only) */}
                 {totalPlans > 0 && (
-                  <div className="relative w-10 h-10">
+                  <div className="relative hidden lg:block w-10 h-10">
                     <svg className="w-10 h-10 -rotate-90">
                       <circle
                         cx="20"

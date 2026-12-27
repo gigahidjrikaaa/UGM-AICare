@@ -28,7 +28,7 @@ export const StreakCard = React.memo(function StreakCard({
   const isCurrent = type === "current";
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/3 p-4 shadow-lg backdrop-blur-sm transition-[border-color,background-color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#FFCA40]/30 hover:bg-white/5">
+    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#04112E]/85 p-4 shadow-lg transition-[border-color,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#FFCA40]/35 hover:bg-[#071A42]/85">
       <div className="flex items-center gap-4">
         <span
           className={`inline-flex h-12 w-12 items-center justify-center rounded-xl text-xl ${
@@ -83,7 +83,7 @@ export const WellnessTrendCard = React.memo(function WellnessTrendCard({ score }
   const colors = WELLNESS_COLOR_MAP[wellnessBand.color];
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/3 p-4 shadow-lg backdrop-blur-sm transition-[border-color,background-color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#FFCA40]/30 hover:bg-white/5">
+    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#04112E]/85 p-4 shadow-lg transition-[border-color,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#FFCA40]/35 hover:bg-[#071A42]/85">
       <div className="flex items-center justify-between">
         <div className="flex-1">
           <p className="text-xs uppercase tracking-wide text-white/60">Wellness Trend</p>
@@ -111,7 +111,7 @@ export const BadgesCard = React.memo(function BadgesCard({ count }: { count: num
   const displayCount = count ?? 0;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/3 p-4 shadow-lg backdrop-blur-sm transition-[border-color,background-color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#FFCA40]/30 hover:bg-white/5">
+    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#04112E]/85 p-4 shadow-lg transition-[border-color,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#FFCA40]/35 hover:bg-[#071A42]/85">
       <div className="flex items-center gap-4">
         <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[#FFCA40]/20 text-[#FFCA40] shadow-lg shadow-[#FFCA40]/10">
           <FiAward className="h-6 w-6" />
@@ -148,57 +148,59 @@ export const JournalWidget = React.memo(function JournalWidget({ stats }: { stat
   return (
     <Link
       href="/journaling"
-      className="group block relative overflow-hidden rounded-2xl border border-white/10 bg-linear-to-r from-[#FFCA40]/10 to-[#FFB700]/10 p-6 shadow-lg backdrop-blur-sm transition-[border-color,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#FFCA40]/50 hover:scale-[1.02]"
+      className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-[#FFCA40]/25 bg-[#04112E]/85 p-6 shadow-xl transition-[border-color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#FFCA40]/50 hover:-translate-y-0.5"
     >
-      <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-[#FFCA40]/10 blur-3xl group-hover:blur-4xl transition-[filter,opacity] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]" />
+      <div className="pointer-events-none absolute -right-6 -top-6 h-32 w-32 rounded-full bg-[#FFCA40]/10 blur-3xl" />
 
-      <div className="relative">
-        <div className="flex items-start justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <div
-              className={`h-14 w-14 rounded-xl flex items-center justify-center text-xl shadow-lg ${
-                stats.todayHasEntry
-                  ? "bg-green-500/30 text-green-400"
-                  : "bg-[#FFCA40]/30 text-[#FFCA40]"
-              }`}
-            >
-              {stats.todayHasEntry ? <FiCheck className="h-6 w-6" /> : <FiEdit className="h-6 w-6" />}
+      <div className="relative flex h-full flex-col justify-between gap-6">
+        <div>
+          <div className="flex items-start justify-between mb-5">
+            <div className="flex items-center gap-3">
+              <div
+                className={`h-14 w-14 rounded-xl flex items-center justify-center text-xl shadow-lg ${
+                  stats.todayHasEntry
+                    ? "bg-emerald-500/20 text-emerald-300"
+                    : "bg-[#FFCA40]/15 text-[#FFCA40]"
+                }`}
+              >
+                {stats.todayHasEntry ? <FiCheck className="h-6 w-6" /> : <FiEdit className="h-6 w-6" />}
+              </div>
+              <div>
+                <p className="text-xs uppercase tracking-wide text-white/60">Today&apos;s Journal</p>
+                <h3 className="text-lg font-bold text-white">
+                  {stats.todayHasEntry ? "Done for today" : "Not yet"}
+                </h3>
+              </div>
             </div>
-            <div>
-              <p className="text-xs uppercase tracking-wide text-white/60">Today&apos;s Journal</p>
-              <h3 className="text-lg font-bold text-white">
-                {stats.todayHasEntry ? "Done for today" : "Not yet"}
-              </h3>
+            <div className="h-10 w-10 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-[#FFCA40] transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]">
+              <FiArrowRight className="h-5 w-5 text-white/60 group-hover:text-[#001D58] transition-colors" />
             </div>
           </div>
-          <div className="h-10 w-10 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-[#FFCA40] group-hover:scale-110 transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]">
-            <FiArrowRight className="h-5 w-5 text-white/40 group-hover:text-[#001D58] transition-colors" />
+
+          <div className="grid grid-cols-3 gap-3">
+            <div className="text-center bg-[#071A42]/80 border border-white/10 rounded-xl p-3">
+              <p className="text-2xl font-bold text-white tabular-nums">{stats.currentStreak}</p>
+              <p className="text-xs text-white/60 uppercase tracking-wide">Streak</p>
+            </div>
+            <div className="text-center bg-[#071A42]/80 border border-white/10 rounded-xl p-3">
+              <p className="text-2xl font-bold text-white tabular-nums">{stats.entriesThisMonth}</p>
+              <p className="text-xs text-white/60 uppercase tracking-wide">Month</p>
+            </div>
+            <div className="text-center bg-[#071A42]/80 border border-white/10 rounded-xl p-3">
+              <p className="text-xs font-semibold text-white leading-tight min-h-8 flex items-center justify-center text-center">
+                {stats.recentAffectiveLabel || "—"}
+              </p>
+              <p className="text-xs text-white/60 uppercase tracking-wide">State</p>
+              {stats.recentPadSummary && (
+                <p className="mt-1 text-xs text-white/55">{stats.recentPadSummary}</p>
+              )}
+            </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-4 mb-4">
-          <div className="text-center bg-white/5 rounded-xl p-3">
-            <p className="text-2xl font-bold text-white">{stats.currentStreak}</p>
-            <p className="text-xs text-white/50 uppercase tracking-wide">Streak</p>
-          </div>
-          <div className="text-center bg-white/5 rounded-xl p-3">
-            <p className="text-2xl font-bold text-white">{stats.entriesThisMonth}</p>
-            <p className="text-xs text-white/50 uppercase tracking-wide">Month</p>
-          </div>
-          <div className="text-center bg-white/5 rounded-xl p-3">
-            <p className="text-xs font-semibold text-white leading-tight min-h-8 flex items-center justify-center text-center">
-              {stats.recentAffectiveLabel || "—"}
-            </p>
-            <p className="text-xs text-white/50 uppercase tracking-wide">State</p>
-            {stats.recentPadSummary && (
-              <p className="mt-1 text-[10px] text-white/40">{stats.recentPadSummary}</p>
-            )}
-          </div>
-        </div>
-
-        <span className="w-full flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-medium shadow-lg transition-[background-color,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] bg-white/10 text-white hover:bg-white/20 hover:border-[#FFCA40]">
+        <span className="w-full flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold transition-[background-color,color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] bg-[#FFCA40]/15 text-[#FFCA40] border border-[#FFCA40]/30 group-hover:bg-[#FFCA40] group-hover:text-[#001D58]">
           {stats.todayHasEntry ? "View Journal" : "Write Now"}
-          {stats.todayHasEntry && <FiArrowRight className="h-4 w-4" />}
+          <FiArrowRight className="h-4 w-4" />
         </span>
       </div>
     </Link>
@@ -209,9 +211,8 @@ export const QuickActionCard = React.memo(function QuickActionCard({ action }: {
   return (
     <Link
       href={action.href}
-      className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-white/3 p-4 backdrop-blur-sm transition hover:border-[#FFCA40] hover:bg-[#FFCA40]/10"
+      className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#071A42]/75 p-4 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#FFCA40]/45 hover:bg-[#0A2254]/85"
     >
-      <span className="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full bg-[#FFCA40]/10 blur-xl" />
       <div className="flex items-center gap-3">
         <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-[#FFCA40]">
           {action.icon}
@@ -244,7 +245,7 @@ export function DashboardBentoCard({
       animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
       transition={reduceMotion ? undefined : { duration: 0.35, ease: "easeOut" }}
       whileHover={reduceMotion ? undefined : { y: -2 }}
-      className={`relative overflow-hidden rounded-3xl border border-white/10 bg-white/3 p-6 shadow-xl backdrop-blur-md ${className ?? ""}`}
+      className={`relative overflow-hidden rounded-3xl border border-white/10 bg-[#04112E]/85 p-6 shadow-xl ${className ?? ""}`}
     >
       {children}
     </motion.div>

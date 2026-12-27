@@ -85,7 +85,8 @@ export default function Footer() {
                 alt="UGM Logo"
                 width={36}
                 height={36}
-                className="shrink-0"
+                loading="eager"
+                className="h-9 w-9 shrink-0 object-contain"
               />
               <div className="ml-2.5">
                 <h2 className="text-base font-bold leading-tight text-white transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-[#FFCA40]">

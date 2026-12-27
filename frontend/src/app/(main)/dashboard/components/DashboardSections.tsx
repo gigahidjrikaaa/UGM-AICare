@@ -58,21 +58,14 @@ export const AikaHeroBanner = React.memo(function AikaHeroBanner({
       transition={reduceMotion ? undefined : { duration: 0.45, ease: "easeOut" }}
     >
       <Link href="/aika" className={`block rounded-3xl ${FOCUS_RING}`}>
-        <div className="group relative overflow-hidden rounded-3xl bg-linear-to-r from-teal-500 via-cyan-500 to-blue-500 p-5 shadow-2xl transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-[1.01] hover:shadow-cyan-500/30 sm:p-6">
-          {!reduceMotion && (
-            <motion.div
-              className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10"
-              animate={{ scale: [1, 1.08, 1], opacity: [0.2, 0.35, 0.2] }}
-              transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-            />
-          )}
-          <div className="absolute -bottom-5 -left-5 h-20 w-20 rounded-full bg-white/5" />
+        <div className="group relative overflow-hidden rounded-3xl border border-[#FFCA40]/30 bg-[#04112E]/90 p-5 shadow-2xl transition-[border-color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#FFCA40]/55 hover:-translate-y-0.5 sm:p-7">
+          <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-[#FFCA40]/10 blur-3xl" />
 
           <div className="relative z-10 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
             <div className="relative shrink-0">
-              <div className="h-16 w-16 overflow-hidden rounded-full border-4 border-white/30 shadow-xl sm:h-20 sm:w-20">
+              <div className="h-16 w-16 overflow-hidden rounded-2xl border border-[#FFCA40]/35 shadow-lg sm:h-20 sm:w-20">
                 <Image
-                  src="/aika-avatar.png"
+                  src="/aika-human.webp"
                   alt="Aika - Your AI Companion"
                   width={80}
                   height={80}
@@ -80,23 +73,23 @@ export const AikaHeroBanner = React.memo(function AikaHeroBanner({
                   priority
                 />
               </div>
-              <div className="absolute bottom-1 right-1 h-4 w-4 rounded-full border-2 border-white bg-green-400 animate-pulse" />
+              <div className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-[#04112E] bg-emerald-400" />
             </div>
 
             <div className="min-w-0 flex-1">
               <h1 className="text-2xl font-bold text-white">Talk with Aika</h1>
-              <p className="mt-1 text-white/80">
+              <p className="mt-1 text-slate-300">
                 Your AI companion is ready to listen and support you, {firstName}
               </p>
               {proactiveUnreadCount > 0 && (
-                <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-sm font-semibold text-white">
-                  <span className="h-2 w-2 rounded-full bg-green-300 animate-pulse" />
+                <p className="mt-2 inline-flex items-center gap-2 rounded-full border border-[#FFCA40]/30 bg-[#FFCA40]/10 px-3 py-1 text-xs font-semibold text-[#FFCA40]">
+                  <span className="h-2 w-2 rounded-full bg-[#FFCA40] animate-pulse" />
                   Aika punya {proactiveUnreadCount > 1 ? `${proactiveUnreadCount} pesan baru` : "pesan baru"} buat kamu
                 </p>
               )}
             </div>
 
-            <div className="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 font-semibold text-teal-600 shadow-lg transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105 group-hover:shadow-xl sm:w-auto">
+            <div className="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#FFCA40] px-6 py-3 font-semibold text-[#001D58] shadow-lg shadow-[#FFCA40]/15 transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:bg-[#FFD55C] active:scale-[0.97] sm:w-auto">
               <BsChatDots className="h-5 w-5" aria-hidden="true" />
               <span>Chat Now</span>
               <FiArrowRight className="h-4 w-4 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-1" aria-hidden="true" />
@@ -262,10 +255,10 @@ export const AppointmentsAndActivityGrid = React.memo(function AppointmentsAndAc
 
         <div className="mt-5 space-y-3">
           {upcomingAppointments.length === 0 ? (
-            <div className="rounded-2xl border border-white/10 bg-white/2 p-4">
-              <p className="text-sm text-white/70">No upcoming appointments yet.</p>
-              <p className="mt-1 text-xs text-white/50">
-                If you would like guided support this week, reserve a time with counselling team.
+            <div className="rounded-2xl border border-white/10 bg-[#071A42]/60 p-4">
+              <p className="text-sm text-white/75">No upcoming appointments yet.</p>
+              <p className="mt-1 text-xs text-white/60">
+                If you would like guided support this week, reserve a time with the counselling team.
               </p>
             </div>
           ) : (

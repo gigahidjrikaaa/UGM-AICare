@@ -21,21 +21,34 @@ export default function TrustSection() {
            </div>
 
            <div className="flex items-center gap-12">
-              {partners.map((partner) => (
-                <div key={partner.name} className="flex items-center gap-4">
-                   <div className="relative w-12 h-12">
-                      <Image 
-                        src={partner.logo} 
-                        alt={partner.name} 
-                        fill 
-                        className="object-contain drop-shadow-[0_0_15px_rgba(255,255,255,0.3)]" 
+              {partners.map((partner) => {
+                const isLightAsset = partner.logo === '/DTETI_Logo.png';
+                return (
+                  <div key={partner.name} className="flex items-center gap-4">
+                    <div
+                      className={
+                        isLightAsset
+                          ? 'relative h-12 w-16 rounded-xl bg-white/95 px-2 py-1.5 shadow-sm'
+                          : 'relative h-12 w-12'
+                      }
+                    >
+                      <Image
+                        src={partner.logo}
+                        alt={partner.name}
+                        fill
+                        className={
+                          isLightAsset
+                            ? 'object-contain p-1'
+                            : 'object-contain drop-shadow-[0_0_12px_rgba(255,255,255,0.2)]'
+                        }
                       />
-                   </div>
-                   <span className="text-white font-bold text-sm hidden sm:block tracking-wide">
-                     {partner.name}
-                   </span>
-                </div>
-              ))}
+                    </div>
+                    <span className="text-white font-bold text-sm hidden sm:block tracking-wide">
+                      {partner.name}
+                    </span>
+                  </div>
+                );
+              })}
            </div>
 
            <div className="hidden md:flex items-center gap-6">
