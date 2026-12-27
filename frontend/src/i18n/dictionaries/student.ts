@@ -90,6 +90,19 @@ export const studentEn = {
   'quests.loading': 'Loading daily quests...',
   'quests.empty':
     'No quests today. Reach out to a counselor if you need extra support.',
+
+  // Survey page
+  'survey.loading_aria': 'Loading survey',
+  'survey.loading': 'Loading survey...',
+  'survey.signin_title': 'Sign in to take the survey',
+  'survey.signin_desc': 'Please sign in first so your survey responses can be saved securely.',
+  'survey.signin_cta': 'Sign In Now',
+  'survey.empty': 'No active survey right now.',
+  'survey.submit_success': 'Survey submitted successfully.',
+  'survey.submit_error': 'Failed to submit survey.',
+  'survey.rating_aria': '{rating} out of 5',
+  'survey.submitting': 'Submitting...',
+  'survey.submit': 'Submit',
 } as const;
 
 export const studentId: Record<keyof typeof studentEn, string> = {
@@ -184,4 +197,18 @@ export const studentId: Record<keyof typeof studentEn, string> = {
   'quests.loading': 'Memuat quest harian...',
   'quests.empty':
     'Tidak ada quest hari ini. Coba hubungi konselor jika kamu membutuhkan dukungan tambahan.',
+
+  // Survey page
+  'survey.loading_aria': 'Memuat survei',
+  'survey.loading': 'Memuat survei...',
+  'survey.signin_title': 'Masuk untuk Mengisi Survei',
+  'survey.signin_desc':
+    'Silakan masuk terlebih dahulu agar tanggapan survei kamu dapat disimpan dengan aman.',
+  'survey.signin_cta': 'Masuk Sekarang',
+  'survey.empty': 'Tidak ada survei aktif saat ini.',
+  'survey.submit_success': 'Survei berhasil dikirim.',
+  'survey.submit_error': 'Gagal mengirim survei.',
+  'survey.rating_aria': '{rating} dari 5',
+  'survey.submitting': 'Mengirim...',
+  'survey.submit': 'Kirim',
 };

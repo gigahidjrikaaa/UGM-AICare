@@ -268,6 +268,7 @@ function BookAppointmentContent() {
               isLoadingTypes={isLoadingTypes}
               selectedType={selectedType}
               onSelectType={setTypeChoice}
+              lockedForReschedule={isRescheduling}
               onBack={() => setStep(1)}
               onContinue={() => selectedCounselor && selectedType && setStep(3)}
             />

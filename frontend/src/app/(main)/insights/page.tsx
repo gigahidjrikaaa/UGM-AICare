@@ -23,6 +23,7 @@ import {
 } from '@/services/screeningApi';
 import FormalScreeningPanel from '@/components/features/insights/FormalScreeningPanel';
 import TrajectoryCard from '@/components/features/insights/TrajectoryCard';
+import { FOCUS_RING } from '@/components/ui/a11y';
 
 const PHQ2_ITEMS = [
   'Sedikit minat atau kesenangan dalam melakukan sesuatu',
@@ -72,6 +73,7 @@ export default function InsightsPage() {
   const [consent, setConsent] = useState(false);
   const [personalization, setPersonalization] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [phq2, setPhq2] = useState([0, 0]);
   const [gad2, setGad2] = useState([0, 0]);
@@ -82,8 +84,10 @@ export default function InsightsPage() {
       setInsights(data.interventions);
       setConsent(data.self_report_consent);
       setPersonalization(data.personalization_consent);
+      setLoadError(null);
     } catch {
       // Non-blocking: the surface still shows the check-in form.
+      setLoadError('Gagal memuat ringkasan wawasan. Kamu tetap dapat mengisi check-in di bawah.');
     } finally {
       setLoading(false);
     }
@@ -145,6 +149,21 @@ export default function InsightsPage() {
         {/* What works for you */}
         <section className="mb-8 rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md">
           <h2 className="text-lg font-semibold text-white">What works for you</h2>
+          {loadError && (
+            <div
+              role="alert"
+              className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100"
+            >
+              <span>{loadError}</span>
+              <button
+                type="button"
+                onClick={() => void load()}
+                className={`min-h-9 rounded-lg border border-amber-300/40 bg-amber-500/20 px-3 py-1.5 text-xs font-medium text-amber-50 hover:bg-amber-500/30 transition-colors ${FOCUS_RING}`}
+              >
+                Coba Lagi
+              </button>
+            </div>
+          )}
           {loading ? (
             <p className="mt-3 text-sm text-white/60">Memuat…</p>
           ) : insights.length === 0 ? (

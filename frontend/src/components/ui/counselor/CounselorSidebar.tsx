@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { signOut } from 'next-auth/react';
-import {FiHome, FiClipboard, FiCalendar, FiUsers, FiUser, FiLogOut, FiHeart, FiAlertTriangle, FiMessageSquare, FiFileText, FiBookOpen, FiEye, FiActivity} from 'react-icons/fi';
+import {FiHome, FiClipboard, FiCalendar, FiUsers, FiUser, FiLogOut, FiHeart, FiAlertTriangle, FiMail, FiMessageSquare, FiFileText, FiBookOpen, FiEye, FiActivity} from 'react-icons/fi';
 import SidebarLink from '../admin/SidebarLink';
 
 import MobileNavDrawer from '../MobileNavDrawer';
@@ -17,6 +17,7 @@ const navGroups = [
       { name: 'My Cases', icon: <FiClipboard size={18}/>, href: '/counselor/cases' },
       { name: 'Session Notes', icon: <FiFileText size={18}/>, href: '/counselor/notes' },
       { name: 'Appointments', icon: <FiCalendar size={18}/>, href: '/counselor/appointments' },
+      { name: 'Messages', icon: <FiMail size={18}/>, href: '/counselor/messages' },
       { name: 'Patients & Contacts', icon: <FiUsers size={18}/>, href: '/counselor/patients' },
     ]
   },

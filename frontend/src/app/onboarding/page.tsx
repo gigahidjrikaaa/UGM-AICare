@@ -3,7 +3,7 @@
 // Onboarding & consent wizard — shown once per user (ledger-based detection,
 // see backend/app/routes/onboarding.py). Standalone full-screen flow outside
 // the (main) group so the AppLayout gate never redirects it into itself.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -54,9 +54,14 @@ export default function OnboardingPage() {
     }
   };
 
+  useEffect(() => {
+    if (status === "unauthenticated") {
+      // proxy.ts normally guards this; client-side safety net.
+      router.replace("/signin");
+    }
+  }, [status, router]);
+
   if (status === "unauthenticated") {
-    // proxy.ts normally guards this; client-side safety net.
-    router.replace("/signin");
     return null;
   }
 

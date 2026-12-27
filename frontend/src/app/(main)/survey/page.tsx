@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { FiLoader, FiLogIn, FiSend } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import { apiCall } from '@/utils/api';
+import { useI18n } from '@/i18n/I18nProvider';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 
@@ -23,6 +24,7 @@ interface Survey {
 }
 
 export default function SurveyPage() {
+  const { t } = useI18n();
   const { status } = useSession();
   const router = useRouter();
   const [survey, setSurvey] = useState<Survey | null>(null);
@@ -69,11 +71,13 @@ export default function SurveyPage() {
         method: 'POST',
         body: JSON.stringify(responseData),
       });
-      toast.success('Survey submitted successfully');
+      toast.success(t('survey.submit_success', 'Survey submitted successfully.'));
       router.push('/aika');
     } catch (error) {
       console.error('Error submitting survey:', error);
-      toast.error(error instanceof Error ? error.message : 'Failed to submit survey');
+      toast.error(
+        error instanceof Error ? error.message : t('survey.submit_error', 'Failed to submit survey.'),
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -84,11 +88,11 @@ export default function SurveyPage() {
       <div
         className="container mx-auto flex min-h-[60vh] items-center justify-center px-4 pt-24 pb-12"
         role="status"
-        aria-label="Loading survey"
+        aria-label={t('survey.loading_aria', 'Loading survey')}
       >
         <div className="flex flex-col items-center gap-3 text-white/70">
           <FiLoader className="h-8 w-8 animate-spin text-[#FFCA40]" aria-hidden="true" />
-          <p className="text-sm">Memuat survei...</p>
+          <p className="text-sm">{t('survey.loading', 'Loading survey...')}</p>
         </div>
       </div>
     );
@@ -98,16 +102,21 @@ export default function SurveyPage() {
     return (
       <div className="container mx-auto flex min-h-[60vh] items-center justify-center px-4 pt-24 pb-12">
         <div className="max-w-md rounded-2xl border border-white/15 bg-white/5 p-8 text-center backdrop-blur-md">
-          <h1 className="mb-2 text-2xl font-bold text-white">Masuk untuk Mengisi Survei</h1>
+          <h1 className="mb-2 text-2xl font-bold text-white">
+            {t('survey.signin_title', 'Sign in to take the survey')}
+          </h1>
           <p className="mb-6 text-sm text-white/70">
-            Silakan masuk terlebih dahulu agar tanggapan survei kamu dapat disimpan dengan aman.
+            {t(
+              'survey.signin_desc',
+              'Please sign in first so your survey responses can be saved securely.',
+            )}
           </p>
           <Link
             href="/signin?callbackUrl=/survey"
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#FFCA40] px-6 py-3 font-semibold text-[#001D58] transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] focus-visible:ring-offset-2 focus-visible:ring-offset-[#001D58]"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#FFCA40] px-6 py-3 font-semibold text-[#001D58] transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] focus-visible:ring-offset-2 focus-visible:ring-offset-[#001D58]"
           >
             <FiLogIn className="h-4 w-4" aria-hidden="true" />
-            Masuk Sekarang
+            {t('survey.signin_cta', 'Sign In Now')}
           </Link>
         </div>
       </div>
@@ -118,7 +127,7 @@ export default function SurveyPage() {
     return (
       <div className="container mx-auto flex min-h-[60vh] items-center justify-center px-4 pt-24 pb-12">
         <div className="max-w-md rounded-2xl border border-white/10 bg-white/5 p-8 text-center text-white/70">
-          Tidak ada survei aktif saat ini.
+          {t('survey.empty', 'No active survey right now.')}
         </div>
       </div>
     );
@@ -164,7 +173,10 @@ export default function SurveyPage() {
                         key={rating}
                         type="button"
                         aria-pressed={selected}
-                        aria-label={`${rating} out of 5`}
+                        aria-label={t('survey.rating_aria', '{rating} out of 5').replace(
+                          '{rating}',
+                          rating.toString(),
+                        )}
                         onClick={() => handleAnswerChange(q.id, rating.toString())}
                         className={`min-h-11 min-w-11 rounded-lg px-4 py-2 font-medium transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] focus-visible:ring-offset-2 focus-visible:ring-offset-[#001D58] ${
                           selected
@@ -228,7 +240,7 @@ export default function SurveyPage() {
             ) : (
               <FiSend className="mr-2 h-5 w-5" aria-hidden="true" />
             )}
-            {isSubmitting ? 'Submitting...' : 'Submit'}
+            {isSubmitting ? t('survey.submitting', 'Submitting...') : t('survey.submit', 'Submit')}
           </button>
         </div>
       </form>
