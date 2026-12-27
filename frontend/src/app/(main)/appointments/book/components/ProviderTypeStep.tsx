@@ -14,6 +14,7 @@ interface ProviderTypeStepProps {
   isLoadingTypes: boolean;
   selectedType: AppointmentType | null;
   onSelectType: (type: AppointmentType) => void;
+  lockedForReschedule?: boolean;
   onBack: () => void;
   onContinue: () => void;
 }
@@ -21,21 +22,24 @@ interface ProviderTypeStepProps {
 const CounselorOptionButton = React.memo(function CounselorOptionButton({
   counselor,
   selected,
+  disabled,
   onSelect,
 }: {
   counselor: Counselor;
   selected: boolean;
+  disabled?: boolean;
   onSelect: (c: Counselor) => void;
 }) {
+  const isDisabled = disabled || !counselor.is_available;
   return (
     <button
       type="button"
-      onClick={() => counselor.is_available && onSelect(counselor)}
-      disabled={!counselor.is_available}
+      onClick={() => !isDisabled && onSelect(counselor)}
+      disabled={isDisabled}
       className={`p-4 rounded-lg flex items-center transition ${
         selected
           ? 'bg-[#FFCA40]/20 border-2 border-[#FFCA40]'
-          : counselor.is_available
+          : !isDisabled
             ? 'bg-white/5 border border-white/10 hover:bg-white/10'
             : 'bg-white/5 border border-white/10 opacity-50 cursor-not-allowed'
       }`}
@@ -59,20 +63,25 @@ const CounselorOptionButton = React.memo(function CounselorOptionButton({
 const AppointmentTypeButton = React.memo(function AppointmentTypeButton({
   type,
   selected,
+  disabled,
   onSelect,
 }: {
   type: AppointmentType;
   selected: boolean;
+  disabled?: boolean;
   onSelect: (t: AppointmentType) => void;
 }) {
   return (
     <button
       type="button"
-      onClick={() => onSelect(type)}
+      onClick={() => !disabled && onSelect(type)}
+      disabled={disabled}
       className={`p-4 rounded-lg text-left transition ${
         selected
           ? 'bg-[#FFCA40]/20 border-2 border-[#FFCA40]'
-          : 'bg-white/5 border border-white/10 hover:bg-white/10'
+          : disabled
+            ? 'bg-white/5 border border-white/10 opacity-50 cursor-not-allowed'
+            : 'bg-white/5 border border-white/10 hover:bg-white/10'
       }`}
     >
       <div className="flex justify-between">
@@ -95,6 +104,7 @@ export function ProviderTypeStep({
   isLoadingTypes,
   selectedType,
   onSelectType,
+  lockedForReschedule = false,
   onBack,
   onContinue,
 }: ProviderTypeStepProps) {
@@ -104,7 +114,18 @@ export function ProviderTypeStep({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
     >
-      <h2 className="text-xl font-bold text-white mb-6">Choose Provider & Session Type</h2>
+      <h2 className="text-xl font-bold text-white mb-6">
+        {lockedForReschedule ? 'Confirm Provider & Session Type' : 'Choose Provider & Session Type'}
+      </h2>
+
+      {lockedForReschedule && (
+        <div
+          role="note"
+          className="mb-6 rounded-xl border border-[#75BFFF]/30 bg-[#75BFFF]/10 px-4 py-3 text-sm text-white/85"
+        >
+          Rescheduling updates your date, time, and notes while keeping your current counselor and session type. To change provider or session type, cancel and create a new booking.
+        </div>
+      )}
 
       <div className="mb-8">
         <h3 className="text-white font-medium mb-3">Select a Mental Health Professional</h3>
@@ -121,6 +142,7 @@ export function ProviderTypeStep({
                 key={counselor.id}
                 counselor={counselor}
                 selected={selectedCounselor?.id === counselor.id}
+                disabled={lockedForReschedule}
                 onSelect={onSelectCounselor}
               />
             ))}
@@ -141,6 +163,7 @@ export function ProviderTypeStep({
                 key={type.id}
                 type={type}
                 selected={selectedType?.id === type.id}
+                disabled={lockedForReschedule}
                 onSelect={onSelectType}
               />
             ))}

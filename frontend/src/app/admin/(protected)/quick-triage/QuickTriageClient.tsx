@@ -2,6 +2,7 @@
 
 import { AdminPageHeader } from '@/components/ui/admin/kit';
 import { CareQueueNav } from '@/components/ui/admin/AdminSectionNav';
+import { FOCUS_RING } from '@/components/ui/a11y';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { FolderOpenIcon, ClockIcon } from '@heroicons/react/24/outline';
 import toast from 'react-hot-toast';
@@ -37,6 +38,7 @@ export default function QuickTriageClient() {
   const [loading, setLoading] = useState(false);
   const [cases, setCases] = useState<CaseRecord[]>([]);
   const [initialLoading, setInitialLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
   const { isConnected } = useAdminSSE();
   const fetchCasesRef = useRef<() => Promise<void>>(undefined);
@@ -50,8 +52,12 @@ export default function QuickTriageClient() {
         page: 1,
       });
       setCases(data.cases.map(toCaseRecord));
+      setFetchError(null);
     } catch (err) {
       console.error('Failed to fetch cases:', err);
+      setFetchError(
+        err instanceof Error ? err.message : 'Failed to load priority queue. Please try again.',
+      );
     }
   }, []);
 
@@ -159,7 +165,22 @@ export default function QuickTriageClient() {
             Refresh
           </button>
         </div>
-        <div className="p-6">
+        <div className="p-6 space-y-4">
+          {fetchError && (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+            >
+              <span>{fetchError}</span>
+              <button
+                type="button"
+                onClick={() => void fetchCases()}
+                className={`min-h-9 rounded-lg border border-red-300/40 bg-red-500/20 px-3 py-1.5 text-xs font-medium text-red-100 hover:bg-red-500/30 transition-colors ${FOCUS_RING}`}
+              >
+                Retry
+              </button>
+            </div>
+          )}
           {initialLoading ? (
             <div className="space-y-3">
               {[...Array(5)].map((_, i) => (

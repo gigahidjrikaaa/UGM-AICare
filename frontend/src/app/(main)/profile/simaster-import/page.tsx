@@ -70,7 +70,7 @@ export default function SimasterImportPage() {
 
     setStepOverride("importing");
     try {
-      await apiClient.post("/api/v1/profile/import-simaster", {
+      await apiClient.post("/profile/import-simaster", {
         nim: importData.nim,
         name: importData.name,
         email: importData.email,

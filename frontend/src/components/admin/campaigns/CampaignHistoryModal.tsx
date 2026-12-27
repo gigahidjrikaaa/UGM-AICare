@@ -1,8 +1,10 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { X, History, Download } from 'lucide-react';
+import { History, Download } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
+import { AccessibleDialog } from '@/components/ui/AccessibleDialog';
+import { FOCUS_RING } from '@/components/ui/a11y';
 import { getCampaignHistory } from '@/services/adminCampaignApi';
 import { CampaignHistoryTable } from './CampaignHistoryTable';
 import type { Campaign } from '@/types/admin/campaigns';
@@ -62,79 +64,66 @@ export function CampaignHistoryModal({ campaign, isOpen, onClose }: CampaignHist
     URL.revokeObjectURL(url);
   }, [data, campaign.id]);
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="bg-linear-to-br from-[#00153a] via-[#001a47] to-[#00153a] rounded-2xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden border border-white/10">
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-white/10">
-          <div className="flex items-center gap-3">
-            <History className="w-6 h-6 text-[#FFCA40]" />
-            <div>
-              <h2 className="text-2xl font-bold text-white">Campaign History</h2>
-              <p className="text-sm text-white/60 mt-1">{campaign.name}</p>
-            </div>
+    <AccessibleDialog
+      open={isOpen}
+      onClose={onClose}
+      title="Campaign History"
+      description={campaign.name}
+      size="5xl"
+      closeLabel="Close campaign history modal"
+      panelClassName="bg-linear-to-br from-[#00153a] via-[#001a47] to-[#00153a]"
+    >
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-2 text-sm text-white/75">
+            <History className="h-4 w-4 text-[#FFCA40]" aria-hidden="true" />
+            <span>Execution logs for {campaign.name}</span>
           </div>
-
-          <div className="flex items-center gap-2">
-            {data && data.items.length > 0 && (
-              <button
-                onClick={handleExportCSV}
-                className="px-4 py-2 bg-green-500/20 hover:bg-green-500/30 text-green-400 rounded-lg transition-colors flex items-center gap-2"
-                title="Export to CSV"
-              >
-                <Download className="w-4 h-4" />
-                Export CSV
-              </button>
-            )}
+          {data && data.items.length > 0 && (
             <button
-              onClick={onClose}
-              className="p-2 hover:bg-white/10 text-white/60 hover:text-white rounded-lg transition-colors"
-              aria-label="Close campaign history modal"
-              title="Close campaign history modal"
+              type="button"
+              onClick={handleExportCSV}
+              className={`px-4 py-2 bg-green-500/20 hover:bg-green-500/30 text-green-300 rounded-lg transition-colors flex items-center gap-2 ${FOCUS_RING}`}
+              title="Export to CSV"
             >
-              <X className="w-6 h-6" />
-              <span className="sr-only">Close campaign history modal</span>
+              <Download className="w-4 h-4" aria-hidden="true" />
+              Export CSV
             </button>
-          </div>
-        </div>
-
-        {/* Content */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
-          <div className="bg-white rounded-xl shadow-lg overflow-hidden">
-            <CampaignHistoryTable executions={data?.items || []} loading={isLoading} />
-          </div>
-
-          {/* Pagination */}
-          {data && data.total > pageSize && (
-            <div className="flex items-center justify-between mt-6 px-4">
-              <div className="text-sm text-white/60">
-                Showing {page * pageSize + 1}-
-                {Math.min((page + 1) * pageSize, data.total)} of {data.total} executions
-              </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setPage(Math.max(0, page - 1))}
-                  disabled={page === 0}
-                  title="Previous page"
-                  className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  Previous
-                </button>
-                <button
-                  onClick={() => setPage(page + 1)}
-                  disabled={(page + 1) * pageSize >= data.total}
-                  title="Next page"
-                  className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  Next
-                </button>
-              </div>
-            </div>
           )}
         </div>
+
+        <div className="rounded-xl border border-white/10 bg-white/5 shadow-lg overflow-hidden">
+          <CampaignHistoryTable executions={data?.items || []} loading={isLoading} />
+        </div>
+
+        {data && data.total > pageSize && (
+          <div className="flex flex-wrap items-center justify-between gap-3 px-1 pt-1">
+            <div className="text-sm text-white/65">
+              Showing {page * pageSize + 1}-
+              {Math.min((page + 1) * pageSize, data.total)} of {data.total} executions
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setPage(Math.max(0, page - 1))}
+                disabled={page === 0}
+                className={`px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${FOCUS_RING}`}
+              >
+                Previous
+              </button>
+              <button
+                type="button"
+                onClick={() => setPage(page + 1)}
+                disabled={(page + 1) * pageSize >= data.total}
+                className={`px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${FOCUS_RING}`}
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </div>
-    </div>
+    </AccessibleDialog>
   );
 }
