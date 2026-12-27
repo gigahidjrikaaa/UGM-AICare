@@ -3,6 +3,7 @@ import { studentId } from './dictionaries/student';
 import { staffId } from './dictionaries/staff';
 import { publicPagesId } from './dictionaries/publicPages';
 import { staffPagesId } from './dictionaries/staffPages';
+import { authId } from './dictionaries/auth';
 
 export const id = {
   ...commonId,
@@ -10,6 +11,7 @@ export const id = {
   ...staffId,
   ...publicPagesId,
   ...staffPagesId,
+  ...authId,
   'nav.dashboard': 'Dasbor',
   'nav.appointments': 'Janji',
   'nav.users': 'Pengguna',

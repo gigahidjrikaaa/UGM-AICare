@@ -1,7 +1,19 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { FiBook, FiMapPin, FiArrowLeft } from "@/icons";
+
+import {
+  AUTH_ICON_LEFT,
+  AUTH_INPUT_CLASS,
+  AUTH_INPUT_ICON_LEFT,
+  AUTH_LABEL_CLASS,
+  AUTH_OPTION_CLASS,
+  AUTH_PRIMARY_BTN,
+  AUTH_SECONDARY_BTN,
+  AUTH_SELECT_CLASS,
+} from "@/components/auth/authStyles";
+import { useI18n } from "@/i18n/I18nProvider";
+import { FiArrowLeft, FiArrowRight, FiBook, FiMapPin } from "@/icons";
 
 interface SignupStep3Props {
   formData: {
@@ -10,12 +22,21 @@ interface SignupStep3Props {
     yearOfStudy: string;
     city: string;
   };
-  onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
+  onChange: (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+  ) => void;
   onNext: () => void;
   onBack: () => void;
 }
 
-export default function SignupStep3({ formData, onChange, onNext, onBack }: SignupStep3Props) {
+export default function SignupStep3({
+  formData,
+  onChange,
+  onNext,
+  onBack,
+}: SignupStep3Props) {
+  const { t } = useI18n();
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onNext();
@@ -23,36 +44,50 @@ export default function SignupStep3({ formData, onChange, onNext, onBack }: Sign
 
   return (
     <motion.div
-      initial={{ opacity: 0, x: 20 }}
+      initial={{ opacity: 0, x: 14 }}
       animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -20 }}
-      transition={{ duration: 0.3 }}
+      exit={{ opacity: 0, x: -14 }}
+      transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
     >
-      <div className="text-center mb-6">
-        <h2 className="text-2xl font-bold text-white">Profil Akademikmu</h2>
+      <div className="mb-5">
+        <h1 className="text-2xl font-bold tracking-tight text-white">
+          {t("auth.signup.step3.title", "Profil akademikmu")}
+        </h1>
+        <p className="mt-1 text-sm text-white/65">
+          {t(
+            "auth.signup.step3.subtitle",
+            "Semua kolom di sini opsional — bisa diubah kapan saja.",
+          )}
+        </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-5">
-        {/* University and Major */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="university" className="block text-sm font-medium text-white/90 mb-2">
-              <FiBook className="inline mr-1" />
-              Universitas
+            <label htmlFor="university" className={AUTH_LABEL_CLASS}>
+              {t("auth.signup.step3.university", "Universitas")}
             </label>
-            <input
-              type="text"
-              id="university"
-              name="university"
-              value={formData.university}
-              onChange={onChange}
-              className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
-              placeholder="cth. Universitas Gadjah Mada"
-            />
+            <div className="group relative">
+              <FiBook className={AUTH_ICON_LEFT} aria-hidden="true" />
+              <input
+                type="text"
+                id="university"
+                name="university"
+                autoComplete="organization"
+                value={formData.university}
+                onChange={onChange}
+                className={AUTH_INPUT_ICON_LEFT}
+                placeholder={t(
+                  "auth.signup.step3.university_placeholder",
+                  "cth. Universitas Gadjah Mada",
+                )}
+              />
+            </div>
           </div>
+
           <div>
-            <label htmlFor="major" className="block text-sm font-medium text-white/90 mb-2">
-              Program Studi
+            <label htmlFor="major" className={AUTH_LABEL_CLASS}>
+              {t("auth.signup.step3.major", "Program studi")}
             </label>
             <input
               type="text"
@@ -60,68 +95,88 @@ export default function SignupStep3({ formData, onChange, onNext, onBack }: Sign
               name="major"
               value={formData.major}
               onChange={onChange}
-              className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
-              placeholder="cth. Psikologi"
+              className={AUTH_INPUT_CLASS}
+              placeholder={t(
+                "auth.signup.step3.major_placeholder",
+                "cth. Psikologi",
+              )}
             />
           </div>
         </div>
 
-        {/* Year of Study */}
         <div>
-          <label htmlFor="yearOfStudy" className="block text-sm font-medium text-white/90 mb-2">
-            Tahun Angkatan
+          <label htmlFor="yearOfStudy" className={AUTH_LABEL_CLASS}>
+            {t("auth.signup.step3.year", "Tahun angkatan")}
           </label>
           <select
             id="yearOfStudy"
             name="yearOfStudy"
             value={formData.yearOfStudy}
             onChange={onChange}
-            className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
+            className={AUTH_SELECT_CLASS}
           >
-            <option value="" className="bg-[#001d58] text-white">Pilih angkatan</option>
-            <option value="1" className="bg-[#001d58] text-white">Angkatan 1</option>
-            <option value="2" className="bg-[#001d58] text-white">Angkatan 2</option>
-            <option value="3" className="bg-[#001d58] text-white">Angkatan 3</option>
-            <option value="4" className="bg-[#001d58] text-white">Angkatan 4</option>
-            <option value="5" className="bg-[#001d58] text-white">Angkatan 5</option>
-            <option value="6" className="bg-[#001d58] text-white">Angkatan 6</option>
-            <option value="graduate" className="bg-[#001d58] text-white">Pascasarjana</option>
+            <option value="" className={AUTH_OPTION_CLASS}>
+              {t("auth.signup.step3.year_placeholder", "Pilih angkatan")}
+            </option>
+            <option value="1" className={AUTH_OPTION_CLASS}>
+              {t("auth.signup.step3.year_1", "Tahun ke-1")}
+            </option>
+            <option value="2" className={AUTH_OPTION_CLASS}>
+              {t("auth.signup.step3.year_2", "Tahun ke-2")}
+            </option>
+            <option value="3" className={AUTH_OPTION_CLASS}>
+              {t("auth.signup.step3.year_3", "Tahun ke-3")}
+            </option>
+            <option value="4" className={AUTH_OPTION_CLASS}>
+              {t("auth.signup.step3.year_4", "Tahun ke-4")}
+            </option>
+            <option value="5" className={AUTH_OPTION_CLASS}>
+              {t("auth.signup.step3.year_5", "Tahun ke-5")}
+            </option>
+            <option value="6" className={AUTH_OPTION_CLASS}>
+              {t("auth.signup.step3.year_6", "Tahun ke-6")}
+            </option>
+            <option value="graduate" className={AUTH_OPTION_CLASS}>
+              {t("auth.signup.step3.year_graduate", "Pascasarjana")}
+            </option>
           </select>
         </div>
 
-        {/* City */}
         <div>
-          <label htmlFor="city" className="block text-sm font-medium text-white/90 mb-2">
-            <FiMapPin className="inline mr-1" />
-            Kota
+          <label htmlFor="city" className={AUTH_LABEL_CLASS}>
+            {t("auth.signup.step3.city", "Kota")}
           </label>
-          <input
-            type="text"
-            id="city"
-            name="city"
-            value={formData.city}
-            onChange={onChange}
-            className="w-full px-4 py-3 bg-white/8 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-[#FFCA40] transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
-            placeholder="cth. Yogyakarta"
-          />
+          <div className="group relative">
+            <FiMapPin className={AUTH_ICON_LEFT} aria-hidden="true" />
+            <input
+              type="text"
+              id="city"
+              name="city"
+              autoComplete="address-level2"
+              value={formData.city}
+              onChange={onChange}
+              className={AUTH_INPUT_ICON_LEFT}
+              placeholder={t(
+                "auth.signup.step3.city_placeholder",
+                "cth. Yogyakarta",
+              )}
+            />
+          </div>
         </div>
 
-        {/* Navigation Buttons */}
-        <div className="flex gap-4">
-          <motion.button
+        <div className="flex gap-3 pt-2">
+          <button
             type="button"
             onClick={onBack}
-            className="flex-1 bg-white/10 text-white font-semibold py-4 px-6 rounded-xl transition-colors duration-200 border border-white/20 hover:bg-white/20"
+            className={`${AUTH_SECONDARY_BTN} flex-1`}
           >
-            <FiArrowLeft className="inline mr-2" />
-            Kembali
-          </motion.button>
-          <motion.button
-            type="submit"
-            className="flex-1 bg-linear-to-r from-[#FFCA40] to-[#FFD700] text-[#001D58] font-semibold py-4 px-6 rounded-xl transition-colors duration-200 shadow-lg hover:from-[#FFD700] hover:to-[#FFCA40]"
-          >
-            Lanjut →
-          </motion.button>
+            <FiArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>{t("auth.signup.nav.back", "Kembali")}</span>
+          </button>
+          <button type="submit" className={`${AUTH_PRIMARY_BTN} flex-1`}>
+            <span>{t("auth.signup.nav.next", "Lanjut")}</span>
+            <FiArrowRight className="h-4 w-4" aria-hidden="true" />
+          </button>
         </div>
       </form>
     </motion.div>
