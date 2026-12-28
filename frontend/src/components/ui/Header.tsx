@@ -82,7 +82,7 @@ export default function Header({ onToggleSidebar, isSidebarOpen = false }: Heade
           : "bg-transparent py-5"
           }`}
       >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
 
             {/* Left Section: Logo & Nav */}
@@ -123,6 +123,7 @@ export default function Header({ onToggleSidebar, isSidebarOpen = false }: Heade
                     src="/UGM_Lambang.png"
                     alt={t("header.ugm_logo_alt", "Logo UGM")}
                     fill
+                    sizes="36px"
                     className="object-cover"
                     priority
                   />
@@ -222,7 +223,7 @@ export default function Header({ onToggleSidebar, isSidebarOpen = false }: Heade
                   </Link>
                   <Link
                     href="/signup"
-                    className={`px-5 py-2 bg-white text-[#001D58] rounded-full text-sm font-bold hover:bg-[#FFCA40] transition-colors duration-300 shadow-lg shadow-black/10 ${FOCUS_RING}`}
+                    className={`inline-flex min-h-10 items-center justify-center rounded-xl bg-[#FFCA40] px-4 py-2 text-sm font-semibold text-[#000B1F] active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#FFD770] transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${FOCUS_RING}`}
                   >
                     {t("header.get_started", "Mulai")}
                   </Link>
