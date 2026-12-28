@@ -6,7 +6,6 @@ import {
   BTN_PRIMARY,
   BTN_SECONDARY,
   LANDING_CONTAINER,
-  SECTION_EYEBROW,
   SECTION_H2,
   SECTION_LEAD,
   SURFACE_FRAME,
@@ -14,10 +13,6 @@ import {
 } from '@/components/landing/landingTokens';
 import { useI18n } from '@/i18n/I18nProvider';
 
-/**
- * Restrained editorial closing band matching AuthShell and Footer surfaces.
- * Uses the same max-w-6xl rail and rounded-xl button grammar as HeroSection.
- */
 export default function FinalCTASection() {
   const { t } = useI18n();
 
@@ -29,9 +24,6 @@ export default function FinalCTASection() {
 
           <div className="grid grid-cols-1 items-center gap-8 p-6 sm:p-10 lg:grid-cols-12 lg:gap-12 lg:p-12">
             <div className="space-y-3 lg:col-span-7">
-              <p className={SECTION_EYEBROW}>
-                {t('landing.final.eyebrow', 'Akses mahasiswa UGM')}
-              </p>
               <h2 className={SECTION_H2}>
                 {t('landing.final.heading', 'Akses Aika gratis dengan akun Google UGM')}
               </h2>

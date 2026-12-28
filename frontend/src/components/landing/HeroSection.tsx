@@ -10,11 +10,10 @@ import {
   BTN_PRIMARY,
   BTN_SECONDARY,
   LANDING_CONTAINER,
-  SECTION_EYEBROW,
 } from '@/components/landing/landingTokens';
 import { useI18n } from '@/i18n/I18nProvider';
 
-// The page's single orchestrated entrance — below-the-fold sections render statically.
+// Single entrance sequence; below-the-fold sections render without scroll animations.
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
@@ -51,10 +50,6 @@ export default function HeroSection() {
         >
           {/* Left column: clear positioning, primary actions, institutional attribution */}
           <div className="space-y-6 text-left lg:col-span-5">
-            <motion.p variants={itemVariants} className={SECTION_EYEBROW}>
-              {t('landing.hero.eyebrow', 'DTETI FT UGM · Platform Kesehatan Mental Mahasiswa')}
-            </motion.p>
-
             <motion.h1
               variants={itemVariants}
               className="text-balance text-[2.15rem] font-bold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-[3.1rem]"
@@ -95,7 +90,13 @@ export default function HeroSection() {
               variants={itemVariants}
               className="mt-2 space-y-2.5 border-t border-white/10 pt-5 text-xs text-slate-400"
             >
-              <p>{t('landing.campus.label', 'Dikembangkan di')}</p>
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span>{t('landing.campus.label', 'Dikembangkan di')}</span>
+                <span aria-hidden="true">·</span>
+                <time dateTime="2026-12-28">
+                  {t('landing.campus.updated', 'Diperbarui Des 2026')}
+                </time>
+              </p>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
                 <span className="inline-flex items-center gap-2 text-slate-200">
                   <Image

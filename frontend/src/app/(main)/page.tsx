@@ -1,7 +1,9 @@
+import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
 import HeroSection from '@/components/landing/HeroSection';
+import { buildLandingJsonLd } from '@/lib/landingSchema';
+import { getSiteUrl } from '@/lib/siteUrl';
 
-// Dynamic imports for below-the-fold code splitting and better performance
 const ProductMechanicsSection = dynamic(
   () => import('@/components/landing/ProductMechanicsSection'),
 );
@@ -13,22 +15,29 @@ const FinalCTASection = dynamic(
   () => import('@/components/landing/FinalCTASection'),
 );
 
+export const metadata: Metadata = {
+  title: 'UGM-AICare | Pendamping Kesehatan Mental AI untuk Mahasiswa UGM',
+  description:
+    'Ngobrol 24 jam dengan Aika, catat jurnal mood terenkripsi, dan kirim ringkasan opt-in ke konselor GMC UGM. Gratis dengan akun Google @mail.ugm.ac.id.',
+  alternates: {
+    canonical: '/',
+  },
+};
+
 export default function Home() {
+  const jsonLd = buildLandingJsonLd(getSiteUrl());
+  const serializedJsonLd = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+
   return (
     <div className="min-h-screen w-full bg-transparent text-white selection:bg-[#FFCA40] selection:text-[#001D58]">
-      {/* 1. Hero & institutional attribution */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializedJsonLd }}
+      />
       <HeroSection />
-
-      {/* 2. Product mechanics switcher (Chat, Journal, GMC Summary) */}
       <ProductMechanicsSection />
-
-      {/* 3. Safety pipeline, privacy ledger & 24/7 emergency panel */}
       <SafetyArchitectureSection />
-
-      {/* 4. FAQ */}
       <FAQSection />
-
-      {/* 5. Final CTA band */}
       <FinalCTASection />
     </div>
   );

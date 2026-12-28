@@ -7,7 +7,7 @@ import { Suspense } from "react";
 import GlobalSkeleton from "@/components/ui/GlobalSkeleton";
 import { ClientOnlyToaster } from "@/components/ui/ClientOnlyToaster";
 import HydrationSafeWrapper from "@/components/layout/HydrationSafeWrapper";
-// AppLayout import is removed from here
+import { getSiteUrl } from "@/lib/siteUrl";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -15,31 +15,22 @@ const jakarta = Plus_Jakarta_Sans({
   display: 'swap',
 })
 
-const getSiteUrl = (): string => {
-  const configuredUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    process.env.NEXTAUTH_URL ??
-    "https://aicare.ina17.com";
-
-  return configuredUrl.startsWith("http") ? configuredUrl : `https://${configuredUrl}`;
-};
-
 const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "UGM-AICare | AI Mental Health Support for UGM Students",
+    default: "UGM-AICare | Pendamping Kesehatan Mental AI Mahasiswa UGM",
     template: "%s | UGM-AICare",
   },
   description:
-    "UGM-AICare helps UGM students access earlier mental health support through AI-guided check-ins, supportive conversations, and clear pathways to campus counseling services.",
+    "Pendamping kesehatan mental AI untuk mahasiswa UGM dengan chat Aika 24 jam, jurnal mood terenkripsi, dan rujukan opt-in ke konselor GMC UGM.",
   keywords: [
     "UGM-AICare",
     "UGM mental health support",
     "Aika AI assistant",
-    "student wellbeing",
-    "campus counseling pathway",
+    "kesehatan mental mahasiswa UGM",
+    "konseling GMC UGM",
     "mental health AI Indonesia",
   ],
   alternates: {
@@ -49,23 +40,23 @@ export const metadata: Metadata = {
     type: "website",
     url: siteUrl,
     siteName: "UGM-AICare",
-    title: "UGM-AICare | AI Mental Health Support for UGM Students",
+    title: "UGM-AICare | Pendamping Kesehatan Mental AI Mahasiswa UGM",
     description:
-      "Student-first mental health support with proactive AI triage, reflective journaling, and guided access to campus resources.",
+      "Chat Aika 24 jam, jurnal mood terenkripsi, dan jalur rujukan opt-in ke konselor GMC dan HPU UGM. Gratis dengan akun Google @mail.ugm.ac.id.",
     images: [
       {
         url: "/aicare_logo.png",
         width: 1200,
         height: 630,
-        alt: "UGM-AICare platform",
+        alt: "UGM-AICare",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "UGM-AICare | AI Mental Health Support for UGM Students",
+    title: "UGM-AICare | Pendamping Kesehatan Mental AI Mahasiswa UGM",
     description:
-      "A student-first platform for earlier mental health support, AI-guided conversations, and campus care navigation.",
+      "Chat Aika 24 jam, jurnal mood terenkripsi, dan rujukan opt-in ke konselor GMC UGM.",
     images: ["/aicare_logo.png"],
   },
   robots: {

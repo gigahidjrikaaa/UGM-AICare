@@ -1,11 +1,5 @@
 import { FOCUS_RING } from '@/components/ui/a11y';
 
-/**
- * Shared design tokens for the UGM-AICare landing page.
- * Ensures equal left/right content edges, one button grammar,
- * and one matte surface family across all 5 sections.
- */
-
 export const LANDING_CONTAINER = 'mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8';
 
 export const MOTION_TRANSITION =
@@ -19,13 +13,10 @@ export const SURFACE_FRAME =
   'overflow-hidden rounded-2xl border border-white/10 bg-[#04112E]/90 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.65)]';
 
 export const SURFACE_WELL =
-  'rounded-xl border border-white/[0.08] bg-[#021029]/85';
+  'rounded-xl bg-[#021029]/70';
 
 export const TOP_GOLD_HAIRLINE =
   'h-px w-full bg-linear-to-r from-transparent via-[#FFCA40]/45 to-transparent';
-
-export const SECTION_EYEBROW =
-  'text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFCA40]';
 
 export const SECTION_H2 =
   'text-balance text-2xl sm:text-3xl lg:text-[2.25rem] font-bold leading-[1.15] tracking-tight text-white';

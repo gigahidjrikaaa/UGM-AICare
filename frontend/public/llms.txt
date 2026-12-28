@@ -1,0 +1,27 @@
+# UGM-AICare
+
+> AI mental health companion (Aika) and opt-in campus counseling bridge for active Universitas Gadjah Mada (UGM) students, built at DTETI Fakultas Teknik UGM.
+
+- **Audience**: Active UGM students (free access with `@mail.ugm.ac.id` Google sign-in).
+- **Core Tools**: 24/7 Aika AI chat with 4-7-8 breathing and short CBT exercises, encrypted daily mood journaling, and an editable opt-in referral summary for GMC / HPU UGM counselors.
+- **Privacy**: Conversation memory is encrypted and inaccessible to lecturers or faculty staff. Aggregate analytics use differential privacy. Referral sharing, research participation, and proactive check-ins are opt-in and can be changed anytime in Profile.
+- **Safety Boundary**: Aika is an AI companion, not a doctor, psychologist, clinical diagnosis tool, or emergency service. In immediate danger, call **112**, **SEJIWA 119 ext. 8** (dial 119, press 8), or **Crisis Centre UGM** at **0851-0111-0800**.
+- **Last updated**: 2026-12-28
+
+## Public Pages
+
+- [Home](https://ugm-aicare.vercel.app/): Overview of Aika, three tools inside UGM-AICare, GMC referral flow, privacy ledger, emergency numbers, and FAQ.
+- [Campus Counseling & Resources](https://ugm-aicare.vercel.app/resources): GMC UGM contact details (SEKIP Blok L3), HPU pathways, and 24/7 crisis hotlines.
+- [About UGM-AICare](https://ugm-aicare.vercel.app/about): Background, engineering context at DTETI FT UGM, and program overview.
+- [About Aika](https://ugm-aicare.vercel.app/about/aika): How Aika handles supportive conversation, grounding, and crisis boundaries.
+- [Features](https://ugm-aicare.vercel.app/about/features): Details on chat, mood journaling, and GMC counselor referral summaries.
+- [Research & Methods](https://ugm-aicare.vercel.app/about/research): Research context and evaluation methodology.
+- [Clinical Instruments](https://ugm-aicare.vercel.app/about/instruments): Reference instruments used in campus wellbeing workflows.
+- [Privacy & Data](https://ugm-aicare.vercel.app/about/privacy): Encryption, differential privacy, opt-in consent, and data deletion controls.
+- [Privacy Policy](https://ugm-aicare.vercel.app/privacy): Legal privacy policy.
+- [Terms of Service](https://ugm-aicare.vercel.app/terms): Terms governing platform use.
+- [CareQuest](https://ugm-aicare.vercel.app/carequest): Interactive coping mini-game.
+
+## Full Machine-Readable Dossier
+
+- [llms-full.txt](https://ugm-aicare.vercel.app/llms-full.txt): Complete plain-text summary including tools, referral workflow, privacy ledger, bilingual FAQ, and verified emergency contacts.
