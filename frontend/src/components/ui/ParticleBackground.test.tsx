@@ -50,17 +50,37 @@ describe('ParticleBackground', () => {
   const originalMatchMedia = window.matchMedia;
   let rafSpy: ReturnType<typeof vi.spyOn>;
   let cancelRafSpy: ReturnType<typeof vi.spyOn>;
+  let strokeSpy: ReturnType<typeof vi.fn>;
+  let linearGradientSpy: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
+    strokeSpy = vi.fn();
+    linearGradientSpy = vi.fn(() => ({ addColorStop: vi.fn() }));
     const fakeCtx = {
       clearRect: vi.fn(),
       setTransform: vi.fn(),
       drawImage: vi.fn(),
       fillRect: vi.fn(),
+      save: vi.fn(),
+      restore: vi.fn(),
+      translate: vi.fn(),
+      rotate: vi.fn(),
+      scale: vi.fn(),
+      beginPath: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      quadraticCurveTo: vi.fn(),
+      arc: vi.fn(),
+      stroke: strokeSpy,
+      setLineDash: vi.fn(),
+      createLinearGradient: linearGradientSpy,
       createRadialGradient: vi.fn(() => ({
         addColorStop: vi.fn(),
       })),
       fillStyle: '',
+      strokeStyle: '',
+      lineWidth: 1,
+      lineCap: 'butt',
       globalAlpha: 1,
     } as unknown as CanvasRenderingContext2D;
 
@@ -76,7 +96,7 @@ describe('ParticleBackground', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders a single aria-hidden canvas inside an absolute container', () => {
+  it('renders a single aria-hidden canvas with default sanctuary motion layers', () => {
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
       matches: query.includes('hover'),
       media: query,
@@ -90,10 +110,24 @@ describe('ParticleBackground', () => {
 
     expect(wrapper).toHaveClass('absolute', 'inset-0', 'pointer-events-none');
     expect(canvas).toHaveAttribute('aria-hidden', 'true');
+    expect(linearGradientSpy).toHaveBeenCalled();
+    expect(strokeSpy).toHaveBeenCalled();
     expect(rafSpy).toHaveBeenCalledTimes(1);
 
     unmount();
     expect(cancelRafSpy).toHaveBeenCalledWith(42);
+  });
+
+  it('omits silk currents and observatory strokes on whisper preset', () => {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })) as unknown as typeof window.matchMedia;
+
+    render(<ParticleBackground count={10} motionPreset="whisper" />);
+    expect(strokeSpy).not.toHaveBeenCalled();
   });
 
   it('does not schedule rAF when paused or prefers-reduced-motion is enabled', () => {
@@ -106,6 +140,7 @@ describe('ParticleBackground', () => {
 
     render(<ParticleBackground count={12} />);
     expect(rafSpy).not.toHaveBeenCalled();
+    expect(strokeSpy).toHaveBeenCalled();
 
     cleanup();
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({

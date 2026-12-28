@@ -2,8 +2,20 @@
 
 import { useEffect, useRef, useState } from 'react';
 import {
+  PRESET_LAYER_POLICIES,
+  STATIC_REDUCED_MOTION_TIME,
+  createAmbientMotionState,
+  stepAmbientMotionState,
+  type AmbientMotionPreset,
+} from './ambientMotionConfig';
+import { renderAmbientScene } from './ambientMotionRenderer';
+import {
+  createAmbientSpriteAtlas,
+  createRibbonGradients,
+  type CachedRibbonGradients,
+} from './ambientSpriteAtlas';
+import {
   DEFAULT_LANTERN_COLORS,
-  computeParticleRenderState,
   createLanternField,
   stepLanternField,
   type LanternParticle,
@@ -18,48 +30,16 @@ interface ParticleBackgroundProps {
   speed?: number;
   paused?: boolean;
   interactive?: boolean;
+  motionPreset?: AmbientMotionPreset;
   className?: string;
 }
 
-const SPRITE_SIZE = 48;
-
-function hexToRgba(hex: string, alpha: number): string {
-  const cleaned = hex.trim().replace('#', '');
-  if (cleaned.length !== 6) {
-    return `rgba(255, 202, 64, ${alpha})`;
-  }
-  const r = parseInt(cleaned.slice(0, 2), 16);
-  const g = parseInt(cleaned.slice(2, 4), 16);
-  const b = parseInt(cleaned.slice(4, 6), 16);
-  if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) {
-    return `rgba(255, 202, 64, ${alpha})`;
-  }
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
-
-function buildGlowSprite(color: string): HTMLCanvasElement {
-  const sprite = document.createElement('canvas');
-  sprite.width = SPRITE_SIZE;
-  sprite.height = SPRITE_SIZE;
-  const ctx = sprite.getContext('2d');
-  if (ctx) {
-    const half = SPRITE_SIZE / 2;
-    const gradient = ctx.createRadialGradient(half, half, 0, half, half, half);
-    gradient.addColorStop(0, hexToRgba(color, 1));
-    gradient.addColorStop(0.24, hexToRgba(color, 0.72));
-    gradient.addColorStop(0.55, hexToRgba(color, 0.18));
-    gradient.addColorStop(1, hexToRgba(color, 0));
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
-  }
-  return sprite;
-}
-
 /**
- * Single-canvas 3-depth-plane ambient lantern renderer.
- * - Pre-renders soft radial-gradient sprites (zero per-frame blur/box-shadow).
+ * Single-canvas "Balairung Night Sanctuary" ambient renderer.
+ * - Combines atmospheric washes, silk currents, observatory arcs, and rising
+ *   3-depth lantern particles with pre-baked sprites (zero per-frame blur).
  * - Pauses automatically on `paused`, `document.hidden`, and `prefers-reduced-motion`.
- * - Adds subtle cursor wake only on fine-pointer desktop devices.
+ * - Adds subtle cursor parallax, lantern halo, and wake ripples only on fine-pointer desktops.
  */
 export default function ParticleBackground({
   count = 26,
@@ -69,6 +49,7 @@ export default function ParticleBackground({
   speed = 1,
   paused = false,
   interactive = true,
+  motionPreset = 'sanctuary',
   className = '',
 }: ParticleBackgroundProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -85,13 +66,10 @@ export default function ParticleBackground({
     const ctx = canvas.getContext('2d');
     if (!ctx) return undefined;
 
+    const policy = PRESET_LAYER_POLICIES[motionPreset];
     const palette = colorKey ? colorKey.split('|') : [...DEFAULT_LANTERN_COLORS];
-    const spriteCache = new Map<string, HTMLCanvasElement>();
-    for (const color of palette) {
-      if (!spriteCache.has(color)) {
-        spriteCache.set(color, buildGlowSprite(color));
-      }
-    }
+    const atlas = createAmbientSpriteAtlas(palette);
+    const motionState = createAmbientMotionState();
 
     const reducedMotionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     const finePointerQuery = window.matchMedia?.('(hover: hover) and (pointer: fine)');
@@ -100,6 +78,7 @@ export default function ParticleBackground({
 
     let width = Math.max(1, container.clientWidth || window.innerWidth);
     let height = Math.max(1, container.clientHeight || window.innerHeight);
+    let ribbonGradients: CachedRibbonGradients = createRibbonGradients(ctx, width);
     let particles: LanternParticle[] = createLanternField(count, width, height, {
       colors: palette,
       minSize,
@@ -112,18 +91,20 @@ export default function ParticleBackground({
     let elapsed = 0;
     let isDisposed = false;
 
-    const renderFrame = (timeSeconds: number) => {
-      ctx.clearRect(0, 0, width, height);
-      for (let i = 0; i < particles.length; i += 1) {
-        const particle = particles[i];
-        const sprite = spriteCache.get(particle.color);
-        if (!sprite) continue;
-        const { drawX, drawY, opacity } = computeParticleRenderState(particle, timeSeconds);
-        const haloSize = particle.radius * 7.5;
-        ctx.globalAlpha = opacity;
-        ctx.drawImage(sprite, drawX - haloSize / 2, drawY - haloSize / 2, haloSize, haloSize);
-      }
-      ctx.globalAlpha = 1;
+    const renderCurrentFrame = (reduced: boolean) => {
+      const renderTime = reduced ? STATIC_REDUCED_MOTION_TIME : elapsed;
+      renderAmbientScene(
+        ctx,
+        width,
+        height,
+        renderTime,
+        particles,
+        motionState,
+        atlas,
+        ribbonGradients,
+        policy,
+        reduced,
+      );
     };
 
     const resize = () => {
@@ -137,12 +118,13 @@ export default function ParticleBackground({
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ribbonGradients = createRibbonGradients(ctx, width);
       particles = createLanternField(count, width, height, {
         colors: palette,
         minSize,
         maxSize,
       });
-      renderFrame(elapsed);
+      renderCurrentFrame(prefersReducedMotion);
     };
 
     const stopLoop = () => {
@@ -160,14 +142,15 @@ export default function ParticleBackground({
       elapsed += Math.min(Math.max(dt, 0), 0.05);
 
       stepLanternField(particles, dt, elapsed, width, height, speed, pointer);
-      renderFrame(elapsed);
+      stepAmbientMotionState(motionState, dt, elapsed, width, height, pointer, enablePointer, policy);
+      renderCurrentFrame(false);
       rafId = window.requestAnimationFrame(tick);
     };
 
     const syncLoop = () => {
       if (paused || prefersReducedMotion || document.hidden) {
         stopLoop();
-        renderFrame(elapsed);
+        renderCurrentFrame(prefersReducedMotion);
         return;
       }
       if (rafId === null) {
@@ -222,7 +205,7 @@ export default function ParticleBackground({
         document.removeEventListener('pointerleave', handlePointerLeave);
       }
     };
-  }, [count, colorKey, minSize, maxSize, speed, paused, interactive]);
+  }, [count, colorKey, minSize, maxSize, speed, paused, interactive, motionPreset]);
 
   return (
     <div
