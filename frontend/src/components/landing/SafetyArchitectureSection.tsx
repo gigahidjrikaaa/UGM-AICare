@@ -15,10 +15,8 @@ import {
 import {
   LANDING_CONTAINER,
   MOTION_TRANSITION,
-  SECTION_EYEBROW,
   SECTION_H2,
   SURFACE_FRAME,
-  TOP_GOLD_HAIRLINE,
 } from '@/components/landing/landingTokens';
 import { FOCUS_RING } from '@/components/ui/a11y';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -32,11 +30,6 @@ const LANE_GLYPHS: Record<LaneId, ComponentType<{ className?: string }>> = {
   handoff: BridgeGlyph,
 };
 
-/**
- * Editorial Safety & Privacy Architecture section.
- * Presents the 3-lane opt-in GMC referral pipeline, the privacy/boundary ledger,
- * and direct clickable 24-hour emergency and campus contacts.
- */
 export default function SafetyArchitectureSection() {
   const { t, locale } = useI18n();
 
@@ -46,12 +39,8 @@ export default function SafetyArchitectureSection() {
       className="scroll-mt-20 border-t border-white/[0.08] py-20 lg:py-24 bg-transparent"
     >
       <div className={LANDING_CONTAINER}>
-        {/* Section Header */}
         <div className="mb-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl space-y-2.5">
-            <p className={SECTION_EYEBROW}>
-              {t('landing.pathway.eyebrow', 'Keselamatan & Privasi')}
-            </p>
+          <div className="max-w-2xl">
             <h2 className={SECTION_H2}>
               {t(
                 'landing.pathway.heading',
@@ -119,25 +108,23 @@ export default function SafetyArchitectureSection() {
               {t('landing.pathway.ledger.title', 'Privasi data dan batas layanan')}
             </h3>
             <dl className="divide-y divide-white/10 border-y border-white/10">
-              {PRIVACY_LEDGER_ITEMS.map((item) => (
+              {PRIVACY_LEDGER_ITEMS.map((ledgerEntry) => (
                 <div
-                  key={item.id}
+                  key={ledgerEntry.id}
                   className="grid grid-cols-1 gap-2 py-5 sm:grid-cols-12 sm:gap-6"
                 >
                   <dt className="text-sm font-semibold text-white sm:col-span-4">
-                    {t(item.labelKey, item.labelFallback)}
+                    {t(ledgerEntry.labelKey, ledgerEntry.labelFallback)}
                   </dt>
                   <dd className="text-sm leading-relaxed text-slate-300 sm:col-span-8">
-                    {t(item.textKey, item.textFallback)}
+                    {t(ledgerEntry.textKey, ledgerEntry.textFallback)}
                   </dd>
                 </div>
               ))}
             </dl>
           </div>
 
-          {/* Right: 24-Hour Emergency & Campus Panel */}
           <aside className={`${SURFACE_FRAME} lg:col-span-5`}>
-            <div className={TOP_GOLD_HAIRLINE} aria-hidden="true" />
             <div className="space-y-4 p-5 sm:p-6">
               <div className="space-y-1">
                 <h3 className="text-base font-semibold text-white">

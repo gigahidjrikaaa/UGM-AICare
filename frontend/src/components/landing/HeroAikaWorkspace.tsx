@@ -17,7 +17,7 @@ export default function HeroAikaWorkspace() {
   const { t } = useI18n();
   const [activeId, setActiveId] = useState<HeroScenario['id']>('thesis');
 
-  const activeIndex = HERO_SCENARIOS.findIndex((item) => item.id === activeId);
+  const activeIndex = HERO_SCENARIOS.findIndex((candidate) => candidate.id === activeId);
   const scenario = HERO_SCENARIOS[activeIndex >= 0 ? activeIndex : 0];
   const panelId = 'hero-aika-workspace-panel';
 
@@ -94,18 +94,18 @@ export default function HeroAikaWorkspace() {
           aria-label={t('landing.hero.workspace.mode_label', 'Pilih situasi kampus')}
           className="grid grid-cols-1 gap-2 sm:grid-cols-3"
         >
-          {HERO_SCENARIOS.map((item, index) => {
-            const isActive = item.id === scenario.id;
+          {HERO_SCENARIOS.map((tabScenario, index) => {
+            const isActive = tabScenario.id === scenario.id;
             return (
               <button
-                key={item.id}
-                id={`hero-scenario-tab-${item.id}`}
+                key={tabScenario.id}
+                id={`hero-scenario-tab-${tabScenario.id}`}
                 type="button"
                 role="tab"
                 aria-selected={isActive}
                 aria-controls={panelId}
                 tabIndex={isActive ? 0 : -1}
-                onClick={() => setActiveId(item.id)}
+                onClick={() => setActiveId(tabScenario.id)}
                 onKeyDown={(event) => handleTabKeyDown(event, index)}
                 className={`min-h-11 rounded-xl px-3 py-2 text-left text-xs font-medium ${MOTION_TRANSITION} ${FOCUS_RING} ${
                   isActive
@@ -113,7 +113,7 @@ export default function HeroAikaWorkspace() {
                     : 'border border-white/[0.08] bg-white/[0.02] text-slate-300 [@media(hover:hover)_and_(pointer:fine)]:hover:border-white/20 [@media(hover:hover)_and_(pointer:fine)]:hover:text-white'
                 }`}
               >
-                {t(item.tabKey, item.tabFallback)}
+                {t(tabScenario.tabKey, tabScenario.tabFallback)}
               </button>
             );
           })}

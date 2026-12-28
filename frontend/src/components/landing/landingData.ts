@@ -62,7 +62,6 @@ export const HERO_SCENARIOS: readonly HeroScenario[] = [
 
 export interface ProductModuleItem {
   readonly id: 'grounding' | 'journal' | 'referral';
-  readonly index: string;
   readonly titleKey: string;
   readonly titleFallback: string;
   readonly descKey: string;
@@ -74,43 +73,40 @@ export interface ProductModuleItem {
 export const PRODUCT_MODULES: readonly ProductModuleItem[] = [
   {
     id: 'grounding',
-    index: '01',
     titleKey: 'landing.tools.t1.title',
     titleFallback: 'Chat Aika dan latihan grounding',
     descKey: 'landing.tools.t1.desc',
     descFallback:
       'Tulis kendala kuliah, revisi skripsi, atau jadwal padat, lalu jalankan latihan napas terpandu dan langkah CBT singkat bersama Aika.',
     metaKey: 'landing.tools.t1.meta',
-    metaFallback: 'Napas 4-7-8 · Reframing CBT · 24 jam',
+    metaFallback: 'Napas 4-7-8 & CBT',
   },
   {
     id: 'journal',
-    index: '02',
     titleKey: 'landing.tools.t2.title',
     titleFallback: 'Jurnal harian dan catatan mood',
     descKey: 'landing.tools.t2.desc',
     descFallback:
       'Catat kondisi harian setelah kuliah atau KKN untuk melihat pola stres dan perubahan jam tidur selama satu semester berjalan.',
     metaKey: 'landing.tools.t2.meta',
-    metaFallback: 'Check-in harian · Log tren · Terenkripsi',
+    metaFallback: 'Terenkripsi per akun',
   },
   {
     id: 'referral',
-    index: '03',
     titleKey: 'landing.tools.t3.title',
     titleFallback: 'Ringkasan terstruktur untuk konselor GMC',
     descKey: 'landing.tools.t3.desc',
     descFallback:
       'Susun catatan keluhan utama dari riwayat chat untuk dibawa ke konselor GMC atau HPU UGM saat kamu siap berkonsultasi.',
     metaKey: 'landing.tools.t3.meta',
-    metaFallback: 'Persetujuan opt-in · Bisa diedit · GMC / HPU',
+    metaFallback: 'Opt-in ke GMC / HPU',
   },
 ];
 
 export const GROUNDING_STEPS = [
-  { key: 'landing.tools.t1.step1', fallback: 'Tarik napas pelan lewat hidung — 4 detik' },
-  { key: 'landing.tools.t1.step2', fallback: 'Tahan ringan dengan bahu rileks — 7 detik' },
-  { key: 'landing.tools.t1.step3', fallback: 'Hembuskan perlahan lewat mulut — 8 detik' },
+  { key: 'landing.tools.t1.step1', fallback: 'Tarik napas pelan lewat hidung (4 detik)' },
+  { key: 'landing.tools.t1.step2', fallback: 'Tahan ringan dengan bahu rileks (7 detik)' },
+  { key: 'landing.tools.t1.step3', fallback: 'Hembuskan perlahan lewat mulut (8 detik)' },
 ] as const;
 
 export interface MoodBarDatum {
@@ -188,7 +184,7 @@ export const PRIVACY_LEDGER_ITEMS = [
 
 export const LANDING_FAQS = [
   {
-    id: '01',
+    id: 'counselor-role',
     qKey: 'landing.faq.q1',
     qFallback: 'Apakah Aika menggantikan psikolog atau konselor GMC?',
     aKey: 'landing.faq.a1',
@@ -196,7 +192,7 @@ export const LANDING_FAQS = [
       'Tidak. Aika membantu latihan grounding, pencatatan mood, dan penyusunan ringkasan sebelum konseling. Diagnosis klinis, terapi, dan pengobatan tetap ditangani psikolog atau dokter di GMC UGM.',
   },
   {
-    id: '02',
+    id: 'crisis',
     qKey: 'landing.faq.q2',
     qFallback: 'Apa yang harus dilakukan jika sedang dalam kondisi darurat?',
     aKey: 'landing.faq.a2',
@@ -204,7 +200,7 @@ export const LANDING_FAQS = [
       'Jika ada risiko menyakiti diri sendiri atau orang lain, segera hubungi 112, SEJIWA di 119 lalu tekan 8, atau Crisis Centre UGM di 0851-0111-0800. Aika menampilkan nomor darurat tersebut, tetapi layanan darurat tetap harus dihubungi langsung.',
   },
   {
-    id: '03',
+    id: 'faculty-privacy',
     qKey: 'landing.faq.q3',
     qFallback: 'Apakah dosen atau pihak fakultas bisa membaca riwayat chat saya?',
     aKey: 'landing.faq.a3',
@@ -212,7 +208,7 @@ export const LANDING_FAQS = [
       'Tidak. Memori percakapan terenkripsi dan tertutup bagi dosen maupun fakultas. Ringkasan hanya dikirim ke konselor GMC atau HPU setelah kamu menyetujui rujukan opt-in, dan kamu bisa mencabut izin atau menghapus data di Profil.',
   },
   {
-    id: '04',
+    id: 'free-access',
     qKey: 'landing.faq.q4',
     qFallback: 'Apakah UGM-AICare gratis untuk mahasiswa UGM?',
     aKey: 'landing.faq.a4',
@@ -220,7 +216,7 @@ export const LANDING_FAQS = [
       'Ya. Mahasiswa aktif UGM dapat masuk gratis memakai akun Google UGM (@mail.ugm.ac.id).',
   },
   {
-    id: '05',
+    id: 'difference',
     qKey: 'landing.faq.q5',
     qFallback: 'Apa bedanya Aika dengan chatbot AI umum?',
     aKey: 'landing.faq.a5',

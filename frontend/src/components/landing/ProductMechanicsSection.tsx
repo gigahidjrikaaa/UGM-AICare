@@ -19,12 +19,10 @@ import {
 import {
   LANDING_CONTAINER,
   MOTION_TRANSITION,
-  SECTION_EYEBROW,
   SECTION_H2,
   SECTION_LEAD,
   SURFACE_FRAME,
   SURFACE_WELL,
-  TOP_GOLD_HAIRLINE,
 } from '@/components/landing/landingTokens';
 import { FOCUS_RING } from '@/components/ui/a11y';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -83,7 +81,6 @@ export default function ProductMechanicsSection() {
     <section id="ruang-kerja" className="scroll-mt-20 border-t border-white/[0.08] bg-transparent py-20 lg:py-24">
       <div className={LANDING_CONTAINER}>
         <div className="mb-10 max-w-2xl space-y-3 lg:mb-12">
-          <p className={SECTION_EYEBROW}>{t('landing.tools.eyebrow', 'Fitur UGM-AICare')}</p>
           <h2 className={SECTION_H2}>{t('landing.tools.heading', 'Tiga fitur di dalam UGM-AICare')}</h2>
           <p className={SECTION_LEAD}>
             {t(
@@ -99,18 +96,18 @@ export default function ProductMechanicsSection() {
             aria-label={t('landing.tools.tablist_label', 'Modul UGM-AICare')}
             className="divide-y divide-white/10 border-y border-white/10 lg:col-span-5"
           >
-            {PRODUCT_MODULES.map((item, index) => {
-              const isActive = item.id === activeId;
+            {PRODUCT_MODULES.map((toolModule, index) => {
+              const isActive = toolModule.id === activeId;
               return (
                 <button
-                  key={item.id}
-                  id={`product-module-tab-${item.id}`}
+                  key={toolModule.id}
+                  id={`product-module-tab-${toolModule.id}`}
                   type="button"
                   role="tab"
                   aria-selected={isActive}
                   aria-controls={panelId}
                   tabIndex={isActive ? 0 : -1}
-                  onClick={() => setActiveId(item.id)}
+                  onClick={() => setActiveId(toolModule.id)}
                   onKeyDown={(event) => handleTabKeyDown(event, index)}
                   className={`-ml-px flex w-full items-start gap-3.5 border-l-2 py-5 pl-4 pr-2 text-left ${MOTION_TRANSITION} ${FOCUS_RING} ${
                     isActive
@@ -123,19 +120,14 @@ export default function ProductMechanicsSection() {
                       isActive ? 'border-[#FFCA40]/40 bg-[#FFCA40]/12 text-[#FFCA40]' : 'border-white/10 bg-white/[0.03] text-slate-400'
                     }`}
                   >
-                    <ModuleGlyph id={item.id} className="h-4 w-4" />
+                    <ModuleGlyph id={toolModule.id} className="h-4 w-4" />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                    <span className="flex items-baseline gap-2.5">
-                      <span className={`font-mono text-xs tabular-nums ${isActive ? 'text-[#FFCA40]' : 'text-slate-500'}`}>
-                        {item.index}
-                      </span>
-                      <span className={`text-sm font-semibold leading-snug sm:text-base ${isActive ? 'text-white' : 'text-slate-200'}`}>
-                        {t(item.titleKey, item.titleFallback)}
-                      </span>
+                    <span className={`text-sm font-semibold leading-snug sm:text-base ${isActive ? 'text-white' : 'text-slate-200'}`}>
+                      {t(toolModule.titleKey, toolModule.titleFallback)}
                     </span>
-                    <span className="block text-sm leading-relaxed text-slate-400">{t(item.descKey, item.descFallback)}</span>
-                    <span className="block pt-0.5 text-xs text-slate-400/80">{t(item.metaKey, item.metaFallback)}</span>
+                    <span className="block text-sm leading-relaxed text-slate-400">{t(toolModule.descKey, toolModule.descFallback)}</span>
+                    <span className="block pt-0.5 text-xs text-slate-400/80">{t(toolModule.metaKey, toolModule.metaFallback)}</span>
                   </span>
                 </button>
               );
@@ -143,12 +135,10 @@ export default function ProductMechanicsSection() {
           </div>
 
           <div id={panelId} role="tabpanel" aria-labelledby={`product-module-tab-${activeId}`} className={`${SURFACE_FRAME} lg:col-span-7`}>
-            <div className={TOP_GOLD_HAIRLINE} aria-hidden="true" />
-
             {activeId === 'grounding' && (
               <div className="space-y-5 p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
-                  <p className="text-sm font-semibold text-white">{t('landing.tools.t1.panel_title', 'Latihan grounding · 4-7-8')}</p>
+                  <h3 className="text-sm font-semibold text-white">{t('landing.tools.t1.panel_title', 'Latihan grounding · 4-7-8')}</h3>
                   <span className="rounded-lg border border-[#75BFFF]/25 bg-[#75BFFF]/10 px-2.5 py-1 text-[11px] font-medium text-[#75BFFF]">
                     {t('landing.tools.t1.panel_badge', 'Interaktif')}
                   </span>
@@ -169,7 +159,7 @@ export default function ProductMechanicsSection() {
                         <span aria-hidden="true" className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${checked ? 'border-[#FFCA40] bg-[#FFCA40] text-[#000B1F]' : 'border-white/25 bg-transparent text-transparent'}`}>
                           <CheckGlyph className="h-3.5 w-3.5" />
                         </span>
-                        <span className="font-mono text-xs tabular-nums text-slate-400">0{index + 1}</span>
+                        <span className="font-mono text-xs tabular-nums text-slate-400">{index + 1}.</span>
                         <span className="flex-1 leading-snug">{t(step.key, step.fallback)}</span>
                       </button>
                     );
@@ -191,7 +181,7 @@ export default function ProductMechanicsSection() {
             {activeId === 'journal' && (
               <div className="space-y-5 p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
-                  <p className="text-sm font-semibold text-white">{t('landing.tools.t2.panel_title', 'Log mood mingguan')}</p>
+                  <h3 className="text-sm font-semibold text-white">{t('landing.tools.t2.panel_title', 'Log mood mingguan')}</h3>
                   <span className="rounded-lg border border-[#75BFFF]/25 bg-[#75BFFF]/10 px-2.5 py-1 text-[11px] font-medium text-[#75BFFF]">
                     {t('landing.tools.t2.panel_badge', 'Terenkripsi')}
                   </span>
@@ -232,7 +222,7 @@ export default function ProductMechanicsSection() {
             {activeId === 'referral' && (
               <div className="space-y-5 p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
-                  <p className="text-sm font-semibold text-white">{t('landing.tools.t3.panel_title', 'Persetujuan rujukan GMC UGM')}</p>
+                  <h3 className="text-sm font-semibold text-white">{t('landing.tools.t3.panel_title', 'Persetujuan rujukan GMC UGM')}</h3>
                   <span className="rounded-lg border border-[#FFCA40]/30 bg-[#FFCA40]/12 px-2.5 py-1 text-[11px] font-medium text-[#FFCA40]">
                     {t('landing.tools.t3.panel_badge', 'Opt-in')}
                   </span>
