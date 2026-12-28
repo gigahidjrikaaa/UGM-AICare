@@ -4,6 +4,7 @@ import { staffId } from './dictionaries/staff';
 import { publicPagesId } from './dictionaries/publicPages';
 import { staffPagesId } from './dictionaries/staffPages';
 import { authId } from './dictionaries/auth';
+import { landingId } from './dictionaries/landing';
 
 export const id = {
   ...commonId,
@@ -12,6 +13,7 @@ export const id = {
   ...publicPagesId,
   ...staffPagesId,
   ...authId,
+  ...landingId,
   'nav.dashboard': 'Dasbor',
   'nav.appointments': 'Janji',
   'nav.users': 'Pengguna',
@@ -36,124 +38,6 @@ export const id = {
   'header.sign_out': 'Keluar',
   'header.admin_panel': 'Panel Admin',
   'header.subtitle': 'Pendamping Kesehatan Mental',
-
-  'landing.hero.eyebrow': 'Dibuat untuk mahasiswa UGM',
-  'landing.hero.title_line1': 'Saat kampus terasa berat,',
-  'landing.hero.title_highlight': 'bicara dengan Aika.',
-  'landing.hero.description':
-    'Aika membantu kamu melambat, merapikan apa yang terjadi, dan memilih langkah berikutnya. Saat kamu ingin dukungan profesional, Aika bisa membantumu terhubung dengan layanan UGM.',
-  'landing.hero.cta_primary': 'Mulai percakapan',
-  'landing.hero.cta_secondary': 'Pelajari cara kerjanya',
-  'landing.hero.trust.anytime': 'Tersedia kapan saja',
-  'landing.hero.trust.privacy': 'Mengutamakan privasi',
-  'landing.hero.trust.ugm': 'Terhubung ke layanan dukungan UGM',
-  'landing.hero.preview.status': 'Siap ngobrol',
-  'landing.hero.preview.msg1': 'Hai, aku Aika. Mau cerita apa yang belakangan ini ada di pikiranmu?',
-  'landing.hero.preview.user_msg': 'Akhir-akhir ini aku kewalahan dengan skripsi...',
-  'landing.hero.preview.msg2':
-    'Terdengar melelahkan. Sebelum kita mencari solusi, boleh kita beri nama dulu hal yang paling membebani kamu sekarang?',
-  'landing.hero.preview.input_placeholder': 'Tulis pesan kamu...',
-  'landing.hero.preview.caption': 'Ilustrasi percakapan dengan Aika',
-
-  'landing.trust.title': 'Bersama UGM',
-  'landing.trust.kpi.anytime': 'Tersedia kapan saja',
-  'landing.trust.kpi.ugm': 'Jalur dukungan kampus',
-  'landing.trust.kpi.private': 'Mengutamakan privasi',
-  'landing.trust.kpi.free': 'Untuk mahasiswa UGM',
-
-  'landing.benefits.eyebrow': 'Mengapa mahasiswa memakai Aika',
-  'landing.benefits.title_line1': 'Bukan ceramah.',
-  'landing.benefits.title_line2': 'Tempat untuk memulai.',
-  'landing.benefits.subtitle':
-    'Dirancang untuk mahasiswa UGM: dukungan praktis sekarang, dan jalur yang jelas ke bantuan profesional saat kamu menginginkannya.',
-  'landing.benefits.main.title': 'Alat coping untuk yang kamu rasakan',
-  'landing.benefits.main.desc':
-    'Aika menyarankan langkah konkret yang bisa langsung dicoba: napas terpandu, grounding, dan cara mengubah cara pandang.',
-  'landing.benefits.side.title': 'Tersedia kapan saja',
-  'landing.benefits.side.desc': 'Dukungan yang muat di sela kuliah, sesuai jadwalmu.',
-  'landing.benefits.card1.title': 'Dukungan yang mengutamakan keselamatan',
-  'landing.benefits.card1.desc':
-    'Jika pesanmu mengindikasikan kamu mungkin berada dalam bahaya, Aika memprioritaskan keselamatan: menampilkan sumber daya krisis dan mendorongmu untuk menghubungi orang sungguhan.',
-  'landing.benefits.card1.f1': 'Sumber daya krisis saat dibutuhkan',
-  'landing.benefits.card1.f2': 'Pertanyaan grounding untuk menstabilkan',
-  'landing.benefits.card1.f3': 'Mendorong menghubungi dukungan',
-  'landing.benefits.card1.f4': 'Pilihan langkah berikutnya yang jelas',
-  'landing.benefits.card2.title': 'Langkah kecil, sesuai kebutuhanmu',
-  'landing.benefits.card2.desc':
-    'Kamu bisa minta teknik coping yang praktis dan rencana yang benar-benar bisa dicoba hari ini, bukan daftar saran yang terlalu umum.',
-  'landing.benefits.card2.f1': 'Latihan terinspirasi CBT',
-  'landing.benefits.card2.f2': 'Panduan langkah demi langkah',
-  'landing.benefits.card2.f3': 'Jurnal dan refleksi',
-  'landing.benefits.card2.f4': 'Tujuan pribadi yang bisa kamu tinjau lagi',
-  'landing.benefits.card3.title': 'Jembatan ke dukungan kampus',
-  'landing.benefits.card3.desc':
-    'Saat kamu ingin bicara dengan profesional, Aika bisa mengarahkanmu ke layanan UGM dan membantu menyiapkan apa yang ingin kamu sampaikan.',
-  'landing.benefits.card3.f1': 'Jalur layanan UGM (GMC/HPU)',
-  'landing.benefits.card3.f2': 'Membantu merangkum situasimu',
-  'landing.benefits.card3.f3': 'Mendorong untuk mencari bantuan lebih awal',
-  'landing.benefits.card3.f4': 'Opsional, sesuai kebutuhanmu',
-  'landing.benefits.expectations.title': 'Yang bisa kamu harapkan',
-  'landing.benefits.expectations.p1': 'Ruang yang tenang untuk menuliskan apa yang kamu rasakan, tanpa menghakimi.',
-  'landing.benefits.expectations.p2': 'Alat coping yang praktis untuk dicoba segera.',
-  'landing.benefits.expectations.p3': 'Cara menyiapkan konseling (catatan, tujuan, pertanyaan).',
-  'landing.benefits.expectations.p4': 'Sumber daya krisis muncul ketika keselamatan menjadi perhatian.',
-  'landing.benefits.not_title': 'Yang bukan Aika',
-  'landing.benefits.not1': 'Bukan pengganti perawatan medis atau psikiatri.',
-  'landing.benefits.not2': 'Tidak selalu akurat; tetap gunakan penilaianmu.',
-  'landing.benefits.not3': 'Bukan pengganti layanan darurat dalam situasi yang mengancam nyawa.',
-  'landing.benefits.not_note':
-    'Jika kamu berada dalam bahaya segera, hubungi layanan darurat (112) atau fasilitas kesehatan terdekat.',
-
-  'landing.how.eyebrow': 'Cara kerja',
-  'landing.how.title_line1': 'Sederhana.',
-  'landing.how.title_line2': 'Tiga langkah.',
-  'landing.how.subtitle': 'Mulai kecil. Kamu bisa berhenti kapan saja, atau lanjut kalau ingin.',
-  'landing.how.note': 'Tanpa timer. Tanpa tekanan. Cuma percakapan.',
-  'landing.how.steps.s1.title': 'Mulai chat',
-  'landing.how.steps.s1.desc': 'Buka Aika dan tulis apa yang terjadi. Bisa singkat, bisa panjang.',
-  'landing.how.steps.s2.title': 'Cari langkah berikutnya',
-  'landing.how.steps.s2.desc': 'Aika membantu menamai masalah, mencoba alat coping, dan memilih satu tindakan kecil.',
-  'landing.how.steps.s3.title': 'Hubungi saat siap',
-  'landing.how.steps.s3.desc': 'Kalau kamu ingin dukungan profesional, Aika dapat mengarahkanmu ke layanan UGM dan membantu menyiapkan diri.',
-
-  'landing.stories.title': 'Yang Aika',
-  'landing.stories.highlight': 'lakukan hari ini',
-  'landing.stories.subtitle':
-    'Penanganan keselamatan, alat coping sehari-hari, dan privasi. Rinciannya ada di tiap kartu.',
-
-  'landing.faq.eyebrow': 'FAQ',
-  'landing.faq.title_line1': 'Punya pertanyaan?',
-  'landing.faq.title_line2': 'Ini jawaban singkatnya.',
-  'landing.faq.subtitle': 'Beberapa hal yang sering ditanyakan mahasiswa sebelum mencoba Aika.',
-  'landing.faq.q1': 'Apakah Aika menggantikan konselor profesional?',
-  'landing.faq.a1':
-    'Tidak. Aika adalah langkah awal: tempat untuk refleksi, mencoba alat coping, dan menyiapkan diri untuk bicara dengan konselor manusia. Jika kamu ingin bantuan profesional, Aika bisa mengarahkanmu ke layanan kampus.',
-  'landing.faq.q2': 'Bagaimana jika aku sedang krisis?',
-  'landing.faq.a2':
-    'Jika kamu merasa berisiko menyakiti diri sendiri atau orang lain, anggap ini sebagai kondisi mendesak. Gunakan layanan darurat (112), SEJIWA (119), atau hubungi sumber dukungan UGM. Aika bisa menampilkan sumber daya krisis dan langkah grounding, tetapi bukan pengganti penanganan darurat.',
-  'landing.faq.q3': 'Bagaimana dengan privasi dan data?',
-  'landing.faq.a3':
-    'UGM-AICare dirancang dengan mempertimbangkan privasi. Kami meminimalkan pengumpulan data dan berupaya melindungi percakapan dengan praktik keamanan standar. Jika kamu memilih membagikan informasi untuk konseling atau tindak lanjut, itu bersifat opt-in. Kamu dapat meminta penghapusan data.',
-  'landing.faq.q4': 'Apakah gratis untuk mahasiswa?',
-  'landing.faq.a4':
-    'UGM-AICare ditujukan sebagai platform dukungan mahasiswa. Akses dan eligibilitas bergantung pada program atau deployment UGM saat ini. Produk ini seharusnya tidak mengharuskan pembayaran untuk memulai percakapan.',
-  'landing.faq.q5': 'Apa yang membedakan Aika?',
-  'landing.faq.a5':
-    'Dibangun untuk keseharian mahasiswa UGM: fokus pada langkah praktis, mendukung jurnal dan check-in, serta membantu kamu menjangkau layanan dukungan kampus saat kamu ingin bicara dengan profesional.',
-  'landing.faq.more_title': 'Masih punya pertanyaan?',
-  'landing.faq.more_subtitle': 'Bicara dengan Aika atau hubungi tim dukungan.',
-
-  'landing.final.eyebrow': 'Tersedia kapan saja, sesuai ritmemu',
-  'landing.final.title_line1': 'Kamu tidak sendirian.',
-  'landing.final.title_line2': 'Mulai dari satu pesan.',
-  'landing.final.subtitle':
-    'Kalau kehidupan mahasiswa akhir-akhir ini terasa membebani, Aika bisa membantu kamu melambat, refleksi, dan memilih langkah berikutnya. Saat kamu ingin dukungan profesional, Aika dapat mengarahkanmu ke sumber daya kampus.',
-  'landing.final.cta': 'Mulai percakapan',
-  'landing.final.cta_secondary': 'Lihat sumber daya',
-  'landing.final.trust.anytime': 'Tersedia kapan saja',
-  'landing.final.trust.free': 'Gratis untuk mahasiswa yang memenuhi syarat',
-  'landing.final.trust.privacy': 'Mengutamakan privasi',
-  'landing.final.trust.ugm': 'Jalur terkait UGM',
 
   'dashboard.title': 'Dasbor Admin',
 
@@ -244,7 +128,7 @@ export const id = {
 
   // Footer
   'footer.tagline': 'Dukungan Kesehatan Mental Mahasiswa UGM',
-  'footer.description': 'Pendamping reflektif berbasis AI untuk mahasiswa UGM — membantu kamu melambat, merapikan pikiran, dan terhubung ke layanan kampus.',
+  'footer.description': 'Pendamping chat kesehatan mental AI dan jalur rujukan opt-in ke GMC UGM, dikembangkan di DTETI FT UGM.',
   'footer.crisis.prompt': 'Sedang dalam krisis atau butuh bantuan segera?',
   'footer.crisis.hotline': 'Layanan SEJIWA · 119 ext. 8',
   'footer.crisis.resources': 'Sumber Daya & Konseling UGM',

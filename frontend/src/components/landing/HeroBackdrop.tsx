@@ -9,8 +9,8 @@ export default function HeroBackdrop() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
-      {/* Layered cobalt zenith glow + subtle warm UGM-gold glow behind preview card */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_55%_at_50%_-5%,rgba(80,140,245,0.20),transparent_70%),radial-gradient(ellipse_48%_44%_at_72%_38%,rgba(255,202,64,0.11),transparent_72%)]" />
+      {/* Layered cobalt zenith glow + calibrated UGM-gold highlight behind the right workspace column */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_55%_at_50%_-5%,rgba(80,140,245,0.20),transparent_70%),radial-gradient(ellipse_45%_40%_at_76%_46%,rgba(255,202,64,0.11),transparent_72%)]" />
 
       {/* Whisper-thin 64px architectural grid masked to dissolve cleanly at edges */}
       <div

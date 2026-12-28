@@ -1,56 +1,65 @@
-"use client";
+'use client';
 
 import Link from 'next/link';
-import { ArrowScribbleGlyph, HeartPathGlyph } from '@/components/landing/CustomGlyphs';
-import { FOCUS_RING } from '@/components/ui/a11y';
+import { ArrowScribbleGlyph } from '@/components/landing/CustomGlyphs';
+import {
+  BTN_PRIMARY,
+  BTN_SECONDARY,
+  LANDING_CONTAINER,
+  SECTION_EYEBROW,
+  SECTION_H2,
+  SECTION_LEAD,
+  SURFACE_FRAME,
+  TOP_GOLD_HAIRLINE,
+} from '@/components/landing/landingTokens';
 import { useI18n } from '@/i18n/I18nProvider';
 
+/**
+ * Restrained editorial closing band matching AuthShell and Footer surfaces.
+ * Uses the same max-w-6xl rail and rounded-xl button grammar as HeroSection.
+ */
 export default function FinalCTASection() {
   const { t } = useI18n();
 
   return (
-    <section className="py-28 bg-transparent relative">
-      <div className="max-w-4xl mx-auto px-6 relative z-10 text-center">
+    <section className="bg-transparent pt-8 pb-20 lg:pb-24">
+      <div className={LANDING_CONTAINER}>
+        <div className={SURFACE_FRAME}>
+          <div className={TOP_GOLD_HAIRLINE} aria-hidden="true" />
 
-        <div className="mb-12">
-             {/* Visual */}
-             <div className="w-24 h-24 mx-auto mb-8 relative flex items-center justify-center rounded-full border border-[#FFCA40]/25 bg-[#FFCA40]/10">
-                <HeartPathGlyph className="w-12 h-12 text-[#FFCA40]" />
-             </div>
+          <div className="grid grid-cols-1 items-center gap-8 p-6 sm:p-10 lg:grid-cols-12 lg:gap-12 lg:p-12">
+            <div className="space-y-3 lg:col-span-7">
+              <p className={SECTION_EYEBROW}>
+                {t('landing.final.eyebrow', 'Akses mahasiswa UGM')}
+              </p>
+              <h2 className={SECTION_H2}>
+                {t('landing.final.heading', 'Akses Aika gratis dengan akun Google UGM')}
+              </h2>
+              <p className={SECTION_LEAD}>
+                {t(
+                  'landing.final.subtitle',
+                  'Buka chat 24 jam, catat jurnal mood, atau siapkan ringkasan opt-in untuk konselor GMC UGM kapan pun kamu butuh.',
+                )}
+              </p>
+              <p className="pt-1 text-xs leading-relaxed text-slate-400">
+                {t(
+                  'landing.final.disclaimer',
+                  'Darurat medis atau krisis: hubungi 112, SEJIWA 119 tekan 8, atau Crisis Centre UGM 0851-0111-0800.',
+                )}
+              </p>
+            </div>
 
-             <h2 className="text-4xl lg:text-6xl font-bold text-white tracking-tight mb-8">
-               {t('landing.final.title_line1', 'Kamu tidak sendirian.')}
-               <br />
-               <span className="text-[#FFCA40]">{t('landing.final.title_line2', 'Mulai dari satu pesan.')}</span>
-             </h2>
-             <p className="text-slate-400 text-xl max-w-2xl mx-auto mb-10 leading-relaxed">
-               {t('landing.final.subtitle', 'Kalau kehidupan mahasiswa akhir-akhir ini terasa membebani, Aika bisa membantu kamu melambat, refleksi, dan memilih langkah berikutnya. Saat kamu ingin dukungan profesional, Aika dapat mengarahkanmu ke sumber daya kampus.')}
-             </p>
-
-             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <Link href="/aika" className={`group relative px-8 py-4 bg-white text-[#000B1F] rounded-full font-bold text-lg flex items-center justify-center hover:bg-slate-200 transition-colors w-full sm:w-auto ${FOCUS_RING}`}>
-                   {t('landing.final.cta', 'Mulai percakapan')}
-                   <ArrowScribbleGlyph className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
-                </Link>
-                <Link href="/resources" className={`px-8 py-4 bg-[#000B1F]/70 border border-white/20 text-white rounded-full font-bold text-lg hover:bg-white/5 transition-colors w-full sm:w-auto ${FOCUS_RING}`}>
-                   {t('landing.final.cta_secondary', 'Lihat sumber daya')}
-                </Link>
-             </div>
+            <div className="flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:flex-col lg:justify-end xl:flex-row">
+              <Link href="/aika" className={BTN_PRIMARY}>
+                <span>{t('landing.final.cta_primary', 'Buka chat Aika')}</span>
+                <ArrowScribbleGlyph className="h-4 w-4" />
+              </Link>
+              <Link href="/resources" className={BTN_SECONDARY}>
+                {t('landing.final.cta_secondary', 'Lihat kontak UGM')}
+              </Link>
+            </div>
+          </div>
         </div>
-
-        <div className="pt-16 border-t border-white/5 grid grid-cols-2 md:grid-cols-4 gap-8">
-            {[
-                { key: 'landing.final.trust.anytime', fallback: 'Tersedia kapan saja' },
-                { key: 'landing.final.trust.free', fallback: 'Gratis untuk mahasiswa yang memenuhi syarat' },
-                { key: 'landing.final.trust.privacy', fallback: 'Mengutamakan privasi' },
-                { key: 'landing.final.trust.ugm', fallback: 'Jalur terkait UGM' },
-            ].map((item, idx) => (
-                <div key={idx} className="text-slate-400 text-sm">
-                    {t(item.key, item.fallback)}
-                </div>
-            ))}
-        </div>
-
       </div>
     </section>
   );

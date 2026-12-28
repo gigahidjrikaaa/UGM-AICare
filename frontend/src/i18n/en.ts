@@ -4,6 +4,7 @@ import { staffEn } from './dictionaries/staff';
 import { publicPagesEn } from './dictionaries/publicPages';
 import { staffPagesEn } from './dictionaries/staffPages';
 import { authEn } from './dictionaries/auth';
+import { landingEn } from './dictionaries/landing';
 
 export const en = {
   ...commonEn,
@@ -12,6 +13,7 @@ export const en = {
   ...publicPagesEn,
   ...staffPagesEn,
   ...authEn,
+  ...landingEn,
   'nav.dashboard': 'Dashboard',
   'nav.appointments': 'Appointments',
   'nav.users': 'Users',
@@ -36,125 +38,6 @@ export const en = {
   'header.sign_out': 'Sign Out',
   'header.admin_panel': 'Admin Panel',
   'header.subtitle': 'Mental Health Companion',
-
-  'landing.hero.eyebrow': 'Made for UGM students',
-  'landing.hero.title_line1': 'When campus feels heavy,',
-  'landing.hero.title_highlight': 'talk to Aika.',
-  'landing.hero.description':
-    "Aika helps you slow down, sort what's going on, and choose a next step. When you want professional support, Aika can help you reach UGM services.",
-  'landing.hero.cta_primary': 'Start a conversation',
-  'landing.hero.cta_secondary': 'Learn how it works',
-  'landing.hero.trust.anytime': 'Open anytime',
-  'landing.hero.trust.privacy': 'Privacy-first by design',
-  'landing.hero.trust.ugm': 'Connected to UGM support services',
-  'landing.hero.preview.status': 'Ready to chat',
-  'landing.hero.preview.msg1': "Hi, I'm Aika. Want to tell me what's been on your mind lately?",
-  'landing.hero.preview.user_msg': "I've been feeling overwhelmed with my thesis lately...",
-  'landing.hero.preview.msg2':
-    "That sounds exhausting. Before we solve it, can we name what's weighing on you the most right now?",
-  'landing.hero.preview.input_placeholder': 'Type your message...',
-  'landing.hero.preview.caption': 'An illustration of a conversation with Aika',
-
-  'landing.trust.title': 'Built with UGM',
-  'landing.trust.kpi.anytime': 'Open anytime',
-  'landing.trust.kpi.ugm': 'Campus support pathways',
-  'landing.trust.kpi.private': 'Privacy-first',
-  'landing.trust.kpi.free': 'For UGM students',
-
-  'landing.benefits.eyebrow': 'Why students use Aika',
-  'landing.benefits.title_line1': 'Not a lecture.',
-  'landing.benefits.title_line2': 'A place to start.',
-  'landing.benefits.subtitle':
-    'Designed for UGM students: practical support now, and a clear path to professional help when you want it.',
-  'landing.benefits.main.title': "Coping tools for what you're feeling",
-  'landing.benefits.main.desc':
-    'Aika suggests concrete steps you can try right away: guided breathing, grounding, and ways to reframe a thought.',
-  'landing.benefits.side.title': 'Open anytime',
-  'landing.benefits.side.desc': 'Support that fits between classes, on your schedule.',
-  'landing.benefits.card1.title': 'Safety-minded support',
-  'landing.benefits.card1.desc':
-    'If your messages suggest you may be in danger, Aika prioritizes safety: it can surface crisis resources and encourage reaching out to real people.',
-  'landing.benefits.card1.f1': 'Crisis resources when needed',
-  'landing.benefits.card1.f2': 'Grounding prompts to stabilize',
-  'landing.benefits.card1.f3': 'Encourages contacting support',
-  'landing.benefits.card1.f4': 'Clear next-step options',
-  'landing.benefits.card2.title': 'Small steps, tailored to you',
-  'landing.benefits.card2.desc':
-    'You can ask for practical coping techniques and a plan you can actually try today, not a generic list of advice.',
-  'landing.benefits.card2.f1': 'CBT-inspired exercises',
-  'landing.benefits.card2.f2': 'Step-by-step guidance',
-  'landing.benefits.card2.f3': 'Journaling and reflections',
-  'landing.benefits.card2.f4': 'Personal goals you can revisit',
-  'landing.benefits.card3.title': 'Bridge to campus support',
-  'landing.benefits.card3.desc':
-    'When it is time to talk with a professional, Aika can guide you toward UGM services and help you prepare what to say.',
-  'landing.benefits.card3.f1': 'UGM service pathways (GMC/HPU)',
-  'landing.benefits.card3.f2': 'Helps you summarize your situation',
-  'landing.benefits.card3.f3': 'Encourages reaching out early',
-  'landing.benefits.card3.f4': 'Optional, based on your needs',
-  'landing.benefits.expectations.title': 'What to expect',
-  'landing.benefits.expectations.p1': 'A calm space to write what you feel, without judgment.',
-  'landing.benefits.expectations.p2': 'Practical coping tools you can try immediately.',
-  'landing.benefits.expectations.p3': 'A way to prepare for counseling (notes, goals, questions).',
-  'landing.benefits.expectations.p4': 'Crisis resources surfaced when safety is a concern.',
-  'landing.benefits.not_title': "What Aika isn't",
-  'landing.benefits.not1': 'Not a substitute for medical or psychiatric care.',
-  'landing.benefits.not2': 'Not guaranteed to be accurate; always use your judgment.',
-  'landing.benefits.not3': 'Not a replacement for emergency services in life-threatening situations.',
-  'landing.benefits.not_note':
-    'If you are in immediate danger, contact emergency services (112) or the nearest health facility.',
-
-  'landing.how.eyebrow': 'How it works',
-  'landing.how.title_line1': 'Simple.',
-  'landing.how.title_line2': 'Three steps.',
-  'landing.how.subtitle': 'Start small. You can stop anytime, or keep going.',
-  'landing.how.note': 'No timers. No pressure. Just a conversation.',
-  'landing.how.steps.s1.title': 'Start a chat',
-  'landing.how.steps.s1.desc': "Open Aika and write what's going on. You can keep it short, or say a lot.",
-  'landing.how.steps.s2.title': 'Find a next step',
-  'landing.how.steps.s2.desc': 'Aika helps you name the problem, try a coping tool, and choose one small action.',
-  'landing.how.steps.s3.title': 'Reach out when ready',
-  'landing.how.steps.s3.desc':
-    'If you want professional support, Aika can guide you toward UGM services and help you prepare.',
-
-  'landing.stories.title': 'What Aika',
-  'landing.stories.highlight': 'actually does',
-  'landing.stories.subtitle':
-    'Safety handling, everyday coping tools, and privacy. The specifics are on each card.',
-
-  'landing.faq.eyebrow': 'FAQ',
-  'landing.faq.title_line1': 'Got questions?',
-  'landing.faq.title_line2': 'Here are quick answers.',
-  'landing.faq.subtitle': 'A few things students often ask before trying Aika.',
-  'landing.faq.q1': 'Does Aika replace professional counselors?',
-  'landing.faq.a1':
-    'No. Aika is a first step: a place to reflect, try coping tools, and prepare to talk to a human counselor. If you want professional help, Aika can guide you toward campus services.',
-  'landing.faq.q2': "What if I'm in crisis?",
-  'landing.faq.a2':
-    'If you feel at risk of harming yourself or others, please treat it as urgent. Use emergency services (112), SEJIWA (119), or contact UGM support resources. Aika can surface crisis resources and grounding steps, but it is not a substitute for emergency care.',
-  'landing.faq.q3': 'What about privacy and data?',
-  'landing.faq.a3':
-    'UGM-AICare is designed with privacy in mind. We minimize data collection and aim to protect conversations with standard security practices. If you choose to share information for counseling or follow-up, that is opt-in. You can request deletion of your data.',
-  'landing.faq.q4': 'Is it free for students?',
-  'landing.faq.a4':
-    'UGM-AICare is intended as a student support platform. Access and eligibility depend on the current UGM program or deployment. The product should not require payment to start a conversation.',
-  'landing.faq.q5': 'What makes Aika different?',
-  'landing.faq.a5':
-    'It is built around UGM student life: it focuses on practical next steps, supports journaling and check-ins, and helps you reach campus support services when you want to talk to a professional.',
-  'landing.faq.more_title': 'Still have questions?',
-  'landing.faq.more_subtitle': 'Talk to Aika or reach out to the support team.',
-
-  'landing.final.eyebrow': 'Open anytime, at your pace',
-  'landing.final.title_line1': 'You are not alone.',
-  'landing.final.title_line2': 'Start with one message.',
-  'landing.final.subtitle':
-    'If student life has been weighing on you, Aika can help you slow down, reflect, and choose a next step. When you want professional support, it can guide you toward campus resources.',
-  'landing.final.cta': 'Start a conversation',
-  'landing.final.cta_secondary': 'Browse resources',
-  'landing.final.trust.anytime': 'Open anytime',
-  'landing.final.trust.free': 'Free for eligible students',
-  'landing.final.trust.privacy': 'Privacy-first',
-  'landing.final.trust.ugm': 'UGM-linked pathways',
 
   'dashboard.title': 'Admin Dashboard',
 
@@ -245,7 +128,7 @@ export const en = {
 
   // Footer
   'footer.tagline': 'Mental Health Support for UGM Students',
-  'footer.description': 'An AI-powered reflective companion for UGM students — helping you slow down, organize your thoughts, and connect with campus care.',
+  'footer.description': 'AI mental health chat companion and opt-in GMC UGM counseling bridge, built at DTETI FT UGM.',
   'footer.crisis.prompt': 'In crisis or need immediate support?',
   'footer.crisis.hotline': 'SEJIWA Hotline · 119 ext. 8',
   'footer.crisis.resources': 'UGM Counseling & Resources',
