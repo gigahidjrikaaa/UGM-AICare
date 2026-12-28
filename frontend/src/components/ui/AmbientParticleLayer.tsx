@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import ParticleBackground from './ParticleBackground';
+import type { AmbientMotionPreset } from './ambientMotionConfig';
 
 export type AmbientParticleTier = 'include' | 'subtle';
 
@@ -11,6 +12,7 @@ export interface AmbientParticleConfig {
   opacityClassName: string;
   speed: number;
   interactive: boolean;
+  motionPreset: AmbientMotionPreset;
 }
 
 interface RouteRule {
@@ -30,6 +32,7 @@ const EXACT_ROUTE_CONFIGS: Readonly<Record<string, AmbientParticleConfig | null>
     opacityClassName: 'opacity-75',
     speed: 0.85,
     interactive: true,
+    motionPreset: 'sanctuary',
   },
   '/admin': {
     tier: 'include',
@@ -37,6 +40,7 @@ const EXACT_ROUTE_CONFIGS: Readonly<Record<string, AmbientParticleConfig | null>
     opacityClassName: 'opacity-55',
     speed: 0.7,
     interactive: true,
+    motionPreset: 'calm',
   },
   '/counselor': {
     tier: 'include',
@@ -44,6 +48,7 @@ const EXACT_ROUTE_CONFIGS: Readonly<Record<string, AmbientParticleConfig | null>
     opacityClassName: 'opacity-55',
     speed: 0.7,
     interactive: true,
+    motionPreset: 'calm',
   },
 };
 
@@ -73,6 +78,7 @@ const PREFIX_ROUTE_RULES: readonly RouteRule[] = [
       opacityClassName: 'opacity-65',
       speed: 0.75,
       interactive: true,
+      motionPreset: 'calm',
     },
   },
   // Included routes — onboarding wizard
@@ -84,6 +90,7 @@ const PREFIX_ROUTE_RULES: readonly RouteRule[] = [
       opacityClassName: 'opacity-65',
       speed: 0.75,
       interactive: true,
+      motionPreset: 'calm',
     },
   },
   // Included routes — student hubs
@@ -95,6 +102,7 @@ const PREFIX_ROUTE_RULES: readonly RouteRule[] = [
       opacityClassName: 'opacity-50',
       speed: 0.7,
       interactive: true,
+      motionPreset: 'calm',
     },
   },
   // Included routes — calm error recovery
@@ -106,6 +114,7 @@ const PREFIX_ROUTE_RULES: readonly RouteRule[] = [
       opacityClassName: 'opacity-50',
       speed: 0.6,
       interactive: false,
+      motionPreset: 'calm',
     },
   },
   // Subtle routes — chat & reflective writing focus
@@ -117,6 +126,7 @@ const PREFIX_ROUTE_RULES: readonly RouteRule[] = [
       opacityClassName: 'opacity-25',
       speed: 0.45,
       interactive: false,
+      motionPreset: 'whisper',
     },
   },
   // Subtle routes — forms, booking, verification & counselor profiles
@@ -128,6 +138,7 @@ const PREFIX_ROUTE_RULES: readonly RouteRule[] = [
       opacityClassName: 'opacity-35',
       speed: 0.55,
       interactive: false,
+      motionPreset: 'whisper',
     },
   },
   // Subtle routes — reading-heavy documentation & terms
@@ -139,6 +150,7 @@ const PREFIX_ROUTE_RULES: readonly RouteRule[] = [
       opacityClassName: 'opacity-30',
       speed: 0.5,
       interactive: false,
+      motionPreset: 'whisper',
     },
   },
 ];
@@ -203,6 +215,7 @@ export default function AmbientParticleLayer({ className = '' }: AmbientParticle
       count={config.count}
       speed={config.speed}
       interactive={config.interactive}
+      motionPreset={config.motionPreset}
       className={combinedClassName}
     />
   );
