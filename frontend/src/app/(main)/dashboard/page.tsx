@@ -1,9 +1,18 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import Link from "next/link";
+import { useReducedMotion } from "framer-motion";
 
 import QuestBoard from "@/components/quests/QuestBoard";
+import {
+  SanctuaryAlert,
+  SanctuaryButton,
+  SanctuaryCard,
+} from "@/components/ui/SanctuaryPrimitives";
 import { useProactiveMessages } from "@/contexts/ProactiveMessagesContext";
+import { FiAlertTriangle, FiRefreshCw } from "@/icons";
+import { useI18n } from "@/i18n/I18nProvider";
+import { SANCTUARY_CONTROLS, SANCTUARY_LAYOUT } from "@/lib/designSystem";
 
 import {
   AikaHeroBanner,
@@ -14,6 +23,7 @@ import { BadgesCard, StreakCard, WellnessTrendCard } from "./components/Dashboar
 import { useDashboardData } from "./hooks/useDashboardData";
 
 export default function DashboardPage() {
+  const { t } = useI18n();
   const { unreadCount: proactiveUnreadCount } = useProactiveMessages();
   const reduceMotion = !!useReducedMotion();
   const {
@@ -30,16 +40,27 @@ export default function DashboardPage() {
 
   if (profileLoading) {
     return (
-      <main className="min-h-screen text-white">
-        <div className="mx-auto max-w-6xl px-4 pt-24 pb-12">
-          <div className="space-y-6">
-            <div className="h-32 animate-pulse rounded-3xl bg-white/5" />
+      <main className="min-h-screen bg-[#001D58] text-[#F8FAFC]">
+        <div
+          className={`${SANCTUARY_LAYOUT.container} pt-24 pb-16`}
+          role="status"
+          aria-label={t("dashboard.loading.label", "Loading your daily sanctuary")}
+        >
+          <div className="space-y-6 animate-pulse motion-reduce:animate-none">
+            <div className="h-36 rounded-2xl border border-white/10 bg-[#04112E]/90" />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {[...Array(4)].map((_, index) => (
-                <div key={index} className="h-24 animate-pulse rounded-2xl bg-white/5" />
+              {[0, 1, 2, 3].map((index) => (
+                <div
+                  key={index}
+                  className="h-24 rounded-2xl border border-white/10 bg-[#04112E]/90"
+                />
               ))}
             </div>
-            <div className="h-60 animate-pulse rounded-3xl bg-white/5" />
+            <div className="grid gap-4 lg:grid-cols-3">
+              <div className="h-64 rounded-2xl border border-white/10 bg-[#04112E]/90" />
+              <div className="h-64 rounded-2xl border border-white/10 bg-[#04112E]/90 lg:col-span-2" />
+            </div>
+            <div className="h-56 rounded-2xl border border-white/10 bg-[#04112E]/90" />
           </div>
         </div>
       </main>
@@ -48,35 +69,54 @@ export default function DashboardPage() {
 
   if (profileError) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#00112e] px-4">
-        <div className="max-w-md rounded-2xl border border-white/10 bg-white/5 p-6 text-center text-white">
-          <h1 className="text-xl font-semibold">Something went wrong</h1>
-          <p className="mt-3 text-sm text-white/70">{profileError}</p>
-        </div>
+      <main className="flex min-h-screen items-center justify-center bg-[#001D58] px-4 py-16 text-[#F8FAFC]">
+        <SanctuaryCard padding="lg" className="w-full max-w-md space-y-5">
+          <SanctuaryAlert tone="terracotta">
+            <FiAlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#E88D72]" aria-hidden="true" />
+            <div>
+              <h1 className="text-base font-semibold text-[#F8FAFC]">
+                {t("dashboard.error.title", "Unable to load your dashboard")}
+              </h1>
+              <p className="mt-1 text-sm leading-relaxed text-[#F7C6B6]">{profileError}</p>
+            </div>
+          </SanctuaryAlert>
+          <div className="flex flex-col gap-2.5 sm:flex-row">
+            <SanctuaryButton
+              variant="terracotta"
+              size="md"
+              onClick={() => window.location.reload()}
+              className="w-full sm:w-auto"
+            >
+              <FiRefreshCw className="h-4 w-4" aria-hidden="true" />
+              {t("dashboard.error.retry", "Try again")}
+            </SanctuaryButton>
+            <Link href="/resources" className={SANCTUARY_CONTROLS.btnSecondary}>
+              {t("dashboard.error.resources", "Open campus resources")}
+            </Link>
+          </div>
+        </SanctuaryCard>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen text-white">
-      <div className="mx-auto max-w-6xl px-4 pt-24 pb-12 space-y-10">
+    <main className="min-h-screen text-[#F8FAFC]">
+      <div className={`${SANCTUARY_LAYOUT.container} space-y-8 pt-24 pb-16`}>
         <AikaHeroBanner
           firstName={firstName}
           proactiveUnreadCount={proactiveUnreadCount}
           reduceMotion={reduceMotion}
         />
 
-        <motion.div
-          initial={reduceMotion ? undefined : { opacity: 0, y: 8 }}
-          animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-          transition={reduceMotion ? undefined : { duration: 0.45, delay: 0.05 }}
+        <section
           className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+          aria-label={t("dashboard.kpi.section_label", "Daily wellness summary")}
         >
           <StreakCard type="current" value={profile?.header.current_streak ?? 0} />
           <StreakCard type="longest" value={profile?.header.longest_streak ?? 0} />
           <WellnessTrendCard score={profile?.header.sentiment_score ?? 0.5} />
           <BadgesCard count={badgeCount} />
-        </motion.div>
+        </section>
 
         <SupportHubSection journalStats={journalStats} reduceMotion={reduceMotion} />
 

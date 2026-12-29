@@ -1,21 +1,20 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
-import { CheckCircle, Star } from 'lucide-react';
+import { CheckCircle, Lock, Star } from 'lucide-react';
+import { SanctuaryBadge, type SanctuaryTone } from '@/components/ui/SanctuaryPrimitives';
+import { useI18n } from '@/i18n/I18nProvider';
+import { FOCUS_RING, SANCTUARY_MOTION } from '@/lib/designSystem';
 import { cn } from '@/lib/utils';
 
-/**
- * QuestCard - RPG-style card for activities/quests
- * Features: Progress bar, XP display, difficulty badge, hover animations
- */
+type QuestDifficulty = 'easy' | 'medium' | 'hard' | 'legendary';
 
 interface QuestCardProps {
   title: string;
   description: string;
   xpReward: number;
-  progress: number; // 0-100
-  difficulty: 'easy' | 'medium' | 'hard' | 'legendary';
+  progress: number;
+  difficulty: QuestDifficulty;
   category?: string;
   completed?: boolean;
   locked?: boolean;
@@ -23,33 +22,16 @@ interface QuestCardProps {
   className?: string;
 }
 
-const difficultyConfig = {
-  easy: {
-    color: 'text-green-400',
-    bg: 'bg-green-500/20',
-    border: 'border-green-500/50',
-    glow: 'shadow-green-500/20',
-  },
-  medium: {
-    color: 'text-aurora-blue',
-    bg: 'bg-aurora-blue/20',
-    border: 'border-aurora-blue/50',
-    glow: 'shadow-aurora-blue/20',
-  },
-  hard: {
-    color: 'text-aurora-purple',
-    bg: 'bg-aurora-purple/20',
-    border: 'border-aurora-purple/50',
-    glow: 'shadow-aurora-purple/20',
-  },
-  legendary: {
-    color: 'text-ugm-gold',
-    bg: 'bg-ugm-gold/20',
-    border: 'border-ugm-gold/50',
-    glow: 'shadow-ugm-gold/30',
-  },
+const DIFFICULTY_TONE: Record<QuestDifficulty, SanctuaryTone> = {
+  easy: 'sage',
+  medium: 'mist',
+  hard: 'terracotta',
+  legendary: 'gold',
 };
 
+/**
+ * Calm matte quest card built on Editorial Sanctuary surfaces and GPU progress bars.
+ */
 export const QuestCard: React.FC<QuestCardProps> = ({
   title,
   description,
@@ -62,111 +44,111 @@ export const QuestCard: React.FC<QuestCardProps> = ({
   onClick,
   className,
 }) => {
-  const config = difficultyConfig[difficulty];
+  const { t } = useI18n();
+  const clamped = Math.max(0, Math.min(100, Number.isFinite(progress) ? progress : 0));
+  const isInteractive = !locked && typeof onClick === 'function';
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!isInteractive) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onClick();
+    }
+  };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={{ scale: locked ? 1 : 1.02, y: locked ? 0 : -4 }}
-      whileTap={{ scale: locked ? 1 : 0.98 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-      onClick={locked ? undefined : onClick}
+    <div
+      role={isInteractive ? 'button' : undefined}
+      tabIndex={isInteractive ? 0 : undefined}
+      onClick={isInteractive ? onClick : undefined}
+      onKeyDown={handleKeyDown}
       className={cn(
-        'relative overflow-hidden rounded-xl border-2 backdrop-blur-sm',
-        'bg-gradient-to-br from-ugm-blue/90 via-ugm-blue/80 to-ugm-blue-dark/90',
+        'relative overflow-hidden rounded-2xl border bg-[#04112E]/90 p-5 sm:p-6 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.65)]',
+        SANCTUARY_MOTION.surface,
         locked
-          ? 'border-gray-600 opacity-60 cursor-not-allowed'
-          : cn('border-white/30 cursor-pointer', config.glow, 'shadow-lg hover:shadow-xl'),
-        completed && 'border-ugm-gold/70',
-        className
+          ? 'cursor-not-allowed border-white/10 opacity-65'
+          : completed
+            ? 'border-[#6EC4A7]/35'
+            : 'border-white/10',
+        isInteractive && [
+          'cursor-pointer',
+          SANCTUARY_MOTION.press,
+          SANCTUARY_MOTION.hoverLift,
+          '[@media(hover:hover)_and_(pointer:fine)]:hover:border-[#FFCA40]/35',
+          FOCUS_RING,
+        ],
+        className,
       )}
     >
-      {/* Animated background shimmer */}
-      {!locked && (
-        <motion.div
-          className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent"
-          animate={{ x: ['-100%', '200%'] }}
-          transition={{ duration: 3, repeat: Infinity, repeatDelay: 2 }}
-        />
-      )}
-
-      {/* Difficulty badge */}
-      <div className="absolute top-3 right-3 z-10">
-        <div className={cn('px-3 py-1 rounded-full text-xs font-semibold', config.bg, config.border, 'border')}>
-          <span className={config.color}>{difficulty.toUpperCase()}</span>
-        </div>
-      </div>
-
-      {/* Lock overlay */}
       {locked && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/50 z-20">
-          <div className="text-center">
-            <div className="text-4xl mb-2">🔒</div>
-            <p className="text-sm text-gray-300">Complete previous quests</p>
-          </div>
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-[#021029]/80 px-4 text-center">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.06] text-slate-300">
+            <Lock className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <p className="text-sm font-medium text-slate-300">
+            {t('carequest.locked_hint', 'Complete previous quests')}
+          </p>
         </div>
       )}
 
-      {/* Completed overlay */}
-      {completed && (
-        <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          className="absolute top-3 left-3 z-10"
-        >
-          <CheckCircle className="w-8 h-8 text-ugm-gold" strokeWidth={2.5} />
-        </motion.div>
-      )}
-
-      <div className="relative p-6 space-y-4">
-        {/* Category tag */}
-        {category && (
-          <div className="inline-block px-2 py-1 bg-white/10 rounded text-xs text-ugm-gold font-medium">
-            {category}
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            {completed && (
+              <CheckCircle className="h-5 w-5 shrink-0 text-[#6EC4A7]" aria-hidden="true" />
+            )}
+            {category && <SanctuaryBadge tone="mist">{category}</SanctuaryBadge>}
           </div>
-        )}
+          <SanctuaryBadge tone={DIFFICULTY_TONE[difficulty]}>
+            {difficulty.toUpperCase()}
+          </SanctuaryBadge>
+        </div>
 
-        {/* Title */}
-        <h3 className="text-xl font-bold text-white pr-16">{title}</h3>
+        <div>
+          <h3 className="text-lg font-semibold text-[#F8FAFC]">{title}</h3>
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-300 line-clamp-2">
+            {description}
+          </p>
+        </div>
 
-        {/* Description */}
-        <p className="text-sm text-gray-300 line-clamp-2">{description}</p>
-
-        {/* Progress bar */}
-        {!completed && progress > 0 && (
+        {!completed && clamped > 0 && (
           <div className="space-y-2">
-            <div className="flex justify-between text-xs text-gray-400">
-              <span>Progress</span>
-              <span>{Math.round(progress)}%</span>
+            <div className="flex items-center justify-between text-xs text-slate-400">
+              <span>{t('carequest.progress_label', 'Progress')}</span>
+              <span className="tabular-nums text-[#8BB8E8]">{Math.round(clamped)}%</span>
             </div>
-            <div className="h-2 bg-white/10 rounded-full overflow-hidden">
-              <motion.div
-                className="h-full bg-gradient-to-r from-aurora-cyan via-aurora-blue to-aurora-purple"
-                initial={{ width: 0 }}
-                animate={{ width: `${progress}%` }}
-                transition={{ duration: 1, ease: 'easeOut' }}
+            <div
+              role="progressbar"
+              aria-valuenow={Math.round(clamped)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={t('carequest.progress_label', 'Progress')}
+              className="h-1.5 w-full overflow-hidden rounded-full bg-white/10"
+            >
+              <div
+                className="h-full w-full origin-left rounded-full bg-[#6EC4A7] transition-transform duration-350 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+                style={{ transform: `scaleX(${clamped / 100})` }}
               />
             </div>
           </div>
         )}
 
-        {/* Footer: XP Reward */}
-        <div className="flex items-center justify-between pt-2 border-t border-white/10">
-          <div className="flex items-center gap-2 text-ugm-gold">
-            <Star className="w-5 h-5 fill-current" />
-            <span className="font-bold">{xpReward} XP</span>
+        <div className="flex items-center justify-between border-t border-white/10 pt-3">
+          <div className="flex items-center gap-1.5 text-[#FFCA40]">
+            <Star className="h-4 w-4 fill-current" aria-hidden="true" />
+            <span className="text-sm font-semibold tabular-nums">
+              {xpReward} {t('carequest.xp_unit', 'XP')}
+            </span>
           </div>
           {!locked && (
-            <motion.div
-              whileHover={{ x: 4 }}
-              className="text-white/70 text-sm font-medium"
-            >
-              {completed ? 'Completed ✓' : 'Start Quest →'}
-            </motion.div>
+            <span className="text-sm font-medium text-slate-300">
+              {completed
+                ? t('carequest.completed', 'Completed')
+                : t('carequest.start_quest', 'Start quest')}
+            </span>
           )}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 };

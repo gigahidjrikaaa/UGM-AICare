@@ -5,6 +5,7 @@ import { publicPagesEn } from './dictionaries/publicPages';
 import { staffPagesEn } from './dictionaries/staffPages';
 import { authEn } from './dictionaries/auth';
 import { landingEn } from './dictionaries/landing';
+import { dashboardSanctuaryEn } from './dictionaries/dashboardSanctuary';
 
 export const en = {
   ...commonEn,
@@ -14,6 +15,7 @@ export const en = {
   ...staffPagesEn,
   ...authEn,
   ...landingEn,
+  ...dashboardSanctuaryEn,
   'nav.dashboard': 'Dashboard',
   'nav.appointments': 'Appointments',
   'nav.users': 'Users',
