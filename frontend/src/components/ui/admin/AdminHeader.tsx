@@ -224,24 +224,24 @@ export default function AdminHeader({ onMenuToggle }: { onMenuToggle?: () => voi
   }, []);
 
   return (
-    <header className="sticky top-4 z-30 mx-4 mt-4 rounded-[1.75rem] bg-[#000c24]/70 shadow-[0_12px_48px_-16px_rgba(0,0,0,0.55)] ring-1 ring-white/10 backdrop-blur-xl md:mx-6">
+    <header className="sticky top-0 z-30 border-b border-white/10 bg-[#021029]/95">
       <div className="flex h-16 items-center justify-between px-4 md:px-6">
         <div className="flex min-w-0 items-center">
           <button
             type="button"
             onClick={onMenuToggle}
-            className="mr-3 flex h-10 w-10 items-center justify-center rounded-full text-white/80 transition-[color,background-color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white/[0.08] hover:text-white active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] focus-visible:ring-offset-2 focus-visible:ring-offset-[#001D58] md:hidden"
+            className="mr-3 flex h-10 w-10 items-center justify-center rounded-xl text-slate-300 transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/[0.05] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F8FAFC] active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] focus-visible:ring-offset-2 focus-visible:ring-offset-[#021029] md:hidden"
             aria-label={t('admin.header.toggle_menu', 'Buka atau tutup menu seluler')}
           >
             <FiMenu size={18} />
           </button>
-          <div className="relative hidden max-w-xs flex-1 items-center rounded-full bg-white/[0.06] px-4 py-2 ring-1 ring-white/10 transition-[background-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus-within:bg-white/[0.09] focus-within:ring-[#FFCA40]/30 md:flex">
-            <FiSearch className="mr-2.5 shrink-0 text-white/40" size={15} />
+          <div className="group relative hidden max-w-xs flex-1 items-center rounded-xl border border-white/12 bg-[#071A42]/90 px-3.5 py-2 transition-[border-color,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:border-white/25 focus-within:border-[#FFCA40] focus-within:ring-2 focus-within:ring-[#FFCA40]/25 md:flex">
+            <FiSearch className="mr-2.5 shrink-0 text-white/40 transition-colors duration-150 group-focus-within:text-[#FFCA40]" size={15} />
             <input
               type="text"
               placeholder={t('admin.header.search_placeholder', 'Cari kasus…')}
               aria-label={t('admin.header.search_aria', 'Cari kasus')}
-              className="w-full border-none bg-transparent text-sm text-white outline-none placeholder:text-white/35"
+              className="w-full border-none bg-transparent text-sm text-[#F8FAFC] outline-none placeholder:text-white/40"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={onSearchKeyDown}
@@ -249,7 +249,7 @@ export default function AdminHeader({ onMenuToggle }: { onMenuToggle?: () => voi
             <button
               type="button"
               onClick={submitSearch}
-              className="ml-2 shrink-0 rounded-full bg-[#FFCA40]/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#FFCA40] transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#FFCA40]/25 active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]"
+              className="ml-2 shrink-0 rounded-lg border border-[#FFCA40]/30 bg-[#FFCA40]/12 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#FFCA40] transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#FFCA40]/20 active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]"
             >
               {t('admin.header.go', 'Cari')}
             </button>

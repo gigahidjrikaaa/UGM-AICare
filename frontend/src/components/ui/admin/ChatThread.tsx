@@ -167,11 +167,11 @@ export default function ChatThread({
     <div className={`flex h-full min-h-0 flex-col ${className}`}>
       {/* Crisis banner */}
       {crisisVisible && (
-        <div className="mx-4 mt-3 rounded-xl border border-red-400/50 bg-red-500/15 p-4">
-          <p className="flex items-center gap-2 text-sm font-semibold text-red-200">
-            <FiAlertTriangle className="h-4 w-4 shrink-0" aria-hidden /> Penting
+        <div role="alert" className="mx-4 mt-3 rounded-xl border border-[#E88D72]/40 bg-[#E88D72]/13 p-4">
+          <p className="flex items-center gap-2 text-sm font-semibold text-[#F7C6B6]">
+            <FiAlertTriangle className="h-4 w-4 shrink-0 text-[#E88D72]" aria-hidden /> Penting
           </p>
-          <p className="mt-1 text-xs leading-relaxed text-red-100">
+          <p className="mt-1 text-xs leading-relaxed text-[#F7C6B6]/90">
             Percakapan ini disaring otomatis untuk bahasa krisis dan konselor telah
             diberi tahu. Bantuan langsung: {CRISIS_BANNER_TEXT_ID}
           </p>
@@ -189,19 +189,19 @@ export default function ChatThread({
       >
         {messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center px-6 text-center">
-            <p className="text-sm font-medium text-white/90">{emptyTitle}</p>
-            {emptyHint && <p className="mt-1 text-xs text-white/70">{emptyHint}</p>}
+            <p className="text-sm font-medium text-[#F8FAFC]">{emptyTitle}</p>
+            {emptyHint && <p className="mt-1 text-xs text-slate-400">{emptyHint}</p>}
           </div>
         ) : (
           groups.map((group) => (
             <div key={group.dayKey}>
               {/* Day separator */}
               <div className="flex items-center gap-3 py-2" aria-hidden>
-                <span className="h-px flex-1 bg-white/15" />
-                <span className="text-[11px] font-medium uppercase tracking-wider text-white/70">
+                <span className="h-px flex-1 bg-white/10" />
+                <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
                   {group.dayLabel}
                 </span>
-                <span className="h-px flex-1 bg-white/15" />
+                <span className="h-px flex-1 bg-white/10" />
               </div>
 
               {group.items.map(({ message, time }) => {
@@ -212,16 +212,16 @@ export default function ChatThread({
                     <div
                       className={`max-w-[78%] rounded-2xl px-4 py-2.5 text-sm ${
                         message.failed
-                          ? "border border-red-400/50 bg-red-500/15 text-red-100"
+                          ? "border border-[#E88D72]/40 bg-[#E88D72]/15 text-[#F7C6B6]"
                           : mine
-                            ? "rounded-br-sm bg-[#FFCA40] text-[#001D58]"
-                            : "rounded-bl-sm bg-white/12 text-white"
+                            ? "rounded-br-sm bg-[#FFCA40] text-[#000B1F]"
+                            : "rounded-bl-sm border border-white/10 bg-[#071A42] text-[#EFE6D5]"
                       } ${message.pending ? "opacity-70" : ""}`}
                     >
-                      <p className="whitespace-pre-wrap break-words">{message.content}</p>
+                      <p className="whitespace-pre-wrap break-words leading-relaxed">{message.content}</p>
                       <p
-                        className={`mt-1 text-right text-[11px] ${
-                          mine && !message.failed ? "text-[#001D58]/80" : "text-white/70"
+                        className={`mt-1 text-right text-[11px] tabular-nums ${
+                          mine && !message.failed ? "text-[#000B1F]/70" : "text-slate-400"
                         }`}
                       >
                         {message.pending
@@ -240,14 +240,14 @@ export default function ChatThread({
       </div>
 
       {/* Composer */}
-      <div className="border-t border-white/15 p-3">
+      <div className="border-t border-white/10 p-3">
         {sendError && (
-          <p role="alert" className="mb-1.5 text-xs text-red-200">
+          <p role="alert" className="mb-1.5 text-xs text-[#F7C6B6]">
             {sendError}
           </p>
         )}
         {nearLimit && (
-          <p className="mb-1.5 text-right text-[11px] text-white/70">
+          <p className="mb-1.5 text-right text-[11px] tabular-nums text-slate-400">
             {draft.length}/{MAX_MESSAGE_LENGTH}
           </p>
         )}
@@ -269,14 +269,14 @@ export default function ChatThread({
             placeholder={composerDisabled ? "Percakapan ditutup" : composerPlaceholder}
             aria-label={composerPlaceholder}
             maxLength={MAX_MESSAGE_LENGTH}
-            className="flex-1 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm text-white placeholder:text-white/60 focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/60 disabled:opacity-50 [color-scheme:dark]"
+            className="flex-1 min-h-11 rounded-xl border border-white/12 bg-[#071A42]/90 px-4 py-2.5 text-sm text-[#F8FAFC] placeholder:text-white/40 outline-none focus:border-[#FFCA40] focus:ring-2 focus:ring-[#FFCA40]/25 [@media(hover:hover)_and_(pointer:fine)]:hover:border-white/25 transition-[border-color,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none disabled:opacity-50 [color-scheme:dark]"
           />
           <button
             type="button"
             onClick={handleSend}
             disabled={!canSend}
             aria-label="Kirim pesan"
-            className="rounded-xl bg-[#FFCA40] p-2.5 text-[#001D58] transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:opacity-90 disabled:opacity-40"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl bg-[#FFCA40] p-2.5 text-[#000B1F] transition-[background-color,transform,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#FFD770] active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] focus-visible:ring-offset-2 focus-visible:ring-offset-[#04112E] disabled:opacity-40"
           >
             <FiSend className="h-4 w-4" aria-hidden />
           </button>

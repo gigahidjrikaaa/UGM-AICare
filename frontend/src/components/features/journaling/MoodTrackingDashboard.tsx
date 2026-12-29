@@ -2,8 +2,25 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { FiActivity, FiBarChart2, FiTrendingUp } from 'react-icons/fi';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Legend } from 'recharts';
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  Legend,
+} from 'recharts';
 import { getJournalAnalytics } from '@/services/api';
+import {
+  SanctuaryAlert,
+  SanctuaryBadge,
+  SanctuaryCard,
+} from '@/components/ui/SanctuaryPrimitives';
+import { SANCTUARY_COLORS } from '@/lib/designSystem';
 import type { JournalAnalyticsResponse } from '@/types/api';
 
 interface AffectiveTrackingDashboardProps {
@@ -15,9 +32,9 @@ type PadAxis = 'valence' | 'arousal' | 'inferred_dominance';
 type PadBucket = 'very_low' | 'low' | 'neutral' | 'high' | 'very_high';
 
 const AXIS_META: Record<PadAxis, { label: string; color: string }> = {
-  valence: { label: 'Valence', color: '#60A5FA' },
-  arousal: { label: 'Arousal', color: '#F59E0B' },
-  inferred_dominance: { label: 'Dominance', color: '#34D399' },
+  valence: { label: 'Valence', color: SANCTUARY_COLORS.mist },
+  arousal: { label: 'Arousal', color: SANCTUARY_COLORS.terracotta },
+  inferred_dominance: { label: 'Dominance', color: SANCTUARY_COLORS.sage },
 };
 
 const PAD_BUCKETS: PadBucket[] = ['very_low', 'low', 'neutral', 'high', 'very_high'];
@@ -29,14 +46,20 @@ const PAD_BUCKET_LABELS: Record<PadBucket, string> = {
   very_high: 'Very High',
 };
 
-const formatPadValue = (value: number | null): string => {
-  if (value === null) {
-    return 'N/A';
-  }
-  return value.toFixed(2);
+const TOOLTIP_STYLE = {
+  backgroundColor: '#04112E',
+  border: '1px solid rgba(255, 255, 255, 0.12)',
+  borderRadius: '12px',
+  color: '#F8FAFC',
 };
 
-export default function AffectiveTrackingDashboard({ days = 30, className = '' }: AffectiveTrackingDashboardProps) {
+const formatPadValue = (value: number | null): string =>
+  value === null ? 'N/A' : value.toFixed(2);
+
+export default function AffectiveTrackingDashboard({
+  days = 30,
+  className = '',
+}: AffectiveTrackingDashboardProps) {
   const [analytics, setAnalytics] = useState<JournalAnalyticsResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -56,24 +79,15 @@ export default function AffectiveTrackingDashboard({ days = 30, className = '' }
   }, [days]);
 
   const averagePad = useMemo(() => {
-    if (!analytics) {
-      return {
-        valence: null,
-        arousal: null,
-        inferred_dominance: null,
-      } as Record<PadAxis, number | null>;
-    }
+    const empty: Record<PadAxis, number | null> = {
+      valence: null,
+      arousal: null,
+      inferred_dominance: null,
+    };
+    if (!analytics) return empty;
 
-    const totals: Record<PadAxis, number> = {
-      valence: 0,
-      arousal: 0,
-      inferred_dominance: 0,
-    };
-    const counts: Record<PadAxis, number> = {
-      valence: 0,
-      arousal: 0,
-      inferred_dominance: 0,
-    };
+    const totals: Record<PadAxis, number> = { valence: 0, arousal: 0, inferred_dominance: 0 };
+    const counts: Record<PadAxis, number> = { valence: 0, arousal: 0, inferred_dominance: 0 };
 
     analytics.pad_trend.forEach((point) => {
       (Object.keys(totals) as PadAxis[]).forEach((axis) => {
@@ -85,17 +99,10 @@ export default function AffectiveTrackingDashboard({ days = 30, className = '' }
       });
     });
 
-    return (Object.keys(totals) as PadAxis[]).reduce(
-      (acc, axis) => {
-        acc[axis] = counts[axis] > 0 ? totals[axis] / counts[axis] : null;
-        return acc;
-      },
-      {
-        valence: null,
-        arousal: null,
-        inferred_dominance: null,
-      } as Record<PadAxis, number | null>,
-    );
+    return (Object.keys(totals) as PadAxis[]).reduce((acc, axis) => {
+      acc[axis] = counts[axis] > 0 ? totals[axis] / counts[axis] : null;
+      return acc;
+    }, empty);
   }, [analytics]);
 
   useEffect(() => {
@@ -104,21 +111,24 @@ export default function AffectiveTrackingDashboard({ days = 30, className = '' }
 
   if (isLoading) {
     return (
-      <div className={`bg-white/3 backdrop-blur-xl rounded-2xl border border-white/10 p-6 ${className}`}>
-        <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#FFCA40]"></div>
+      <SanctuaryCard padding="md" className={className}>
+        <div className="flex h-64 items-center justify-center">
+          <div
+            className="h-9 w-9 animate-spin rounded-full border-2 border-[#FFCA40]/25 border-t-[#FFCA40] motion-reduce:animate-none"
+            aria-label="Loading analytics"
+          />
         </div>
-      </div>
+      </SanctuaryCard>
     );
   }
 
   if (error || !analytics) {
     return (
-      <div className={`bg-white/3 backdrop-blur-xl rounded-2xl border border-white/10 p-6 ${className}`}>
-        <div className="flex items-center justify-center h-64">
-          <p className="text-red-400">{error || 'No data available'}</p>
-        </div>
-      </div>
+      <SanctuaryCard padding="md" className={className}>
+        <SanctuaryAlert tone="terracotta">
+          <span>{error || 'No analytics data available yet.'}</span>
+        </SanctuaryAlert>
+      </SanctuaryCard>
     );
   }
 
@@ -141,96 +151,83 @@ export default function AffectiveTrackingDashboard({ days = 30, className = '' }
     entries: item.count,
   }));
 
-  const valenceSignal = averagePad.valence ?? 0;
-  const valenceSummary = valenceSignal >= 0 ? 'More positive' : 'More negative';
-  const valenceSummaryClass = valenceSignal >= 0 ? 'text-green-400' : 'text-red-400';
+  const valencePositive = (averagePad.valence ?? 0) >= 0;
 
   return (
-    <div className={`bg-white/3 backdrop-blur-xl rounded-2xl border border-white/10 p-6 ${className}`}>
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-          <span className="text-[#FFCA40]">Affective</span> Analytics
+    <SanctuaryCard padding="md" className={className}>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-xl font-bold text-[#F8FAFC] sm:text-2xl">
+          Affective <span className="text-[#FFCA40]">Analytics</span>
         </h2>
-        <div className="flex items-center gap-2 text-sm">
-          <span className="text-white/50">Last {days} days</span>
-        </div>
+        <span className="text-xs font-medium text-slate-400 tabular-nums">
+          Last {days} days
+        </span>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
-        <div className="bg-linear-to-br from-blue-500/15 to-cyan-500/15 rounded-xl p-5 border border-blue-500/25">
-          <div className="flex items-center justify-between">
+      {/* KPI Wells — 1:1 Sanctuary mood palette */}
+      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-xl bg-[#021029]/80 p-4">
+          <p className="text-xs font-medium text-[#8BB8E8]">Avg Valence</p>
+          <p className="mt-1 text-2xl font-bold text-[#F8FAFC] tabular-nums">
+            {formatPadValue(averagePad.valence)}
+          </p>
+          <p
+            className={`mt-1.5 flex items-center gap-1 text-xs ${
+              valencePositive ? 'text-[#6EC4A7]' : 'text-[#E88D72]'
+            }`}
+          >
+            <FiTrendingUp size={13} aria-hidden="true" />
+            {valencePositive ? 'Steady / positive' : 'Strained / heavy'}
+          </p>
+        </div>
+
+        <div className="rounded-xl bg-[#021029]/80 p-4">
+          <p className="text-xs font-medium text-[#E88D72]">Avg Arousal</p>
+          <p className="mt-1 text-2xl font-bold text-[#F8FAFC] tabular-nums">
+            {formatPadValue(averagePad.arousal)}
+          </p>
+          <p className="mt-1.5 text-xs text-slate-400">Activation level in writing</p>
+        </div>
+
+        <div className="rounded-xl bg-[#021029]/80 p-4">
+          <p className="text-xs font-medium text-[#6EC4A7]">Avg Dominance</p>
+          <p className="mt-1 text-2xl font-bold text-[#F8FAFC] tabular-nums">
+            {formatPadValue(averagePad.inferred_dominance)}
+          </p>
+          <p className="mt-1.5 text-xs text-slate-400">Perceived agency &amp; calm</p>
+        </div>
+
+        <div className="rounded-xl bg-[#021029]/80 p-4">
+          <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="text-blue-300 text-sm font-medium mb-1">Avg Valence</p>
-              <div className="flex items-center gap-2">
-                <span className="text-3xl font-bold text-white">{formatPadValue(averagePad.valence)}</span>
-              </div>
-              <p className={`text-xs mt-2 ${valenceSummaryClass} flex items-center gap-1`}>
-                <FiTrendingUp size={14} />
-                {valenceSummary}
+              <p className="text-xs font-medium text-[#FFCA40]">Entries</p>
+              <p className="mt-1 text-2xl font-bold text-[#F8FAFC] tabular-nums">
+                {analytics.total_entries}
               </p>
+              <p className="mt-1.5 text-xs text-slate-400">this period</p>
             </div>
-          </div>
-        </div>
-
-        <div className="bg-linear-to-br from-amber-500/15 to-orange-500/15 rounded-xl p-5 border border-amber-500/25">
-          <div>
-            <p className="text-amber-300 text-sm font-medium mb-1">Avg Arousal</p>
-            <p className="text-3xl font-bold text-white">{formatPadValue(averagePad.arousal)}</p>
-            <p className="text-xs text-amber-300 mt-2">Activation level in writing tone</p>
-          </div>
-        </div>
-
-        <div className="bg-linear-to-br from-emerald-500/15 to-green-500/15 rounded-xl p-5 border border-emerald-500/25">
-          <div>
-            <p className="text-emerald-300 text-sm font-medium mb-1">Avg Dominance</p>
-            <p className="text-3xl font-bold text-white">{formatPadValue(averagePad.inferred_dominance)}</p>
-            <p className="text-xs text-emerald-300 mt-2">Perceived agency and control</p>
-          </div>
-        </div>
-
-        <div className="bg-linear-to-br from-[#FFCA40]/15 to-[#F59E0B]/15 rounded-xl p-5 border border-[#FFCA40]/25">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-[#FFCA40] text-sm font-medium mb-1">Volume</p>
-              <p className="text-3xl font-bold text-white">{analytics.total_entries}</p>
-              <p className="text-xs text-[#FFE8A3] mt-2">entries this period</p>
-            </div>
-            <FiActivity className="text-[#FFCA40]" size={22} />
+            <FiActivity className="h-4 w-4 text-[#FFCA40]" aria-hidden="true" />
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white/5 rounded-xl p-5 border border-white/10">
-          <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-            <FiTrendingUp className="text-[#FFCA40]" />
+      {/* Charts */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="rounded-xl bg-[#021029]/75 p-4">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#F8FAFC]">
+            <FiTrendingUp className="h-4 w-4 text-[#8BB8E8]" aria-hidden="true" />
             PAD Trend
           </h3>
           {padTrendData.length > 0 ? (
             <ResponsiveContainer width="100%" height={200}>
               <LineChart data={padTrendData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.1)" />
-                <XAxis 
-                  dataKey="date" 
-                  stroke="rgba(255, 255, 255, 0.3)"
-                  fontSize={12}
-                />
-                <YAxis 
-                  domain={[-1, 1]}
-                  stroke="rgba(255, 255, 255, 0.3)"
-                  fontSize={12}
-                />
-                <Tooltip 
-                  contentStyle={{ 
-                    backgroundColor: '#001D58', 
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    borderRadius: '8px'
-                  }}
-                  itemStyle={{ color: '#ffffff' }}
-                />
-                <Legend wrapperStyle={{ color: 'rgba(255,255,255,0.7)' }} />
-                <Line 
-                  type="monotone" 
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
+                <XAxis dataKey="date" stroke="rgba(203,213,225,0.5)" fontSize={11} />
+                <YAxis domain={[-1, 1]} stroke="rgba(203,213,225,0.5)" fontSize={11} />
+                <Tooltip contentStyle={TOOLTIP_STYLE} itemStyle={{ color: '#F8FAFC' }} />
+                <Legend wrapperStyle={{ fontSize: 12, color: 'rgba(203,213,225,0.8)' }} />
+                <Line
+                  type="monotone"
                   dataKey="valence"
                   name="Valence"
                   stroke={AXIS_META.valence.color}
@@ -238,8 +235,8 @@ export default function AffectiveTrackingDashboard({ days = 30, className = '' }
                   dot={{ fill: AXIS_META.valence.color, r: 3 }}
                   connectNulls
                 />
-                <Line 
-                  type="monotone" 
+                <Line
+                  type="monotone"
                   dataKey="arousal"
                   name="Arousal"
                   stroke={AXIS_META.arousal.color}
@@ -247,8 +244,8 @@ export default function AffectiveTrackingDashboard({ days = 30, className = '' }
                   dot={{ fill: AXIS_META.arousal.color, r: 3 }}
                   connectNulls
                 />
-                <Line 
-                  type="monotone" 
+                <Line
+                  type="monotone"
                   dataKey="dominance"
                   name="Dominance"
                   stroke={AXIS_META.inferred_dominance.color}
@@ -259,95 +256,81 @@ export default function AffectiveTrackingDashboard({ days = 30, className = '' }
               </LineChart>
             </ResponsiveContainer>
           ) : (
-            <p className="text-white/50 text-center py-8">No PAD trend data available</p>
+            <p className="py-10 text-center text-sm text-slate-400">No PAD trend data yet</p>
           )}
         </div>
 
-        <div className="bg-white/5 rounded-xl p-5 border border-white/10">
-          <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-            <FiBarChart2 className="text-[#FFCA40]" />
+        <div className="rounded-xl bg-[#021029]/75 p-4">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#F8FAFC]">
+            <FiBarChart2 className="h-4 w-4 text-[#6EC4A7]" aria-hidden="true" />
             PAD Distribution
           </h3>
           {padDistributionData.length > 0 ? (
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={padDistributionData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.1)" />
-                <XAxis dataKey="bucket" stroke="rgba(255, 255, 255, 0.3)" fontSize={12} />
-                <YAxis stroke="rgba(255, 255, 255, 0.3)" fontSize={12} />
-                <Tooltip 
-                  contentStyle={{ 
-                    backgroundColor: '#001D58', 
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    borderRadius: '8px'
-                  }}
-                />
-                <Legend wrapperStyle={{ color: 'rgba(255,255,255,0.7)' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
+                <XAxis dataKey="bucket" stroke="rgba(203,213,225,0.5)" fontSize={11} />
+                <YAxis stroke="rgba(203,213,225,0.5)" fontSize={11} />
+                <Tooltip contentStyle={TOOLTIP_STYLE} />
+                <Legend wrapperStyle={{ fontSize: 12, color: 'rgba(203,213,225,0.8)' }} />
                 <Bar dataKey="valence" name="Valence" fill={AXIS_META.valence.color} radius={[3, 3, 0, 0]} />
                 <Bar dataKey="arousal" name="Arousal" fill={AXIS_META.arousal.color} radius={[3, 3, 0, 0]} />
                 <Bar dataKey="dominance" name="Dominance" fill={AXIS_META.inferred_dominance.color} radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <p className="text-white/50 text-center py-8">No PAD distribution data available</p>
+            <p className="py-10 text-center text-sm text-slate-400">No PAD distribution data yet</p>
           )}
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white/5 rounded-xl p-5 border border-white/10">
-          <h3 className="text-lg font-semibold text-white mb-4">Writing Frequency</h3>
+      {/* Frequency & Top Tags */}
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="rounded-xl bg-[#021029]/75 p-4">
+          <h3 className="mb-3 text-sm font-semibold text-[#F8FAFC]">Writing Frequency</h3>
           {writingFrequencyData.length > 0 ? (
             <ResponsiveContainer width="100%" height={150}>
               <BarChart data={writingFrequencyData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.1)" />
-                <XAxis 
-                  dataKey="date" 
-                  stroke="rgba(255, 255, 255, 0.3)"
-                  fontSize={12}
-                />
-                <YAxis 
-                  stroke="rgba(255, 255, 255, 0.3)"
-                  fontSize={12}
-                />
-                <Tooltip 
-                  contentStyle={{ 
-                    backgroundColor: '#001D58', 
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    borderRadius: '8px'
-                  }}
-                />
-                <Bar 
-                  dataKey="entries" 
-                  fill="#FFCA40"
-                  radius={[4, 4, 0, 0]}
-                />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
+                <XAxis dataKey="date" stroke="rgba(203,213,225,0.5)" fontSize={11} />
+                <YAxis stroke="rgba(203,213,225,0.5)" fontSize={11} />
+                <Tooltip contentStyle={TOOLTIP_STYLE} />
+                <Bar dataKey="entries" fill={SANCTUARY_COLORS.gold} radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <p className="text-white/50 text-center py-8">No writing frequency data</p>
+            <p className="py-10 text-center text-sm text-slate-400">No writing frequency data yet</p>
           )}
         </div>
 
-        <div className="bg-white/5 rounded-xl p-5 border border-white/10">
-          <h3 className="text-lg font-semibold text-white mb-4">Top Tags</h3>
+        <div className="rounded-xl bg-[#021029]/75 p-4">
+          <h3 className="mb-3 text-sm font-semibold text-[#F8FAFC]">Top Reflection Tags</h3>
           <div className="space-y-2">
-            {analytics.most_used_tags.slice(0, 5).map((tag, idx) => (
-              <div key={idx} className="flex items-center justify-between">
-                <span className="text-white text-sm bg-white/10 px-2 py-1 rounded-md">#{tag.tag}</span>
-                <span className="text-[#FFCA40] text-sm font-semibold">{tag.count}x</span>
+            {analytics.most_used_tags.slice(0, 5).map((tag) => (
+              <div key={tag.tag} className="flex items-center justify-between gap-2">
+                <SanctuaryBadge tone="mist">#{tag.tag}</SanctuaryBadge>
+                <span className="text-xs font-semibold text-[#FFCA40] tabular-nums">
+                  {tag.count}x
+                </span>
               </div>
             ))}
             {analytics.most_used_tags.length === 0 && (
-              <p className="text-white/50 text-sm">No tags yet</p>
+              <p className="text-sm text-slate-400">No tags yet</p>
             )}
-            <div className="pt-2 border-t border-white/10 mt-3 text-xs text-white/50">
-              Total words: <span className="text-white/80">{analytics.total_word_count.toLocaleString()}</span>
+            <div className="mt-3 border-t border-white/10 pt-2.5 text-xs text-slate-400 tabular-nums">
+              Total words:{' '}
+              <span className="font-medium text-[#EFE6D5]">
+                {analytics.total_word_count.toLocaleString()}
+              </span>
               {' · '}
-              Avg/entry: <span className="text-white/80">{Math.round(analytics.avg_word_count)}</span>
+              Avg/entry:{' '}
+              <span className="font-medium text-[#EFE6D5]">
+                {Math.round(analytics.avg_word_count)}
+              </span>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </SanctuaryCard>
   );
 }

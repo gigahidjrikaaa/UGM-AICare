@@ -1,78 +1,100 @@
 "use client";
 
 import React from 'react';
-import { FiInfo, FiMessageCircle, FiX, FiLoader } from 'react-icons/fi'; // Added FiX for a potential close button if used standalone
+import { FiInfo, FiMessageCircle, FiX, FiLoader } from 'react-icons/fi';
 import type { JournalReflectionPointResponse } from '@/types/api';
+import { SanctuaryBadge } from '@/components/ui/SanctuaryPrimitives';
+import { FOCUS_RING, SANCTUARY_MOTION } from '@/lib/designSystem';
 
-interface ReflectionPointsPanelProps { // Renamed to PanelProps
-    reflectionPoints: JournalReflectionPointResponse[];
-    entryDate?: string;
-    isLoading?: boolean; // To show loading state
-    onClose?: () => void; // Optional: if you want a close button within this panel
-    className?: string; // To allow custom styling for embedding
+interface ReflectionPointsPanelProps {
+  reflectionPoints: JournalReflectionPointResponse[];
+  entryDate?: string;
+  isLoading?: boolean;
+  onClose?: () => void;
+  className?: string;
 }
 
-export default function ReflectionPointsPanel({ // Renamed to ReflectionPointsPanel
-    reflectionPoints,
-    entryDate,
-    isLoading,
-    onClose,
-    className = "",
+export default function ReflectionPointsPanel({
+  reflectionPoints,
+  entryDate,
+  isLoading,
+  onClose,
+  className = '',
 }: ReflectionPointsPanelProps) {
-    if (isLoading) {
-        return (
-            <div className={`p-6 text-white ${className}`}>
-                <h3 className="text-lg font-semibold text-ugm-gold mb-3">Reflection Insights</h3>
-                <div className="flex justify-center items-center h-40">
-                    <FiLoader className="animate-spin text-ugm-gold-light" size={24} />
-                    <p className="ml-2 text-gray-300">Loading insights...</p>
-                </div>
-            </div>
-        );
-    }
-
+  if (isLoading) {
     return (
-        <div className={`p-6 text-white ${className}`}>
-            <div className="flex justify-between items-center mb-3">
-                <h3 className="text-lg font-semibold text-ugm-gold">
-                    Reflection Insights
-                    {entryDate && <span className="text-sm text-gray-400 ml-2">for {entryDate}</span>}
-                </h3>
-                {onClose && ( // Conditionally render close button if handler is provided
-                    <button onClick={onClose} className="text-gray-400 hover:text-white" aria-label="Close reflections">
-                        <FiX size={20} />
-                    </button>
-                )}
-            </div>
-            
-            {reflectionPoints.length > 0 ? (
-                <div className="max-h-[60vh] overflow-y-auto pr-2"> {/* Adjust max-h as needed */}
-                    <p className="text-sm text-gray-300 mb-3">
-                        Personalized points based on your journal entries:
-                    </p>
-                    <ul className="space-y-3">
-                        {reflectionPoints.map(reflection => (
-                            <li 
-                                key={reflection.id} 
-                                className="p-3 bg-ugm-blue-dark/50 rounded-lg border border-ugm-blue-light/40"
-                            >
-                                <div className="flex items-start">
-                                    <FiMessageCircle className="text-ugm-gold-light mr-3 mt-1 flex-shrink-0" size={18} />
-                                    <p className="text-sm text-gray-200">
-                                        {reflection.reflection_text}
-                                    </p>
-                                </div>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            ) : (
-                <div className="text-center py-8">
-                    <FiInfo size={30} className="mx-auto text-ugm-blue-light mb-3" />
-                    <p className="text-gray-400">No specific reflection insights available yet.</p>
-                    <p className="text-xs text-gray-500 mt-1">Keep journaling to receive personalized reflections!</p>
-                </div>
-            )}
+      <div className={`p-5 text-[#F8FAFC] sm:p-6 ${className}`}>
+        <h3 className="text-base font-semibold text-[#8BB8E8]">Reflection Insights</h3>
+        <div className="flex h-40 items-center justify-center gap-2">
+          <FiLoader className="h-5 w-5 animate-spin text-[#8BB8E8] motion-reduce:animate-none" aria-hidden="true" />
+          <p className="text-sm text-slate-300">Loading insights...</p>
         </div>
+      </div>
     );
+  }
+
+  return (
+    <div className={`p-5 text-[#F8FAFC] sm:p-6 ${className}`}>
+      <div className="mb-3 flex items-start justify-between gap-3">
+        <div>
+          <SanctuaryBadge tone="mist" className="mb-2">
+            <FiMessageCircle className="h-3 w-3" aria-hidden="true" />
+            Reflection Insights
+          </SanctuaryBadge>
+          <h3 className="text-base font-semibold text-[#F8FAFC]">
+            Gentle takeaways
+            {entryDate && (
+              <span className="ml-2 text-xs font-normal text-slate-400">
+                {entryDate}
+              </span>
+            )}
+          </h3>
+        </div>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            className={`inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-white/10 text-slate-400 ${SANCTUARY_MOTION.control} ${SANCTUARY_MOTION.press} [@media(hover:hover)_and_(pointer:fine)]:hover:border-white/25 [@media(hover:hover)_and_(pointer:fine)]:hover:text-white ${FOCUS_RING}`}
+            aria-label="Close reflections"
+          >
+            <FiX size={18} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
+      {reflectionPoints.length > 0 ? (
+        <div className="max-h-[60vh] overflow-y-auto pr-1">
+          <p className="mb-3 text-xs leading-relaxed text-slate-400">
+            Personalized points based on your journal entries:
+          </p>
+          <ul className="space-y-2.5">
+            {reflectionPoints.map((reflection) => (
+              <li
+                key={reflection.id}
+                className="rounded-xl border border-white/10 bg-[#04112E]/85 p-3.5"
+              >
+                <div className="flex items-start gap-2.5">
+                  <FiMessageCircle
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#8BB8E8]"
+                    aria-hidden="true"
+                  />
+                  <p className="text-sm leading-relaxed text-[#EFE6D5]">
+                    {reflection.reflection_text}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <div className="rounded-xl bg-[#04112E]/60 px-4 py-8 text-center">
+          <FiInfo size={24} className="mx-auto mb-2.5 text-[#8BB8E8]" aria-hidden="true" />
+          <p className="text-sm text-slate-300">No reflection insights yet.</p>
+          <p className="mt-1 text-xs text-slate-400">
+            Keep journaling to receive personalized reflections.
+          </p>
+        </div>
+      )}
+    </div>
+  );
 }

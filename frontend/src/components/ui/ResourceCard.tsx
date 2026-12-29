@@ -1,126 +1,213 @@
 import React from 'react';
-import { 
-  FiPhone, 
-  FiMapPin, 
-  FiGlobe, 
-  FiMessageSquare, 
-  FiMail, 
-  FiUsers, 
-  FiClock, 
-  FiInfo, 
-  FiExternalLink 
-} from '@/icons';
 import Image from 'next/image';
+import {
+  FiClock,
+  FiExternalLink,
+  FiGlobe,
+  FiInfo,
+  FiMail,
+  FiMapPin,
+  FiMessageSquare,
+  FiPhone,
+  FiUsers,
+} from '@/icons';
+import {
+  SanctuaryBadge,
+  SanctuaryCard,
+  type SanctuaryTone,
+} from '@/components/ui/SanctuaryPrimitives';
+import { FOCUS_RING, SANCTUARY_MOTION } from '@/lib/designSystem';
+import { toTelHref, toWhatsAppHref } from '@/lib/crisisContacts';
 
 export interface ResourceCardProps {
-    name: string;
-    description: string;
-    targetAudience?: string;
-    servicesOffered?: string[];
-    phone?: string;
-    whatsapp?: string;
-    email?: string;
-    website?: string;
-    address?: string;
-    operatingHours?: string;
-    notes?: string;
-    logoUrl?: string;
-    category?: 'UGM' | 'National' | 'International'; // Optional category for future filtering
+  name: string;
+  description: string;
+  targetAudience?: string;
+  servicesOffered?: string[];
+  phone?: string;
+  telHref?: string;
+  whatsapp?: string;
+  whatsappHref?: string;
+  email?: string;
+  website?: string;
+  address?: string;
+  operatingHours?: string;
+  notes?: string;
+  logoUrl?: string;
+  category?: 'UGM' | 'National' | 'International';
+  tone?: Extract<SanctuaryTone, 'mist' | 'terracotta' | 'sage'>;
 }
 
+const HEADING_COLOR: Record<'mist' | 'terracotta' | 'sage', string> = {
+  mist: 'text-white',
+  terracotta: 'text-[#F7C6B6]',
+  sage: 'text-[#B8E6D6]',
+};
+
+const DOT_COLOR: Record<'mist' | 'terracotta' | 'sage', string> = {
+  mist: 'bg-[#8BB8E8]',
+  terracotta: 'bg-[#E88D72]',
+  sage: 'bg-[#6EC4A7]',
+};
+
+const ICON_COLOR: Record<'mist' | 'terracotta' | 'sage', string> = {
+  mist: 'text-[#8BB8E8]',
+  terracotta: 'text-[#E88D72]',
+  sage: 'text-[#6EC4A7]',
+};
+
+const LINK_CLASS = `inline-flex min-h-8 items-center gap-1 rounded-sm text-slate-200 underline decoration-white/20 underline-offset-4 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#FFCA40] [@media(hover:hover)_and_(pointer:fine)]:hover:decoration-[#FFCA40]/60 ${SANCTUARY_MOTION.control} ${FOCUS_RING}`;
+
 const ResourceCard: React.FC<ResourceCardProps> = ({
-    name, description, targetAudience, servicesOffered, phone, whatsapp, email, website, address, operatingHours, notes, logoUrl
+  name,
+  description,
+  targetAudience,
+  servicesOffered,
+  phone,
+  telHref,
+  whatsapp,
+  whatsappHref,
+  email,
+  website,
+  address,
+  operatingHours,
+  notes,
+  logoUrl,
+  tone = 'mist',
 }) => {
-    const cleanPhoneNumberForTelLink = (num?: string) => num?.replace(/[^\d+]/g, '');
-    const cleanWhatsAppNumber = (num?: string) => num?.replace(/\D/g, '');
+  const resolvedTelHref =
+    telHref ??
+    (phone ? toTelHref(phone.replace(/\bext\.?\s*\d+.*$/i, '')) : undefined);
+  const resolvedWhatsAppHref =
+    whatsappHref ?? (whatsapp ? toWhatsAppHref(whatsapp) : undefined);
+  const borderClass =
+    tone === 'terracotta' ? 'border-[#E88D72]/25' : 'border-white/10';
 
-    return (
-        <div className="p-4 sm:p-5 bg-linear-to-br from-white/5 via-white/10 to-white/5 rounded-xl border border-white/10 shadow-lg hover:border-white/20 transition-colors duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] flex flex-col h-full">
-            {logoUrl && (
-                <div className="mb-3">
-                    <Image
-                        src={logoUrl}
-                        alt={`${name} logo`}
-                        className="h-12 w-auto rounded object-contain"
-                        width={48}
-                        height={48}
-                        style={{ width: 'auto', height: '3rem' }}
-                        priority
-                    />
-                </div>
-            )}
-            <h3 className="text-lg font-semibold text-[#FFCA40] mb-1.5">{name}</h3>
-            <p className="text-sm text-gray-300 mb-3 grow">{description}</p>
-
-            {targetAudience && (
-                <div className="flex items-center text-xs text-gray-400 mb-2">
-                    <FiUsers className="mr-2 shrink-0 text-ugm-blue-light" /> For: {targetAudience}
-                </div>
-            )}
-
-            {servicesOffered && servicesOffered.length > 0 && (
-                <div className="mb-3">
-                    <p className="text-xs font-medium text-gray-400 mb-1.5">Services Offered:</p>
-                    <div className="flex flex-wrap gap-1.5">
-                        {servicesOffered.map(service => (
-                            <span key={service} className="px-2.5 py-1 text-[0.7rem] bg-ugm-gold text-ugm-blue-light rounded-full border border-ugm-blue-light/30 shadow-sm">
-                                {service}
-                            </span>
-                        ))}
-                    </div>
-                </div>
-            )}
-            
-            <div className="mt-auto space-y-1.5 pt-3 border-t border-white/10">
-                {operatingHours && (
-                    <div className="flex items-start text-sm text-gray-300">
-                        <FiClock className="mr-2.5 mt-0.5 shrink-0 text-gray-400" size={15}/>
-                        <span>{operatingHours}</span>
-                    </div>
-                )}
-                {address && (
-                    <div className="flex items-start text-sm text-gray-300">
-                        <FiMapPin className="mr-2.5 mt-0.5 shrink-0 text-gray-400" size={15}/>
-                        <span>{address}</span>
-                    </div>
-                )}
-                {phone && (
-                    <div className="flex items-center text-sm text-gray-300">
-                        <FiPhone className="mr-2.5 shrink-0 text-gray-400" size={15}/>
-                        <a href={`tel:${cleanPhoneNumberForTelLink(phone)}`} className="hover:text-[#FFCA40] transition-colors">{phone}</a>
-                    </div>
-                )}
-                {whatsapp && (
-                     <div className="flex items-center text-sm text-gray-300">
-                        <FiMessageSquare className="mr-2.5 shrink-0 text-gray-400" size={15}/>
-                        <a href={`https://wa.me/${cleanWhatsAppNumber(whatsapp)}`} target="_blank" rel="noopener noreferrer" className="hover:text-[#FFCA40] transition-colors">
-                            WhatsApp: {whatsapp} <FiExternalLink className="inline ml-1" size={12}/>
-                        </a>
-                    </div>
-                )}
-                {email && (
-                    <div className="flex items-center text-sm text-gray-300">
-                        <FiMail className="mr-2.5 shrink-0 text-gray-400" size={15}/>
-                        <a href={`mailto:${email}`} className="hover:text-[#FFCA40] transition-colors">{email}</a>
-                    </div>
-                )}
-                {website && (
-                    <div className="flex items-center text-sm text-gray-300">
-                        <FiGlobe className="mr-2.5 shrink-0 text-gray-400" size={15}/>
-                        <a href={website.startsWith('http') ? website : `https://${website}`} target="_blank" rel="noopener noreferrer" className="hover:text-[#FFCA40] transition-colors truncate">
-                            {website} <FiExternalLink className="inline ml-1" size={12}/>
-                        </a>
-                    </div>
-                )}
-                {notes && (
-                    <div className="flex items-start text-xs text-gray-400 mt-2 pt-2 border-t border-white/10">
-                         <FiInfo className="mr-2 mt-0.5 shrink-0" />
-                        <span>{notes}</span>
-                    </div>
-                )}
-            </div>
+  return (
+    <SanctuaryCard
+      padding="md"
+      className={`flex h-full flex-col ${borderClass}`}
+    >
+      {logoUrl ? (
+        <div className="mb-3">
+          <Image
+            src={logoUrl}
+            alt={`${name} logo`}
+            className="h-12 w-auto rounded object-contain"
+            width={48}
+            height={48}
+            style={{ width: 'auto', height: '3rem' }}
+            priority
+          />
         </div>
-    );
+      ) : null}
+
+      <div className="flex items-start gap-2.5">
+        <span
+          className={`mt-2 h-2 w-2 shrink-0 rounded-full ${DOT_COLOR[tone]}`}
+          aria-hidden="true"
+        />
+        <h3 className={`text-base font-semibold leading-snug ${HEADING_COLOR[tone]}`}>
+          {name}
+        </h3>
+      </div>
+
+      <p className="mt-2 grow text-sm leading-relaxed text-slate-300">
+        {description}
+      </p>
+
+      {targetAudience ? (
+        <div className="mt-3 flex items-center gap-2 text-xs text-slate-400">
+          <FiUsers className={`shrink-0 ${ICON_COLOR[tone]}`} aria-hidden="true" />
+          <span>For: {targetAudience}</span>
+        </div>
+      ) : null}
+
+      {servicesOffered && servicesOffered.length > 0 ? (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {servicesOffered.map((service) => (
+            <SanctuaryBadge key={service} tone={tone}>
+              {service}
+            </SanctuaryBadge>
+          ))}
+        </div>
+      ) : null}
+
+      <div className="mt-4 space-y-1.5 border-t border-white/10 pt-3.5 text-sm text-slate-300">
+        {operatingHours ? (
+          <div className="flex items-start gap-2.5">
+            <FiClock className="mt-1 shrink-0 text-slate-400" size={14} aria-hidden="true" />
+            <span className="leading-relaxed">{operatingHours}</span>
+          </div>
+        ) : null}
+
+        {address ? (
+          <div className="flex items-start gap-2.5">
+            <FiMapPin className="mt-1 shrink-0 text-slate-400" size={14} aria-hidden="true" />
+            <span className="leading-relaxed">{address}</span>
+          </div>
+        ) : null}
+
+        {phone && resolvedTelHref ? (
+          <div className="flex items-center gap-2.5">
+            <FiPhone className="shrink-0 text-slate-400" size={14} aria-hidden="true" />
+            <a
+              href={resolvedTelHref}
+              className={`${LINK_CLASS} font-mono tabular-nums`}
+            >
+              {phone}
+            </a>
+          </div>
+        ) : null}
+
+        {whatsapp && resolvedWhatsAppHref ? (
+          <div className="flex items-center gap-2.5">
+            <FiMessageSquare className="shrink-0 text-slate-400" size={14} aria-hidden="true" />
+            <a
+              href={resolvedWhatsAppHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${LINK_CLASS} font-mono tabular-nums`}
+            >
+              <span>WhatsApp: {whatsapp}</span>
+              <FiExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+            </a>
+          </div>
+        ) : null}
+
+        {email ? (
+          <div className="flex items-center gap-2.5">
+            <FiMail className="shrink-0 text-slate-400" size={14} aria-hidden="true" />
+            <a href={`mailto:${email}`} className={`${LINK_CLASS} truncate`}>
+              {email}
+            </a>
+          </div>
+        ) : null}
+
+        {website ? (
+          <div className="flex items-center gap-2.5">
+            <FiGlobe className="shrink-0 text-slate-400" size={14} aria-hidden="true" />
+            <a
+              href={website.startsWith('http') ? website : `https://${website}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${LINK_CLASS} min-w-0`}
+            >
+              <span className="truncate">{website}</span>
+              <FiExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+            </a>
+          </div>
+        ) : null}
+
+        {notes ? (
+          <div className="mt-2 flex items-start gap-2 rounded-lg bg-[#021029]/70 px-3 py-2 text-xs text-slate-300">
+            <FiInfo className={`mt-0.5 shrink-0 ${ICON_COLOR[tone]}`} size={13} aria-hidden="true" />
+            <span className="leading-relaxed">{notes}</span>
+          </div>
+        ) : null}
+      </div>
+    </SanctuaryCard>
+  );
 };
 
 export default ResourceCard;

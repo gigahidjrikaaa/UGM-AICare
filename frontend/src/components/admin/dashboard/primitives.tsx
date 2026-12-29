@@ -1,80 +1,64 @@
 'use client';
 
 /**
- * Premium console primitives — "Ethereal Glass" system for the admin console.
+ * Low-Arousal Editorial Sanctuary primitives for the admin console dashboard.
  *
- * - Bezel: double-bezel nested card architecture (machined glass plate in a tray)
- * - Reveal: viewport-entry choreography (blur + lift + fade, spring-mass easing)
- * - Eyebrow: microscopic pill tag preceding major headings
- * - ZoneLabel: hairline section divider with floating label
- *
- * Motion contract: transform/opacity/filter only. No layout-triggering props.
+ * - Bezel: matte midnight card container (#04112E/90) with hairline border
+ * - Reveal: quiet opacity wrapper (zero scroll-triggered blur/bounce reveals)
+ * - Eyebrow: restrained hairline pill metadata tag
+ * - ZoneLabel: hairline section divider with muted label
+ * - AmbientLayer: intentionally null on operational dashboards (zero canvas/rAF)
  */
 
-import { motion, type Variants } from 'framer-motion';
+import type { Variants } from 'framer-motion';
 import type { ReactNode } from 'react';
+import { SANCTUARY_EASING } from '@/lib/designSystem';
 
-/** Signature easing — heavy mass, fluid settle. Used for every transition. */
-export const EASE = [0.32, 0.72, 0, 1] as const;
+/** Canonical Sanctuary easing curve. */
+export const EASE = SANCTUARY_EASING;
 
-/** Staggered entry variants for children of a Reveal group. */
+/** Calm variants kept for consumer API compatibility. */
 export const staggerParent: Variants = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } },
+  show: { transition: { staggerChildren: 0.05 } },
 };
 
 export const staggerChild: Variants = {
-  hidden: { opacity: 0, y: 24, filter: 'blur(8px)' },
+  hidden: { opacity: 0, y: 8 },
   show: {
     opacity: 1,
     y: 0,
-    filter: 'blur(0px)',
-    transition: { duration: 0.8, ease: EASE },
+    transition: { duration: 0.28, ease: SANCTUARY_EASING },
   },
 };
 
 interface RevealProps {
   children: ReactNode;
-  /** 0-based index — multiplies the entry delay for cascade rhythm. */
   index?: number;
   className?: string;
-  /** Disable the initial animation (e.g. for content that must render instantly). */
   instant?: boolean;
 }
 
-/** Viewport-entry reveal: heavy fade-up with blur resolution. Runs once. */
-export function Reveal({ children, index = 0, className, instant = false }: RevealProps) {
-  if (instant) return <div className={className}>{children}</div>;
-
-  return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, y: 32, filter: 'blur(10px)' }}
-      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.85, ease: EASE, delay: index * 0.07 }}
-    >
-      {children}
-    </motion.div>
-  );
+/**
+ * Keeps dashboard cards immediately readable without scroll-triggered fade-ins
+ * or blur animations, honoring the Editorial Sanctuary motion rules.
+ */
+export function Reveal({ children, className }: RevealProps) {
+  return <div className={className}>{children}</div>;
 }
 
 interface BezelProps {
   children: ReactNode;
   className?: string;
-  /** Inner core background classes. */
+  /** Inner surface classes. */
   coreClassName?: string;
-  /** Outer shell tint — use for semantic states (critical, success). */
+  /** Outer shell tint for semantic states (e.g., critical Terracotta border). */
   shellClassName?: string;
-  /** Render as a different element. */
   as?: 'div' | 'section' | 'article';
 }
 
 /**
- * Double-bezel ("Doppelrand") card — the outer shell is a machined tray
- * (hairline ring + subtle fill + padding), the inner core is the glass plate
- * with its own inset top highlight and a concentric, mathematically smaller
- * radius.
+ * Matte Editorial Sanctuary card container preserving the Bezel API.
  */
 export function Bezel({
   children,
@@ -87,62 +71,40 @@ export function Bezel({
 
   return (
     <Tag
-      className={`rounded-[2rem] bg-white/[0.04] p-1.5 ring-1 ring-white/10 ${shellClassName} ${className}`}
+      className={`overflow-hidden rounded-2xl border border-white/10 bg-[#04112E]/90 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.65)] ${shellClassName} ${className}`}
     >
-      <div
-        className={`h-full rounded-[calc(2rem-0.375rem)] bg-[#020b22]/80 shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)] ${coreClassName}`}
-      >
-        {children}
-      </div>
+      <div className={`h-full ${coreClassName}`}>{children}</div>
     </Tag>
   );
 }
 
-/** Microscopic pill tag that precedes major headings. */
+/** Restrained pill tag for metadata. */
 export function Eyebrow({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
     <span
-      className={`inline-flex items-center gap-2 rounded-full bg-white/[0.06] px-3 py-1 text-[10px] font-medium uppercase tracking-[0.2em] text-white/60 ring-1 ring-white/10 ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#071A42]/80 px-2.5 py-1 text-[11px] font-medium tracking-wide text-slate-300 ${className}`}
     >
       {children}
     </span>
   );
 }
 
-/** Hairline divider with a floating zone label — scannable dashboard rhythm. */
+/** Hairline divider with a quiet section label. */
 export function ZoneLabel({ children }: { children: ReactNode }) {
   return (
     <div className="flex items-center gap-4 pt-2">
-      <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.25em] text-white/35">
+      <span className="shrink-0 text-[11px] font-medium uppercase tracking-[0.14em] text-slate-400">
         {children}
       </span>
-      <div className="h-px flex-1 bg-linear-to-r from-white/10 via-white/5 to-transparent" />
+      <div className="h-px flex-1 bg-white/10" />
     </div>
   );
 }
 
 /**
- * Fixed ambient mesh orbs + film grain. Purely decorative, pointer-events-none,
- * GPU-safe (opacity/transform only). Mount once per page, position: fixed.
+ * Operational dashboards render zero ambient orbs, grain, or canvas animations
+ * to maintain calm clinical legibility.
  */
 export function AmbientLayer() {
-  return (
-    <>
-      {/* Radial mesh orbs */}
-      <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="absolute -top-40 left-1/4 h-[34rem] w-[34rem] rounded-full bg-[#FFCA40]/[0.07] blur-[140px]" />
-        <div className="absolute right-[-8rem] top-1/3 h-[28rem] w-[28rem] rounded-full bg-[#2E5BFF]/[0.09] blur-[140px]" />
-        <div className="absolute bottom-[-10rem] left-[-6rem] h-[26rem] w-[26rem] rounded-full bg-emerald-400/[0.05] blur-[140px]" />
-      </div>
-      {/* Film grain */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 z-40 opacity-[0.03] mix-blend-overlay"
-        style={{
-          backgroundImage:
-            "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
-        }}
-      />
-    </>
-  );
+  return null;
 }

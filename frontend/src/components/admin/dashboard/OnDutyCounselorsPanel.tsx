@@ -26,8 +26,8 @@ function classifyWorkload(upcomingAppointments: number): {
   if (upcomingAppointments <= 2) {
     return {
       label: 'Low',
-      barClass: 'bg-emerald-400',
-      textClass: 'text-emerald-300',
+      barClass: 'bg-[#6EC4A7]',
+      textClass: 'text-[#6EC4A7]',
       width: 30,
     };
   }
@@ -35,16 +35,16 @@ function classifyWorkload(upcomingAppointments: number): {
   if (upcomingAppointments <= 5) {
     return {
       label: 'Moderate',
-      barClass: 'bg-amber-400',
-      textClass: 'text-amber-300',
+      barClass: 'bg-[#FFCA40]',
+      textClass: 'text-[#FFCA40]',
       width: 65,
     };
   }
 
   return {
     label: 'High',
-    barClass: 'bg-red-400',
-    textClass: 'text-red-300',
+    barClass: 'bg-[#E88D72]',
+    textClass: 'text-[#E88D72]',
     width: 100,
   };
 }
@@ -61,46 +61,41 @@ function CounselorDutyRow({ counselor, index }: { counselor: CounselorResponse; 
   const workload = classifyWorkload(upcomingAppointments);
 
   return (
-    <motion.tr
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, ease: EASE, delay: index * 0.04 }}
-      className="border-b border-white/[0.06] transition-colors duration-500 last:border-b-0 hover:bg-white/[0.02]"
-    >
-      <td className="px-4 py-3 text-sm text-white">
+    <tr className="border-b border-white/10 transition-colors duration-150 last:border-b-0 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/[0.03]">
+      <td className="px-4 py-3 text-sm text-[#F8FAFC]">
         <div className="flex flex-col">
           <span className="font-semibold">{counselor.name}</span>
-          <span className="text-xs text-white/45">{counselor.specialization || 'General Counseling'}</span>
+          <span className="text-xs text-slate-400">{counselor.specialization || 'General Counseling'}</span>
         </div>
       </td>
-      <td className="px-4 py-3 text-sm tabular-nums text-white/75">
-        {isLoading ? <span className="text-white/35">…</span> : totalPatients}
+      <td className="px-4 py-3 text-sm tabular-nums text-slate-300">
+        {isLoading ? <span className="text-slate-500">…</span> : totalPatients}
       </td>
-      <td className="px-4 py-3 text-sm tabular-nums text-white/75">
-        {isLoading ? <span className="text-white/35">…</span> : `${completionRate.toFixed(0)}%`}
+      <td className="px-4 py-3 text-sm tabular-nums text-slate-300">
+        {isLoading ? <span className="text-slate-500">…</span> : `${completionRate.toFixed(0)}%`}
       </td>
       <td className="px-4 py-3 text-sm">
         {isLoading ? (
-          <span className="text-white/35">…</span>
+          <span className="text-slate-500">…</span>
         ) : (
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <span className={workload.textClass}>{workload.label}</span>
-              <span className="tabular-nums text-white/40">{upcomingAppointments} upcoming</span>
+              <span className="tabular-nums text-slate-400">{upcomingAppointments} upcoming</span>
             </div>
-            <div className="h-1 w-full overflow-hidden rounded-full bg-white/[0.07]">
+            <div className="h-1 w-full overflow-hidden rounded-full bg-white/10">
               <motion.div
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: workload.width / 100 }}
                 style={{ transformOrigin: 'left' }}
-                transition={{ duration: 0.8, ease: EASE, delay: 0.2 + index * 0.04 }}
+                transition={{ duration: 0.35, ease: EASE, delay: Math.min(index * 0.03, 0.15) }}
                 className={`h-1 rounded-full ${workload.barClass}`}
               />
             </div>
           </div>
         )}
       </td>
-    </motion.tr>
+    </tr>
   );
 }
 
@@ -114,101 +109,99 @@ export function OnDutyCounselorsPanel() {
   return (
     <section
       aria-label="On-duty counselors"
-      className="h-full rounded-[2rem] bg-white/[0.04] p-1.5 ring-1 ring-white/10"
+      className="h-full rounded-2xl border border-white/10 bg-[#04112E]/90 p-5 sm:p-6 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.65)]"
     >
-      <div className="h-full rounded-[calc(2rem-0.375rem)] bg-[#020b22]/80 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)] md:p-6">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold tracking-tight text-white">Counselors On-duty</h2>
-            <p className="mt-0.5 text-xs text-white/45">
-              Live availability, performance, and workload indicators
-            </p>
-          </div>
-          <Link
-            href="/admin/counselors"
-            className="rounded-full px-4 py-2 text-xs font-medium text-white/65 ring-1 ring-white/10 transition-[color,background-color,transform] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/[0.06] hover:text-white active:scale-[0.97]"
-          >
-            Manage Counselors
-          </Link>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-sm font-semibold tracking-tight text-[#F8FAFC]">Counselors On-duty</h2>
+          <p className="mt-0.5 text-xs text-slate-400">
+            Live availability, performance, and workload indicators
+          </p>
         </div>
+        <Link
+          href="/admin/counselors"
+          className="rounded-xl border border-white/15 px-3.5 py-2 text-xs font-medium text-slate-200 transition-[color,background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:hover:border-white/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/[0.05] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F8FAFC] active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]"
+        >
+          Manage Counselors
+        </Link>
+      </div>
 
-        {isLoading ? (
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-            {[1, 2, 3].map((item) => (
-              <div key={item} className="h-20 animate-pulse rounded-2xl bg-white/[0.04]" />
+      {isLoading ? (
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          {[1, 2, 3].map((item) => (
+            <div key={item} className="h-20 animate-pulse motion-reduce:animate-none rounded-xl bg-[#021029]/70" />
+          ))}
+        </div>
+      ) : error ? (
+        <div role="alert" className="rounded-xl border border-[#E88D72]/35 bg-[#E88D72]/13 p-4 text-sm text-[#F7C6B6]">
+          Failed to load counselor data.
+        </div>
+      ) : onDutyCounselors.length === 0 ? (
+        <div className="rounded-xl bg-[#021029]/70 p-5 text-sm text-slate-400">
+          No counselors are currently marked as available.
+        </div>
+      ) : (
+        <>
+          <div className="mb-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+            {[
+              {
+                label: 'On-duty Count',
+                value: String(onDutyCounselors.length),
+                icon: <UserGroupIcon className="h-3.5 w-3.5" />,
+              },
+              {
+                label: 'Average Rating',
+                value: (
+                  onDutyCounselors.reduce((acc, item) => acc + item.rating, 0) /
+                  onDutyCounselors.length
+                ).toFixed(1),
+                icon: <ChartBarIcon className="h-3.5 w-3.5" />,
+              },
+              {
+                label: 'Avg Experience',
+                value: `${Math.round(
+                  onDutyCounselors.reduce((acc, item) => acc + (item.years_of_experience ?? 0), 0) /
+                    onDutyCounselors.length,
+                )}y`,
+                icon: <ClockIcon className="h-3.5 w-3.5" />,
+              },
+            ].map((stat) => (
+              <div
+                key={stat.label}
+                className="rounded-xl bg-[#021029]/70 p-3.5"
+              >
+                <div className="mb-1.5 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.1em] text-slate-400">
+                  {stat.icon}
+                  {stat.label}
+                </div>
+                <p className="text-2xl font-semibold tabular-nums tracking-tight text-[#F8FAFC]">{stat.value}</p>
+              </div>
             ))}
           </div>
-        ) : error ? (
-          <div className="rounded-2xl bg-red-500/[0.07] p-4 text-sm text-red-300 ring-1 ring-red-500/20">
-            Failed to load counselor data.
-          </div>
-        ) : onDutyCounselors.length === 0 ? (
-          <div className="rounded-2xl bg-white/[0.03] p-5 text-sm text-white/55 ring-1 ring-white/[0.06]">
-            No counselors are currently marked as available.
-          </div>
-        ) : (
-          <>
-            <div className="mb-5 grid grid-cols-1 gap-3 md:grid-cols-3">
-              {[
-                {
-                  label: 'On-duty Count',
-                  value: String(onDutyCounselors.length),
-                  icon: <UserGroupIcon className="h-3.5 w-3.5" />,
-                },
-                {
-                  label: 'Average Rating',
-                  value: (
-                    onDutyCounselors.reduce((acc, item) => acc + item.rating, 0) /
-                    onDutyCounselors.length
-                  ).toFixed(1),
-                  icon: <ChartBarIcon className="h-3.5 w-3.5" />,
-                },
-                {
-                  label: 'Avg Experience',
-                  value: `${Math.round(
-                    onDutyCounselors.reduce((acc, item) => acc + (item.years_of_experience ?? 0), 0) /
-                      onDutyCounselors.length,
-                  )}y`,
-                  icon: <ClockIcon className="h-3.5 w-3.5" />,
-                },
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-2xl bg-white/[0.03] p-3.5 ring-1 ring-white/[0.06]"
-                >
-                  <div className="mb-1.5 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/40">
-                    {stat.icon}
-                    {stat.label}
-                  </div>
-                  <p className="text-2xl font-bold tabular-nums tracking-tight text-white">{stat.value}</p>
-                </div>
-              ))}
-            </div>
 
-            <div className="overflow-x-auto">
-              <table className="min-w-full">
-                <thead>
-                  <tr className="border-b border-white/[0.08] text-left text-[10px] uppercase tracking-[0.18em] text-white/40">
-                    <th className="px-4 py-2 font-semibold">Counselor</th>
-                    <th className="px-4 py-2 font-semibold">Active Patients</th>
-                    <th className="px-4 py-2 font-semibold">Completion</th>
-                    <th className="px-4 py-2 font-semibold">Workload</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {onDutyCounselors.map((counselor, index) => (
-                    <CounselorDutyRow
-                      key={counselor.id}
-                      counselor={counselor}
-                      index={index}
-                    />
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
-      </div>
+          <div className="overflow-x-auto">
+            <table className="min-w-full">
+              <thead>
+                <tr className="border-b border-white/10 text-left text-[11px] uppercase tracking-[0.1em] text-slate-400">
+                  <th className="px-4 py-2 font-medium">Counselor</th>
+                  <th className="px-4 py-2 font-medium">Active Patients</th>
+                  <th className="px-4 py-2 font-medium">Completion</th>
+                  <th className="px-4 py-2 font-medium">Workload</th>
+                </tr>
+              </thead>
+              <tbody>
+                {onDutyCounselors.map((counselor, index) => (
+                  <CounselorDutyRow
+                    key={counselor.id}
+                    counselor={counselor}
+                    index={index}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
     </section>
   );
 }

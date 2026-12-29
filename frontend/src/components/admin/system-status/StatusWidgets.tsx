@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
 import {
   Activity,
   AlertTriangle,
@@ -18,13 +17,13 @@ export const StatusIndicator: React.FC<{ status: string; className?: string }> =
 }) => {
   switch (status) {
     case 'healthy':
-      return <CheckCircle className={`${className} text-green-500`} />;
+      return <CheckCircle className={`${className} text-[#6EC4A7]`} aria-hidden="true" />;
     case 'warning':
-      return <AlertTriangle className={`${className} text-yellow-500`} />;
+      return <AlertTriangle className={`${className} text-[#FFCA40]`} aria-hidden="true" />;
     case 'critical':
-      return <XCircle className={`${className} text-red-500`} />;
+      return <XCircle className={`${className} text-[#E88D72]`} aria-hidden="true" />;
     default:
-      return <Activity className={`${className} text-white/40`} />;
+      return <Activity className={`${className} text-slate-400`} aria-hidden="true" />;
   }
 };
 
@@ -37,32 +36,30 @@ export const MetricCard: React.FC<{
   trend?: 'up' | 'down' | 'stable';
 }> = React.memo(function MetricCard({ title, value, subtitle, icon, status, trend }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
-    >
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-3">
-          <div className="rounded-lg bg-blue-50 p-2 text-blue-600">{icon}</div>
+    <div className="rounded-2xl border border-white/10 bg-[#04112E]/90 p-5 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.65)]">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3.5">
+          <div className="rounded-xl border border-[#8BB8E8]/28 bg-[#8BB8E8]/12 p-2.5 text-[#8BB8E8]">
+            {icon}
+          </div>
           <div>
-            <h3 className="text-sm font-medium text-white/70">{title}</h3>
-            <p className="text-2xl font-bold text-white">{value}</p>
-            {subtitle && <p className="text-sm text-white/40">{subtitle}</p>}
+            <h3 className="text-xs font-medium text-slate-400">{title}</h3>
+            <p className="text-xl sm:text-2xl font-semibold tabular-nums text-[#F8FAFC]">{value}</p>
+            {subtitle && <p className="text-xs text-slate-400">{subtitle}</p>}
           </div>
         </div>
         <div className="flex flex-col items-end space-y-1">
           {status && <StatusIndicator status={status} className="h-5 w-5" />}
           {trend && (
             <div className="flex items-center space-x-1">
-              {trend === 'up' && <TrendingUp className="h-4 w-4 text-green-500" />}
-              {trend === 'down' && <TrendingDown className="h-4 w-4 text-red-500" />}
-              {trend === 'stable' && <BarChart3 className="h-4 w-4 text-blue-500" />}
+              {trend === 'up' && <TrendingUp className="h-4 w-4 text-[#6EC4A7]" aria-hidden="true" />}
+              {trend === 'down' && <TrendingDown className="h-4 w-4 text-[#E88D72]" aria-hidden="true" />}
+              {trend === 'stable' && <BarChart3 className="h-4 w-4 text-[#8BB8E8]" aria-hidden="true" />}
             </div>
           )}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 });
 
@@ -70,34 +67,31 @@ export const AlertsList: React.FC<{
   alerts: Array<{ level: string; message: string; recommendation?: string }>;
   title: string;
 }> = ({ alerts, title }) => (
-  <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-    <h3 className="mb-4 flex items-center text-lg font-semibold text-white">
-      <AlertTriangle className="mr-2 h-5 w-5 text-yellow-500" />
+  <div className="rounded-2xl border border-white/10 bg-[#04112E]/90 p-5 sm:p-6">
+    <h3 className="mb-4 flex items-center text-base font-semibold text-[#F8FAFC]">
+      <AlertTriangle className="mr-2 h-4 w-4 text-[#FFCA40]" aria-hidden="true" />
       {title}
     </h3>
     {alerts.length === 0 ? (
-      <p className="py-4 text-center text-white/40">No active alerts</p>
+      <p className="py-4 text-center text-sm text-slate-400">No active alerts</p>
     ) : (
-      <div className="space-y-3">
+      <div className="space-y-2.5">
         {alerts.map((alert, index) => (
-          <motion.div
+          <div
             key={index}
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: index * 0.1 }}
-            className={`rounded-lg border-l-4 p-3 ${
+            className={`rounded-xl border border-l-4 p-3.5 ${
               alert.level === 'critical'
-                ? 'border-red-400 bg-red-50'
+                ? 'border-[#E88D72]/30 border-l-[#E88D72] bg-[#E88D72]/12'
                 : alert.level === 'warning'
-                  ? 'border-yellow-400 bg-yellow-50'
-                  : 'border-blue-400 bg-blue-50'
+                  ? 'border-[#FFCA40]/30 border-l-[#FFCA40] bg-[#FFCA40]/12'
+                  : 'border-[#8BB8E8]/28 border-l-[#8BB8E8] bg-[#8BB8E8]/12'
             }`}
           >
-            <p className="font-medium text-white">{alert.message}</p>
+            <p className="text-sm font-medium text-[#F8FAFC]">{alert.message}</p>
             {alert.recommendation && (
-              <p className="mt-1 text-sm text-white/70">{alert.recommendation}</p>
+              <p className="mt-1 text-xs text-slate-300 leading-relaxed">{alert.recommendation}</p>
             )}
-          </motion.div>
+          </div>
         ))}
       </div>
     )}

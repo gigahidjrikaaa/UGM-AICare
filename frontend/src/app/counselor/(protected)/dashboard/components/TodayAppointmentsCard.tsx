@@ -24,24 +24,24 @@ const AppointmentRow = memo(function AppointmentRow({
   appointment: TodayAppointment;
 }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5 p-4 transition-colors hover:bg-white/10">
+    <div className="rounded-xl bg-[#021029]/70 p-4 border border-white/[0.06] transition-[border-color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:hover:border-white/20 motion-reduce:transition-none">
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="mb-2 flex items-center gap-2">
-            <p className="font-medium text-white">
+            <p className="font-medium text-[#F8FAFC]">
               {appointment.user.name || appointment.user.email || 'Patient'}
             </p>
             <span
-              className={`rounded px-2 py-0.5 text-[11px] font-medium ${
+              className={`rounded-lg px-2 py-0.5 text-[11px] font-medium border ${
                 appointment.status === 'scheduled'
-                  ? 'border border-blue-500/30 bg-blue-500/15 text-blue-300'
-                  : 'border border-white/15 bg-white/10 text-white/60'
+                  ? 'border-[#8BB8E8]/28 bg-[#8BB8E8]/12 text-[#8BB8E8]'
+                  : 'border-white/10 bg-white/[0.04] text-slate-300'
               }`}
             >
               {appointment.status}
             </span>
           </div>
-          <div className="flex items-center gap-4 text-sm text-white/60">
+          <div className="flex items-center gap-4 text-xs text-slate-400 tabular-nums">
             <span className="inline-flex items-center gap-1">
               <FiClock className="h-3 w-3" />
               {formatAppointmentTime(appointment.appointment_datetime)}
@@ -49,13 +49,13 @@ const AppointmentRow = memo(function AppointmentRow({
             <span>{appointment.duration_minutes} min</span>
           </div>
           {appointment.notes ? (
-            <p className="mt-2 text-sm text-white/50">{appointment.notes}</p>
+            <p className="mt-2 text-sm text-slate-300">{appointment.notes}</p>
           ) : null}
         </div>
 
         <Link
           href="/counselor/appointments"
-          className="rounded-lg border border-[#FFCA40]/30 bg-[#FFCA40]/15 px-3 py-1.5 text-sm font-medium text-[#FFCA40] transition-colors hover:bg-[#FFCA40]/25"
+          className="rounded-xl border border-[#FFCA40]/30 bg-[#FFCA40]/12 px-3 py-1.5 text-xs font-semibold text-[#FFCA40] transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#FFCA40]/20 active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]"
         >
           View
         </Link>
@@ -78,25 +78,25 @@ export default function TodayAppointmentsCard({
   const hasAppointments = appointments.length > 0;
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur">
+    <div className="rounded-2xl border border-white/10 bg-[#04112E]/90 p-5 sm:p-6 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.65)]">
       <div className="mb-5 flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold text-white">Today&apos;s Appointments</h2>
-          <p className="mt-1 text-sm text-white/55">{dashboardDateLabel}</p>
+          <h2 className="text-lg font-semibold text-[#F8FAFC]">Today&apos;s Appointments</h2>
+          <p className="mt-0.5 text-xs text-slate-400">{dashboardDateLabel}</p>
         </div>
-        <FiCalendar className="h-6 w-6 text-[#FFCA40]" />
+        <FiCalendar className="h-5 w-5 text-[#FFCA40]" />
       </div>
 
       {isLoading && !hasAppointments ? (
         <div className="space-y-3">
-          <div className="h-24 animate-pulse rounded-xl border border-white/10 bg-white/5" />
-          <div className="h-24 animate-pulse rounded-xl border border-white/10 bg-white/5" />
-          <div className="h-24 animate-pulse rounded-xl border border-white/10 bg-white/5" />
+          <div className="h-24 animate-pulse motion-reduce:animate-none rounded-xl bg-[#021029]/70" />
+          <div className="h-24 animate-pulse motion-reduce:animate-none rounded-xl bg-[#021029]/70" />
+          <div className="h-24 animate-pulse motion-reduce:animate-none rounded-xl bg-[#021029]/70" />
         </div>
       ) : !hasAppointments ? (
-        <div className="rounded-xl border border-white/10 bg-white/5 py-12 text-center">
-          <FiCheckCircle className="mx-auto mb-3 h-12 w-12 text-white/30" />
-          <p className="text-white/65">No appointments scheduled for today</p>
+        <div className="rounded-xl bg-[#021029]/70 py-12 text-center">
+          <FiCheckCircle className="mx-auto mb-3 h-10 w-10 text-[#6EC4A7]/50" />
+          <p className="text-sm text-slate-300">No appointments scheduled for today</p>
         </div>
       ) : (
         <div className="space-y-3">

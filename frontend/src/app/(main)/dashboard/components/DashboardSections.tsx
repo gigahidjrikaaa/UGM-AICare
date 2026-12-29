@@ -1,46 +1,46 @@
 "use client";
 
-import React, { useSyncExternalStore } from "react";
+import React, { useMemo, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 
-import { FOCUS_RING } from "@/components/ui/a11y";
 import {
-  BsChatDots, FiActivity, FiAlertTriangle, FiArrowRight, FiAward,
-  FiCalendar, FiClock, FiHeart, FiMessageSquare, FiRefreshCw,
-  FiShield, FiTrendingUp,
+  SanctuaryAlert,
+  SanctuaryBadge,
+  SanctuaryButton,
+  SanctuaryCard,
+} from "@/components/ui/SanctuaryPrimitives";
+import {
+  BsChatDots,
+  FiActivity,
+  FiAlertTriangle,
+  FiArrowRight,
+  FiCalendar,
+  FiHeart,
+  FiMessageSquare,
+  FiPhone,
+  FiRefreshCw,
+  FiShield,
 } from "@/icons";
-import type { UserProfileOverviewResponse } from "@/types/profile";
+import { useI18n } from "@/i18n/I18nProvider";
+import { SEJIWA, UGM_CRISIS_CENTER } from "@/lib/crisisContacts";
+import {
+  FOCUS_RING,
+  SANCTUARY_CONTROLS,
+  SANCTUARY_EASING,
+  SANCTUARY_MOTION,
+} from "@/lib/designSystem";
 
 import {
   getJournalStatsErrorSnapshot,
   subscribeJournalStatsError,
   triggerJournalStatsRetry,
 } from "../hooks/useDashboardData";
-import type { DashboardTimelineEntry, JournalStats, QuickAction } from "../types";
+import type { JournalStats, QuickAction } from "../types";
 import { DashboardBentoCard, JournalWidget, QuickActionCard } from "./DashboardWidgets";
 
-const QUICK_ACTIONS: QuickAction[] = [
-  {
-    href: "/appointments",
-    label: "Book counselling",
-    description: "Reserve a slot with UGM support team.",
-    icon: <FiCalendar className="h-5 w-5" />,
-  },
-  {
-    href: "/peer-support",
-    label: "Messages & peer support",
-    description: "Chat with a peer supporter or your counselor.",
-    icon: <FiMessageSquare className="h-5 w-5" />,
-  },
-  {
-    href: "/resources",
-    label: "Help & safety",
-    description: "Find support contacts and guidance quickly.",
-    icon: <FiShield className="h-5 w-5" />,
-  },
-];
+export { AppointmentsAndActivityGrid } from "./DashboardActivityGrid";
 
 export const AikaHeroBanner = React.memo(function AikaHeroBanner({
   firstName,
@@ -51,52 +51,76 @@ export const AikaHeroBanner = React.memo(function AikaHeroBanner({
   proactiveUnreadCount: number;
   reduceMotion: boolean;
 }) {
+  const { t } = useI18n();
+  const proactiveText =
+    proactiveUnreadCount > 1
+      ? t("dashboard.hero.proactive_many", "Aika has {count} new notes for you").replace(
+          "{count}",
+          String(proactiveUnreadCount),
+        )
+      : t("dashboard.hero.proactive_one", "Aika has 1 new note for you");
+
   return (
     <motion.div
       initial={reduceMotion ? undefined : { opacity: 0, y: 10 }}
       animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-      transition={reduceMotion ? undefined : { duration: 0.45, ease: "easeOut" }}
+      transition={reduceMotion ? undefined : { duration: 0.35, ease: SANCTUARY_EASING }}
     >
-      <Link href="/aika" className={`block rounded-3xl ${FOCUS_RING}`}>
-        <div className="group relative overflow-hidden rounded-3xl border border-[#FFCA40]/30 bg-[#04112E]/90 p-5 shadow-2xl transition-[border-color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#FFCA40]/55 hover:-translate-y-0.5 sm:p-7">
-          <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-[#FFCA40]/10 blur-3xl" />
-
-          <div className="relative z-10 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
-            <div className="relative shrink-0">
-              <div className="h-16 w-16 overflow-hidden rounded-2xl border border-[#FFCA40]/35 shadow-lg sm:h-20 sm:w-20">
-                <Image
-                  src="/aika-human.webp"
-                  alt="Aika - Your AI Companion"
-                  width={80}
-                  height={80}
-                  className="h-full w-full object-cover"
-                  priority
-                />
-              </div>
-              <div className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-[#04112E] bg-emerald-400" />
+      <SanctuaryCard accentTop padding="lg">
+        <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-6">
+          <div className="relative shrink-0">
+            <div className="h-16 w-16 overflow-hidden rounded-2xl border border-white/15 sm:h-20 sm:w-20">
+              <Image
+                src="/aika-human.webp"
+                alt="Aika"
+                width={80}
+                height={80}
+                className="h-full w-full object-cover"
+                priority
+              />
             </div>
-
-            <div className="min-w-0 flex-1">
-              <h1 className="text-2xl font-bold text-white">Talk with Aika</h1>
-              <p className="mt-1 text-slate-300">
-                Your AI companion is ready to listen and support you, {firstName}
-              </p>
-              {proactiveUnreadCount > 0 && (
-                <p className="mt-2 inline-flex items-center gap-2 rounded-full border border-[#FFCA40]/30 bg-[#FFCA40]/10 px-3 py-1 text-xs font-semibold text-[#FFCA40]">
-                  <span className="h-2 w-2 rounded-full bg-[#FFCA40] animate-pulse" />
-                  Aika punya {proactiveUnreadCount > 1 ? `${proactiveUnreadCount} pesan baru` : "pesan baru"} buat kamu
-                </p>
-              )}
-            </div>
-
-            <div className="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#FFCA40] px-6 py-3 font-semibold text-[#001D58] shadow-lg shadow-[#FFCA40]/15 transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:bg-[#FFD55C] active:scale-[0.97] sm:w-auto">
-              <BsChatDots className="h-5 w-5" aria-hidden="true" />
-              <span>Chat Now</span>
-              <FiArrowRight className="h-4 w-4 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-1" aria-hidden="true" />
-            </div>
+            <span
+              className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-[#04112E] bg-[#6EC4A7]"
+              aria-hidden="true"
+            />
           </div>
+
+          <div className="min-w-0 flex-1">
+            <h1 className="text-2xl font-semibold tracking-tight text-[#F8FAFC] sm:text-3xl">
+              {t("dashboard.hero.title", "Talk with Aika")}
+            </h1>
+            <p className="mt-1.5 max-w-[60ch] text-sm leading-relaxed text-[#EFE6D5] sm:text-base">
+              {t(
+                "dashboard.hero.subtitle",
+                "Your AI companion is ready to listen and support you, {name}.",
+              ).replace("{name}", firstName)}
+            </p>
+            {proactiveUnreadCount > 0 && (
+              <div className="mt-3">
+                <SanctuaryBadge tone="mist">
+                  <span
+                    className="h-1.5 w-1.5 rounded-full bg-[#6EC4A7]"
+                    aria-hidden="true"
+                  />
+                  <span>{proactiveText}</span>
+                </SanctuaryBadge>
+              </div>
+            )}
+          </div>
+
+          <Link
+            href="/aika"
+            className={`group w-full shrink-0 sm:w-auto ${SANCTUARY_CONTROLS.btnPrimary}`}
+          >
+            <BsChatDots className="h-4 w-4" aria-hidden="true" />
+            <span>{t("dashboard.hero.cta", "Open Aika chat")}</span>
+            <FiArrowRight
+              className="h-4 w-4 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 motion-reduce:transition-none"
+              aria-hidden="true"
+            />
+          </Link>
         </div>
-      </Link>
+      </SanctuaryCard>
     </motion.div>
   );
 });
@@ -108,275 +132,173 @@ export const SupportHubSection = React.memo(function SupportHubSection({
   journalStats: JournalStats | null;
   reduceMotion: boolean;
 }) {
+  const { t } = useI18n();
   const journalStatsError = useSyncExternalStore(
     subscribeJournalStatsError,
     getJournalStatsErrorSnapshot,
     () => null,
   );
+
+  const quickActions = useMemo<QuickAction[]>(
+    () => [
+      {
+        href: "/appointments",
+        label: t("dashboard.support.action_book", "Book counseling"),
+        description: t(
+          "dashboard.support.action_book_desc",
+          "Reserve a session with the GMC UGM team.",
+        ),
+        icon: <FiCalendar className="h-4 w-4" aria-hidden="true" />,
+      },
+      {
+        href: "/peer-support",
+        label: t("dashboard.support.action_peer", "Peer support & messages"),
+        description: t(
+          "dashboard.support.action_peer_desc",
+          "Talk with a trained peer supporter or counselor.",
+        ),
+        icon: <FiMessageSquare className="h-4 w-4" aria-hidden="true" />,
+      },
+      {
+        href: "/resources",
+        label: t("dashboard.support.action_safety", "Help & safety directory"),
+        description: t(
+          "dashboard.support.action_safety_desc",
+          "Find verified crisis lines and grounding guides.",
+        ),
+        icon: <FiShield className="h-4 w-4" aria-hidden="true" />,
+      },
+    ],
+    [t],
+  );
+
   return (
-    <motion.div
-      initial={reduceMotion ? undefined : { opacity: 0, y: 8 }}
-      animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-      transition={reduceMotion ? undefined : { duration: 0.45, delay: 0.1 }}
-      className="grid gap-4 lg:grid-cols-3"
-    >
+    <div className="grid gap-4 lg:grid-cols-3">
       {!journalStats && journalStatsError ? (
-        <div
-          role="alert"
-          className="flex flex-col justify-between rounded-2xl border border-red-400/30 bg-red-500/10 p-6 shadow-lg backdrop-blur-sm"
-        >
-          <div className="flex items-start gap-3">
-            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-500/20 text-red-300">
-              <FiAlertTriangle className="h-5 w-5" aria-hidden="true" />
-            </span>
+        <SanctuaryCard padding="md" className="flex h-full flex-col justify-between gap-5">
+          <SanctuaryAlert tone="terracotta">
+            <FiAlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#E88D72]" aria-hidden="true" />
             <div>
-              <p className="text-xs uppercase tracking-wide text-red-200/80">Today&apos;s Journal</p>
-              <h2 className="mt-0.5 text-base font-semibold text-white">Couldn&apos;t load summary</h2>
-              <p className="mt-1 text-sm text-red-100/80">{journalStatsError}</p>
+              <p className="font-semibold text-[#F8FAFC]">
+                {t("dashboard.journal.error_title", "Unable to load journal summary")}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-[#F7C6B6]">{journalStatsError}</p>
             </div>
-          </div>
-          <div className="mt-5 flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={triggerJournalStatsRetry}
-              className={`inline-flex items-center gap-2 rounded-xl border border-red-300/40 bg-red-500/20 px-4 py-2 text-sm font-medium text-red-100 transition-[background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-red-500/30 ${FOCUS_RING}`}
-            >
-              <FiRefreshCw className="h-4 w-4" aria-hidden="true" />
-              Retry
-            </button>
+          </SanctuaryAlert>
+          <div className="flex flex-wrap gap-2">
+            <SanctuaryButton variant="terracotta" size="sm" onClick={triggerJournalStatsRetry}>
+              <FiRefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              {t("dashboard.journal.retry", "Retry")}
+            </SanctuaryButton>
             <Link
               href="/journaling"
-              className={`inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-white transition-[background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white/10 ${FOCUS_RING}`}
+              className={`inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/15 px-3.5 py-2 text-xs font-semibold text-[#F8FAFC] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/[0.04] ${SANCTUARY_MOTION.control} ${SANCTUARY_MOTION.press} ${FOCUS_RING}`}
             >
-              Open Journal
+              {t("dashboard.journal.open", "Open journal")}
             </Link>
           </div>
-        </div>
+        </SanctuaryCard>
       ) : (
         <JournalWidget stats={journalStats} />
       )}
-      <DashboardBentoCard className="lg:col-span-2" reduceMotion={reduceMotion}>
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs uppercase tracking-wide text-white/50">Your support hub</p>
-            <h2 className="mt-1 text-2xl font-semibold text-white">What do you need right now?</h2>
-            <p className="mt-2 max-w-xl text-sm text-white/70">
-              Start with a path that fits your current state: quick emotional support, scheduled counselling, or private reflection.
-            </p>
+
+      <DashboardBentoCard
+        className="flex flex-col justify-between lg:col-span-2"
+        reduceMotion={reduceMotion}
+      >
+        <div>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2 className="text-xl font-semibold text-[#F8FAFC]">
+                {t("dashboard.support.title", "What would help right now?")}
+              </h2>
+              <p className="mt-1 max-w-[60ch] text-sm leading-relaxed text-slate-400">
+                {t(
+                  "dashboard.support.subtitle",
+                  "Choose a quiet path that fits your energy: scheduled counseling, peer support, or campus help contacts.",
+                )}
+              </p>
+            </div>
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#8BB8E8]/12 text-[#8BB8E8]">
+              <FiHeart className="h-5 w-5" aria-hidden="true" />
+            </span>
           </div>
-          <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-rose-400/20 text-rose-300">
-            <FiHeart className="h-6 w-6" aria-hidden="true" />
-          </span>
+
+          <div className="mt-4 divide-y divide-white/10">
+            {quickActions.map((action) => (
+              <QuickActionCard key={action.href} action={action} />
+            ))}
+          </div>
         </div>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          {QUICK_ACTIONS.map((action, index) => {
-            const spanFull = QUICK_ACTIONS.length % 2 === 1 && index === QUICK_ACTIONS.length - 1;
-            return (
-              <div key={action.href} className={spanFull ? "sm:col-span-2" : undefined}>
-                <QuickActionCard action={action} />
-              </div>
-            );
-          })}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3.5 text-xs">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[#E88D72]">
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#F7C6B6]">
+              <FiPhone className="h-3.5 w-3.5 text-[#E88D72]" aria-hidden="true" />
+              {t("dashboard.support.crisis_prompt", "Need immediate support?")}
+            </span>
+            <a
+              href={SEJIWA.telHref}
+              className={`inline-flex min-h-8 items-center rounded-lg px-2 py-1 font-medium tabular-nums text-[#E88D72] underline-offset-4 [@media(hover:hover)_and_(pointer:fine)]:hover:underline ${FOCUS_RING}`}
+            >
+              {SEJIWA.shortLabel}
+            </a>
+            <a
+              href={UGM_CRISIS_CENTER.telHref}
+              className={`inline-flex min-h-8 items-center rounded-lg px-2 py-1 font-medium tabular-nums text-[#E88D72] underline-offset-4 [@media(hover:hover)_and_(pointer:fine)]:hover:underline ${FOCUS_RING}`}
+            >
+              {UGM_CRISIS_CENTER.shortLabel} {UGM_CRISIS_CENTER.displayPhone}
+            </a>
+          </div>
+          <Link
+            href="/resources"
+            className={`inline-flex min-h-8 items-center gap-1 rounded-lg px-2 py-1 font-medium text-slate-300 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F8FAFC] ${SANCTUARY_MOTION.control} ${FOCUS_RING}`}
+          >
+            {t("dashboard.support.crisis_all", "All crisis contacts")}
+            <FiArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
         </div>
       </DashboardBentoCard>
-    </motion.div>
+    </div>
   );
 });
 
 export const NextCheckInHeader = React.memo(function NextCheckInHeader({
   firstName,
-  reduceMotion,
 }: {
   firstName: string;
-  reduceMotion: boolean;
+  reduceMotion?: boolean;
 }) {
+  const { t } = useI18n();
+
   return (
-    <motion.header
-      initial={reduceMotion ? undefined : { opacity: 0, y: 8 }}
-      animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-      transition={reduceMotion ? undefined : { duration: 0.45, delay: 0.1 }}
-      className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/3 p-8 shadow-2xl backdrop-blur-md"
-    >
-      <div className="pointer-events-none absolute -left-10 -top-14 h-40 w-40 rounded-full bg-[#FFCA40]/10 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-12 right-10 h-48 w-48 rounded-full bg-cyan-400/10 blur-3xl" />
-      <div className="space-y-6">
-        <h2 className="text-3xl font-semibold text-white">Ready for your next check-in, {firstName}?</h2>
-        <p className="text-sm text-white/70">
-          Aika is available anytime. Start a session to sort through what&apos;s on your mind.
-        </p>
+    <SanctuaryCard as="section" accentTop padding="lg">
+      <div className="space-y-5">
+        <div>
+          <h2 className="text-2xl font-semibold text-[#F8FAFC] sm:text-3xl">
+            {t("dashboard.checkin.title", "Ready for your next check-in, {name}?").replace(
+              "{name}",
+              firstName,
+            )}
+          </h2>
+          <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-[#EFE6D5]">
+            {t(
+              "dashboard.checkin.subtitle",
+              "Aika is available anytime. Start a short session to sort through what is on your mind.",
+            )}
+          </p>
+        </div>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Link href="/aika" className="w-full sm:w-auto">
-            <span className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#FFCA40] px-6 py-3 text-sm font-semibold text-[#001D58] shadow-lg shadow-[#FFCA40]/40 transition hover:bg-[#ffd45c]">
-              Talk with Aika now
-              <FiArrowRight className="h-4 w-4" />
-            </span>
+          <Link href="/aika" className={SANCTUARY_CONTROLS.btnPrimary}>
+            <span>{t("dashboard.checkin.cta_aika", "Open Aika chat")}</span>
+            <FiArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
-          <Link href="/journaling" className="w-full sm:w-auto">
-            <span className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/20 px-6 py-3 text-sm font-semibold text-white transition hover:border-[#FFCA40] hover:text-[#FFCA40] hover:bg-[#FFCA40]/10">
-              <span>Log a reflection</span>
-              <FiActivity className="h-4 w-4" />
-            </span>
+          <Link href="/journaling" className={SANCTUARY_CONTROLS.btnSecondary}>
+            <span>{t("dashboard.checkin.cta_journal", "Log a reflection")}</span>
+            <FiActivity className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       </div>
-    </motion.header>
-  );
-});
-
-export const AppointmentsAndActivityGrid = React.memo(function AppointmentsAndActivityGrid({
-  profile,
-  badgeCount,
-  latestBadgeDate,
-  timelineEntries,
-  upcomingAppointments,
-  reduceMotion,
-}: {
-  profile: UserProfileOverviewResponse | null;
-  badgeCount: number | null;
-  latestBadgeDate: string | null;
-  timelineEntries: DashboardTimelineEntry[];
-  upcomingAppointments: DashboardTimelineEntry[];
-  reduceMotion: boolean;
-}) {
-  return (
-    <section className="grid gap-6 lg:grid-cols-12">
-      <DashboardBentoCard className="lg:col-span-5" reduceMotion={reduceMotion}>
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold">Upcoming appointments</h2>
-          <Link
-            href="/appointments"
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#FFCA40] hover:text-[#ffd45c]"
-          >
-            Book
-            <FiArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        <div className="mt-5 space-y-3">
-          {upcomingAppointments.length === 0 ? (
-            <div className="rounded-2xl border border-white/10 bg-[#071A42]/60 p-4">
-              <p className="text-sm text-white/75">No upcoming appointments yet.</p>
-              <p className="mt-1 text-xs text-white/60">
-                If you would like guided support this week, reserve a time with the counselling team.
-              </p>
-            </div>
-          ) : (
-            upcomingAppointments.map((entry, index) => (
-              <div
-                key={`${entry.timestamp}-${index}`}
-                className="flex items-start gap-4 rounded-2xl border border-white/10 bg-white/2 p-4 backdrop-blur-sm"
-              >
-                <span className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFCA40]/15 text-[#FFCA40]">
-                  <FiCalendar className="h-5 w-5" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-white">{entry.title || "Counselling session"}</p>
-                  {entry.description && <p className="mt-1 text-sm text-white/70">{entry.description}</p>}
-                  <p className="mt-2 text-xs uppercase tracking-wide text-white/40">{entry.formattedTimestamp}</p>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      </DashboardBentoCard>
-
-      <DashboardBentoCard className="lg:col-span-7" reduceMotion={reduceMotion}>
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-semibold">Recent activity</h2>
-            <p className="text-sm text-white/60">A compact timeline of your momentum this week.</p>
-          </div>
-          <Link
-            href="/profile"
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#FFCA40] hover:text-[#ffd45c]"
-          >
-            View profile
-            <FiArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        <div className="mt-6 space-y-4">
-          {timelineEntries.length === 0 ? (
-            <p className="text-sm text-white/60">No activity yet. Start with a reflection or conversation.</p>
-          ) : (
-            timelineEntries.map((entry, index) => (
-              <div
-                key={`${entry.kind}-${entry.timestamp}-${index}`}
-                className="flex items-start gap-4 rounded-2xl border border-white/10 bg-white/2 p-4 backdrop-blur-sm"
-              >
-                <span className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFCA40]/15 text-[#FFCA40]">
-                  <FiClock className="h-5 w-5" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-semibold text-white">{entry.title}</p>
-                    <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-xs uppercase tracking-wide text-white/60">
-                      {entry.kind}
-                    </span>
-                  </div>
-                  {entry.description && <p className="mt-2 text-sm text-white/70">{entry.description}</p>}
-                  <p className="mt-2 text-xs uppercase tracking-wide text-white/40">{entry.formattedTimestamp}</p>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      </DashboardBentoCard>
-
-      <div className="space-y-6 lg:col-span-5">
-        <DashboardBentoCard reduceMotion={reduceMotion}>
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold">Achievements</h2>
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFCA40]/20 text-[#FFCA40]">
-              <FiAward className="h-5 w-5" />
-            </span>
-          </div>
-          <p className="mt-2 text-sm text-white/60">
-            {badgeCount != null
-              ? `You have earned ${badgeCount} badge${badgeCount === 1 ? "" : "s"}.`
-              : "We're loading your achievements."}
-          </p>
-          {latestBadgeDate && (
-            <p className="mt-1 text-xs uppercase tracking-wide text-white/40">Last badge earned {latestBadgeDate}</p>
-          )}
-          <Link
-            href="/profile"
-            className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-sm font-semibold text-white transition hover:border-[#FFCA40] hover:text-[#FFCA40]"
-          >
-            View achievements
-            <FiArrowRight className="h-4 w-4" />
-          </Link>
-        </DashboardBentoCard>
-
-        <DashboardBentoCard reduceMotion={reduceMotion}>
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold">Focus for today</h2>
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-400/15 text-cyan-300">
-              <FiTrendingUp className="h-5 w-5" />
-            </span>
-          </div>
-          <p className="mt-2 text-sm text-white/60">
-            {profile?.safety.primary_concerns
-              ? profile.safety.primary_concerns
-              : "Set one gentle intention for today. A short check-in is enough to build momentum."}
-          </p>
-          <div className="mt-4 space-y-3 text-sm text-white/70">
-            <div>
-              <p className="text-xs uppercase tracking-wide text-white/50">Preferred check-in cadence</p>
-              <p>{profile?.therapy.therapy_frequency ?? "Not set"}</p>
-            </div>
-            <div>
-              <p className="text-xs uppercase tracking-wide text-white/50">Support team note</p>
-              <p>{profile?.aicare_team_notes ?? "Leave a note on your profile to let us know what you need right now."}</p>
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-2 rounded-xl border border-white/10 bg-white/2 px-3 py-2 text-xs text-white/60">
-            <FiRefreshCw className="h-4 w-4 text-[#FFCA40]" />
-            This card updates as your activities and profile insights evolve.
-          </div>
-        </DashboardBentoCard>
-      </div>
-    </section>
+    </SanctuaryCard>
   );
 });

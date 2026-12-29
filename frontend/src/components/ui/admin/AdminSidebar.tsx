@@ -107,18 +107,18 @@ export default function AdminSidebar({
   const renderSidebarContent = (groupId: string) => (
     <>
       {/* Logo/Header */}
-      <div className="flex h-16 shrink-0 items-center border-b border-white/[0.07] px-5">
-        <Link href="/admin/dashboard" className="group flex items-center">
+      <div className="flex h-16 shrink-0 items-center border-b border-white/10 px-5">
+        <Link href="/admin/dashboard" className="group flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]">
           <Image
             src="/UGM_Lambang.png"
             alt="UGM Logo"
             width={34}
             height={34}
-            className="mr-3 transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-105"
+            className="mr-3 transition-opacity duration-150 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-90 motion-reduce:transition-none"
           />
           <div>
-            <h2 className="text-base font-semibold leading-tight tracking-tight text-white transition-colors duration-500 group-hover:text-[#FFCA40]">AICare</h2>
-            <p className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#FFCA40]/80">
+            <h2 className="text-base font-semibold leading-tight tracking-tight text-[#F8FAFC] transition-colors duration-150 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-[#FFCA40] motion-reduce:transition-none">AICare</h2>
+            <p className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#FFCA40]">
               <FiShield size={10} />
               Admin Panel
             </p>
@@ -140,9 +140,9 @@ export default function AdminSidebar({
               const basePath = path.split('?')[0];
               return pathname === basePath || pathname.startsWith(basePath + '/');
             }))}>
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl px-3 text-sm font-medium text-white/75 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-[#FFCA40] [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between rounded-xl px-3 text-sm font-medium text-slate-300 transition-colors duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/[0.04] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F8FAFC] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] [&::-webkit-details-marker]:hidden">
               {group.label}
-              <FiChevronDown aria-hidden="true" className="transition-transform group-open/nav:rotate-180" />
+              <FiChevronDown aria-hidden="true" className="text-slate-400 transition-transform duration-150 motion-reduce:transition-none group-open/nav:rotate-180" />
             </summary>
             <ul className="space-y-0.5 pl-2">
               {group.items.map(item => (
@@ -151,9 +151,9 @@ export default function AdminSidebar({
             </ul>
           </details>
         ))}
-        <hr className="my-3 border-white/[0.07]" />
+        <hr className="my-3 border-white/10" />
         <div>
-          <p className="mb-1.5 px-3 text-[9px] font-semibold uppercase tracking-[0.22em] text-white/30">Account &amp; System</p>
+          <p className="mb-1.5 px-3 text-[10px] font-medium uppercase tracking-[0.14em] text-slate-400">Account &amp; System</p>
           <ul className="space-y-0.5">
             {secondaryNavItems.map(item => (
               <SidebarLink
@@ -169,12 +169,13 @@ export default function AdminSidebar({
       </nav>
 
       {/* Footer / Sign Out */}
-      <div className="mt-auto shrink-0 border-t border-white/[0.07] p-3">
+      <div className="mt-auto shrink-0 border-t border-white/10 p-3">
         <button
+          type="button"
           onClick={() => signOut({ callbackUrl: '/admin' })}
-          className="group flex w-full items-center rounded-2xl px-3 py-2.5 text-sm font-medium text-white/60 transition-[color,background-color,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-red-500/10 hover:text-red-300 active:scale-[0.98]"
+          className="group flex w-full items-center rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#E88D72]/13 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F7C6B6] active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]"
         >
-          <FiLogOut className="mr-3 shrink-0 text-white/45 transition-colors duration-500 group-hover:text-red-300" size={17} />
+          <FiLogOut className="mr-3 shrink-0 text-slate-400 transition-colors duration-150 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-[#E88D72]" size={17} />
           <span className="truncate">Sign Out</span>
         </button>
       </div>
@@ -183,7 +184,7 @@ export default function AdminSidebar({
 
   return (
     <>
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto border-r border-white/[0.07] bg-[#000c24]/60 backdrop-blur-2xl md:flex">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto border-r border-white/10 bg-[#04112E] md:flex">
         {renderSidebarContent('desktop')}
       </aside>
       <MobileNavDrawer isOpen={isMobileOpen} onClose={onMobileClose}>

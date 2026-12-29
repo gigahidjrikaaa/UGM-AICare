@@ -2,10 +2,16 @@
 
 import Link from "next/link";
 import { FiCheck, FiX, FiArrowLeft, FiCheckCircle, FiUser } from "@/icons";
+import {
+  SanctuaryAlert,
+  SanctuaryBadge,
+  SanctuaryButton,
+} from "@/components/ui/SanctuaryPrimitives";
+import { FOCUS_RING, SANCTUARY_MOTION } from "@/lib/designSystem";
 import type { OnboardingChoices } from "./choices";
 
 const CHOICE_LABELS: Array<{
-  key: keyof Omit<OnboardingChoices, never>;
+  key: keyof OnboardingChoices;
   label: string;
   detail: string;
 }> = [
@@ -54,70 +60,89 @@ export default function OnboardingSummary({
   onBack: () => void;
   isLoading: boolean;
 }) {
+  const activeCount = CHOICE_LABELS.filter(({ key }) => choices[key]).length;
+
   return (
     <div>
-      <h1 className="text-2xl font-bold text-white">Ringkasan pilihan kamu</h1>
-      <p className="mt-3 text-sm leading-relaxed text-white/70">
+      <SanctuaryBadge tone={activeCount > 0 ? "sage" : "mist"} className="mb-3 tabular-nums">
+        <FiCheck className="h-3.5 w-3.5" aria-hidden="true" />
+        {activeCount} dari {CHOICE_LABELS.length} aktif
+      </SanctuaryBadge>
+      <h1 className="text-2xl font-bold tracking-tight text-[#F8FAFC]">
+        Ringkasan pilihan kamu
+      </h1>
+      <p className="mt-3 text-sm leading-relaxed text-slate-300">
         Semua pilihan ini bisa diubah kapan saja di{" "}
-        <Link href="/profile" className="text-[#FFCA40] hover:underline">
+        <Link
+          href="/profile"
+          className={`rounded-sm font-medium text-[#FFCA40] underline decoration-[#FFCA40]/40 underline-offset-4 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#FFD770] ${FOCUS_RING}`}
+        >
           halaman Profil
         </Link>
         .
       </p>
 
-      <div className="mt-5 space-y-3">
+      <div className="mt-5 space-y-2.5">
         {CHOICE_LABELS.map(({ key, label, detail }) => {
           const on = choices[key];
           return (
             <button
               key={key}
+              type="button"
               onClick={() => onToggle(key, !on)}
               aria-pressed={on}
-              className={`flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left transition-colors ${
+              className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border p-3.5 text-left ${SANCTUARY_MOTION.control} active:scale-[0.98] ${FOCUS_RING} ${
                 on
-                  ? "border-[#FFCA40]/40 bg-[#FFCA40]/10"
-                  : "border-white/10 bg-white/5 hover:border-white/25"
+                  ? "border-[#6EC4A7]/35 bg-[#6EC4A7]/10 [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#6EC4A7]/55"
+                  : "border-white/10 bg-[#021029]/70 [@media(hover:hover)_and_(pointer:fine)]:hover:border-white/25"
               }`}
             >
-              <span>
-                <span className="block text-xs font-medium text-white">{label}</span>
-                <span className="mt-0.5 block text-[10px] leading-relaxed text-white/40">{detail}</span>
+              <span className="min-w-0">
+                <span className="block text-xs font-medium text-[#F8FAFC]">{label}</span>
+                <span className="mt-0.5 block text-[11px] leading-relaxed text-slate-400">
+                  {detail}
+                </span>
               </span>
               <span
-                className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
-                  on ? "bg-[#FFCA40] text-[#001D58]" : "bg-white/10 text-white/40"
+                className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${SANCTUARY_MOTION.control} ${
+                  on
+                    ? "bg-[#6EC4A7] text-[#000B1F]"
+                    : "border border-white/10 bg-[#071A42]/80 text-slate-400"
                 }`}
               >
-                {on ? <FiCheck aria-hidden /> : <FiX aria-hidden />}
+                {on ? <FiCheck className="h-4 w-4" aria-hidden="true" /> : <FiX className="h-4 w-4" aria-hidden="true" />}
               </span>
             </button>
           );
         })}
       </div>
 
-      <div className="mt-4 flex items-start gap-2 rounded-xl border border-white/10 bg-white/5 p-3">
-        <FiUser className="mt-0.5 shrink-0 text-[#FFCA40]" aria-hidden />
-        <p className="text-[11px] leading-relaxed text-white/50">
+      <SanctuaryAlert tone="mist" className="mt-4">
+        <FiUser className="mt-0.5 h-4 w-4 shrink-0 text-[#8BB8E8]" aria-hidden="true" />
+        <p className="text-xs leading-relaxed text-[#CFE2F7]">
           Satu ketukan pada kartu untuk mengubah pilihan sebelum selesai.
         </p>
-      </div>
+      </SanctuaryAlert>
 
       <div className="mt-6 flex gap-3">
-        <button
+        <SanctuaryButton
+          variant="secondary"
+          size="lg"
           onClick={onBack}
           disabled={isLoading}
-          className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 disabled:opacity-50"
         >
-          <FiArrowLeft aria-hidden /> Kembali
-        </button>
-        <button
+          <FiArrowLeft aria-hidden="true" /> Kembali
+        </SanctuaryButton>
+        <SanctuaryButton
+          variant="primary"
+          size="lg"
           onClick={onFinish}
           disabled={isLoading}
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#FFCA40] px-6 py-3 text-sm font-semibold text-[#001D58] transition-colors hover:bg-[#ffd45c] disabled:bg-[#FFCA40]/50"
+          className="flex-1"
         >
-          <FiCheckCircle aria-hidden />
+          <FiCheckCircle aria-hidden="true" />
           {isLoading ? "Menyimpan..." : "Selesai & mulai pakai Aika"}
-        </button>
+        </SanctuaryButton>
       </div>
     </div>
   );

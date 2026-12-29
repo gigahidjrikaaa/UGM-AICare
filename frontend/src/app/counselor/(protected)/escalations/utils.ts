@@ -2,23 +2,23 @@ import type { Escalation } from './types';
 
 export const severityConfig = {
   critical: {
-    color: 'bg-red-500/20 text-red-300 border-red-500/30',
-    icon: 'bg-red-500',
+    color: 'bg-[#E88D72]/15 text-[#F7C6B6] border-[#E88D72]/40',
+    icon: 'bg-[#E88D72]',
     label: 'Critical',
   },
   high: {
-    color: 'bg-orange-500/20 text-orange-300 border-orange-500/30',
-    icon: 'bg-orange-500',
+    color: 'bg-[#E88D72]/12 text-[#E88D72] border-[#E88D72]/30',
+    icon: 'bg-[#E88D72]/80',
     label: 'High',
   },
   med: {
-    color: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
-    icon: 'bg-yellow-500',
+    color: 'bg-[#FFCA40]/12 text-[#FFCA40] border-[#FFCA40]/30',
+    icon: 'bg-[#FFCA40]',
     label: 'Moderate',
   },
   low: {
-    color: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
-    icon: 'bg-blue-500',
+    color: 'bg-[#8BB8E8]/12 text-[#8BB8E8] border-[#8BB8E8]/28',
+    icon: 'bg-[#8BB8E8]',
     label: 'Low',
   },
 };

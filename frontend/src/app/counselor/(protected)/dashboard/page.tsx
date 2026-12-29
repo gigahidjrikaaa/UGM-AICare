@@ -198,19 +198,22 @@ export default function CounselorDashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-white">{t('counselor.dashboard.title')}</h1>
-        <p className="mt-1 text-white/60">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F8FAFC]">
+          {t('counselor.dashboard.title')}
+        </h1>
+        <p className="mt-1 text-sm text-slate-400">
           {t('counselor.dashboard.subtitle')}
         </p>
       </div>
 
       {error ? (
-        <div className="rounded-xl border border-yellow-500/30 bg-yellow-500/10 p-4 text-sm text-yellow-100">
+        <div role="alert" aria-live="assertive" className="rounded-xl border border-[#FFCA40]/30 bg-[#FFCA40]/12 p-4 text-sm text-[#FFCA40]">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p>{error}</p>
             <button
+              type="button"
               onClick={() => setReloadKey((previous) => previous + 1)}
-              className="rounded-lg border border-yellow-500/40 bg-yellow-500/20 px-3 py-1.5 text-xs font-medium text-yellow-50 transition-colors hover:bg-yellow-500/30"
+              className="rounded-lg border border-[#FFCA40]/40 bg-[#FFCA40]/15 px-3 py-1.5 text-xs font-semibold text-[#FFCA40] transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#FFCA40]/25 active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]"
             >
               {t('counselor.dashboard.retry_failed')}
             </button>

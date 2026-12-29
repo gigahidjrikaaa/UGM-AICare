@@ -1,174 +1,196 @@
-// frontend/src/components/journaling/DailyJournal.tsx (Updated)
+// frontend/src/components/features/journaling/DailyJournal.tsx
 "use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
-import apiClient from '@/services/api'; 
+import apiClient from '@/services/api';
 import { format, parseISO } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { FiPlusSquare, FiBookOpen, FiLoader, FiMessageSquare } from 'react-icons/fi';
 import ReactMarkdown from 'react-markdown';
+import {
+  SanctuaryAlert,
+  SanctuaryBadge,
+  SanctuaryButton,
+  SanctuaryCard,
+} from '@/components/ui/SanctuaryPrimitives';
+import { FOCUS_RING, SANCTUARY_MOTION } from '@/lib/designSystem';
 import type { JournalEntryItem } from '@/types/api';
 
 interface DailyJournalProps {
-   // Called when DailyJournal wants to open the modal for a new or existing entry
-   onOpenModalRequest: (date?: string) => void; 
-   // A key that changes when the parent wants DailyJournal to refresh its entries
-   refreshKey?: number;
-   // Display mode: 'all' shows all entries, 'search' shows filtered results
-   displayMode?: 'all' | 'search';
-   // Search results to display (when displayMode is 'search')
-   searchResults?: JournalEntryItem[];
+  onOpenModalRequest: (date?: string) => void;
+  refreshKey?: number;
+  displayMode?: 'all' | 'search';
+  searchResults?: JournalEntryItem[];
 }
 
-export default function DailyJournal({ 
-  onOpenModalRequest, 
+const formatPadValue = (value?: number | null): string =>
+  typeof value === 'number' ? value.toFixed(2) : 'N/A';
+
+const hasPadSignals = (entry: JournalEntryItem): boolean =>
+  typeof entry.valence === 'number' ||
+  typeof entry.arousal === 'number' ||
+  typeof entry.inferred_dominance === 'number';
+
+export default function DailyJournal({
+  onOpenModalRequest,
   refreshKey,
   displayMode = 'all',
-  searchResults = []
+  searchResults = [],
 }: DailyJournalProps) {
-    const [allEntries, setAllEntries] = useState<JournalEntryItem[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+  const [allEntries, setAllEntries] = useState<JournalEntryItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-    const fetchAllEntries = useCallback(async () => {
-        setIsLoading(true);
-        setError(null);
-        try {
-            const response = await apiClient.get<JournalEntryItem[]>('/journal/');
-            response.data.sort((a, b) => new Date(b.entry_date).getTime() - new Date(a.entry_date).getTime());
-            setAllEntries(response.data);
-        } catch (err) {
-            console.error("Error fetching all journal entries:", err);
-            setError("Failed to load journal entries.");
-        } finally {
-            setIsLoading(false);
-        }
-    }, []);
+  const fetchAllEntries = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const response = await apiClient.get<JournalEntryItem[]>('/journal/');
+      response.data.sort(
+        (a, b) => new Date(b.entry_date).getTime() - new Date(a.entry_date).getTime(),
+      );
+      setAllEntries(response.data);
+    } catch (err) {
+      console.error('Error fetching all journal entries:', err);
+      setError('Failed to load journal entries.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
 
-    useEffect(() => {
-        if (displayMode === 'all') {
-            fetchAllEntries();
-        }
-    }, [fetchAllEntries, refreshKey, displayMode]); // Add refreshKey to dependencies
+  useEffect(() => {
+    if (displayMode === 'all') {
+      fetchAllEntries();
+    }
+  }, [fetchAllEntries, refreshKey, displayMode]);
 
-    const entriesToDisplay = displayMode === 'search' ? searchResults : allEntries;
-    const title = displayMode === 'search' ? `Search Results (${entriesToDisplay.length})` : 'Your Journal Entries';
+  const entriesToDisplay = displayMode === 'search' ? searchResults : allEntries;
+  const title =
+    displayMode === 'search'
+      ? `Search Results (${entriesToDisplay.length})`
+      : 'Your Journal Entries';
 
-    const formatPadValue = (value?: number | null): string => {
-        if (typeof value !== 'number') return 'N/A';
-        return value.toFixed(2);
-    };
+  return (
+    <SanctuaryCard padding="md" className="space-y-5">
+      <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+        <h2 className="flex items-center gap-2.5 text-lg font-semibold text-[#F8FAFC] sm:text-xl">
+          <FiBookOpen className="h-5 w-5 text-[#8BB8E8]" aria-hidden="true" />
+          <span>{title}</span>
+        </h2>
+        <SanctuaryButton
+          variant="primary"
+          size="sm"
+          onClick={() => onOpenModalRequest(format(new Date(), 'yyyy-MM-dd'))}
+        >
+          <FiPlusSquare className="h-4 w-4" aria-hidden="true" />
+          <span>Write Today&apos;s Entry</span>
+        </SanctuaryButton>
+      </div>
 
-    const hasPadSignals = (entry: JournalEntryItem): boolean => (
-        typeof entry.valence === 'number'
-        || typeof entry.arousal === 'number'
-        || typeof entry.inferred_dominance === 'number'
-    );
-
-    return (
-        <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <h2 className="text-xl font-semibold text-white flex items-center">
-                    <FiBookOpen className="mr-3 text-[#FFCA40]" /> {title}
-                </h2>
-                <button
-                    onClick={() => onOpenModalRequest(format(new Date(), 'yyyy-MM-dd'))}
-                    className="px-4 py-2 bg-blue-600 hover:bg-blue-500 rounded-lg text-white font-medium flex items-center transition"
-                >
-                    <FiPlusSquare className="mr-2" /> Add/Edit Today&apos;s Entry
-                </button>
-            </div>
-
-            {isLoading && displayMode === 'all' && (
-                 <div className="text-center py-10"><FiLoader className="animate-spin inline-block mr-2"/>Loading entries...</div>
-            )}
-            {error && !isLoading && (
-                 <div className="text-center py-10 text-red-400">{error}</div>
-            )}
-
-            {!isLoading && !error && entriesToDisplay.length === 0 && (
-                 <div className="text-center py-10 text-gray-400 italic">
-                    {displayMode === 'search' ? 'No entries match your search criteria.' : 'No journal entries found yet. Click the button above to add one for today!'}
-                 </div>
-            )}
-            {!isLoading && !error && entriesToDisplay.length > 0 && (
-                <div className="space-y-4 max-h-[calc(100vh-20rem)] md:max-h-[60vh] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-gray-800">
-                    {entriesToDisplay.map((entry) => (
-                        <div 
-                            key={entry.id} 
-                            className="bg-white/5 p-4 rounded-lg border border-white/10 cursor-pointer hover:bg-white/10 transition-colors"
-                            onClick={() => onOpenModalRequest(entry.entry_date)} // Use prop to request modal opening
-                            role="button"
-                            tabIndex={0}
-                            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onOpenModalRequest(entry.entry_date);}}
-                        >
-                            <div className="flex items-start justify-between mb-2">
-                                <h3 className="font-semibold text-[#FFCA40]">
-                                    {format(parseISO(entry.entry_date), 'EEEE, MMMM d, yyyy', { locale: id })}
-                                </h3>
-                            </div>
-                            
-                            {entry.tags && entry.tags.length > 0 && (
-                                <div className="flex flex-wrap gap-1 mb-2">
-                                    {entry.tags.map((tag) => (
-                                        <span 
-                                            key={tag.id} 
-                                            className="inline-block px-2 py-0.5 bg-sky-500/20 text-sky-300 rounded-full text-xs"
-                                        >
-                                            #{tag.tag_name}
-                                        </span>
-                                    ))}
-                                </div>
-                            )}
-
-                            {hasPadSignals(entry) && (
-                                <div className="grid grid-cols-3 gap-2 mb-2">
-                                    <div className="bg-white/5 border border-white/10 rounded-md px-2 py-1.5 text-center">
-                                        <p className="text-[10px] text-white/40 uppercase">Valence</p>
-                                        <p className="text-xs text-white/80 font-medium">{formatPadValue(entry.valence)}</p>
-                                    </div>
-                                    <div className="bg-white/5 border border-white/10 rounded-md px-2 py-1.5 text-center">
-                                        <p className="text-[10px] text-white/40 uppercase">Arousal</p>
-                                        <p className="text-xs text-white/80 font-medium">{formatPadValue(entry.arousal)}</p>
-                                    </div>
-                                    <div className="bg-white/5 border border-white/10 rounded-md px-2 py-1.5 text-center">
-                                        <p className="text-[10px] text-white/40 uppercase">Dominance</p>
-                                        <p className="text-xs text-white/80 font-medium">{formatPadValue(entry.inferred_dominance)}</p>
-                                    </div>
-                                </div>
-                            )}
-
-                            {entry.prompt && entry.prompt.text && (
-                                <div className="mb-2 p-2 bg-white/5 rounded-md border border-white/10">
-                                    <p className="text-xs text-gray-400 italic flex items-start">
-                                        <FiMessageSquare className="inline mr-2 mt-0.5 text-[#FFCA40] shrink-0" size={14} />
-                                        <span>Prompt: {entry.prompt.text}</span>
-                                    </p>
-                                </div>
-                            )}
-                            <div className="prose prose-invert prose-sm max-w-none text-gray-300 line-clamp-3">
-                                <ReactMarkdown components={{ p: 'span' }}>{entry.content}</ReactMarkdown>
-                            </div>
-                             <p className="text-xs text-gray-500 mt-2 flex justify-between">
-                                <span>
-                                    {entry.word_count} words
-                                </span>
-                                <span>
-                                    Last updated: {format(parseISO(entry.updated_at), 'Pp', { locale: id })}
-                                </span>
-                            </p>
-                        </div>
-                    ))}
-                </div>
-            )}
-
-            {/* JournalEntryModal is now rendered and managed by the parent component */}
-            {/* <JournalEntryModal
-                isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
-                onSaveSuccess={handleModalSaveSuccess}
-                initialDate={selectedDateForModal}
-            /> */}
+      {isLoading && displayMode === 'all' && (
+        <div className="flex items-center justify-center gap-2 py-12 text-sm text-slate-300">
+          <FiLoader className="h-4 w-4 animate-spin text-[#FFCA40] motion-reduce:animate-none" aria-hidden="true" />
+          <span>Loading entries...</span>
         </div>
-    );
+      )}
+
+      {error && !isLoading && (
+        <SanctuaryAlert tone="terracotta">
+          <span>{error}</span>
+        </SanctuaryAlert>
+      )}
+
+      {!isLoading && !error && entriesToDisplay.length === 0 && (
+        <div className="rounded-xl bg-[#021029]/65 px-4 py-12 text-center">
+          <FiBookOpen className="mx-auto mb-2.5 h-6 w-6 text-[#8BB8E8]/80" aria-hidden="true" />
+          <p className="text-sm text-slate-300">
+            {displayMode === 'search'
+              ? 'No entries match your search criteria.'
+              : 'No journal entries yet.'}
+          </p>
+          <p className="mt-1 text-xs text-slate-400">
+            {displayMode === 'search'
+              ? 'Try clearing a filter or broadening your date range.'
+              : 'Take a quiet moment whenever you are ready to write.'}
+          </p>
+        </div>
+      )}
+
+      {!isLoading && !error && entriesToDisplay.length > 0 && (
+        <div className="max-h-[calc(100vh-20rem)] space-y-3.5 overflow-y-auto pr-1 md:max-h-[60vh]">
+          {entriesToDisplay.map((entry) => (
+            <button
+              key={entry.id}
+              type="button"
+              onClick={() => onOpenModalRequest(entry.entry_date)}
+              className={`block w-full rounded-xl border border-white/10 bg-[#021029]/75 p-4 text-left sm:p-5 ${SANCTUARY_MOTION.surface} active:scale-[0.99] [@media(hover:hover)_and_(pointer:fine)]:hover:border-white/25 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#071A42]/60 ${FOCUS_RING}`}
+            >
+              <div className="mb-2 flex items-start justify-between gap-2">
+                <h3 className="text-sm font-semibold text-[#FFCA40] sm:text-base">
+                  {format(parseISO(entry.entry_date), 'EEEE, MMMM d, yyyy', { locale: id })}
+                </h3>
+              </div>
+
+              {entry.tags && entry.tags.length > 0 && (
+                <div className="mb-3 flex flex-wrap gap-1.5">
+                  {entry.tags.map((tag) => (
+                    <SanctuaryBadge key={tag.id} tone="mist">
+                      #{tag.tag_name}
+                    </SanctuaryBadge>
+                  ))}
+                </div>
+              )}
+
+              {hasPadSignals(entry) && (
+                <div className="mb-3 grid grid-cols-3 gap-2">
+                  <div className="rounded-lg bg-[#04112E]/85 px-2.5 py-1.5 text-center">
+                    <p className="text-[10px] font-medium uppercase tracking-wide text-[#8BB8E8]">
+                      Valence
+                    </p>
+                    <p className="text-xs font-medium text-[#F8FAFC] tabular-nums">
+                      {formatPadValue(entry.valence)}
+                    </p>
+                  </div>
+                  <div className="rounded-lg bg-[#04112E]/85 px-2.5 py-1.5 text-center">
+                    <p className="text-[10px] font-medium uppercase tracking-wide text-[#E88D72]">
+                      Arousal
+                    </p>
+                    <p className="text-xs font-medium text-[#F8FAFC] tabular-nums">
+                      {formatPadValue(entry.arousal)}
+                    </p>
+                  </div>
+                  <div className="rounded-lg bg-[#04112E]/85 px-2.5 py-1.5 text-center">
+                    <p className="text-[10px] font-medium uppercase tracking-wide text-[#6EC4A7]">
+                      Dominance
+                    </p>
+                    <p className="text-xs font-medium text-[#F8FAFC] tabular-nums">
+                      {formatPadValue(entry.inferred_dominance)}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {entry.prompt && entry.prompt.text && (
+                <div className="mb-3 rounded-lg border border-[#8BB8E8]/20 bg-[#8BB8E8]/10 px-3 py-2">
+                  <p className="flex items-start gap-2 text-xs italic leading-relaxed text-[#EFE6D5]/85">
+                    <FiMessageSquare className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8BB8E8]" aria-hidden="true" />
+                    <span>{entry.prompt.text}</span>
+                  </p>
+                </div>
+              )}
+
+              <div className="prose prose-invert prose-sm line-clamp-3 max-w-none leading-relaxed text-[#EFE6D5]">
+                <ReactMarkdown components={{ p: 'span' }}>{entry.content}</ReactMarkdown>
+              </div>
+
+              <p className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5 text-xs text-slate-400 tabular-nums">
+                <span>{entry.word_count} words</span>
+                <span>Updated {format(parseISO(entry.updated_at), 'Pp', { locale: id })}</span>
+              </p>
+            </button>
+          ))}
+        </div>
+      )}
+    </SanctuaryCard>
+  );
 }

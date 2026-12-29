@@ -131,9 +131,9 @@ export default function CounselorEscalationsPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#FFCA40] mb-4"></div>
-          <p className="text-white/70">{t('counselor.escalations.loading')}</p>
+        <div role="status" aria-live="polite" className="text-center">
+          <div className="inline-block animate-spin rounded-full h-10 w-10 border-2 border-white/15 border-t-[#FFCA40] mb-4 motion-reduce:animate-none" />
+          <p className="text-sm text-slate-400">{t('counselor.escalations.loading')}</p>
         </div>
       </div>
     );
@@ -142,15 +142,16 @@ export default function CounselorEscalationsPage() {
   if (error) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="text-center">
-          <div className="text-red-400 mb-4">
-            <FiAlertTriangle className="w-12 h-12 mx-auto" />
+        <div role="alert" className="text-center max-w-md rounded-2xl border border-[#E88D72]/32 bg-[#04112E]/90 p-8">
+          <div className="text-[#E88D72] mb-4">
+            <FiAlertTriangle className="w-10 h-10 mx-auto" />
           </div>
-          <p className="text-red-300 font-semibold mb-2">{t('counselor.escalations.error_title')}</p>
-          <p className="text-red-300/70 text-sm mb-4">{error}</p>
+          <p className="text-[#F7C6B6] font-semibold mb-1.5">{t('counselor.escalations.error_title')}</p>
+          <p className="text-slate-400 text-sm mb-5">{error}</p>
           <button
+            type="button"
             onClick={() => void loadEscalations()}
-            className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 rounded-lg text-sm text-red-300 transition-colors"
+            className="min-h-10 px-4 py-2 bg-[#E88D72]/15 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#E88D72]/25 border border-[#E88D72]/35 rounded-xl text-sm font-medium text-[#F7C6B6] transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]"
           >
             {t('counselor.escalations.retry')}
           </button>
@@ -163,17 +164,18 @@ export default function CounselorEscalationsPage() {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-white mb-2 flex items-center gap-3">
-            <FiBell className="w-8 h-8 text-[#FFCA40]" />
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F8FAFC] mb-1.5 flex items-center gap-3">
+            <FiBell className="w-7 h-7 text-[#FFCA40]" />
             {t('counselor.escalations.title')}
           </h1>
-          <p className="text-white/60">
+          <p className="text-sm text-slate-400">
             {t('counselor.escalations.subtitle')}
           </p>
         </div>
         <button
+          type="button"
           onClick={() => void loadEscalations()}
-          className="px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-sm text-white transition-colors flex items-center gap-2"
+          className="min-h-10 px-4 py-2 bg-[#071A42]/80 [@media(hover:hover)_and_(pointer:fine)]:hover:border-white/25 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F8FAFC] border border-white/12 rounded-xl text-sm font-medium text-slate-200 transition-[color,border-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:transition-none flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]"
         >
           <FiRefreshCw className="w-4 h-4" />
           {t('counselor.escalations.refresh')}
@@ -181,15 +183,15 @@ export default function CounselorEscalationsPage() {
       </div>
 
       {criticalCount > 0 && (
-        <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4">
+        <div role="alert" className="bg-[#E88D72]/13 border border-[#E88D72]/35 rounded-xl p-4">
           <div className="flex items-center gap-3">
-            <FiAlertTriangle className="w-6 h-6 text-red-400" />
+            <FiAlertTriangle className="w-5 h-5 shrink-0 text-[#E88D72]" />
             <div>
-              <p className="text-red-300 font-semibold">
+              <p className="text-[#F7C6B6] font-semibold text-sm">
                 {criticalCount} critical {criticalCount === 1 ? 'case' : 'cases'} requiring immediate
                 attention
               </p>
-              <p className="text-red-300/70 text-sm">
+              <p className="text-[#F7C6B6]/80 text-xs mt-0.5">
                 Please review and take action as soon as possible
               </p>
             </div>
@@ -198,47 +200,50 @@ export default function CounselorEscalationsPage() {
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-4">
-          <div className="text-2xl font-bold text-white">{escalations.length}</div>
-          <div className="text-xs text-white/60 mt-1">Total In Intake Queue</div>
+        <div className="bg-[#04112E]/90 border border-white/10 rounded-2xl p-5">
+          <div className="text-2xl font-semibold tabular-nums text-[#F8FAFC]">{escalations.length}</div>
+          <div className="text-xs text-slate-400 mt-1">Total In Intake Queue</div>
         </div>
-        <div className="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-4">
-          <div className="text-2xl font-bold text-white">{newCount}</div>
-          <div className="text-xs text-white/60 mt-1">New</div>
+        <div className="bg-[#04112E]/90 border border-white/10 rounded-2xl p-5">
+          <div className="text-2xl font-semibold tabular-nums text-[#F8FAFC]">{newCount}</div>
+          <div className="text-xs text-slate-400 mt-1">New</div>
         </div>
-        <div className="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-4">
-          <div className="text-2xl font-bold text-red-400">{criticalCount}</div>
-          <div className="text-xs text-white/60 mt-1">Critical Priority</div>
+        <div className="bg-[#04112E]/90 border border-[#E88D72]/32 rounded-2xl p-5">
+          <div className="text-2xl font-semibold tabular-nums text-[#E88D72]">{criticalCount}</div>
+          <div className="text-xs text-slate-400 mt-1">Critical Priority</div>
         </div>
       </div>
 
       <div className="flex gap-2 border-b border-white/10">
         <button
+          type="button"
           onClick={() => setFilter('new')}
-          className={`px-4 py-2 font-medium text-sm transition-colors ${
+          className={`min-h-11 px-4 py-2 font-medium text-sm border-b-2 transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] ${
             filter === 'new'
-              ? 'text-[#FFCA40] border-b-2 border-[#FFCA40]'
-              : 'text-white/60 hover:text-white/80'
+              ? 'text-[#FFCA40] border-[#FFCA40]'
+              : 'text-slate-400 border-transparent [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F8FAFC]'
           }`}
         >
           {t('counselor.escalations.tab_new')} ({newCount})
         </button>
         <button
+          type="button"
           onClick={() => setFilter('waiting')}
-          className={`px-4 py-2 font-medium text-sm transition-colors ${
+          className={`min-h-11 px-4 py-2 font-medium text-sm border-b-2 transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] ${
             filter === 'waiting'
-              ? 'text-[#FFCA40] border-b-2 border-[#FFCA40]'
-              : 'text-white/60 hover:text-white/80'
+              ? 'text-[#FFCA40] border-[#FFCA40]'
+              : 'text-slate-400 border-transparent [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F8FAFC]'
           }`}
         >
           {t('counselor.escalations.tab_waiting')} ({waitingCount})
         </button>
         <button
+          type="button"
           onClick={() => setFilter('all')}
-          className={`px-4 py-2 font-medium text-sm transition-colors ${
+          className={`min-h-11 px-4 py-2 font-medium text-sm border-b-2 transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] ${
             filter === 'all'
-              ? 'text-[#FFCA40] border-b-2 border-[#FFCA40]'
-              : 'text-white/60 hover:text-white/80'
+              ? 'text-[#FFCA40] border-[#FFCA40]'
+              : 'text-slate-400 border-transparent [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F8FAFC]'
           }`}
         >
           {t('counselor.escalations.tab_all')} ({escalations.length})
@@ -247,9 +252,9 @@ export default function CounselorEscalationsPage() {
 
       <div className="space-y-4">
         {filteredEscalations.length === 0 ? (
-          <div className="bg-white/5 backdrop-blur border border-white/10 rounded-2xl p-12 text-center">
-            <FiCheckCircle className="w-12 h-12 text-white/20 mx-auto mb-3" />
-            <p className="text-white/60">
+          <div className="bg-[#04112E]/90 border border-white/10 rounded-2xl p-12 text-center">
+            <FiCheckCircle className="w-10 h-10 text-[#6EC4A7]/50 mx-auto mb-3" />
+            <p className="text-sm text-slate-300">
               {escalations.length === 0
                 ? t('counselor.escalations.empty_all')
                 : t('counselor.escalations.empty_filtered')}

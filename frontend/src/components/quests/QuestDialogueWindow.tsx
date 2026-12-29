@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
+import { SanctuaryBadge } from "@/components/ui/SanctuaryPrimitives";
+import { SANCTUARY_EASING } from "@/lib/designSystem";
 import { cn } from "@/lib/utils";
 
 interface QuestDialogueWindowProps {
@@ -12,6 +14,9 @@ interface QuestDialogueWindowProps {
   avatarSrc?: string;
 }
 
+/**
+ * Recessed editorial message well displaying Aika's daily reflection note.
+ */
 export default function QuestDialogueWindow({
   lines,
   tone,
@@ -19,55 +24,44 @@ export default function QuestDialogueWindow({
   title = "Aika",
   avatarSrc = "/aika-human.webp",
 }: QuestDialogueWindowProps) {
+  const reduceMotion = !!useReducedMotion();
   if (!lines.length) return null;
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, ease: "easeOut" }}
-      className={cn(
-        "relative overflow-hidden rounded-3xl border border-white/15 bg-linear-to-br from-[#0A1C3A]/95 via-[#13294B]/90 to-[#0A1C3A]/95 shadow-[0_12px_35px_rgba(3,12,36,0.45)]",
-        "before:absolute before:inset-0 before:bg-[radial-gradient(circle_at_top,rgba(255,202,64,0.25),transparent_55%)] before:opacity-80",
-        className,
-      )}
+      initial={reduceMotion ? undefined : { opacity: 0, y: 8 }}
+      animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+      transition={reduceMotion ? undefined : { duration: 0.22, ease: SANCTUARY_EASING }}
+      className={cn("rounded-xl bg-[#021029]/75 p-4 sm:p-5", className)}
     >
-      <div className="relative z-10 flex flex-col gap-4 p-5 md:flex-row md:items-start">
-        <div className="flex items-start gap-4">
-          <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-white/20 shadow-lg shadow-black/40 md:h-24 md:w-24">
-            <Image
-              src={avatarSrc}
-              alt={title}
-              fill
-              sizes="96px"
-              className="object-cover"
-              priority
-            />
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+        <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-white/10 sm:h-16 sm:w-16">
+          <Image
+            src={avatarSrc}
+            alt={title}
+            fill
+            sizes="64px"
+            className="object-cover"
+            priority
+          />
+          <span
+            className="absolute bottom-1 right-1 h-2.5 w-2.5 rounded-full border-2 border-[#021029] bg-[#6EC4A7]"
+            aria-hidden="true"
+          />
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-semibold text-[#FFCA40]">{title}</span>
+            {tone && <SanctuaryBadge tone="mist">{tone}</SanctuaryBadge>}
           </div>
-          <div className="flex flex-col">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold uppercase tracking-[0.2em] text-[#FFCA40]">
-                {title}
-              </span>
-              {tone && (
-                <span className="rounded-full border border-white/15 px-2 py-0.5 text-[11px] uppercase tracking-wide text-white/60">
-                  {tone}
-                </span>
-              )}
-            </div>
-            <div className="mt-2 space-y-3 text-sm leading-relaxed text-white/85">
-              {lines.map((line, idx) => (
-                <p key={`dialogue-line-${idx}`} className="font-medium">
-                  {line}
-                </p>
-              ))}
-            </div>
+          <div className="mt-2 max-w-[68ch] space-y-2 text-sm leading-relaxed text-[#EFE6D5]">
+            {lines.map((line, idx) => (
+              <p key={`dialogue-line-${idx}`}>{line}</p>
+            ))}
           </div>
         </div>
       </div>
-
-      <div className="absolute inset-x-6 bottom-5 h-px bg-linear-to-r from-transparent via-white/20 to-transparent" />
-      <div className="absolute inset-x-6 bottom-3 h-px bg-linear-to-r from-transparent via-white/10 to-transparent" />
     </motion.div>
   );
 }

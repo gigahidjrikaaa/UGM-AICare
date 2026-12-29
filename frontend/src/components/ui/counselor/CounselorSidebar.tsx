@@ -49,18 +49,18 @@ export default function CounselorSidebar({
     <>
       {/* Logo/Header */}
       <div className="p-4 border-b border-white/10 h-16 flex items-center shrink-0">
-        <Link href="/counselor/dashboard" className="flex items-center group">
+        <Link href="/counselor/dashboard" className="flex items-center group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]">
           <Image
-            src="/UGM_Lambang.png" 
+            src="/UGM_Lambang.png"
             alt="UGM Logo"
-            width={36}
-            height={36}
-            className="mr-2.5 group-hover:opacity-90 transition-opacity"
+            width={34}
+            height={34}
+            className="mr-2.5 transition-opacity duration-150 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-90 motion-reduce:transition-none"
           />
           <div>
-            <h2 className="font-semibold text-lg text-white leading-tight group-hover:text-[#FFCA40] transition-colors">AICare</h2>
-            <p className="text-xs text-[#FFCA40] flex items-center">
-              <FiHeart className="mr-1" size={11} aria-hidden="true" />
+            <h2 className="font-semibold text-base text-[#F8FAFC] leading-tight transition-colors duration-150 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-[#FFCA40] motion-reduce:transition-none">AICare</h2>
+            <p className="text-[11px] font-medium text-[#6EC4A7] flex items-center">
+              <FiHeart className="mr-1" size={10} aria-hidden="true" />
               Counselor Portal
             </p>
           </div>
@@ -71,8 +71,8 @@ export default function CounselorSidebar({
       <nav aria-label="Counselor navigation" className="flex-1 p-3 space-y-4 overflow-y-auto">
         {navGroups.map(group => (
           <div key={group.label}>
-            <p className="px-2 mb-1 text-[10px] uppercase tracking-wider text-white/55 font-medium">{group.label}</p>
-            <ul className="space-y-1.5 list-none m-0 p-0">
+            <p className="px-3 mb-1.5 text-[10px] uppercase tracking-[0.14em] text-slate-400 font-medium">{group.label}</p>
+            <ul className="space-y-1 list-none m-0 p-0">
               {group.items.map(item => (
                 <SidebarLink
                   key={item.href}
@@ -87,8 +87,8 @@ export default function CounselorSidebar({
         ))}
         <hr className="my-3 border-white/10" />
         <div>
-          <p className="px-2 mb-1 text-[10px] uppercase tracking-wider text-white/55 font-medium">Account</p>
-          <ul className="space-y-1.5 list-none m-0 p-0">
+          <p className="px-3 mb-1.5 text-[10px] uppercase tracking-[0.14em] text-slate-400 font-medium">Account</p>
+          <ul className="space-y-1 list-none m-0 p-0">
             {secondaryNavItems.map(item => (
               <SidebarLink
                 key={item.href}
@@ -107,9 +107,9 @@ export default function CounselorSidebar({
         <button
           type="button"
           onClick={() => signOut({ callbackUrl: '/counselor' })}
-          className="flex items-center w-full px-3 py-2.5 rounded-md text-sm font-medium transition-colors duration-150 group text-white/70 hover:bg-red-500/15 hover:text-red-300"
+          className="flex items-center w-full px-3 py-2.5 rounded-xl text-sm font-medium transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:transition-none group text-slate-300 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#E88D72]/13 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F7C6B6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]"
         >
-          <FiLogOut className="mr-3 shrink-0 text-white/60 group-hover:text-red-300" size={18} aria-hidden="true" />
+          <FiLogOut className="mr-3 shrink-0 text-slate-400 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-[#E88D72]" size={17} aria-hidden="true" />
           <span className="truncate">Sign Out</span>
         </button>
       </div>
@@ -118,7 +118,7 @@ export default function CounselorSidebar({
 
   return (
     <>
-      <aside className="w-64 bg-[#000c24] h-screen sticky top-0 shrink-0 overflow-y-auto hidden md:flex flex-col border-r border-white/10">
+      <aside className="w-64 bg-[#04112E] h-screen sticky top-0 shrink-0 overflow-y-auto hidden md:flex flex-col border-r border-white/10">
         {renderSidebarContent('counselor-desktop')}
       </aside>
       <MobileNavDrawer isOpen={isMobileOpen} onClose={onMobileClose}>

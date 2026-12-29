@@ -9,9 +9,9 @@ export default function AdminFooter() {
   const year = formatYear(new Date(), locale);
 
   return (
-    <footer className="border-t border-white/[0.06] px-6 py-4">
+    <footer className="border-t border-white/10 bg-[#021029] px-6 py-4">
       <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
-        <p className="text-[11px] tracking-wide text-white/40">
+        <p className="text-xs text-slate-400">
           {t('admin.footer.copyright', '© {year} Panel Admin UGM-AICare. Seluruh hak cipta dilindungi.').replace(
             '{year}',
             year,

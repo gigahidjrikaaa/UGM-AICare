@@ -5,6 +5,8 @@ import { publicPagesId } from './dictionaries/publicPages';
 import { staffPagesId } from './dictionaries/staffPages';
 import { authId } from './dictionaries/auth';
 import { landingId } from './dictionaries/landing';
+import { dashboardSanctuaryId } from './dictionaries/dashboardSanctuary';
+import { aikaSanctuaryId } from './dictionaries/aikaSanctuary';
 
 export const id = {
   ...commonId,
@@ -14,6 +16,8 @@ export const id = {
   ...staffPagesId,
   ...authId,
   ...landingId,
+  ...dashboardSanctuaryId,
+  ...aikaSanctuaryId,
   'nav.dashboard': 'Dasbor',
   'nav.appointments': 'Janji',
   'nav.users': 'Pengguna',

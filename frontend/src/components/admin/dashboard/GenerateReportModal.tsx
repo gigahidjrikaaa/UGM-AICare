@@ -96,64 +96,66 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.5, ease: EASE }}
+            transition={{ duration: 0.2, ease: EASE }}
             onClick={onClose}
-            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md"
+            className="fixed inset-0 z-50 bg-[#021029]/80"
           />
 
           {/* Modal */}
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 24, filter: 'blur(8px)' }}
-              animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, scale: 0.97, y: 16, filter: 'blur(4px)' }}
-              transition={{ duration: 0.6, ease: EASE }}
-              className="w-full max-w-lg overflow-hidden rounded-[2rem] bg-white/[0.05] p-1.5 ring-1 ring-white/12"
+              initial={{ opacity: 0, scale: 0.98, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.98, y: 6 }}
+              transition={{ duration: 0.2, ease: EASE }}
+              className="w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#04112E] shadow-[0_24px_64px_-24px_rgba(0,0,0,0.75)]"
             >
-              <div className="max-h-[85vh] overflow-y-auto rounded-[calc(2rem-0.375rem)] bg-[#020b22]/95 shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)]">
+              <div>
                 {/* Header */}
-                <div className="flex items-start justify-between gap-4 border-b border-white/[0.06] px-6 pb-4 pt-5">
+                <div className="flex items-start justify-between gap-4 border-b border-white/10 px-6 py-4">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFCA40]/10 text-[#FFCA40] ring-1 ring-[#FFCA40]/25">
-                      <SparklesIcon className="h-5 w-5" />
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#FFCA40]/30 bg-[#FFCA40]/12 text-[#FFCA40]">
+                      <SparklesIcon className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <div>
-                      <h2 className="text-base font-semibold tracking-tight text-white">Generate IA Report</h2>
-                      <p className="text-xs text-white/45">AI-powered Insights Agent analysis</p>
+                      <h2 className="text-base font-semibold tracking-tight text-[#F8FAFC]">Generate IA Report</h2>
+                      <p className="text-xs text-slate-400">AI-powered Insights Agent analysis</p>
                     </div>
                   </div>
                   <button
+                    type="button"
                     onClick={onClose}
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-white/45 transition-[color,background-color,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/[0.06] hover:text-white active:scale-[0.94]"
+                    className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/[0.05] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F8FAFC] active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]"
                     disabled={isGenerating}
                     aria-label="Close report modal"
                   >
-                    <XMarkIcon className="h-4 w-4" />
+                    <XMarkIcon className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
 
                 {/* Form */}
-                <form onSubmit={handleSubmit} className="space-y-6 p-6">
-                  {/* Report Type — fluid island */}
+                <form onSubmit={handleSubmit} className="space-y-5 p-6">
                   <div>
-                    <label className="mb-3 block text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">
+                    <label className="mb-2.5 block text-[11px] font-medium uppercase tracking-[0.12em] text-slate-400">
                       Report Type
                     </label>
-                    <div className="flex items-center rounded-full bg-white/[0.05] p-1 ring-1 ring-white/10">
+                    <div className="flex items-center rounded-xl border border-white/10 bg-[#071A42]/90 p-1">
                       {(['weekly', 'monthly', 'ad_hoc'] as const).map((type) => (
                         <button
                           key={type}
                           type="button"
                           onClick={() => setReportType(type)}
-                          className={`relative flex-1 rounded-full px-3 py-2 text-xs font-medium transition-colors duration-500 ${
-                            reportType === type ? 'text-[#001D58]' : 'text-white/55 hover:text-white'
+                          className={`relative flex-1 rounded-lg px-3 py-2 text-xs font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] ${
+                            reportType === type
+                              ? 'text-[#000B1F]'
+                              : 'text-slate-300 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F8FAFC]'
                           }`}
                         >
                           {reportType === type && (
                             <motion.span
                               layoutId="report-type-pill"
-                              transition={{ duration: 0.6, ease: EASE }}
-                              className="absolute inset-0 rounded-full bg-[#FFCA40]"
+                              transition={{ duration: 0.2, ease: EASE }}
+                              className="absolute inset-0 rounded-lg bg-[#FFCA40]"
                             />
                           )}
                           <span className="relative">
@@ -162,7 +164,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
                         </button>
                       ))}
                     </div>
-                    <p className="mt-2 text-xs text-white/40">
+                    <p className="mt-2 text-xs text-slate-400">
                       {reportType === 'weekly' && 'Analyze data from the last 7 days'}
                       {reportType === 'monthly' && 'Analyze data from the last 30 days'}
                       {reportType === 'ad_hoc' && 'Create a custom report with your own date range'}
@@ -170,17 +172,17 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
                   </div>
 
                   {/* LLM Toggle */}
-                  <div className="rounded-2xl bg-white/[0.03] p-4 ring-1 ring-white/[0.08]">
+                  <div className="rounded-xl bg-[#021029]/70 p-4">
                     <div className="flex items-center justify-between gap-4">
                       <div className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#75BFFF]/10 text-[#75BFFF] ring-1 ring-[#75BFFF]/25">
-                          <CpuChipIcon className="h-4 w-4" />
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#8BB8E8]/28 bg-[#8BB8E8]/12 text-[#8BB8E8]">
+                          <CpuChipIcon className="h-4 w-4" aria-hidden="true" />
                         </span>
                         <div>
-                          <label htmlFor="use-llm" className="cursor-pointer text-sm font-medium text-white">
+                          <label htmlFor="use-llm" className="cursor-pointer text-sm font-medium text-[#F8FAFC]">
                             Gemini AI Analysis
                           </label>
-                          <p className="text-xs leading-snug text-white/45">
+                          <p className="text-xs leading-snug text-slate-400">
                             Intelligent summaries, pattern recognition, and recommendations
                           </p>
                         </div>
@@ -191,14 +193,14 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
                         role="switch"
                         aria-checked={useLLM}
                         onClick={() => setUseLLM(!useLLM)}
-                        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+                        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] ${
                           useLLM ? 'bg-[#FFCA40]' : 'bg-white/15'
                         }`}
                       >
-                        <motion.span
-                          animate={{ x: useLLM ? 20 : 2 }}
-                          transition={{ duration: 0.5, ease: EASE }}
-                          className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm"
+                        <span
+                          className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
+                            useLLM ? 'translate-x-5 bg-[#000B1F]' : 'translate-x-0 bg-slate-300'
+                          }`}
                         />
                       </button>
                     </div>
@@ -207,9 +209,9 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
                   {/* Date Range */}
                   <div className="space-y-4">
                     <div>
-                      <label htmlFor="period-start" className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">
+                      <label htmlFor="period-start" className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.12em] text-slate-400">
                         <span className="flex items-center gap-2">
-                          <CalendarIcon className="h-3.5 w-3.5" />
+                          <CalendarIcon className="h-3.5 w-3.5" aria-hidden="true" />
                           Period Start Date
                         </span>
                       </label>
@@ -218,17 +220,17 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
                         type="date"
                         value={periodStart || defaultDates.start}
                         onChange={(e) => setPeriodStart(e.target.value)}
-                        className="w-full rounded-2xl bg-white/[0.04] px-4 py-2.5 text-sm text-white ring-1 ring-white/10 transition-[background-color,box-shadow] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] [color-scheme:dark] placeholder:text-white/60 focus:outline-none focus:ring-[#FFCA40]/40"
+                        className="w-full min-h-11 rounded-xl border border-white/12 bg-[#071A42]/90 px-3.5 py-2.5 text-sm text-[#F8FAFC] outline-none transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] [color-scheme:dark] focus:border-[#FFCA40] focus:ring-2 focus:ring-[#FFCA40]/25"
                       />
-                      <p className="mt-1.5 text-xs text-white/35">
+                      <p className="mt-1.5 text-xs text-slate-400">
                         Leave blank to use default ({reportType === 'weekly' ? '7' : reportType === 'monthly' ? '30' : '7'} days ago)
                       </p>
                     </div>
 
                     <div>
-                      <label htmlFor="period-end" className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">
+                      <label htmlFor="period-end" className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.12em] text-slate-400">
                         <span className="flex items-center gap-2">
-                          <CalendarIcon className="h-3.5 w-3.5" />
+                          <CalendarIcon className="h-3.5 w-3.5" aria-hidden="true" />
                           Period End Date
                         </span>
                       </label>
@@ -237,25 +239,25 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
                         type="date"
                         value={periodEnd || defaultDates.end}
                         onChange={(e) => setPeriodEnd(e.target.value)}
-                        className="w-full rounded-2xl bg-white/[0.04] px-4 py-2.5 text-sm text-white ring-1 ring-white/10 transition-[background-color,box-shadow] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] [color-scheme:dark] placeholder:text-white/60 focus:outline-none focus:ring-[#FFCA40]/40"
+                        className="w-full min-h-11 rounded-xl border border-white/12 bg-[#071A42]/90 px-3.5 py-2.5 text-sm text-[#F8FAFC] outline-none transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] [color-scheme:dark] focus:border-[#FFCA40] focus:ring-2 focus:ring-[#FFCA40]/25"
                       />
-                      <p className="mt-1.5 text-xs text-white/35">
+                      <p className="mt-1.5 text-xs text-slate-400">
                         Leave blank to use current date/time
                       </p>
                     </div>
                   </div>
 
                   {/* Preview Info */}
-                  <div className="flex items-start gap-3 rounded-2xl bg-[#FFCA40]/[0.05] p-4 ring-1 ring-[#FFCA40]/15">
-                    <ClockIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#FFCA40]/80" />
+                  <div className="flex items-start gap-3 rounded-xl border border-[#FFCA40]/28 bg-[#FFCA40]/10 p-4">
+                    <ClockIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#FFCA40]" aria-hidden="true" />
                     <div className="flex-1">
-                      <p className="mb-1 text-sm font-medium text-white/85">Report Preview</p>
-                      <p className="text-xs leading-relaxed text-white/55">
-                        This will analyze <strong className="text-white/75">{reportType === 'weekly' ? '7' : reportType === 'monthly' ? '30' : 'custom'}</strong> days
+                      <p className="mb-1 text-sm font-medium text-[#F8FAFC]">Report Preview</p>
+                      <p className="text-xs leading-relaxed text-slate-300">
+                        This will analyze <strong className="text-[#F8FAFC]">{reportType === 'weekly' ? '7' : reportType === 'monthly' ? '30' : 'custom'}</strong> days
                         of triage assessments, generate trending topics, calculate sentiment scores,
                         and identify high-risk cases.
                         {useLLM && (
-                          <span className="mt-1 block text-[#75BFFF]/90">
+                          <span className="mt-1 block text-[#8BB8E8]">
                             Gemini will provide intelligent summaries, pattern recognition, and actionable recommendations.
                           </span>
                         )}
@@ -265,8 +267,8 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
 
                   {/* Error Message */}
                   {error && (
-                    <div className="rounded-2xl bg-red-500/[0.07] p-4 ring-1 ring-red-500/20">
-                      <p className="text-sm text-red-300">{error}</p>
+                    <div role="alert" className="rounded-xl border border-[#E88D72]/35 bg-[#E88D72]/13 p-4">
+                      <p className="text-sm text-[#F7C6B6]">{error}</p>
                     </div>
                   )}
 
@@ -276,23 +278,23 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
                       type="button"
                       onClick={onClose}
                       disabled={isGenerating}
-                      className="flex-1 rounded-full bg-white/[0.05] px-4 py-3 text-sm font-medium text-white/75 ring-1 ring-white/10 transition-[color,background-color,opacity,transform] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/[0.09] hover:text-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex-1 min-h-11 rounded-xl border border-white/20 bg-transparent px-4 py-2.5 text-sm font-medium text-slate-200 transition-[color,background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:hover:border-white/35 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/[0.05] active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={isGenerating}
-                      className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#FFCA40] px-4 py-3 text-sm font-semibold text-[#001D58] transition-[box-shadow,opacity,transform] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:shadow-[0_8px_40px_-8px_rgba(255,202,64,0.5)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                      className="flex flex-1 min-h-11 items-center justify-center gap-2 rounded-xl bg-[#FFCA40] px-4 py-2.5 text-sm font-semibold text-[#000B1F] shadow-[0_8px_24px_-12px_rgba(255,202,64,0.55)] transition-[background-color,opacity,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#FFD770] active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {isGenerating ? (
                         <>
-                          <span className="h-4 w-4 animate-spin rounded-full border-[1.5px] border-[#00153a]/30 border-t-[#00153a]" />
+                          <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#000B1F]/30 border-t-[#000B1F] motion-reduce:animate-none" aria-hidden="true" />
                           {useLLM ? 'AI Analyzing…' : 'Generating…'}
                         </>
                       ) : (
                         <>
-                          <SparklesIcon className="h-4 w-4" />
+                          <SparklesIcon className="h-4 w-4" aria-hidden="true" />
                           Generate Report
                         </>
                       )}

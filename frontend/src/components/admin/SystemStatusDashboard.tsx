@@ -76,10 +76,10 @@ const SystemStatusDashboard: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <RefreshCw className="mx-auto mb-4 h-8 w-8 animate-spin text-blue-500" />
-          <p className="text-white/70">Loading system status...</p>
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <div role="status" aria-live="polite" className="text-center">
+          <RefreshCw className="mx-auto mb-3 h-7 w-7 animate-spin text-[#FFCA40] motion-reduce:animate-none" aria-hidden="true" />
+          <p className="text-sm text-slate-400">Loading system status...</p>
         </div>
       </div>
     );
@@ -93,30 +93,32 @@ const SystemStatusDashboard: React.FC = () => {
         : 'healthy';
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="border-b border-gray-200 bg-white px-6 py-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-4">
-            <StatusIndicator status={overallStatus} className="h-8 w-8" />
-            <div>
-              <h1 className="text-2xl font-bold text-white">System Status Dashboard</h1>
-              <p className="text-white/70">Last updated: {lastRefresh.toLocaleTimeString()}</p>
-            </div>
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#04112E]/90 px-5 sm:px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center space-x-3.5">
+          <StatusIndicator status={overallStatus} className="h-7 w-7" />
+          <div>
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#F8FAFC]">
+              System Status Dashboard
+            </h1>
+            <p className="text-xs tabular-nums text-slate-400">
+              Last updated: {lastRefresh.toLocaleTimeString()}
+            </p>
           </div>
-
-          <button
-            type="button"
-            onClick={refreshAll}
-            disabled={refreshing}
-            className="flex items-center space-x-2 rounded-lg bg-blue-600 px-4 py-2 text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
-          >
-            <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
-          </button>
         </div>
+
+        <button
+          type="button"
+          onClick={refreshAll}
+          disabled={refreshing}
+          className="min-h-10 inline-flex items-center justify-center gap-2 rounded-xl border border-[#FFCA40]/30 bg-[#FFCA40]/12 px-4 py-2 text-sm font-medium text-[#FFCA40] transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#FFCA40]/20 active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] disabled:opacity-50"
+        >
+          <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin motion-reduce:animate-none' : ''}`} aria-hidden="true" />
+          <span>Refresh</span>
+        </button>
       </div>
 
-      <div className="space-y-6 p-6">
+      <div className="space-y-6">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
           <MetricCard
             title="API Status"

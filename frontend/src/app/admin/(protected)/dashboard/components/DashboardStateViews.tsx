@@ -48,12 +48,9 @@ export function DashboardLoadingView() {
   return (
     <div className="relative flex min-h-[60vh] items-center justify-center">
       <AmbientLayer />
-      <div className="relative space-y-5 text-center">
-        <div className="relative mx-auto h-14 w-14">
-          <div className="absolute inset-0 animate-spin rounded-full border border-white/10 border-t-[#FFCA40] [animation-duration:1.4s]" />
-          <div className="absolute inset-2 animate-spin rounded-full border border-white/5 border-b-[#FFCA40]/50 [animation-duration:2.2s] [animation-direction:reverse]" />
-        </div>
-        <p className="text-sm tracking-wide text-white/50">Calibrating console…</p>
+      <div role="status" aria-live="polite" className="relative space-y-4 text-center">
+        <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-white/15 border-t-[#FFCA40] motion-reduce:animate-none" />
+        <p className="text-sm text-slate-400">Calibrating console…</p>
       </div>
     </div>
   );
@@ -71,25 +68,23 @@ export function DashboardErrorView({
       <AmbientLayer />
       <Reveal className="relative w-full max-w-md">
         <Bezel>
-          <div className="space-y-5 p-8 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-500/10 text-red-300 ring-1 ring-red-500/20">
-              <ExclamationTriangleIcon className="h-6 w-6" />
+          <div role="alert" className="space-y-5 p-8 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[#E88D72]/35 bg-[#E88D72]/13 text-[#E88D72]">
+              <ExclamationTriangleIcon className="h-6 w-6" aria-hidden="true" />
             </div>
             <div className="space-y-1.5">
-              <h3 className="text-lg font-semibold tracking-tight text-white">
+              <h3 className="text-lg font-semibold tracking-tight text-[#F8FAFC]">
                 Console offline
               </h3>
-              <p className="text-sm leading-relaxed text-white/50">{error}</p>
+              <p className="text-sm leading-relaxed text-slate-400">{error}</p>
             </div>
             <button
               type="button"
               onClick={onRetry}
-              className="group mx-auto flex items-center gap-2 rounded-full bg-[#FFCA40] py-2 pl-6 pr-2 text-sm font-semibold text-[#001D58] transition-[box-shadow,transform] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:shadow-[0_8px_40px_-8px_rgba(255,202,64,0.45)] active:scale-[0.98]"
+              className="mx-auto min-h-11 inline-flex items-center gap-2 rounded-xl bg-[#FFCA40] px-5 py-2.5 text-sm font-semibold text-[#000B1F] shadow-[0_8px_24px_-12px_rgba(255,202,64,0.55)] transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#FFD770] active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]"
             >
+              <ArrowPathIcon className="h-4 w-4" aria-hidden="true" />
               Retry connection
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-black/10 transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:-translate-y-[1px] group-hover:translate-x-0.5">
-                <ArrowPathIcon className="h-4 w-4" />
-              </span>
             </button>
           </div>
         </Bezel>

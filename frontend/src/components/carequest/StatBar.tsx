@@ -1,77 +1,58 @@
 'use client';
 
 import React from 'react';
-import { motion, useSpring, useTransform } from 'framer-motion';
 import { Heart, Shield, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-/**
- * StatBar - Animated stat display with icon and progress bar
- * Used for JOY, CARE, Harmony in CareQuest
- */
+type StatBarColor =
+  | 'sage'
+  | 'mist'
+  | 'terracotta'
+  | 'gold'
+  | 'pink'
+  | 'blue'
+  | 'purple'
+  | 'cyan';
 
 interface StatBarProps {
   label: string;
   value: number;
   maxValue: number;
   icon: 'joy' | 'care' | 'harmony';
-  color: 'pink' | 'blue' | 'purple' | 'cyan';
+  color: StatBarColor;
   showPercentage?: boolean;
   animated?: boolean;
   size?: 'sm' | 'md' | 'lg';
   className?: string;
 }
 
-const iconMap = {
+const ICON_MAP = {
   joy: Sparkles,
   care: Heart,
   harmony: Shield,
 };
 
-const colorConfig = {
-  pink: {
-    gradient: 'from-ugm-aurora-pink to-pink-400',
-    glow: 'shadow-ugm-aurora-pink/50',
-    text: 'text-ugm-aurora-pink',
-  },
-  blue: {
-    gradient: 'from-ugm-aurora-blue to-blue-400',
-    glow: 'shadow-ugm-aurora-blue/50',
-    text: 'text-ugm-aurora-blue',
-  },
-  purple: {
-    gradient: 'from-ugm-aurora-purple to-[#75BFFF]',
-    glow: 'shadow-ugm-aurora-purple/50',
-    text: 'text-ugm-aurora-purple',
-  },
-  cyan: {
-    gradient: 'from-ugm-aurora-cyan to-cyan-400',
-    glow: 'shadow-ugm-aurora-cyan/50',
-    text: 'text-ugm-aurora-cyan',
-  },
+const COLOR_CONFIG: Record<StatBarColor, { bar: string; text: string; iconBg: string }> = {
+  sage: { bar: 'bg-[#6EC4A7]', text: 'text-[#6EC4A7]', iconBg: 'bg-[#6EC4A7]/12' },
+  mist: { bar: 'bg-[#8BB8E8]', text: 'text-[#8BB8E8]', iconBg: 'bg-[#8BB8E8]/12' },
+  terracotta: { bar: 'bg-[#E88D72]', text: 'text-[#E88D72]', iconBg: 'bg-[#E88D72]/13' },
+  gold: { bar: 'bg-[#FFCA40]', text: 'text-[#FFCA40]', iconBg: 'bg-[#FFCA40]/12' },
+  // Legacy prop aliases mapped to canonical Sanctuary mineral palette
+  cyan: { bar: 'bg-[#6EC4A7]', text: 'text-[#6EC4A7]', iconBg: 'bg-[#6EC4A7]/12' },
+  blue: { bar: 'bg-[#8BB8E8]', text: 'text-[#8BB8E8]', iconBg: 'bg-[#8BB8E8]/12' },
+  purple: { bar: 'bg-[#8BB8E8]', text: 'text-[#8BB8E8]', iconBg: 'bg-[#8BB8E8]/12' },
+  pink: { bar: 'bg-[#E88D72]', text: 'text-[#E88D72]', iconBg: 'bg-[#E88D72]/13' },
 };
 
-const sizeConfig = {
-  sm: {
-    container: 'p-3',
-    icon: 'w-5 h-5',
-    text: 'text-sm',
-    bar: 'h-1.5',
-  },
-  md: {
-    container: 'p-4',
-    icon: 'w-6 h-6',
-    text: 'text-base',
-    bar: 'h-2',
-  },
-  lg: {
-    container: 'p-5',
-    icon: 'w-8 h-8',
-    text: 'text-lg',
-    bar: 'h-3',
-  },
+const SIZE_CONFIG = {
+  sm: { container: 'p-3.5', icon: 'h-4 w-4', text: 'text-sm', bar: 'h-1.5' },
+  md: { container: 'p-4', icon: 'h-5 w-5', text: 'text-base', bar: 'h-1.5' },
+  lg: { container: 'p-5', icon: 'h-6 w-6', text: 'text-lg', bar: 'h-2' },
 };
 
+/**
+ * CareQuest stat meter rendered with matte Sanctuary surfaces and GPU scaleX bar.
+ */
 export const StatBar: React.FC<StatBarProps> = ({
   label,
   value,
@@ -83,74 +64,62 @@ export const StatBar: React.FC<StatBarProps> = ({
   size = 'md',
   className,
 }) => {
-  const Icon = iconMap[icon];
-  const colors = colorConfig[color];
-  const sizes = sizeConfig[size];
-
-  const percentage = (value / maxValue) * 100;
-
-  // Spring animation for smooth value changes
-  const springValue = useSpring(0, { stiffness: 100, damping: 30 });
-  const displayValue = useTransform(springValue, (v) => Math.round(v));
-
-  React.useEffect(() => {
-    if (animated) {
-      springValue.set(value);
-    }
-  }, [value, springValue, animated]);
+  const Icon = ICON_MAP[icon];
+  const colors = COLOR_CONFIG[color];
+  const sizes = SIZE_CONFIG[size];
+  const safeMax = maxValue > 0 ? maxValue : 1;
+  const safeValue = Math.max(0, Number.isFinite(value) ? value : 0);
+  const ratio = Math.max(0, Math.min(1, safeValue / safeMax));
+  const percentage = Math.round(ratio * 100);
 
   return (
     <div
       className={cn(
-        'rounded-xl border border-white/20 bg-gradient-to-br from-white/5 to-white/10 backdrop-blur-sm',
+        'rounded-xl border border-white/10 bg-[#04112E]/90',
         sizes.container,
-        className
+        className,
       )}
     >
-      {/* Header */}
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2">
-          <div className={cn('p-2 rounded-lg bg-white/10', colors.text)}>
-            <Icon className={cn(sizes.icon, 'fill-current')} />
-          </div>
-          <span className={cn('font-bold text-white', sizes.text)}>{label}</span>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <span
+            className={cn(
+              'inline-flex items-center justify-center rounded-lg p-1.5',
+              colors.iconBg,
+              colors.text,
+            )}
+          >
+            <Icon className={sizes.icon} aria-hidden="true" />
+          </span>
+          <span className={cn('font-semibold text-[#F8FAFC]', sizes.text)}>{label}</span>
         </div>
-        <div className={cn('font-bold', colors.text, sizes.text)}>
-          {animated ? (
-            <motion.span>{displayValue}</motion.span>
-          ) : (
-            <span>{value}</span>
-          )}
-          <span className="text-white/50">/{maxValue}</span>
+        <div className={cn('font-semibold tabular-nums', colors.text, sizes.text)}>
+          <span>{Math.round(safeValue)}</span>
+          <span className="text-slate-400">/{Math.round(safeMax)}</span>
         </div>
       </div>
 
-      {/* Progress bar */}
-      <div className="space-y-1">
-        <div className="h-2 bg-white/10 rounded-full overflow-hidden relative">
-          <motion.div
+      <div className="space-y-1.5">
+        <div
+          role="progressbar"
+          aria-valuenow={percentage}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={label}
+          className={cn('w-full overflow-hidden rounded-full bg-white/10', sizes.bar)}
+        >
+          <div
             className={cn(
-              'h-full bg-gradient-to-r rounded-full',
-              colors.gradient,
-              colors.glow,
-              'shadow-lg'
+              'h-full w-full origin-left rounded-full',
+              colors.bar,
+              animated &&
+                'transition-transform duration-350 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none',
             )}
-            initial={{ width: 0 }}
-            animate={{ width: `${percentage}%` }}
-            transition={{ duration: 1, ease: 'easeOut' }}
-          >
-            {/* Shimmer effect */}
-            <motion.div
-              className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent"
-              animate={{ x: ['-100%', '200%'] }}
-              transition={{ duration: 2, repeat: Infinity, repeatDelay: 1 }}
-            />
-          </motion.div>
+            style={{ transform: `scaleX(${ratio})` }}
+          />
         </div>
         {showPercentage && (
-          <div className="text-right text-xs text-white/60">
-            {Math.round(percentage)}%
-          </div>
+          <div className="text-right text-xs tabular-nums text-slate-400">{percentage}%</div>
         )}
       </div>
     </div>

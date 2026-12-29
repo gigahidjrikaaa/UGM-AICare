@@ -1,11 +1,12 @@
 ﻿// src/components/features/chat/ChatInput.tsx
-import React, { useState, useRef, useEffect, useCallback } from "react";
-import { Textarea } from "@/components/ui/TextArea";
-import { SendHorizonal, BrainCircuit, Plus, X as XIcon, Mic } from "lucide-react";
-import { ChatMode, AvailableModule as ChatModule } from "@/types/chat";
-import { cn } from "@/lib/utils";
-import { toast } from "react-hot-toast";
-import { motion } from "framer-motion";
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { SendHorizonal, BrainCircuit, Plus, X as XIcon, Mic } from 'lucide-react';
+import { toast } from 'react-hot-toast';
+import { Textarea } from '@/components/ui/TextArea';
+import { AccessibleDialog } from '@/components/ui/AccessibleDialog';
+import { FOCUS_RING, SANCTUARY_MOTION } from '@/lib/designSystem';
+import { ChatMode, AvailableModule as ChatModule } from '@/types/chat';
+import { cn } from '@/lib/utils';
 
 interface ChatInputProps {
   inputValue: string;
@@ -35,29 +36,16 @@ export function ChatInput({
   interruptOnEnter,
 }: ChatInputProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-
   const [showModules, setShowModules] = useState(false);
 
-  const isStandardMode = currentMode === "standard";
+  const isStandardMode = currentMode === 'standard';
   const actionIsCancel = isLoading && Boolean(onCancel);
-
-  // Handle escape key to close modal
-  useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && showModules) {
-        setShowModules(false);
-      }
-    };
-    window.addEventListener("keydown", handleEscape);
-    return () => window.removeEventListener("keydown", handleEscape);
-  }, [showModules]);
 
   useEffect(() => {
     if (textareaRef.current) {
-      textareaRef.current.style.height = "auto";
-      const scrollHeight = textareaRef.current.scrollHeight;
-      const maxHeight = 120; // Reduced max height for better initial size
-      textareaRef.current.style.height = `${Math.min(scrollHeight, maxHeight)}px`;
+      textareaRef.current.style.height = 'auto';
+      const maxHeight = 120;
+      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, maxHeight)}px`;
     }
   }, [inputValue]);
 
@@ -69,7 +57,7 @@ export function ChatInput({
 
   const handleModuleClick = (moduleId: string) => {
     if (isLoading) {
-      toast.error("Tunggu sampai Aika selesai merespons sebelum memulai modul baru.");
+      toast.error('Tunggu sampai Aika selesai merespons sebelum memulai modul baru.');
       return;
     }
     onStartModule(moduleId);
@@ -79,20 +67,22 @@ export function ChatInput({
   const handleSend = useCallback(() => {
     if (!inputValue.trim()) return;
     if (isLoading) {
-      toast.error("Tunggu hingga Aika selesai merespons sebelum mengirim pesan baru.");
+      toast.error('Tunggu hingga Aika selesai merespons sebelum mengirim pesan baru.');
       return;
     }
     onSendMessage();
   }, [inputValue, isLoading, onSendMessage]);
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === "Enter" && !event.shiftKey) {
+    if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
       if (isLoading) {
         if (interruptOnEnter && onCancel) {
           onCancel();
         } else {
-          toast.error("Aika masih merespons. Batalkan atau tunggu sebentar sebelum mengirim pesan baru.");
+          toast.error(
+            'Aika masih merespons. Batalkan atau tunggu sebentar sebelum mengirim pesan baru.',
+          );
         }
         return;
       }
@@ -108,74 +98,76 @@ export function ChatInput({
     handleSend();
   };
 
-  const handleTextareaFocus = () => {
-    // Focus the textarea to ensure it expands when clicked
-    if (textareaRef.current) {
-      textareaRef.current.focus();
-    }
-  };
-
   const ActionIcon = actionIsCancel ? XIcon : SendHorizonal;
   const actionDisabled = actionIsCancel ? false : !inputValue.trim();
 
   return (
     <div className="w-full shrink-0">
       <div className="flex flex-col gap-3">
-        {/* Responsive unified input container */}
-        <div className="flex items-end gap-2 sm:gap-3 rounded-full border border-white/20 bg-white/10 px-3 sm:px-4 py-2 sm:py-3 shadow-lg backdrop-blur-xl transition-[border-color,background-color,opacity] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]">
-          {/* Module picker button */}
+        <div className="flex items-end gap-2 sm:gap-3 rounded-2xl border border-white/12 bg-[#071A42]/95 px-3 py-2 sm:px-4 sm:py-2.5 shadow-[0_16px_40px_-24px_rgba(0,0,0,0.75)] transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none focus-within:border-[#FFCA40] focus-within:ring-2 focus-within:ring-[#FFCA40]/25 [@media(hover:hover)_and_(pointer:fine)]:hover:border-white/25">
           <button
             type="button"
             onClick={() => setShowModules((prev) => !prev)}
             disabled={isLoading || !isStandardMode}
             className={cn(
-              "flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full transition-[color,background-color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:cursor-not-allowed disabled:opacity-40",
-              showModules 
-                ? "bg-ugm-gold/20 text-ugm-gold" 
-                : "bg-transparent text-white/70 hover:bg-white/15 hover:text-white"
+              'flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl disabled:cursor-not-allowed disabled:opacity-40',
+              SANCTUARY_MOTION.control,
+              SANCTUARY_MOTION.press,
+              FOCUS_RING,
+              showModules
+                ? 'bg-[#FFCA40]/15 text-[#FFCA40]'
+                : 'bg-transparent text-slate-300 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/[0.06] [@media(hover:hover)_and_(pointer:fine)]:hover:text-white',
             )}
             aria-label="Buka latihan terpandu"
           >
-            {showModules ? <BrainCircuit className="h-4 w-4 sm:h-5 sm:w-5" /> : <Plus className="h-4 w-4 sm:h-5 sm:w-5" />}
+            {showModules ? (
+              <BrainCircuit className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+            ) : (
+              <Plus className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+            )}
           </button>
 
-          {/* Dynamic textarea container - always full width */}
-          <div 
-            className="flex-1 transition-opacity duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
-            onClick={handleTextareaFocus}
+          <div
+            className="flex-1"
+            onClick={() => textareaRef.current?.focus()}
           >
             <Textarea
               ref={textareaRef}
               value={inputValue}
               onChange={(e) => onInputChange(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={isLoading ? "Aika sedang mengetik..." : isStandardMode ? "Ketik pesan..." : "Ketik jawabanmu..."}
+              placeholder={
+                isLoading
+                  ? 'Aika sedang mengetik...'
+                  : isStandardMode
+                    ? 'Ketik pesan...'
+                    : 'Ketik jawabanmu...'
+              }
               rows={1}
-              className={cn(
-                "w-full resize-none border-0 bg-transparent px-0 text-sm sm:text-[15px] text-white placeholder:text-white/40 focus:outline-none focus:ring-0 focus:border-0 focus-visible:outline-none focus-visible:ring-0 focus-visible:border-0 transition-[color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
-              )}
-              style={{ 
-                minHeight: '32px',
+              className="w-full resize-none border-0 bg-transparent px-1 py-2 text-sm sm:text-[15px] leading-relaxed text-[#EFE6D5] placeholder:text-slate-400 focus:outline-none focus:ring-0 focus:border-0 focus-visible:outline-none focus-visible:ring-0 focus-visible:border-0"
+              style={{
+                minHeight: '36px',
                 maxHeight: '120px',
-                lineHeight: '1.5'
               }}
             />
           </div>
 
-          {/* Action buttons - responsive */}
-          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
               onClick={toggleLiveTalk}
               className={cn(
-                "flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full transition-[color,background-color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
+                'flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl',
+                SANCTUARY_MOTION.control,
+                SANCTUARY_MOTION.press,
+                FOCUS_RING,
                 isLiveTalkActive
-                  ? "bg-red-500/20 text-red-400 hover:bg-red-500/30"
-                  : "bg-transparent text-white/70 hover:bg-white/15 hover:text-white"
+                  ? 'border border-[#E88D72]/40 bg-[#E88D72]/15 text-[#F7C6B6] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#E88D72]/25'
+                  : 'bg-transparent text-slate-300 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/[0.06] [@media(hover:hover)_and_(pointer:fine)]:hover:text-white',
               )}
-              aria-label={isLiveTalkActive ? "Stop Live Talk" : "Start Live Talk"}
+              aria-label={isLiveTalkActive ? 'Stop Live Talk' : 'Start Live Talk'}
             >
-              <Mic className="h-4 w-4 sm:h-5 sm:w-5" />
+              <Mic className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
             </button>
 
             <button
@@ -183,82 +175,56 @@ export function ChatInput({
               onClick={handleActionClick}
               disabled={actionDisabled}
               className={cn(
-                "flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full transition-[color,background-color,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:opacity-40",
+                'flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl disabled:cursor-not-allowed disabled:opacity-40',
+                SANCTUARY_MOTION.control,
+                SANCTUARY_MOTION.press,
+                FOCUS_RING,
                 actionIsCancel
-                  ? "bg-red-500 text-white hover:bg-red-600"
-                  : "bg-ugm-gold text-ugm-blue hover:bg-ugm-gold/90"
+                  ? 'border border-[#E88D72]/45 bg-[#E88D72]/20 text-[#F7C6B6] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#E88D72]/30'
+                  : 'bg-[#FFCA40] text-[#000B1F] shadow-[0_8px_20px_-10px_rgba(255,202,64,0.5)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#FFD770]',
               )}
-              aria-label={actionIsCancel ? "Batalkan respons" : "Kirim pesan"}
+              aria-label={actionIsCancel ? 'Batalkan respons' : 'Kirim pesan'}
             >
-              <ActionIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+              <ActionIcon className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
             </button>
           </div>
         </div>
 
-        {/* Module picker popup modal - responsive */}
-        {showModules && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-            onClick={() => setShowModules(false)}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.2 }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md sm:max-w-2xl rounded-2xl border border-white/20 bg-white/10 p-4 sm:p-6 shadow-2xl backdrop-blur-xl"
-            >
-              <div className="mb-4 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <BrainCircuit className="h-5 w-5 sm:h-6 sm:w-6 text-ugm-gold" />
-                  <h3 className="text-lg sm:text-xl font-semibold text-white">Latihan Terpandu CBT</h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowModules(false)}
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white/70 transition hover:bg-white/20 hover:text-white"
-                  aria-label="Tutup"
-                >
-                  <XIcon className="h-4 w-4 sm:h-5 sm:w-5" />
-                </button>
-              </div>
-              
-              <p className="mb-4 text-xs sm:text-sm text-white/70">
-                Pilih latihan yang sesuai dengan kebutuhanmu saat ini. Setiap latihan dirancang untuk membantumu mengelola pikiran dan emosi dengan lebih baik.
-              </p>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                {availableModules.map((mod) => (
-                  <button
-                    key={mod.id}
-                    onClick={() => handleModuleClick(mod.id)}
-                    disabled={isLoading}
-                    className="group flex w-full flex-col rounded-xl border border-white/15 bg-white/5 px-3 sm:px-4 py-3 sm:py-3.5 text-left transition hover:border-ugm-gold/50 hover:bg-white/10 disabled:opacity-50"
-                  >
-                    <span className="text-sm sm:text-base font-semibold text-white group-hover:text-ugm-gold">{mod.name}</span>
-                    <span className="mt-1 text-xs sm:text-sm text-white/60">{mod.description}</span>
-                  </button>
-                ))}
-              </div>
-            </motion.div>
+        <AccessibleDialog
+          open={showModules}
+          onClose={() => setShowModules(false)}
+          size="2xl"
+          title="Latihan Terpandu CBT"
+          description="Pilih latihan yang sesuai dengan kebutuhanmu saat ini. Setiap latihan dirancang untuk membantumu mengelola pikiran dan emosi dengan lebih tenang."
+          icon={<BrainCircuit className="h-5 w-5 text-[#FFCA40]" aria-hidden="true" />}
+          closeLabel="Tutup"
+          panelClassName="border-white/10 bg-[#04112E]"
+        >
+          <div className="grid gap-3 sm:grid-cols-2">
+            {availableModules.map((mod) => (
+              <button
+                key={mod.id}
+                type="button"
+                onClick={() => handleModuleClick(mod.id)}
+                disabled={isLoading}
+                className={cn(
+                  'group flex min-h-11 w-full flex-col rounded-xl border border-white/10 bg-[#021029]/75 px-4 py-3.5 text-left disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#FFCA40]/40 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#071A42]',
+                  SANCTUARY_MOTION.surface,
+                  SANCTUARY_MOTION.press,
+                  FOCUS_RING,
+                )}
+              >
+                <span className="text-sm font-semibold text-[#F8FAFC] [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-[#FFCA40]">
+                  {mod.name}
+                </span>
+                <span className="mt-1 text-xs leading-relaxed text-slate-300">
+                  {mod.description}
+                </span>
+              </button>
+            ))}
           </div>
-        )}
+        </AccessibleDialog>
       </div>
     </div>
   );
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-

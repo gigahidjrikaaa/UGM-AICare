@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Eye, EyeOff, SendHorizonal } from 'lucide-react';
+import { Eye, EyeOff, SendHorizonal, ShieldCheck, Wind, BookOpen, Moon } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { ChatWindow } from '@/components/features/chat/ChatWindow';
 import { CrisisHelpButton } from '@/components/features/chat/CrisisHelpButton';
@@ -11,7 +11,13 @@ import {
   RiskLevelIndicator,
   EscalationNotification,
 } from '@/components/features/aika/AikaComponents';
-import { FOCUS_RING } from '@/components/ui/a11y';
+import { SanctuaryBadge } from '@/components/ui/SanctuaryPrimitives';
+import {
+  FOCUS_RING,
+  SANCTUARY_EASING,
+  SANCTUARY_MOTION,
+} from '@/lib/designSystem';
+import { useI18n } from '@/i18n/I18nProvider';
 import { cn } from '@/lib/utils';
 import type { ActivityLog } from '@/types/activity';
 import type { AikaMetadata } from '@/hooks/useAika';
@@ -52,6 +58,7 @@ function AikaComposer({
   onSendMessage,
   isBusy,
 }: AikaComposerProps) {
+  const { t } = useI18n();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -89,9 +96,9 @@ function AikaComposer({
 
   return (
     <div className="w-full shrink-0">
-      <div className="flex items-end gap-2 sm:gap-3 rounded-full border border-white/20 bg-[#04112E]/90 px-4 py-2 sm:py-2.5 shadow-lg backdrop-blur-xl transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus-within:border-[#FFCA40]/70 focus-within:ring-2 focus-within:ring-[#FFCA40]/20">
+      <div className="flex items-end gap-2 sm:gap-3 rounded-2xl border border-white/12 bg-[#071A42]/95 px-3.5 py-2 sm:px-4 sm:py-2.5 shadow-[0_16px_40px_-24px_rgba(0,0,0,0.75)] transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none focus-within:border-[#FFCA40] focus-within:ring-2 focus-within:ring-[#FFCA40]/25 [@media(hover:hover)_and_(pointer:fine)]:hover:border-white/25">
         <div
-          className="flex-1 flex items-center"
+          className="flex flex-1 items-center"
           onClick={() => textareaRef.current?.focus()}
         >
           <textarea
@@ -99,14 +106,17 @@ function AikaComposer({
             value={inputValue}
             onChange={(e) => onInputChange(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={isBusy ? 'Aika sedang mengetik...' : 'Ketik pesan...'}
-            aria-label="Tulis pesan untuk Aika"
+            placeholder={
+              isBusy
+                ? t('aika.composer.placeholder_busy')
+                : t('aika.composer.placeholder')
+            }
+            aria-label={t('aika.composer.aria')}
             rows={1}
-            className="w-full resize-none border-0 bg-transparent px-1 py-1.5 text-sm sm:text-[15px] text-white placeholder:text-white/50 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
+            className="w-full resize-none border-0 bg-transparent px-1 py-2 text-sm sm:text-[15px] leading-relaxed text-[#EFE6D5] placeholder:text-slate-400 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
             style={{
-              minHeight: '32px',
+              minHeight: '36px',
               maxHeight: '120px',
-              lineHeight: '1.5',
             }}
           />
         </div>
@@ -116,10 +126,12 @@ function AikaComposer({
           onClick={handleSend}
           disabled={isBusy || !inputValue.trim()}
           className={cn(
-            'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ugm-gold text-ugm-blue transition-[background-color,opacity,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-ugm-gold/90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40',
+            'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FFCA40] text-[#000B1F] shadow-[0_8px_20px_-10px_rgba(255,202,64,0.5)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#FFD770] disabled:cursor-not-allowed disabled:opacity-40',
+            SANCTUARY_MOTION.control,
+            SANCTUARY_MOTION.press,
             FOCUS_RING,
           )}
-          aria-label="Kirim pesan"
+          aria-label={t('aika.composer.send_aria')}
         >
           <SendHorizonal className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
         </button>
@@ -129,8 +141,8 @@ function AikaComposer({
 }
 
 /**
- * Main Aika chat column: agent activity status, thinking trace toggle,
- * risk/escalation banners, message window, crisis help button, and composer.
+ * Main Aika chat column: presence header, agent activity status, thinking trace toggle,
+ * risk/escalation banners, message window, starter prompts, crisis help button, and composer.
  */
 export function AikaChatStage({
   messages,
@@ -152,58 +164,119 @@ export function AikaChatStage({
   userDisplayName,
   userImageUrl,
 }: AikaChatStageProps) {
+  const { t } = useI18n();
   const isBusy = isLoading || retryCooldownMs > 0;
+  const hasUserMessage = messages.some((m) => m.role === 'user');
+
+  const starterPrompts = [
+    {
+      key: 'thesis',
+      icon: BookOpen,
+      label: t('aika.starter.thesis.label'),
+      prompt: t('aika.starter.thesis.prompt'),
+      accentClass: 'text-[#8BB8E8]',
+    },
+    {
+      key: 'sleep',
+      icon: Moon,
+      label: t('aika.starter.sleep.label'),
+      prompt: t('aika.starter.sleep.prompt'),
+      accentClass: 'text-[#FFCA40]',
+    },
+    {
+      key: 'breathing',
+      icon: Wind,
+      label: t('aika.starter.breathing.label'),
+      prompt: t('aika.starter.breathing.prompt'),
+      accentClass: 'text-[#6EC4A7]',
+    },
+  ];
 
   return (
     <motion.div
       layout
-      transition={{ type: 'spring', damping: 28, stiffness: 220, mass: 0.9 }}
-      className="flex-1 min-w-0 flex flex-col bg-transparent overflow-hidden min-h-0 p-2 md:p-4 lg:p-6"
+      transition={{ duration: 0.22, ease: SANCTUARY_EASING }}
+      className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-transparent p-2 md:p-4 lg:p-5"
     >
-      <div className="flex-1 overflow-hidden flex min-h-0">
-        <div className="flex-1 min-w-0 overflow-hidden flex flex-col">
-          {isReceiving && activeAgents.length > 0 && (
-            <div className="px-4 pt-3">
-              <ActivityIndicator
-                activeAgents={activeAgents}
-                latestActivity={latestActivity || undefined}
-              />
-            </div>
-          )}
+      <div className="flex min-h-0 flex-1 overflow-hidden">
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+          <div className="px-2 pt-2 sm:px-4">
+            <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-2 text-sm font-medium text-[#F8FAFC]">
+                  <span
+                    className="h-2.5 w-2.5 rounded-full bg-[#6EC4A7] shadow-[0_0_0_4px_rgba(110,196,167,0.16)]"
+                    aria-hidden="true"
+                  />
+                  {t('aika.presence.label')}
+                </span>
+                <SanctuaryBadge tone="sage">
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t('aika.presence.encrypted')}
+                </SanctuaryBadge>
+              </div>
 
-          <div className="px-4 pt-3">
-            <div className="mx-auto w-full max-w-3xl flex flex-wrap items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={onToggleThinkingTrace}
                 className={cn(
-                  'inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-white/80 transition-[background-color,border-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white/10',
+                  'inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-[#04112E]/90 px-3 py-1.5 text-xs font-medium text-slate-300 [@media(hover:hover)_and_(pointer:fine)]:hover:border-white/25 [@media(hover:hover)_and_(pointer:fine)]:hover:text-white',
+                  SANCTUARY_MOTION.control,
+                  SANCTUARY_MOTION.press,
                   FOCUS_RING,
                 )}
                 aria-pressed={showThinkingTrace}
-                aria-label={showThinkingTrace ? 'Hide Aika Thinking Trace' : 'Show Aika Thinking Trace'}
-                title={showThinkingTrace ? 'Hide Aika Thinking Trace' : 'Show Aika Thinking Trace'}
+                aria-label={
+                  showThinkingTrace
+                    ? t('aika.trace.hide_aria')
+                    : t('aika.trace.show_aria')
+                }
+                title={
+                  showThinkingTrace
+                    ? t('aika.trace.hide_aria')
+                    : t('aika.trace.show_aria')
+                }
               >
-                {showThinkingTrace ? <Eye className="h-3.5 w-3.5" aria-hidden="true" /> : <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />}
-                <span>{showThinkingTrace ? 'Thinking Trace: On' : 'Thinking Trace: Off'}</span>
+                {showThinkingTrace ? (
+                  <Eye className="h-3.5 w-3.5 text-[#8BB8E8]" aria-hidden="true" />
+                ) : (
+                  <EyeOff className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                )}
+                <span>
+                  {showThinkingTrace ? t('aika.trace.on') : t('aika.trace.off')}
+                </span>
               </button>
             </div>
           </div>
 
-          {lastMetadata && (
-            <div className="px-4 pt-3 space-y-2">
-              {lastMetadata.risk_assessment && lastMetadata.risk_assessment.risk_level !== 'low' && (
-                <RiskLevelIndicator
-                  assessment={lastMetadata.risk_assessment}
-                  showFactors={
-                    lastMetadata.risk_assessment.risk_level === 'high' ||
-                    lastMetadata.risk_assessment.risk_level === 'critical'
-                  }
+          {isReceiving && activeAgents.length > 0 && (
+            <div className="px-2 pt-3 sm:px-4">
+              <div className="mx-auto w-full max-w-3xl">
+                <ActivityIndicator
+                  activeAgents={activeAgents}
+                  latestActivity={latestActivity || undefined}
                 />
-              )}
-              {lastMetadata.escalation_triggered && lastMetadata.case_id && (
-                <EscalationNotification caseId={lastMetadata.case_id} />
-              )}
+              </div>
+            </div>
+          )}
+
+          {lastMetadata && (
+            <div className="space-y-2 px-2 pt-3 sm:px-4">
+              <div className="mx-auto w-full max-w-3xl space-y-2">
+                {lastMetadata.risk_assessment &&
+                  lastMetadata.risk_assessment.risk_level !== 'low' && (
+                    <RiskLevelIndicator
+                      assessment={lastMetadata.risk_assessment}
+                      showFactors={
+                        lastMetadata.risk_assessment.risk_level === 'high' ||
+                        lastMetadata.risk_assessment.risk_level === 'critical'
+                      }
+                    />
+                  )}
+                {lastMetadata.escalation_triggered && lastMetadata.case_id && (
+                  <EscalationNotification caseId={lastMetadata.case_id} />
+                )}
+              </div>
             </div>
           )}
 
@@ -221,8 +294,34 @@ export function AikaChatStage({
             userImageUrl={userImageUrl ?? undefined}
           />
 
-          <div className="px-4 pb-3 pt-2">
+          <div className="px-2 pb-3 pt-2 sm:px-4">
             <div className="mx-auto w-full max-w-3xl">
+              {!hasUserMessage && !isBusy && (
+                <div className="mb-3">
+                  <p className="mb-2 text-xs font-medium text-slate-400">
+                    {t('aika.starter.heading')}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {starterPrompts.map(({ key, icon: Icon, label, prompt, accentClass }) => (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => onSendMessage(prompt)}
+                        className={cn(
+                          'inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-[#04112E]/90 px-3.5 py-2 text-xs font-medium text-slate-200 [@media(hover:hover)_and_(pointer:fine)]:hover:border-white/25 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#071A42] [@media(hover:hover)_and_(pointer:fine)]:hover:text-white',
+                          SANCTUARY_MOTION.control,
+                          SANCTUARY_MOTION.press,
+                          FOCUS_RING,
+                        )}
+                      >
+                        <Icon className={cn('h-3.5 w-3.5 shrink-0', accentClass)} aria-hidden="true" />
+                        <span>{label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="mb-2 flex items-center">
                 <CrisisHelpButton />
               </div>
