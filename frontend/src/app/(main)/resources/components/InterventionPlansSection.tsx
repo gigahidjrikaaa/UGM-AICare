@@ -4,12 +4,23 @@ import React from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { BsChatDots } from "react-icons/bs";
-import { FiAlertTriangle, FiArrowRight, FiCheckCircle, FiLock, FiMessageCircle } from "react-icons/fi";
+import {
+  FiAlertTriangle,
+  FiArrowRight,
+  FiCheckCircle,
+  FiLock,
+  FiMessageCircle,
+} from "react-icons/fi";
 
 import { PlanCard } from "@/components/resources/PlanCard";
-import { FOCUS_RING } from "@/components/ui/a11y";
+import {
+  SanctuaryAlert,
+  SanctuaryButton,
+  SanctuaryCard,
+} from "@/components/ui/SanctuaryPrimitives";
 import { useInterventionPlans } from "@/hooks/useInterventionPlans";
 import { useI18n } from "@/i18n/I18nProvider";
+import { SANCTUARY_CONTROLS } from "@/lib/designSystem";
 
 function AuthenticatedInterventionPlans() {
   const { t } = useI18n();
@@ -20,43 +31,46 @@ function AuthenticatedInterventionPlans() {
 
   if (isLoading) {
     return (
-      <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-8 text-center">
-        <div className="max-w-md mx-auto space-y-4">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/10 text-white/75 animate-pulse">
-            <FiMessageCircle size={32} aria-hidden="true" />
+      <SanctuaryCard padding="lg" className="text-center">
+        <div className="mx-auto max-w-md space-y-3" role="status" aria-live="polite">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[#8BB8E8]/12 text-[#8BB8E8]">
+            <FiMessageCircle size={22} className="animate-pulse motion-reduce:animate-none" aria-hidden="true" />
           </div>
-          <p className="text-sm text-white/75">{t("resources.plans.loading")}</p>
+          <p className="text-sm text-slate-300">{t("resources.plans.loading")}</p>
         </div>
-      </div>
+      </SanctuaryCard>
     );
   }
 
   if (error) {
     return (
-      <div className="bg-red-500/10 backdrop-blur-md border border-red-500/30 rounded-xl p-8 text-center">
-        <div className="max-w-md mx-auto space-y-4">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-500/20 text-red-300">
-            <FiAlertTriangle size={32} aria-hidden="true" />
+      <SanctuaryCard padding="md">
+        <SanctuaryAlert tone="terracotta" className="flex-col items-center text-center sm:flex-row sm:items-start sm:text-left">
+          <FiAlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#E88D72]" aria-hidden="true" />
+          <div className="flex-1 space-y-1">
+            <h3 className="text-sm font-semibold text-white">
+              {t("resources.plans.error_title")}
+            </h3>
+            <p className="text-sm text-[#F7C6B6]">
+              {error.message || t("resources.plans.error_fallback")}
+            </p>
           </div>
-          <h3 className="text-xl font-semibold text-red-200">{t("resources.plans.error_title")}</h3>
-          <p className="text-sm text-red-200/90">
-            {error.message || t("resources.plans.error_fallback")}
-          </p>
-          <button
-            type="button"
+          <SanctuaryButton
+            variant="terracotta"
+            size="sm"
             onClick={() => refetch()}
-            className={`inline-flex items-center gap-2 px-5 py-3 bg-red-500/20 hover:bg-red-500/30 text-red-200 font-semibold rounded-lg transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${FOCUS_RING}`}
+            className="shrink-0"
           >
             {t("resources.plans.retry")}
-          </button>
-        </div>
-      </div>
+          </SanctuaryButton>
+        </SanctuaryAlert>
+      </SanctuaryCard>
     );
   }
 
   if (hasPlan) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {plans.map((plan) => (
           <PlanCard key={plan.id} plan={plan} onUpdate={refetch} />
         ))}
@@ -65,23 +79,26 @@ function AuthenticatedInterventionPlans() {
   }
 
   return (
-    <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-8 text-center">
-      <div className="max-w-md mx-auto space-y-4">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/10 text-white/75">
-          <FiMessageCircle size={32} aria-hidden="true" />
+    <SanctuaryCard padding="lg" className="text-center">
+      <div className="mx-auto max-w-md space-y-4">
+        <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[#8BB8E8]/25 bg-[#8BB8E8]/12 text-[#8BB8E8]">
+          <FiMessageCircle size={22} aria-hidden="true" />
         </div>
-        <h3 className="text-xl font-semibold text-white">{t("resources.plans.empty_title")}</h3>
-        <p className="text-sm text-white/75 leading-relaxed">{t("resources.plans.empty_desc")}</p>
-        <Link
-          href="/aika"
-          className={`inline-flex items-center gap-2 px-5 py-3 bg-[#FFCA40] hover:bg-[#FFD770] text-[#001D58] font-semibold rounded-lg transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${FOCUS_RING}`}
-        >
-          <BsChatDots aria-hidden="true" />
-          {t("resources.plans.empty_cta")}
-          <FiArrowRight aria-hidden="true" />
-        </Link>
+        <h3 className="text-lg font-semibold text-white">
+          {t("resources.plans.empty_title")}
+        </h3>
+        <p className="text-sm leading-relaxed text-slate-300">
+          {t("resources.plans.empty_desc")}
+        </p>
+        <div className="pt-1">
+          <Link href="/aika" className={SANCTUARY_CONTROLS.btnPrimary}>
+            <BsChatDots className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{t("resources.plans.empty_cta")}</span>
+            <FiArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
-    </div>
+    </SanctuaryCard>
   );
 }
 
@@ -90,48 +107,60 @@ export const InterventionPlansSection = React.memo(function InterventionPlansSec
   const { t } = useI18n();
 
   return (
-    <section className="space-y-6">
-      <div className="flex items-center gap-3">
-        <div className="p-2 rounded-lg bg-[#FFCA40]/10 text-[#FFCA40]">
-          <FiCheckCircle aria-hidden="true" />
+    <section id="intervention-plans" className="scroll-mt-20 space-y-5">
+      <div className="flex items-start gap-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#8BB8E8]/25 bg-[#8BB8E8]/12 text-[#8BB8E8]">
+          <FiCheckCircle className="h-5 w-5" aria-hidden="true" />
         </div>
         <div>
-          <h2 className="text-2xl font-semibold text-white">{t("resources.plans.title")}</h2>
-          <p className="text-sm text-white/75">{t("resources.plans.desc")}</p>
+          <h2 className="text-2xl font-bold tracking-tight text-white">
+            {t("resources.plans.title")}
+          </h2>
+          <p className="mt-1 text-sm text-slate-300">
+            {t("resources.plans.desc")}
+          </p>
         </div>
       </div>
 
-      {status === "loading" && (
-        <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-8 text-center">
-          <div className="max-w-md mx-auto space-y-4">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/10 text-white/75 animate-pulse">
-              <FiMessageCircle size={32} aria-hidden="true" />
+      {status === "loading" ? (
+        <SanctuaryCard padding="lg" className="text-center">
+          <div className="mx-auto max-w-md space-y-3" role="status" aria-live="polite">
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[#8BB8E8]/12 text-[#8BB8E8]">
+              <FiMessageCircle size={22} className="animate-pulse motion-reduce:animate-none" aria-hidden="true" />
             </div>
-            <p className="text-sm text-white/75">{t("resources.plans.checking_session")}</p>
+            <p className="text-sm text-slate-300">
+              {t("resources.plans.checking_session")}
+            </p>
           </div>
-        </div>
-      )}
+        </SanctuaryCard>
+      ) : null}
 
-      {status === "unauthenticated" && (
-        <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-8 text-center">
-          <div className="max-w-md mx-auto space-y-4">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#FFCA40]/15 text-[#FFCA40]">
-              <FiLock size={28} aria-hidden="true" />
+      {status === "unauthenticated" ? (
+        <SanctuaryCard padding="lg" className="text-center">
+          <div className="mx-auto max-w-md space-y-4">
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[#8BB8E8]/25 bg-[#8BB8E8]/12 text-[#8BB8E8]">
+              <FiLock size={22} aria-hidden="true" />
             </div>
-            <h3 className="text-xl font-semibold text-white">{t("resources.plans.guest_title")}</h3>
-            <p className="text-sm text-white/75 leading-relaxed">{t("resources.plans.guest_desc")}</p>
-            <Link
-              href="/signin?callbackUrl=/resources"
-              className={`inline-flex items-center gap-2 px-5 py-3 bg-[#FFCA40] hover:bg-[#FFD770] text-[#001D58] font-semibold rounded-lg transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${FOCUS_RING}`}
-            >
-              {t("resources.plans.sign_in")}
-              <FiArrowRight aria-hidden="true" />
-            </Link>
+            <h3 className="text-lg font-semibold text-white">
+              {t("resources.plans.guest_title")}
+            </h3>
+            <p className="text-sm leading-relaxed text-slate-300">
+              {t("resources.plans.guest_desc")}
+            </p>
+            <div className="pt-1">
+              <Link
+                href="/signin?callbackUrl=/resources"
+                className={SANCTUARY_CONTROLS.btnPrimary}
+              >
+                <span>{t("resources.plans.sign_in")}</span>
+                <FiArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
-        </div>
-      )}
+        </SanctuaryCard>
+      ) : null}
 
-      {status === "authenticated" && <AuthenticatedInterventionPlans />}
+      {status === "authenticated" ? <AuthenticatedInterventionPlans /> : null}
     </section>
   );
 });

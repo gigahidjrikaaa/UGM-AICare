@@ -2,6 +2,8 @@
 
 import { motion } from "framer-motion";
 
+import { SANCTUARY_EASING, SANCTUARY_LAYOUT } from "@/lib/designSystem";
+
 import {
   ComplianceOversightSection,
   DataRetentionSection,
@@ -15,21 +17,21 @@ import {
 
 export default function AboutPrivacyPage() {
   return (
-    <div className="min-h-screen bg-transparent pt-24 pb-10 px-4 sm:px-6 relative">
-      <div className="max-w-5xl mx-auto relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
+    <div className="relative min-h-screen bg-transparent pt-24 pb-20 text-white">
+      <div className={`${SANCTUARY_LAYOUT.container} space-y-16 lg:space-y-20`}>
+        <motion.header
+          initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-16"
+          transition={{ duration: 0.35, ease: SANCTUARY_EASING }}
+          className="mx-auto max-w-2xl space-y-4 text-center"
         >
-          <h1 className="text-4xl md:text-6xl font-bold text-white mb-6">
+          <h1 className="text-balance text-3xl font-bold tracking-tight text-white sm:text-5xl">
             How your <span className="text-[#FFCA40]">data</span> is protected
           </h1>
-          <p className="text-xl text-white/80 max-w-3xl mx-auto">
-            We implement industry-leading privacy technologies to protect your mental health data
+          <p className="text-base leading-relaxed text-[#EFE6D5]/85 sm:text-lg">
+            Technical safeguards, explicit opt-in consent, and clear retention rules for student mental health data.
           </p>
-        </motion.div>
+        </motion.header>
 
         <PrivacyCommitmentSection />
         <TechnicalSafeguardsSection />

@@ -20,15 +20,15 @@ export const WITHDRAWAL_ITEMS = [
 ];
 
 export const WHAT_YOU_CAN_SEE = [
-  "• All conversations with Aika",
-  "• Affective tracking history",
-  "• Journal entries",
-  "• Consent history",
+  "All conversations with Aika",
+  "Affective tracking history",
+  "Journal entries",
+  "Consent history",
 ];
 
 export const WHAT_YOU_CAN_DO = [
-  "• Export all your data",
-  "• Delete specific conversations",
-  "• Revoke consent categories",
-  "• Request full account deletion",
+  "Export all your data",
+  "Delete specific conversations",
+  "Revoke consent categories",
+  "Request full account deletion",
 ];

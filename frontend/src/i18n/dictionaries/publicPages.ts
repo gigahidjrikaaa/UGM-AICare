@@ -61,8 +61,8 @@ export const publicPagesEn = {
   'resources.national': 'National helplines (Indonesia)',
   'resources.workshops_title': 'Workshops & peer circles',
   'resources.workshops_desc': 'Join a live session to learn coping strategies and connect with others.',
-  'resources.hpu_title': 'HPU UGM — Health Promoting University',
-  'resources.hpu_desc': "HPU UGM runs mental-health workshops and peer programmes throughout the semester. Check their site for the current schedule — we don't list dated events here so you always get the real, up-to-date calendar.",
+  'resources.hpu_title': 'HPU UGM: Health Promoting University',
+  'resources.hpu_desc': "HPU UGM runs mental-health workshops and peer programmes throughout the semester. Check their site for the current schedule so you always see the up-to-date calendar.",
   'resources.hpu_cta': 'Open HPU UGM',
   // Intervention plans section
   'resources.plans.title': 'My Intervention Plans',
@@ -170,7 +170,7 @@ export const publicPagesId: Record<keyof typeof publicPagesEn, string> = {
   'resources.national': 'Hotline nasional (Indonesia)',
   'resources.workshops_title': 'Lokakarya & lingkaran sebaya',
   'resources.workshops_desc': 'Ikuti sesi langsung untuk mempelajari strategi coping dan terhubung dengan sesama mahasiswa.',
-  'resources.hpu_title': 'HPU UGM — Health Promoting University',
+  'resources.hpu_title': 'HPU UGM: Health Promoting University',
   'resources.hpu_desc': 'HPU UGM menyelenggarakan lokakarya kesehatan mental dan program sebaya sepanjang semester. Kunjungi situs resminya untuk jadwal terbaru agar informasi yang kamu lihat selalu akurat.',
   'resources.hpu_cta': 'Buka HPU UGM',
   // Intervention plans section

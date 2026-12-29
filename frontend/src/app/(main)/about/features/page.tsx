@@ -1,385 +1,384 @@
 "use client";
 
-import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
-import { FiMessageCircle, FiMessageSquare, FiTrendingUp, FiBookOpen, FiCalendar, FiShield, FiFolder, FiSearch, FiHeart, FiUsers } from 'react-icons/fi';
-import { FaStar, FaTrophy } from 'react-icons/fa';
-import Link from 'next/link';
-import { FOCUS_RING } from '@/components/ui/a11y';
+import { motion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { FaStar, FaTrophy } from "react-icons/fa";
+import {
+  FiBookOpen,
+  FiCalendar,
+  FiFolder,
+  FiHeart,
+  FiMessageCircle,
+  FiMessageSquare,
+  FiSearch,
+  FiShield,
+  FiTrendingUp,
+  FiUsers,
+} from "react-icons/fi";
+
+import { SanctuaryBadge, SanctuaryCard } from "@/components/ui/SanctuaryPrimitives";
+import {
+  SANCTUARY_CONTROLS,
+  SANCTUARY_EASING,
+  SANCTUARY_LAYOUT,
+} from "@/lib/designSystem";
+
+const AGENTS = [
+  {
+    icon: <FiShield className="h-5 w-5" aria-hidden="true" />,
+    tone: "terracotta" as const,
+    toneClass: "border-[#E88D72]/28 bg-[#E88D72]/12 text-[#E88D72]",
+    title: "Safety Triage Agent (STA)",
+    description: "Real-time risk detection and assessment",
+    features: [
+      "Crisis indicator detection",
+      "PII redaction for privacy",
+      "Multi-level risk classification",
+      "Automatic escalation protocols",
+    ],
+  },
+  {
+    icon: <FiMessageSquare className="h-5 w-5" aria-hidden="true" />,
+    tone: "sage" as const,
+    toneClass: "border-[#6EC4A7]/28 bg-[#6EC4A7]/12 text-[#6EC4A7]",
+    title: "Therapeutic Coach Agent (TCA)",
+    description: "CBT-informed therapeutic coaching",
+    features: [
+      "Evidence-based interventions",
+      "Personalized coping strategies",
+      "Affective regulation techniques",
+      "Interactive CBT modules",
+    ],
+  },
+  {
+    icon: <FiFolder className="h-5 w-5" aria-hidden="true" />,
+    tone: "mist" as const,
+    toneClass: "border-[#8BB8E8]/28 bg-[#8BB8E8]/12 text-[#8BB8E8]",
+    title: "Case Management Agent (CMA)",
+    description: "Professional case management",
+    features: [
+      "Licensed counselor coordination",
+      "SLA tracking and compliance",
+      "Crisis intervention routing",
+      "Follow-up scheduling",
+    ],
+  },
+  {
+    icon: <FiSearch className="h-5 w-5" aria-hidden="true" />,
+    tone: "mist" as const,
+    toneClass: "border-[#8BB8E8]/28 bg-[#8BB8E8]/12 text-[#8BB8E8]",
+    title: "Insights Agent (IA)",
+    description: "Privacy-preserving analytics",
+    features: [
+      "Differential privacy budgets",
+      "K-anonymity aggregation",
+      "Pattern recognition",
+      "Quality improvement metrics",
+    ],
+  },
+];
+
+const PIPELINE = ["User Message", "STA (Triage)", "TCA / CMA", "Response"];
+
+const RESOURCES = [
+  {
+    title: "UGM Counselor Directory",
+    description:
+      "Browse verified mental health professionals at UGM, view specializations, availability, and ratings.",
+    icon: <FiUsers className="h-5 w-5" aria-hidden="true" />,
+    toneClass: "border-[#8BB8E8]/25 bg-[#8BB8E8]/12 text-[#8BB8E8]",
+  },
+  {
+    title: "Emergency Support Hotlines",
+    description:
+      "24/7 access to crisis hotlines and emergency contacts, including national services and campus support.",
+    icon: <FiShield className="h-5 w-5" aria-hidden="true" />,
+    toneClass: "border-[#E88D72]/28 bg-[#E88D72]/12 text-[#E88D72]",
+  },
+  {
+    title: "Self-Help Modules",
+    description:
+      "Evidence-based CBT modules for anxiety, depression, and stress management at your own pace.",
+    icon: <FiBookOpen className="h-5 w-5" aria-hidden="true" />,
+    toneClass: "border-[#6EC4A7]/25 bg-[#6EC4A7]/12 text-[#6EC4A7]",
+  },
+  {
+    title: "Appointment Booking",
+    description:
+      "Schedule in-person or virtual appointments with UGM counselors directly with automated reminders.",
+    icon: <FiCalendar className="h-5 w-5" aria-hidden="true" />,
+    toneClass: "border-[#8BB8E8]/25 bg-[#8BB8E8]/12 text-[#8BB8E8]",
+  },
+];
+
+const CHECKIN_ITEMS = [
+  "Capture valence and arousal using the affective grid",
+  "Track PAD signal movement across sessions",
+  "Add contextual notes about your day",
+  "Identify triggers and patterns over time",
+];
+
+const ANALYTICS_ITEMS = [
+  "Interactive PAD trend charts and distributions",
+  "Weekly and monthly trend analysis",
+  "Correlation insights (sleep, stress, etc.)",
+  "Exportable reports for counselors",
+];
+
+const QUEST_ITEMS = [
+  "Mindfulness meditation (5 minutes)",
+  "Gratitude journaling",
+  "Physical activity check-in",
+  "Social connection tasks",
+  "Sleep hygiene practices",
+];
 
 export default function AboutFeaturesPage() {
   return (
-    <div className="min-h-screen bg-transparent pt-24 pb-10 px-4 sm:px-6 relative">
-
-      <div className="max-w-6xl mx-auto relative z-10">
-        {/* Page Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
+    <div className="relative min-h-screen bg-transparent pt-24 pb-20 text-white">
+      <div className={`${SANCTUARY_LAYOUT.container} space-y-16 lg:space-y-20`}>
+        <motion.header
+          initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-16"
+          transition={{ duration: 0.35, ease: SANCTUARY_EASING }}
+          className="mx-auto max-w-2xl space-y-4 text-center"
         >
-          <h1 className="text-4xl md:text-6xl font-bold text-white mb-6">
+          <h1 className="text-balance text-3xl font-bold tracking-tight text-white sm:text-5xl">
             What&apos;s inside <span className="text-[#FFCA40]">UGM-AICare</span>
           </h1>
-          <p className="text-xl text-white/80 max-w-3xl mx-auto">
-            From AI-powered conversations to professional resources, everything you need for your mental wellbeing
+          <p className="text-base leading-relaxed text-[#EFE6D5]/85 sm:text-lg">
+            From AI-powered conversations to professional resources, everything built for student mental wellbeing.
           </p>
-        </motion.div>
+        </motion.header>
 
-        {/* AI Chat Support - Safety Agent Suite */}
-        <motion.section
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 p-8 md:p-12 mb-12"
-        >
-          <div className="flex items-center gap-4 mb-8">
-            <div className="w-16 h-16 bg-[#FFCA40]/20 rounded-2xl flex items-center justify-center">
-              <FiMessageCircle className="text-[#FFCA40] text-3xl" />
+        <SanctuaryCard as="section" padding="lg">
+          <div className="flex items-start gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#FFCA40]/25 bg-[#FFCA40]/12 text-[#FFCA40]">
+              <FiMessageCircle className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-3xl font-bold text-white">AI Chat Support</h2>
-              <p className="text-white/70">Powered by our Safety Agent Suite</p>
+              <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                AI Chat Support
+              </h2>
+              <p className="mt-1 text-sm text-slate-300">Powered by our Safety Agent Suite</p>
             </div>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-6 mb-8">
-            {[
-              {
-                icon: <FiShield />,
-                title: "Safety Triage Agent (STA)",
-                description: "Real-time risk detection and assessment",
-                features: [
-                  "Crisis indicator detection",
-                  "PII redaction for privacy",
-                  "Multi-level risk classification",
-                  "Automatic escalation protocols"
-                ]
-              },
-              {
-                icon: <FiMessageSquare />,
-                title: "Therapeutic Coach Agent (TCA)",
-                description: "CBT-informed therapeutic coaching",
-                features: [
-                  "Evidence-based interventions",
-                  "Personalized coping strategies",
-                  "Affective regulation techniques",
-                  "Interactive CBT modules"
-                ]
-              },
-              {
-                icon: <FiFolder />,
-                title: "Case Management Agent (CMA)",
-                description: "Professional case management",
-                features: [
-                  "Licensed counselor coordination",
-                  "SLA tracking and compliance",
-                  "Crisis intervention routing",
-                  "Follow-up scheduling"
-                ]
-              },
-              {
-                icon: <FiSearch />,
-                title: "Insights Agent (IA)",
-                description: "Privacy-preserving analytics",
-                features: [
-                  "Differential privacy (ε-δ budgets)",
-                  "K-anonymity aggregation",
-                  "Pattern recognition",
-                  "Quality improvement metrics"
-                ]
-              }
-            ].map((agent, idx) => (
-              <motion.div
-                key={idx}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 + idx * 0.1 }}
-                className="bg-white/5 rounded-xl p-6 border border-white/10 hover:bg-white/10 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
-              >
-                <div className="flex items-center gap-3 mb-4">
-                  <span className="w-12 h-12 bg-[#FFCA40]/20 rounded-lg flex items-center justify-center text-[#FFCA40] text-xl shrink-0">
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            {AGENTS.map((agent) => (
+              <div key={agent.title} className="rounded-xl bg-[#021029]/70 p-5">
+                <div className="mb-4 flex items-start gap-3">
+                  <span
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${agent.toneClass}`}
+                  >
                     {agent.icon}
                   </span>
-                  <div>
-                    <h3 className="text-xl font-bold text-white">{agent.title}</h3>
-                    <p className="text-white/60 text-sm">{agent.description}</p>
+                  <div className="min-w-0">
+                    <h3 className="text-base font-semibold text-white">{agent.title}</h3>
+                    <p className="text-xs text-slate-400">{agent.description}</p>
                   </div>
                 </div>
-                <ul className="space-y-2">
-                  {agent.features.map((feature, fIdx) => (
-                    <li key={fIdx} className="flex items-center gap-2 text-white/70 text-sm">
-                      <div className="w-1.5 h-1.5 bg-[#FFCA40] rounded-full shrink-0"></div>
-                      {feature}
+                <ul className="space-y-1.5 text-sm text-slate-300">
+                  {agent.features.map((feature) => (
+                    <li key={feature} className="flex items-center gap-2">
+                      <span
+                        className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                          agent.tone === "terracotta"
+                            ? "bg-[#E88D72]"
+                            : agent.tone === "sage"
+                              ? "bg-[#6EC4A7]"
+                              : "bg-[#8BB8E8]"
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span>{feature}</span>
                     </li>
                   ))}
                 </ul>
-              </motion.div>
+              </div>
             ))}
           </div>
 
-          <div className="bg-linear-to-r from-[#FFCA40]/10 to-[#FFB700]/10 rounded-xl p-6 border border-[#FFCA40]/20">
-            <h3 className="text-xl font-bold text-white mb-4">How Agents Work Together</h3>
-            <div className="flex flex-col md:flex-row items-center justify-center gap-4 text-center">
-              <div className="bg-white/10 px-4 py-2 rounded-lg">
-                <p className="text-white font-semibold">User Message</p>
-              </div>
-              <ArrowRight className="w-6 h-6 text-[#FFCA40] rotate-90 md:rotate-0 shrink-0" aria-hidden="true" />
-              <div className="bg-white/10 px-4 py-2 rounded-lg">
-                <p className="text-white font-semibold">STA (Triage)</p>
-              </div>
-              <ArrowRight className="w-6 h-6 text-[#FFCA40] rotate-90 md:rotate-0 shrink-0" aria-hidden="true" />
-              <div className="bg-white/10 px-4 py-2 rounded-lg">
-                <p className="text-white font-semibold">TCA / CMA</p>
-              </div>
-              <ArrowRight className="w-6 h-6 text-[#FFCA40] rotate-90 md:rotate-0 shrink-0" aria-hidden="true" />
-              <div className="bg-white/10 px-4 py-2 rounded-lg">
-                <p className="text-white font-semibold">Response</p>
-              </div>
-            </div>
-            <p className="text-white/70 text-sm text-center mt-4">
-              Every conversation is orchestrated by LangGraph to ensure safety, quality, and appropriate escalation
-            </p>
-          </div>
-        </motion.section>
-
-        {/* Affective Tracking & Journaling */}
-        <motion.section
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 p-8 md:p-12 mb-12"
-        >
-          <div className="flex items-center gap-4 mb-8">
-            <div className="w-16 h-16 bg-[#FFCA40]/20 rounded-2xl flex items-center justify-center">
-              <FiTrendingUp className="text-[#FFCA40] text-3xl" />
-            </div>
-            <div>
-              <h2 className="text-3xl font-bold text-white">Affective Tracking & Journaling</h2>
-              <p className="text-white/70">Understand your PAD patterns over time</p>
-            </div>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-8">
-            <div>
-              <h3 className="text-2xl font-bold text-white mb-4">Daily Affective Check-ins</h3>
-              <ul className="space-y-3">
-                {[
-                  "Capture valence and arousal using the affective grid",
-                  "Track PAD signal movement across sessions",
-                  "Add contextual notes about your day",
-                  "Identify triggers and patterns over time"
-                ].map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-3 text-white/80">
-                    <FiHeart className="text-[#FFCA40] mt-1 shrink-0" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <h3 className="text-2xl font-bold text-white mb-4">Visual Analytics</h3>
-              <ul className="space-y-3">
-                {[
-                  "Interactive PAD trend charts and distributions",
-                  "Weekly and monthly trend analysis",
-                  "Correlation insights (sleep, stress, etc.)",
-                  "Exportable reports for counselors"
-                ].map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-3 text-white/80">
-                    <FiTrendingUp className="text-[#FFCA40] mt-1 shrink-0" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          <div className="mt-8 bg-white/5 rounded-xl p-6 border border-white/10">
-            <h3 className="text-xl font-bold text-white mb-3">Private Journaling</h3>
-            <p className="text-white/70 mb-4">
-              Express yourself freely in a secure, encrypted journal. Use prompts, free-write, or reflect on your conversations with Aika.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {["Daily Reflection", "Gratitude Journal", "Thought Records", "CBT Worksheets"].map((type, idx) => (
-                <span key={idx} className="px-4 py-2 bg-[#FFCA40]/10 text-[#FFCA40] rounded-full text-sm border border-[#FFCA40]/20">
-                  {type}
-                </span>
+          <div className="mt-6 rounded-xl bg-[#021029]/70 p-5">
+            <h3 className="text-sm font-semibold text-white">How Agents Work Together</h3>
+            <div className="mt-4 flex flex-col items-center justify-center gap-3 md:flex-row">
+              {PIPELINE.map((node, idx) => (
+                <div key={node} className="flex flex-col items-center gap-3 md:flex-row">
+                  <div className="rounded-lg border border-white/10 bg-[#04112E] px-4 py-2 text-sm font-medium text-white">
+                    {node}
+                  </div>
+                  {idx < PIPELINE.length - 1 ? (
+                    <ArrowRight
+                      className="h-4 w-4 shrink-0 rotate-90 text-[#8BB8E8] md:rotate-0"
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                </div>
               ))}
             </div>
+            <p className="mt-4 text-center text-xs leading-relaxed text-slate-400">
+              Every conversation is orchestrated by LangGraph to support safety, quality, and appropriate escalation.
+            </p>
           </div>
-        </motion.section>
+        </SanctuaryCard>
 
-        {/* Professional Resources */}
-        <motion.section
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 p-8 md:p-12 mb-12"
-        >
-          <div className="flex items-center gap-4 mb-8">
-            <div className="w-16 h-16 bg-[#FFCA40]/20 rounded-2xl flex items-center justify-center">
-              <FiUsers className="text-[#FFCA40] text-3xl" />
+        <SanctuaryCard as="section" padding="lg">
+          <div className="flex items-start gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#8BB8E8]/25 bg-[#8BB8E8]/12 text-[#8BB8E8]">
+              <FiTrendingUp className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-3xl font-bold text-white">Professional Resources</h2>
-              <p className="text-white/70">Connect with licensed counselors</p>
-            </div>
-          </div>
-
-          <div className="space-y-6">
-            {[
-              {
-                title: "UGM Counselor Directory",
-                description: "Browse verified mental health professionals at UGM, view their specializations, availability, and ratings from other students.",
-                icon: <FiUsers />
-              },
-              {
-                title: "Emergency Support Hotlines",
-                description: "24/7 access to crisis hotlines and emergency contacts, including national mental health services and suicide prevention lines.",
-                icon: <FiShield />
-              },
-              {
-                title: "Self-Help Modules",
-                description: "Evidence-based CBT modules for anxiety, depression, stress management, and more. Learn therapeutic techniques at your own pace.",
-                icon: <FiBookOpen />
-              },
-              {
-                title: "Appointment Booking",
-                description: "Schedule in-person or virtual appointments with UGM counselors directly through the platform. Automated reminders included.",
-                icon: <FiCalendar />
-              }
-            ].map((resource, idx) => (
-              <motion.div
-                key={idx}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.4 + idx * 0.1 }}
-                className="flex items-start gap-4 bg-white/5 rounded-xl p-6 border border-white/10 hover:bg-white/10 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
-              >
-                <div className="w-12 h-12 bg-[#FFCA40]/20 rounded-lg flex items-center justify-center text-[#FFCA40] text-2xl shrink-0">
-                  {resource.icon}
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold text-white mb-2">{resource.title}</h3>
-                  <p className="text-white/70">{resource.description}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </motion.section>
-
-        {/* CareQuest & Gamification */}
-        <motion.section
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-          className="bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 p-8 md:p-12 mb-12"
-        >
-          <div className="flex items-center gap-4 mb-8">
-            <div className="w-16 h-16 bg-[#FFCA40]/20 rounded-2xl flex items-center justify-center">
-              <FaTrophy className="text-[#FFCA40] text-3xl" />
-            </div>
-            <div>
-              <h2 className="text-3xl font-bold text-white">CareQuest Hub</h2>
-              <p className="text-white/70">Gamified mental wellness activities</p>
-            </div>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="bg-white/5 rounded-xl p-6 border border-white/10">
-              <h3 className="text-2xl font-bold text-white mb-4">Daily Quests</h3>
-              <p className="text-white/70 mb-4">
-                Complete simple, evidence-based activities to build healthy habits:
+              <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                Affective Tracking &amp; Journaling
+              </h2>
+              <p className="mt-1 text-sm text-slate-300">
+                Understand your PAD patterns over time
               </p>
-              <ul className="space-y-2">
-                {[
-                  "Mindfulness meditation (5 minutes)",
-                  "Gratitude journaling",
-                  "Physical activity check-in",
-                  "Social connection tasks",
-                  "Sleep hygiene practices"
-                ].map((quest, idx) => (
-                  <li key={idx} className="flex items-center gap-2 text-white/70">
-                    <FaStar className="text-[#FFCA40] text-sm" />
-                    {quest}
+            </div>
+          </div>
+
+          <div className="mt-8 grid gap-8 md:grid-cols-2">
+            <div>
+              <h3 className="text-lg font-semibold text-white">Daily Affective Check-ins</h3>
+              <ul className="mt-3 space-y-2.5 text-sm text-slate-300">
+                {CHECKIN_ITEMS.map((item) => (
+                  <li key={item} className="flex items-start gap-2.5">
+                    <FiHeart className="mt-0.5 h-4 w-4 shrink-0 text-[#6EC4A7]" aria-hidden="true" />
+                    <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="bg-white/5 rounded-xl p-6 border border-white/10">
-              <h3 className="text-2xl font-bold text-white mb-4">Harmony System</h3>
-              <p className="text-white/70 mb-4">
-                Track balance across five dimensions of wellness:
+            <div>
+              <h3 className="text-lg font-semibold text-white">Visual Analytics</h3>
+              <ul className="mt-3 space-y-2.5 text-sm text-slate-300">
+                {ANALYTICS_ITEMS.map((item) => (
+                  <li key={item} className="flex items-start gap-2.5">
+                    <FiTrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-[#8BB8E8]" aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-8 rounded-xl bg-[#021029]/70 p-5">
+            <h3 className="text-base font-semibold text-white">Private Journaling</h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-[#EFE6D5]/85">
+              Express yourself freely in a secure, encrypted journal. Use prompts, free-write, or reflect on your conversations with Aika.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {["Daily Reflection", "Gratitude Journal", "Thought Records", "CBT Worksheets"].map(
+                (tag) => (
+                  <SanctuaryBadge key={tag} tone="mist">
+                    {tag}
+                  </SanctuaryBadge>
+                ),
+              )}
+            </div>
+          </div>
+        </SanctuaryCard>
+
+        <SanctuaryCard as="section" padding="lg">
+          <div className="flex items-start gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#8BB8E8]/25 bg-[#8BB8E8]/12 text-[#8BB8E8]">
+              <FiUsers className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                Professional Resources
+              </h2>
+              <p className="mt-1 text-sm text-slate-300">Connect with licensed counselors</p>
+            </div>
+          </div>
+
+          <div className="mt-6 divide-y divide-white/10 border-t border-white/10">
+            {RESOURCES.map((resource) => (
+              <div key={resource.title} className="flex items-start gap-4 py-5">
+                <div
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${resource.toneClass}`}
+                >
+                  {resource.icon}
+                </div>
+                <div className="space-y-1">
+                  <h3 className="text-base font-semibold text-white">{resource.title}</h3>
+                  <p className="max-w-2xl text-sm leading-relaxed text-slate-300">
+                    {resource.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </SanctuaryCard>
+
+        <SanctuaryCard as="section" padding="lg">
+          <div className="flex items-start gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#FFCA40]/25 bg-[#FFCA40]/12 text-[#FFCA40]">
+              <FaTrophy className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                CareQuest Hub &amp; $CARE Tokens
+              </h2>
+              <p className="mt-1 text-sm text-slate-300">
+                Gentle wellness activities and progress badges
               </p>
-              <div className="flex flex-wrap gap-2">
-                {["Mental", "Physical", "Social", "Academic", "Spiritual"].map((dimension) => (
-                  <span key={dimension} className="px-3 py-1.5 bg-white/10 text-white/80 rounded-lg text-sm">
-                    {dimension}
-                  </span>
+            </div>
+          </div>
+
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            <div className="rounded-xl bg-[#021029]/70 p-5">
+              <h3 className="text-base font-semibold text-white">Daily Quests</h3>
+              <ul className="mt-3 space-y-2 text-sm text-slate-300">
+                {QUEST_ITEMS.map((quest) => (
+                  <li key={quest} className="flex items-center gap-2">
+                    <FaStar className="h-3.5 w-3.5 shrink-0 text-[#6EC4A7]" aria-hidden="true" />
+                    <span>{quest}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="rounded-xl bg-[#021029]/70 p-5">
+              <h3 className="text-base font-semibold text-white">Harmony &amp; Rewards</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                Track balance across five dimensions of wellness and earn $CARE tokens and achievement badges for steady habits.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {["Mental", "Physical", "Social", "Academic", "Spiritual"].map((dim) => (
+                  <SanctuaryBadge key={dim} tone="neutral">
+                    {dim}
+                  </SanctuaryBadge>
+                ))}
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {["Daily check-in", "Journal entry", "Streaks", "Badges"].map((item) => (
+                  <SanctuaryBadge key={item} tone="gold">
+                    {item}
+                  </SanctuaryBadge>
                 ))}
               </div>
             </div>
           </div>
-        </motion.section>
+        </SanctuaryCard>
 
-        {/* $CARE Token Rewards */}
-        <motion.section
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.5 }}
-          className="bg-linear-to-r from-[#FFCA40]/20 to-[#FFB700]/20 backdrop-blur-xl rounded-2xl p-8 md:p-12 border border-[#FFCA40]/30 mb-12"
-        >
-          <div className="text-center mb-6">
-            <h2 className="text-3xl font-bold text-white mb-4">Earn $CARE Tokens</h2>
-            <p className="text-white/80 max-w-2xl mx-auto">
-              Daily check-ins, quests, and journaling earn $CARE tokens and achievement badges you can mint on-chain as a record of your progress.
-            </p>
+        <SanctuaryCard as="section" accentTop padding="lg">
+          <div className="flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
+            <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              Try it in the app
+            </h2>
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+              <Link href="/signup" className={SANCTUARY_CONTROLS.btnPrimary}>
+                Create an account
+              </Link>
+              <Link href="/about" className={SANCTUARY_CONTROLS.btnSecondary}>
+                Back to About
+              </Link>
+            </div>
           </div>
-
-          <div className="flex flex-wrap justify-center gap-2">
-            {[
-              "Daily check-in",
-              "Complete a quest",
-              "Journal entry",
-              "Affective tracking streaks",
-              "Achievements and badges"
-            ].map((activity) => (
-              <span key={activity} className="px-4 py-2 bg-white/10 text-white/80 rounded-lg text-sm">
-                {activity}
-              </span>
-            ))}
-          </div>
-        </motion.section>
-
-        {/* CTA Section */}
-        <motion.section
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.6 }}
-          className="text-center"
-        >
-          <h2 className="text-3xl font-bold text-white mb-6">
-            Try it in the app
-          </h2>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/signup"
-              className={`inline-flex items-center justify-center px-10 py-4 bg-linear-to-r from-[#FFCA40] to-[#FFB700] text-[#001D58] rounded-full font-bold text-lg shadow-2xl shadow-[#FFCA40]/50 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-[1.03] active:scale-[0.98] ${FOCUS_RING}`}
-            >
-              Create an account
-            </Link>
-            <Link
-              href="/about"
-              className={`inline-flex items-center justify-center px-10 py-4 bg-white/10 backdrop-blur-md text-white rounded-full font-semibold text-lg border border-white/20 hover:bg-white/20 transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-[1.03] active:scale-[0.98] ${FOCUS_RING}`}
-            >
-              Back to About
-            </Link>
-          </div>
-        </motion.section>
+        </SanctuaryCard>
       </div>
     </div>
   );

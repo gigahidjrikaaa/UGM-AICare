@@ -2,21 +2,28 @@
 
 import React from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { BsChatDots } from "react-icons/bs";
 import {
-  FiAlertTriangle,
   FiArrowRight,
   FiBookOpen,
+  FiCalendar,
   FiHeart,
-  FiMessageCircle,
-  FiMonitor,
   FiPhone,
+  FiWind,
 } from "react-icons/fi";
 
-import { FOCUS_RING } from "@/components/ui/a11y";
 import ResourceCard from "@/components/ui/ResourceCard";
+import { SanctuaryCard } from "@/components/ui/SanctuaryPrimitives";
 import { useI18n } from "@/i18n/I18nProvider";
-import { IMMEDIATE_HELP_CONTACTS } from "@/lib/crisisContacts";
+import { IMMEDIATE_HELP_CONTACTS, UGM_GMC } from "@/lib/crisisContacts";
+import {
+  FOCUS_RING,
+  SANCTUARY_CONTROLS,
+  SANCTUARY_EASING,
+  SANCTUARY_LAYOUT,
+  SANCTUARY_MOTION,
+} from "@/lib/designSystem";
 
 import { InterventionPlansSection } from "./components/InterventionPlansSection";
 import { PracticeCard } from "./components/PracticeCard";
@@ -26,154 +33,176 @@ export default function SupportHubPage() {
   const { locale, t } = useI18n();
 
   return (
-    <div className="relative min-h-screen bg-gradient-to-b from-[#00143D]/70 via-[#001D58]/50 to-[#00143D]/70 text-white">
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 sm:pb-16 space-y-16">
-        <header className="space-y-6 text-center">
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white">
+    <div className="relative min-h-screen bg-transparent pt-24 pb-20 text-white">
+      <div className={`${SANCTUARY_LAYOUT.container} space-y-16 lg:space-y-20`}>
+        <motion.header
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: SANCTUARY_EASING }}
+          className="mx-auto max-w-2xl space-y-4 text-center"
+        >
+          <h1 className="text-balance text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
             {t("resources.title")}
           </h1>
-          <p className="text-base sm:text-lg text-white/80 max-w-2xl mx-auto">
+          <p className="text-base leading-relaxed text-[#EFE6D5]/85 sm:text-lg">
             {t("resources.subtitle")}
           </p>
-        </header>
+        </motion.header>
 
-        <section className="bg-gradient-to-r from-[#001D58]/85 to-[#003580]/80 backdrop-blur-md border-2 border-[#FFCA40]/30 rounded-2xl p-6 sm:p-8 shadow-2xl shadow-[#FFCA40]/10">
-          <div className="flex flex-col md:flex-row gap-6 items-center">
-            <div className="flex-shrink-0">
-              <div className="relative">
-                <div className="absolute inset-0 bg-[#FFCA40] blur-xl opacity-30 rounded-full" />
-                <div className="relative p-4 bg-[#FFCA40] rounded-2xl">
-                  <BsChatDots size={32} className="text-[#001D58]" aria-hidden="true" />
-                </div>
-              </div>
-            </div>
-            <div className="flex-1 text-center md:text-left">
-              <h2 className="text-2xl font-bold text-white mb-2 flex items-center justify-center md:justify-start gap-2">
-                <FiMessageCircle className="text-[#FFCA40]" aria-hidden="true" />
-                {t("resources.aika_title")}
-              </h2>
-              <p className="text-white/85 text-sm sm:text-base leading-relaxed">
-                {t("resources.aika_desc_prefix")}{" "}
-                <span className="font-semibold text-[#FFCA40]">Aika</span>{" "}
-                {t("resources.aika_desc_suffix")}
-              </p>
-            </div>
-            <div className="flex-shrink-0">
-              <Link
-                href="/aika"
-                className={`group relative inline-flex items-center gap-3 px-6 py-4 bg-[#FFCA40] hover:bg-[#FFD770] text-[#001D58] font-bold rounded-xl shadow-lg shadow-[#FFCA40]/30 hover:shadow-[#FFCA40]/50 transition-[transform,background-color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-[1.03] active:scale-[0.98] ${FOCUS_RING}`}
-              >
-                <BsChatDots size={20} aria-hidden="true" />
-                <span>{t("resources.aika_cta")}</span>
-                <FiArrowRight
-                  className="group-hover:translate-x-1 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
+        <SanctuaryCard as="section" accentTop padding="lg">
+          <div className="flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
+            <div className="flex items-start gap-4">
+              <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#FFCA40]/30 bg-[#FFCA40]/12 text-[#FFCA40]">
+                <BsChatDots size={22} aria-hidden="true" />
+                <span
+                  className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-[#04112E] bg-[#6EC4A7]"
                   aria-hidden="true"
                 />
-              </Link>
+              </div>
+              <div className="space-y-1.5">
+                <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+                  {t("resources.aika_title")}
+                </h2>
+                <p className="max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+                  {t("resources.aika_desc_prefix")}{" "}
+                  <span className="font-semibold text-[#FFCA40]">Aika</span>{" "}
+                  {t("resources.aika_desc_suffix")}
+                </p>
+              </div>
             </div>
+            <Link href="/aika" className={`${SANCTUARY_CONTROLS.btnPrimary} shrink-0`}>
+              <BsChatDots className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{t("resources.aika_cta")}</span>
+              <FiArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </Link>
           </div>
-        </section>
+        </SanctuaryCard>
 
         <section
-          className="bg-red-700/85 border border-red-400/60 backdrop-blur-md rounded-2xl p-6 sm:p-7 shadow-xl text-white flex flex-col sm:flex-row gap-5"
           id="immediate-help"
+          className="scroll-mt-20 overflow-hidden rounded-2xl border border-[#E88D72]/30 bg-[#04112E]/90 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.65)]"
         >
-          <div className="sm:w-1/4 flex items-start gap-3">
-            <div className="p-3 bg-red-600/85 rounded-xl shadow-inner shrink-0">
-              <FiAlertTriangle size={28} className="text-white" aria-hidden="true" />
+          <div className="grid grid-cols-1 gap-6 p-6 sm:p-8 lg:grid-cols-12 lg:items-start">
+            <div className="space-y-2 lg:col-span-4">
+              <h2 className="flex items-center gap-2.5 text-xl font-bold tracking-tight text-white">
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#E88D72]"
+                  aria-hidden="true"
+                />
+                {t("resources.crisis_title")}
+              </h2>
+              <p className="text-sm leading-relaxed text-slate-300">
+                {t("resources.crisis_desc")}
+              </p>
+              <p className="pt-1 font-mono text-xs tabular-nums text-slate-400">
+                {UGM_GMC.shortName}: {UGM_GMC.displayPhone}
+              </p>
             </div>
-            <div>
-              <h2 className="text-xl font-semibold">{t("resources.crisis_title")}</h2>
-              <p className="text-sm text-red-50/95 mt-1">{t("resources.crisis_desc")}</p>
-            </div>
-          </div>
-          <div className="sm:w-3/4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {IMMEDIATE_HELP_CONTACTS.map((contact) => {
-              const isWhatsApp = Boolean(contact.whatsappHref);
-              const href = contact.whatsappHref ?? contact.telHref;
-              const phoneLabel = isWhatsApp
-                ? t("resources.contact_whatsapp").replace("{phone}", contact.displayPhone)
-                : t("resources.contact_call").replace("{phone}", contact.displayPhone);
-              const extensionHint =
-                locale === "id" ? contact.extensionHintId : contact.extensionHintEn;
-              return (
-                <a
-                  key={contact.id}
-                  href={href}
-                  target={isWhatsApp ? "_blank" : undefined}
-                  rel={isWhatsApp ? "noopener noreferrer" : undefined}
-                  className={`flex items-center justify-between px-4 py-3 bg-white/15 hover:bg-white/25 rounded-xl transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${FOCUS_RING}`}
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="p-2 rounded-lg bg-white/15 shrink-0">
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:col-span-8">
+              {IMMEDIATE_HELP_CONTACTS.map((contact) => {
+                const isWhatsApp = Boolean(contact.whatsappHref);
+                const href = contact.whatsappHref ?? contact.telHref;
+                const phoneLabel = isWhatsApp
+                  ? t("resources.contact_whatsapp").replace("{phone}", contact.displayPhone)
+                  : t("resources.contact_call").replace("{phone}", contact.displayPhone);
+                const extensionHint =
+                  locale === "id" ? contact.extensionHintId : contact.extensionHintEn;
+
+                return (
+                  <a
+                    key={contact.id}
+                    href={href}
+                    target={isWhatsApp ? "_blank" : undefined}
+                    rel={isWhatsApp ? "noopener noreferrer" : undefined}
+                    className={`flex min-h-16 flex-col justify-between gap-2 rounded-xl border border-white/[0.08] bg-[#021029]/85 p-4 [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#E88D72]/50 ${SANCTUARY_MOTION.surface} ${SANCTUARY_MOTION.press} ${FOCUS_RING}`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-sm font-semibold leading-snug text-white">
+                        {locale === "id" ? contact.title : contact.shortLabel}
+                      </span>
                       {contact.id === "ugm-crisis-center" ? (
-                        <FiHeart aria-hidden="true" />
+                        <FiHeart
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[#E88D72]"
+                          aria-hidden="true"
+                        />
                       ) : (
-                        <FiPhone aria-hidden="true" />
+                        <FiPhone
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[#E88D72]"
+                          aria-hidden="true"
+                        />
                       )}
                     </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold truncate">{contact.shortLabel}</p>
-                      <p className="text-xs text-red-50/95 tabular-nums">{phoneLabel}</p>
-                      {extensionHint && (
-                        <p className="text-[11px] text-red-50/90">{extensionHint}</p>
-                      )}
+                    <div className="space-y-0.5">
+                      <p className="font-mono text-xs font-semibold tabular-nums text-[#FFCA40]">
+                        {phoneLabel}
+                      </p>
+                      {extensionHint ? (
+                        <p className="text-xs text-slate-400">{extensionHint}</p>
+                      ) : null}
                     </div>
-                  </div>
-                  <FiArrowRight className="shrink-0" aria-hidden="true" />
-                </a>
-              );
-            })}
+                  </a>
+                );
+              })}
+            </div>
           </div>
         </section>
 
         <InterventionPlansSection />
 
-        <section className="space-y-6" id="self-guided">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-[#FFCA40]/10 text-[#FFCA40]">
-              <FiMonitor aria-hidden="true" />
+        <section id="self-guided" className="scroll-mt-20 space-y-6">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#6EC4A7]/25 bg-[#6EC4A7]/12 text-[#6EC4A7]">
+              <FiWind className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-2xl font-semibold text-white">
+              <h2 className="text-2xl font-bold tracking-tight text-white">
                 {t("resources.self_guided_title")}
               </h2>
-              <p className="text-sm text-white/75">{t("resources.self_guided_desc")}</p>
+              <p className="mt-1 text-sm text-slate-300">
+                {t("resources.self_guided_desc")}
+              </p>
             </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
             {selfGuidedPractices.map((practice) => (
               <PracticeCard key={practice.title} {...practice} />
             ))}
           </div>
         </section>
 
-        <section className="space-y-6">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-[#FFCA40]/10 text-[#FFCA40]">
-              <FiBookOpen aria-hidden="true" />
+        <section id="professional-support" className="scroll-mt-20 space-y-8">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#8BB8E8]/25 bg-[#8BB8E8]/12 text-[#8BB8E8]">
+              <FiBookOpen className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-2xl font-semibold text-white">{t("resources.pro_title")}</h2>
-              <p className="text-sm text-white/75">{t("resources.pro_desc")}</p>
+              <h2 className="text-2xl font-bold tracking-tight text-white">
+                {t("resources.pro_title")}
+              </h2>
+              <p className="mt-1 text-sm text-slate-300">
+                {t("resources.pro_desc")}
+              </p>
             </div>
           </div>
+
           <div className="space-y-10">
-            <div>
-              <h3 className="text-lg font-semibold text-white/90 mb-4">
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-white">
                 {t("resources.on_campus")}
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                 {ugmResources.map((resource) => (
                   <ResourceCard key={resource.name} {...resource} />
                 ))}
               </div>
             </div>
-            <div>
-              <h3 className="text-lg font-semibold text-white/90 mb-4">
+
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-white">
                 {t("resources.national")}
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {nationalResources.map((resource) => (
                   <ResourceCard key={resource.name} {...resource} />
                 ))}
@@ -182,29 +211,41 @@ export default function SupportHubPage() {
           </div>
         </section>
 
-        <section className="space-y-6">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-[#FFCA40]/10 text-[#FFCA40]">
-              <FiBookOpen aria-hidden="true" />
+        <section id="workshops" className="scroll-mt-20 space-y-5">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#8BB8E8]/25 bg-[#8BB8E8]/12 text-[#8BB8E8]">
+              <FiCalendar className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-2xl font-semibold text-white">
+              <h2 className="text-2xl font-bold tracking-tight text-white">
                 {t("resources.workshops_title")}
               </h2>
-              <p className="text-sm text-white/75">{t("resources.workshops_desc")}</p>
+              <p className="mt-1 text-sm text-slate-300">
+                {t("resources.workshops_desc")}
+              </p>
             </div>
           </div>
+
           <a
             href="https://hpu.ugm.ac.id"
             target="_blank"
             rel="noopener noreferrer"
-            className={`block p-5 bg-white/5 backdrop-blur-md border border-white/10 rounded-xl hover:bg-white/10 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${FOCUS_RING}`}
+            className={`block rounded-2xl border border-white/10 bg-[#04112E]/90 p-6 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.65)] [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#8BB8E8]/40 ${SANCTUARY_MOTION.surface} ${SANCTUARY_MOTION.press} ${FOCUS_RING}`}
           >
-            <h3 className="text-lg font-semibold text-white">{t("resources.hpu_title")}</h3>
-            <p className="text-sm text-white/80 leading-relaxed mt-1">{t("resources.hpu_desc")}</p>
-            <span className="text-xs text-[#FFCA40] inline-flex items-center mt-3">
-              {t("resources.hpu_cta")} <FiArrowRight className="ml-1" aria-hidden="true" />
-            </span>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="max-w-2xl space-y-1.5">
+                <h3 className="text-lg font-semibold text-white">
+                  {t("resources.hpu_title")}
+                </h3>
+                <p className="text-sm leading-relaxed text-slate-300">
+                  {t("resources.hpu_desc")}
+                </p>
+              </div>
+              <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#8BB8E8]">
+                {t("resources.hpu_cta")}
+                <FiArrowRight className="h-4 w-4" aria-hidden="true" />
+              </span>
+            </div>
           </a>
         </section>
       </div>
