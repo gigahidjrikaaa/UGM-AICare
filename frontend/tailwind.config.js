@@ -7,6 +7,21 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        // Low-Arousal Editorial Sanctuary palette (use these for all new UI)
+        sanctuary: {
+          canvas: '#001D58',
+          deep: '#021029',
+          card: '#04112E',
+          input: '#071A42',
+          gold: '#FFCA40',
+          'gold-hover': '#FFD770',
+          'ink-dark': '#000B1F',
+          sage: '#6EC4A7',
+          terracotta: '#E88D72',
+          mist: '#8BB8E8',
+          parchment: '#EFE6D5',
+        },
+        // @deprecated — legacy CareQuest/StatBar tokens; do not use in new UI
         aurora: {
           pink: '#FF75D1',
           purple: '#C175FF',
@@ -24,6 +39,11 @@ module.exports = {
             dark: '#FFAB00',
             light: '#FFE08C'
           },
+          sage: '#6EC4A7',
+          terracotta: '#E88D72',
+          mist: '#8BB8E8',
+          parchment: '#EFE6D5',
+          // @deprecated — legacy CareQuest/StatBar tokens; do not use in new UI
           aurora: {
             pink: '#FF75D1',   // Soft neon pink
             purple: '#C175FF', // Soft neon purple

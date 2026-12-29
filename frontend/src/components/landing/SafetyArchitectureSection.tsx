@@ -62,7 +62,7 @@ export default function SafetyArchitectureSection() {
             <span className="font-mono uppercase tracking-[0.12em] text-slate-300">
               {t('landing.pathway.topbar', 'Alur rujukan opt-in')}
             </span>
-            <span className="font-medium text-[#75BFFF]">
+            <span className="font-medium text-[#8BB8E8]">
               {t(
                 'landing.pathway.status_badge',
                 'Bawaan: Privat · Rujukan: Opt-in',
@@ -82,7 +82,7 @@ export default function SafetyArchitectureSection() {
                     <span className="font-mono text-xs font-medium tabular-nums text-[#FFCA40]">
                       {lane.index}
                     </span>
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#021029]/80 text-[#75BFFF]">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#021029]/80 text-[#8BB8E8]">
                       <Glyph className="h-4.5 w-4.5" />
                     </span>
                   </div>
@@ -124,10 +124,14 @@ export default function SafetyArchitectureSection() {
             </dl>
           </div>
 
-          <aside className={`${SURFACE_FRAME} lg:col-span-5`}>
+          <aside className="overflow-hidden rounded-2xl border border-[#E88D72]/28 bg-[#04112E]/90 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.65)] lg:col-span-5">
             <div className="space-y-4 p-5 sm:p-6">
               <div className="space-y-1">
-                <h3 className="text-base font-semibold text-white">
+                <h3 className="flex items-center gap-2 text-base font-semibold text-white">
+                  <span
+                    className="h-2 w-2 shrink-0 rounded-full bg-[#E88D72]"
+                    aria-hidden="true"
+                  />
                   {t(
                     'landing.pathway.crisis.title',
                     'Jalur darurat dan kampus (24 jam)',
@@ -154,7 +158,7 @@ export default function SafetyArchitectureSection() {
                     <a
                       key={contact.id}
                       href={contact.telHref}
-                      className={`min-h-12 flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#021029]/85 px-4 py-3 active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#FFCA40]/45 [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 ${MOTION_TRANSITION} ${FOCUS_RING}`}
+                      className={`min-h-12 flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#021029]/85 px-4 py-3 active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#E88D72]/50 [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 ${MOTION_TRANSITION} ${FOCUS_RING}`}
                     >
                       <div className="min-w-0">
                         <span className="block truncate text-sm font-medium text-white">

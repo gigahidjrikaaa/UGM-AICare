@@ -130,7 +130,7 @@ function SignInContent() {
           transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
           className={AUTH_ERROR_BANNER}
         >
-          <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-300" aria-hidden="true" />
+          <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#E88D72]" aria-hidden="true" />
           <span>{error}</span>
         </motion.div>
       )}

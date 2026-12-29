@@ -26,7 +26,7 @@ export const AUTH_PRIMARY_BTN = `inline-flex min-h-11 items-center justify-cente
 export const AUTH_SECONDARY_BTN = `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-white/85 active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/[0.08] [@media(hover:hover)_and_(pointer:fine)]:hover:border-white/25 transition-[background-color,border-color,transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 ${FOCUS_RING}`;
 
 export const AUTH_ERROR_BANNER =
-  'mb-5 flex items-start gap-2.5 rounded-xl border border-red-400/30 bg-red-500/12 px-3.5 py-3 text-sm text-red-200';
+  'mb-5 flex items-start gap-2.5 rounded-xl border border-[#E88D72]/35 bg-[#E88D72]/13 px-3.5 py-3 text-sm text-[#F7C6B6]';
 
 export const AUTH_SUCCESS_BANNER =
-  'mb-5 flex items-start gap-2.5 rounded-xl border border-emerald-400/30 bg-emerald-500/12 px-3.5 py-3 text-sm text-emerald-200';
+  'mb-5 flex items-start gap-2.5 rounded-xl border border-[#6EC4A7]/30 bg-[#6EC4A7]/12 px-3.5 py-3 text-sm text-[#B8E6D6]';

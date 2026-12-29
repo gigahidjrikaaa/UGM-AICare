@@ -4,11 +4,47 @@
 :root {
   --background: #001D58;
   --foreground: #f8fafc;
+
+  /* Low-Arousal Editorial Sanctuary tokens */
+  --surface-canvas: #001D58;
+  --surface-deep: #021029;
+  --surface-card: #04112E;
+  --surface-input: #071A42;
+
+  --ink-primary: #F8FAFC;
+  --ink-parchment: #EFE6D5;
+  --ink-secondary: #CBD5E1;
+  --ink-muted: #94A3B8;
+
+  --border-hairline: rgba(255, 255, 255, 0.10);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+
+  --accent-gold: #FFCA40;
+  --accent-gold-hover: #FFD770;
+  --accent-ink-on-gold: #000B1F;
+  --accent-sage: #6EC4A7;
+  --accent-terracotta: #E88D72;
+  --accent-mist: #8BB8E8;
+
+  --ease-sanctuary: cubic-bezier(0.23, 1, 0.32, 1);
+  --duration-micro: 150ms;
+  --duration-surface: 220ms;
+  --duration-entrance: 350ms;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-sanctuary-canvas: var(--surface-canvas);
+  --color-sanctuary-deep: var(--surface-deep);
+  --color-sanctuary-card: var(--surface-card);
+  --color-sanctuary-input: var(--surface-input);
+  --color-sanctuary-gold: var(--accent-gold);
+  --color-sanctuary-gold-hover: var(--accent-gold-hover);
+  --color-sanctuary-sage: var(--accent-sage);
+  --color-sanctuary-terracotta: var(--accent-terracotta);
+  --color-sanctuary-mist: var(--accent-mist);
+  --color-sanctuary-parchment: var(--ink-parchment);
   --font-sans: var(--font-jakarta), "Geist", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
 }

@@ -34,9 +34,9 @@ function ModuleGlyph({ id, className }: { id: ProductModuleItem['id']; className
 }
 
 const MOOD_BAR_COLOR: Record<MoodBarDatum['tone'], string> = {
-  steady: 'bg-[#75BFFF]',
-  strained: 'bg-slate-400/75',
-  rested: 'bg-[#FFCA40]',
+  steady: 'bg-[#8BB8E8]',
+  strained: 'bg-[#E88D72]',
+  rested: 'bg-[#6EC4A7]',
 };
 
 const REFERRAL_TOGGLES = [
@@ -139,7 +139,7 @@ export default function ProductMechanicsSection() {
               <div className="space-y-5 p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
                   <h3 className="text-sm font-semibold text-white">{t('landing.tools.t1.panel_title', 'Latihan grounding · 4-7-8')}</h3>
-                  <span className="rounded-lg border border-[#75BFFF]/25 bg-[#75BFFF]/10 px-2.5 py-1 text-[11px] font-medium text-[#75BFFF]">
+                  <span className="rounded-lg border border-[#8BB8E8]/28 bg-[#8BB8E8]/12 px-2.5 py-1 text-[11px] font-medium text-[#8BB8E8]">
                     {t('landing.tools.t1.panel_badge', 'Interaktif')}
                   </span>
                 </div>
@@ -182,7 +182,7 @@ export default function ProductMechanicsSection() {
               <div className="space-y-5 p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
                   <h3 className="text-sm font-semibold text-white">{t('landing.tools.t2.panel_title', 'Log mood mingguan')}</h3>
-                  <span className="rounded-lg border border-[#75BFFF]/25 bg-[#75BFFF]/10 px-2.5 py-1 text-[11px] font-medium text-[#75BFFF]">
+                  <span className="rounded-lg border border-[#6EC4A7]/30 bg-[#6EC4A7]/12 px-2.5 py-1 text-[11px] font-medium text-[#6EC4A7]">
                     {t('landing.tools.t2.panel_badge', 'Terenkripsi')}
                   </span>
                 </div>
@@ -203,7 +203,7 @@ export default function ProductMechanicsSection() {
                     <p className="font-mono text-xs text-slate-400">{t('landing.tools.t2.entry_time', 'Rabu, 22.15 WIB')}</p>
                     <div className="flex items-center gap-1.5">
                       <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px] text-slate-300">{t('landing.tools.t2.tag1', 'Skripsi')}</span>
-                      <span className="rounded-md border border-[#FFCA40]/25 bg-[#FFCA40]/10 px-2 py-0.5 text-[11px] text-[#FFCA40]">{t('landing.tools.t2.tag2', 'Tidur')}</span>
+                      <span className="rounded-md border border-[#8BB8E8]/28 bg-[#8BB8E8]/12 px-2 py-0.5 text-[11px] text-[#8BB8E8]">{t('landing.tools.t2.tag2', 'Tidur')}</span>
                     </div>
                   </div>
                   <p className="text-sm leading-relaxed text-slate-200">
