@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { FiSearch, FiFilter, FiX, FiCalendar, FiTag } from 'react-icons/fi';
 import { searchJournalEntries, getAllUserTags } from '@/services/api';
+import { SanctuaryButton, SanctuaryCard } from '@/components/ui/SanctuaryPrimitives';
+import { FOCUS_RING, SANCTUARY_MOTION, SANCTUARY_SURFACES } from '@/lib/designSystem';
 import type { JournalEntryItem } from '@/types/api';
 
 interface JournalSearchFiltersProps {
@@ -24,15 +26,25 @@ interface Filters {
   dateTo: string;
 }
 
-export default function JournalSearchFilters({ 
-  onResults, 
+const PAD_ROWS: Array<{
+  label: string;
+  minField: 'valenceMin' | 'arousalMin' | 'dominanceMin';
+  maxField: 'valenceMax' | 'arousalMax' | 'dominanceMax';
+}> = [
+  { label: 'Valence', minField: 'valenceMin', maxField: 'valenceMax' },
+  { label: 'Arousal', minField: 'arousalMin', maxField: 'arousalMax' },
+  { label: 'Dominance', minField: 'dominanceMin', maxField: 'dominanceMax' },
+];
+
+export default function JournalSearchFilters({
+  onResults,
   onLoadingChange,
-  className = '' 
+  className = '',
 }: JournalSearchFiltersProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [allTags, setAllTags] = useState<string[]>([]);
   const [isLoadingTags, setIsLoadingTags] = useState(false);
-  
+
   const [filters, setFilters] = useState<Filters>({
     searchQuery: '',
     valenceMin: null,
@@ -49,6 +61,17 @@ export default function JournalSearchFilters({
   const [activeFiltersCount, setActiveFiltersCount] = useState(0);
 
   useEffect(() => {
+    const fetchAllTags = async () => {
+      setIsLoadingTags(true);
+      try {
+        const tags = await getAllUserTags();
+        setAllTags(tags);
+      } catch (error) {
+        console.error('Error fetching tags:', error);
+      } finally {
+        setIsLoadingTags(false);
+      }
+    };
     fetchAllTags();
   }, []);
 
@@ -62,18 +85,6 @@ export default function JournalSearchFilters({
     if (filters.dateFrom || filters.dateTo) count++;
     setActiveFiltersCount(count);
   }, [filters]);
-
-  const fetchAllTags = async () => {
-    setIsLoadingTags(true);
-    try {
-      const tags = await getAllUserTags();
-      setAllTags(tags);
-    } catch (error) {
-      console.error('Error fetching tags:', error);
-    } finally {
-      setIsLoadingTags(false);
-    }
-  };
 
   const handleSearch = async () => {
     onLoadingChange(true);
@@ -131,205 +142,172 @@ export default function JournalSearchFilters({
     }
 
     const parsed = Number.parseFloat(rawValue);
-    if (Number.isNaN(parsed)) {
-      return;
-    }
+    if (Number.isNaN(parsed)) return;
 
     const clipped = Math.max(-1, Math.min(1, parsed));
     setFilters((prev) => ({ ...prev, [field]: clipped }));
   };
 
   const toggleTag = (tag: string) => {
-    setFilters(prev => ({
+    setFilters((prev) => ({
       ...prev,
       selectedTags: prev.selectedTags.includes(tag)
-        ? prev.selectedTags.filter(t => t !== tag)
-        : [...prev.selectedTags, tag]
+        ? prev.selectedTags.filter((t) => t !== tag)
+        : [...prev.selectedTags, tag],
     }));
   };
 
   return (
-    <div className={`bg-white/3 backdrop-blur-xl rounded-2xl border border-white/10 p-6 ${className}`}>
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-3 flex-1">
-          <div className="relative flex-1">
-            <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/50" />
-            <input
-              type="text"
-              placeholder="Search entries by content..."
-              value={filters.searchQuery}
-              onChange={(e) => setFilters(prev => ({ ...prev, searchQuery: e.target.value }))}
-              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-              className="w-full bg-white/5 border border-white/10 rounded-lg pl-10 pr-4 py-2.5 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-[#FFCA40] focus:border-transparent transition"
-            />
-          </div>
-          <button
+    <SanctuaryCard padding="md" className={className}>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="group relative flex-1">
+          <FiSearch
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40 transition-colors duration-200 group-focus-within:text-[#FFCA40] motion-reduce:transition-none"
+            aria-hidden="true"
+          />
+          <input
+            type="text"
+            aria-label="Search journal entries"
+            placeholder="Search entries by content..."
+            value={filters.searchQuery}
+            onChange={(e) => setFilters((prev) => ({ ...prev, searchQuery: e.target.value }))}
+            onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+            className={`${SANCTUARY_SURFACES.input} pl-10`}
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <SanctuaryButton
+            variant="secondary"
+            size="md"
+            aria-expanded={isExpanded}
             onClick={() => setIsExpanded(!isExpanded)}
-            className="relative px-4 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white hover:bg-white/10 transition flex items-center gap-2"
+            className="relative"
           >
-            <FiFilter />
+            <FiFilter className="h-4 w-4" aria-hidden="true" />
             <span>Filters</span>
             {activeFiltersCount > 0 && (
-              <span className="absolute -top-2 -right-2 bg-[#FFCA40] text-[#001D58] text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-[#FFCA40] px-1 text-[11px] font-semibold text-[#000B1F] tabular-nums">
                 {activeFiltersCount}
               </span>
             )}
-          </button>
-          <button
-            onClick={handleSearch}
-            className="px-6 py-2.5 bg-linear-to-r from-[#FFCA40] to-[#FFB700] text-[#001D58] font-semibold rounded-lg shadow-lg shadow-[#FFCA40]/30 transition flex items-center gap-2"
-          >
-            <FiSearch />
+          </SanctuaryButton>
+
+          <SanctuaryButton variant="primary" size="md" onClick={handleSearch}>
+            <FiSearch className="h-4 w-4" aria-hidden="true" />
             <span>Search</span>
-          </button>
+          </SanctuaryButton>
+
           {activeFiltersCount > 0 && (
-            <button
-              onClick={handleClearFilters}
-              className="px-4 py-2.5 bg-red-500/20 border border-red-500/30 text-red-400 rounded-lg hover:bg-red-500/30 transition flex items-center gap-2"
-            >
-              <FiX />
+            <SanctuaryButton variant="terracotta" size="md" onClick={handleClearFilters}>
+              <FiX className="h-4 w-4" aria-hidden="true" />
               <span>Clear</span>
-            </button>
+            </SanctuaryButton>
           )}
         </div>
       </div>
 
       {isExpanded && (
-        <div className="space-y-4 pt-4 border-t border-white/10">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="mt-5 space-y-5 border-t border-white/10 pt-5">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             <div>
-              <label className="text-sm font-medium text-white/70 mb-2 flex items-center gap-2">
-                <FiFilter className="text-[#FFCA40]" />
+              <p className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-300">
+                <FiFilter className="h-3.5 w-3.5 text-[#FFCA40]" aria-hidden="true" />
                 PAD Range (-1 to 1)
-              </label>
+              </p>
               <div className="space-y-2">
-                <div className="grid grid-cols-[70px_1fr_auto_1fr] items-center gap-2">
-                  <span className="text-xs text-white/60">Valence</span>
-                  <input
-                    type="number"
-                    min={-1}
-                    max={1}
-                    step={0.1}
-                    value={filters.valenceMin ?? ''}
-                    onChange={(e) => setPadFilterValue('valenceMin', e.target.value)}
-                    className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-[#FFCA40] transition"
-                    placeholder="Min"
-                  />
-                  <span className="text-white/40">to</span>
-                  <input
-                    type="number"
-                    min={-1}
-                    max={1}
-                    step={0.1}
-                    value={filters.valenceMax ?? ''}
-                    onChange={(e) => setPadFilterValue('valenceMax', e.target.value)}
-                    className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-[#FFCA40] transition"
-                    placeholder="Max"
-                  />
-                </div>
-                <div className="grid grid-cols-[70px_1fr_auto_1fr] items-center gap-2">
-                  <span className="text-xs text-white/60">Arousal</span>
-                  <input
-                    type="number"
-                    min={-1}
-                    max={1}
-                    step={0.1}
-                    value={filters.arousalMin ?? ''}
-                    onChange={(e) => setPadFilterValue('arousalMin', e.target.value)}
-                    className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-[#FFCA40] transition"
-                    placeholder="Min"
-                  />
-                  <span className="text-white/40">to</span>
-                  <input
-                    type="number"
-                    min={-1}
-                    max={1}
-                    step={0.1}
-                    value={filters.arousalMax ?? ''}
-                    onChange={(e) => setPadFilterValue('arousalMax', e.target.value)}
-                    className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-[#FFCA40] transition"
-                    placeholder="Max"
-                  />
-                </div>
-                <div className="grid grid-cols-[70px_1fr_auto_1fr] items-center gap-2">
-                  <span className="text-xs text-white/60">Dominance</span>
-                  <input
-                    type="number"
-                    min={-1}
-                    max={1}
-                    step={0.1}
-                    value={filters.dominanceMin ?? ''}
-                    onChange={(e) => setPadFilterValue('dominanceMin', e.target.value)}
-                    className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-[#FFCA40] transition"
-                    placeholder="Min"
-                  />
-                  <span className="text-white/40">to</span>
-                  <input
-                    type="number"
-                    min={-1}
-                    max={1}
-                    step={0.1}
-                    value={filters.dominanceMax ?? ''}
-                    onChange={(e) => setPadFilterValue('dominanceMax', e.target.value)}
-                    className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-[#FFCA40] transition"
-                    placeholder="Max"
-                  />
-                </div>
+                {PAD_ROWS.map(({ label, minField, maxField }) => (
+                  <div
+                    key={label}
+                    className="grid grid-cols-[72px_1fr_auto_1fr] items-center gap-2"
+                  >
+                    <span className="text-xs text-slate-400">{label}</span>
+                    <input
+                      type="number"
+                      aria-label={`${label} minimum`}
+                      min={-1}
+                      max={1}
+                      step={0.1}
+                      value={filters[minField] ?? ''}
+                      onChange={(e) => setPadFilterValue(minField, e.target.value)}
+                      className={`${SANCTUARY_SURFACES.input} min-h-10 px-2.5 py-1.5 text-xs tabular-nums`}
+                      placeholder="Min"
+                    />
+                    <span className="text-xs text-slate-500">to</span>
+                    <input
+                      type="number"
+                      aria-label={`${label} maximum`}
+                      min={-1}
+                      max={1}
+                      step={0.1}
+                      value={filters[maxField] ?? ''}
+                      onChange={(e) => setPadFilterValue(maxField, e.target.value)}
+                      className={`${SANCTUARY_SURFACES.input} min-h-10 px-2.5 py-1.5 text-xs tabular-nums`}
+                      placeholder="Max"
+                    />
+                  </div>
+                ))}
               </div>
             </div>
 
             <div>
-              <label className="text-sm font-medium text-white/70 mb-2 flex items-center gap-2">
-                <FiCalendar className="text-[#FFCA40]" />
+              <p className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-300">
+                <FiCalendar className="h-3.5 w-3.5 text-[#FFCA40]" aria-hidden="true" />
                 Date Range
-              </label>
-              <div className="flex items-center gap-2">
+              </p>
+              <div className="flex flex-col gap-2">
                 <input
                   type="date"
+                  aria-label="Date from"
                   value={filters.dateFrom}
-                  onChange={(e) => setFilters(prev => ({ ...prev, dateFrom: e.target.value }))}
-                  className="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-[#FFCA40] transition"
+                  onChange={(e) => setFilters((prev) => ({ ...prev, dateFrom: e.target.value }))}
+                  className={`${SANCTUARY_SURFACES.input} min-h-10 text-xs tabular-nums`}
                 />
-                <span className="text-white/50">to</span>
                 <input
                   type="date"
+                  aria-label="Date to"
                   value={filters.dateTo}
-                  onChange={(e) => setFilters(prev => ({ ...prev, dateTo: e.target.value }))}
-                  className="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-[#FFCA40] transition"
+                  onChange={(e) => setFilters((prev) => ({ ...prev, dateTo: e.target.value }))}
+                  className={`${SANCTUARY_SURFACES.input} min-h-10 text-xs tabular-nums`}
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-sm font-medium text-white/70 mb-2 flex items-center gap-2">
-                <FiTag className="text-[#FFCA40]" />
-                Tags
-              </label>
-              <div className="flex flex-wrap gap-2 max-h-24 overflow-y-auto">
+              <p className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-300">
+                <FiTag className="h-3.5 w-3.5 text-[#8BB8E8]" aria-hidden="true" />
+                Reflection Tags
+              </p>
+              <div className="flex max-h-28 flex-wrap gap-2 overflow-y-auto pr-1">
                 {isLoadingTags ? (
-                  <div className="text-white/50 text-sm">Loading tags...</div>
+                  <p className="text-xs text-slate-400">Loading tags...</p>
                 ) : allTags.length > 0 ? (
-                  allTags.map(tag => (
-                    <button
-                      key={tag}
-                      onClick={() => toggleTag(tag)}
-                      className={`px-3 py-1 rounded-full text-sm transition ${
-                        filters.selectedTags.includes(tag)
-                          ? 'bg-[#FFCA40] text-[#001D58] font-medium'
-                          : 'bg-white/5 text-white/70 hover:bg-white/10'
-                      }`}
-                    >
-                      #{tag}
-                    </button>
-                  ))
+                  allTags.map((tag) => {
+                    const selected = filters.selectedTags.includes(tag);
+                    return (
+                      <button
+                        key={tag}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => toggleTag(tag)}
+                        className={`inline-flex min-h-8 items-center rounded-lg border px-2.5 py-1 text-xs font-medium ${SANCTUARY_MOTION.control} ${SANCTUARY_MOTION.press} ${FOCUS_RING} ${
+                          selected
+                            ? 'border-[#8BB8E8]/60 bg-[#8BB8E8]/22 text-[#CFE2F7]'
+                            : 'border-white/10 bg-[#021029]/75 text-slate-300 [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#8BB8E8]/35 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#8BB8E8]'
+                        }`}
+                      >
+                        #{tag}
+                      </button>
+                    );
+                  })
                 ) : (
-                  <div className="text-white/50 text-sm">No tags available</div>
+                  <p className="text-xs text-slate-400">No tags available yet</p>
                 )}
               </div>
             </div>
           </div>
         </div>
       )}
-    </div>
+    </SanctuaryCard>
   );
 }

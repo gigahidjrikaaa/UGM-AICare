@@ -6,10 +6,12 @@
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { toast } from "react-hot-toast";
 import SignupProgress from "@/components/signup/SignupProgress";
 import AmbientParticleLayer from "@/components/ui/AmbientParticleLayer";
+import { SanctuaryCard } from "@/components/ui/SanctuaryPrimitives";
+import { SANCTUARY_EASING } from "@/lib/designSystem";
 import OnboardingWelcome from "@/components/onboarding/OnboardingWelcome";
 import OnboardingPrivacyStep from "@/components/onboarding/OnboardingPrivacyStep";
 import OnboardingSupportStep from "@/components/onboarding/OnboardingSupportStep";
@@ -23,19 +25,27 @@ import { completeOnboarding } from "@/services/onboardingApi";
 const TOTAL_STEPS = 4;
 const STEP_LABELS = ["Selamat Datang", "Privasi & Data", "Dukungan", "Selesai"];
 
-const stepMotion = {
-  initial: { opacity: 0, x: 20 },
-  animate: { opacity: 1, x: 0 },
-  exit: { opacity: 0, x: -20 },
-  transition: { duration: 0.3 },
-};
-
 export default function OnboardingPage() {
   const { status } = useSession();
   const router = useRouter();
+  const prefersReducedMotion = useReducedMotion();
   const [currentStep, setCurrentStep] = useState(1);
   const [choices, setChoices] = useState<OnboardingChoices>(DEFAULT_ONBOARDING_CHOICES);
   const [isLoading, setIsLoading] = useState(false);
+
+  const stepMotion = prefersReducedMotion
+    ? {
+        initial: { opacity: 0 },
+        animate: { opacity: 1 },
+        exit: { opacity: 0 },
+        transition: { duration: 0.15 },
+      }
+    : {
+        initial: { opacity: 0, x: 12 },
+        animate: { opacity: 1, x: 0 },
+        exit: { opacity: 0, x: -12 },
+        transition: { duration: 0.22, ease: SANCTUARY_EASING },
+      };
 
   const onToggle = (field: keyof OnboardingChoices, value: boolean) =>
     setChoices((prev) => ({ ...prev, [field]: value }));
@@ -66,19 +76,25 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-linear-to-br from-[#001D58] via-[#00308F] to-[#002A7A] px-4 py-10">
+    <div className="relative flex min-h-screen items-center justify-center overflow-x-clip bg-[#001D58] px-4 py-10 sm:px-6">
       <AmbientParticleLayer />
       <div className="relative z-10 w-full max-w-xl">
-        <div className="mb-8 text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#FFCA40]/80">
+        <div className="mb-6 text-center">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFCA40]/85">
             UGM-AICare
           </p>
-          <p className="mt-1 text-xs text-white/50">Atur preferensi privasi & dukungan kamu</p>
+          <p className="mt-1 text-xs text-slate-400">
+            Atur preferensi privasi &amp; dukungan kamu
+          </p>
         </div>
 
-        <SignupProgress currentStep={currentStep} totalSteps={TOTAL_STEPS} stepLabels={STEP_LABELS} />
+        <SignupProgress
+          currentStep={currentStep}
+          totalSteps={TOTAL_STEPS}
+          stepLabels={STEP_LABELS}
+        />
 
-        <div className="rounded-3xl border border-white/10 bg-[#00153A]/80 p-6 shadow-2xl backdrop-blur sm:p-8">
+        <SanctuaryCard accentTop padding="lg">
           <AnimatePresence mode="wait">
             {currentStep === 1 && (
               <motion.div key="step-1" {...stepMotion}>
@@ -117,7 +133,7 @@ export default function OnboardingPage() {
               </motion.div>
             )}
           </AnimatePresence>
-        </div>
+        </SanctuaryCard>
       </div>
     </div>
   );

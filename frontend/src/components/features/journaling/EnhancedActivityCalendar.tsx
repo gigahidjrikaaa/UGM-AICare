@@ -2,13 +2,10 @@
 
 import React, { useState } from 'react';
 import { FiCalendar, FiGrid, FiList } from 'react-icons/fi';
+import { SanctuaryCard } from '@/components/ui/SanctuaryPrimitives';
+import { FOCUS_RING, SANCTUARY_MOTION } from '@/lib/designSystem';
 import ActivityCalendar from './ActivityCalendar';
 import type { ActivitySummary } from './ActivityCalendar';
-
-interface ActivityData {
-  hasJournal: boolean;
-  hasConversation: boolean;
-}
 
 interface EnhancedActivityCalendarProps {
   currentMonth: Date;
@@ -32,7 +29,7 @@ export default function EnhancedActivityCalendar({
   const [viewMode, setViewMode] = useState<CalendarViewMode>('monthly');
 
   const sortedDates = Object.keys(activityData)
-    .filter(date => {
+    .filter((date) => {
       const dateObj = new Date(date);
       const monthStart = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1);
       const monthEnd = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 0);
@@ -40,45 +37,51 @@ export default function EnhancedActivityCalendar({
     })
     .sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
 
-  const listEntries = sortedDates.map(dateStr => {
-    const data = activityData[dateStr];
-    const date = new Date(dateStr);
-    return {
-      date,
-      dateStr,
-      ...data,
-    };
-  });
+  const listEntries = sortedDates.map((dateStr) => ({
+    date: new Date(dateStr),
+    dateStr,
+    ...activityData[dateStr],
+  }));
 
   return (
-    <div className={`bg-white/3 backdrop-blur-xl rounded-2xl border border-white/10 p-4 ${className}`}>
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-          <FiCalendar className="text-[#FFCA40]" />
+    <SanctuaryCard padding="sm" className={className}>
+      <div className="mb-3.5 flex items-center justify-between gap-2">
+        <h3 className="flex items-center gap-2 text-base font-semibold text-[#F8FAFC]">
+          <FiCalendar className="h-4 w-4 text-[#FFCA40]" aria-hidden="true" />
           Activity Calendar
         </h3>
-        <div className="flex items-center gap-2">
+        <div
+          role="group"
+          aria-label="Calendar view mode"
+          className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-[#071A42]/90 p-1"
+        >
           <button
+            type="button"
             onClick={() => setViewMode('monthly')}
-            className={`p-2 rounded-lg transition-colors ${
+            aria-pressed={viewMode === 'monthly'}
+            aria-label="Monthly view"
+            className={`inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg ${SANCTUARY_MOTION.control} ${SANCTUARY_MOTION.press} ${FOCUS_RING} ${
               viewMode === 'monthly'
-                ? 'bg-[#FFCA40] text-[#001D58]'
-                : 'bg-white/5 text-white/70 hover:bg-white/10'
+                ? 'bg-[#FFCA40] text-[#000B1F]'
+                : 'text-slate-400 [@media(hover:hover)_and_(pointer:fine)]:hover:text-white'
             }`}
             title="Monthly View"
           >
-            <FiGrid size={18} />
+            <FiGrid size={15} aria-hidden="true" />
           </button>
           <button
+            type="button"
             onClick={() => setViewMode('list')}
-            className={`p-2 rounded-lg transition-colors ${
+            aria-pressed={viewMode === 'list'}
+            aria-label="List view"
+            className={`inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg ${SANCTUARY_MOTION.control} ${SANCTUARY_MOTION.press} ${FOCUS_RING} ${
               viewMode === 'list'
-                ? 'bg-[#FFCA40] text-[#001D58]'
-                : 'bg-white/5 text-white/70 hover:bg-white/10'
+                ? 'bg-[#FFCA40] text-[#000B1F]'
+                : 'text-slate-400 [@media(hover:hover)_and_(pointer:fine)]:hover:text-white'
             }`}
             title="List View"
           >
-            <FiList size={18} />
+            <FiList size={15} aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -92,40 +95,48 @@ export default function EnhancedActivityCalendar({
           onDateClick={onDateClick}
         />
       ) : (
-        <div className="space-y-2 max-h-[400px] overflow-y-auto">
+        <div className="max-h-[400px] space-y-2 overflow-y-auto pr-0.5">
           {listEntries.length > 0 ? (
-            listEntries.map((entry, index) => (
-              <div
-                key={index}
+            listEntries.map((entry) => (
+              <button
+                key={entry.dateStr}
+                type="button"
                 onClick={() => onDateClick?.(entry.date)}
-                className="flex items-center justify-between p-3 bg-white/5 rounded-lg border border-white/10 hover:bg-white/10 hover:border-[#FFCA40]/50 cursor-pointer transition-colors"
+                className={`flex min-h-11 w-full items-center justify-between rounded-xl border border-white/10 bg-[#021029]/75 px-3.5 py-2.5 text-left ${SANCTUARY_MOTION.control} active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#FFCA40]/45 ${FOCUS_RING}`}
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex gap-1">
+                  <div className="flex items-center gap-1" aria-hidden="true">
                     {entry.hasJournal && (
-                      <span className="w-3 h-3 bg-green-500 rounded-full" title="Journal" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#6EC4A7]" title="Journal" />
                     )}
                     {entry.hasConversation && (
-                      <span className="w-3 h-3 bg-blue-500 rounded-full" title="Chat" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#8BB8E8]" title="Chat" />
                     )}
                   </div>
-                  <span className="text-white text-sm font-medium">
-                    {entry.date.toLocaleDateString('en-US', { 
+                  <span className="text-sm font-medium text-[#F8FAFC] tabular-nums">
+                    {entry.date.toLocaleDateString('en-US', {
                       weekday: 'short',
                       month: 'short',
-                      day: 'numeric'
+                      day: 'numeric',
                     })}
                   </span>
                 </div>
-              </div>
+                <span className="text-[11px] text-slate-400">
+                  {entry.hasJournal && entry.hasConversation
+                    ? 'Journal & Chat'
+                    : entry.hasJournal
+                      ? 'Journal'
+                      : 'Chat'}
+                </span>
+              </button>
             ))
           ) : (
-            <div className="text-center py-8 text-white/50 text-sm">
+            <div className="rounded-xl bg-[#021029]/60 py-8 text-center text-sm text-slate-400">
               No activity this month
             </div>
           )}
         </div>
       )}
-    </div>
+    </SanctuaryCard>
   );
 }
