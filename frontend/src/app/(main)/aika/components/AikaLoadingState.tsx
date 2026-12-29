@@ -1,21 +1,28 @@
 'use client';
 
 import Image from 'next/image';
+import { useI18n } from '@/i18n/I18nProvider';
 
 /**
  * Full-screen loading indicator for Aika Chat initialization & auth checks.
  */
 export function AikaLoadingState() {
+  const { t } = useI18n();
+
   return (
-    <div className="h-screen w-screen flex items-center justify-center bg-linear-to-br from-[#001d58]/95 via-[#0a2a6e]/95 to-[#173a7a]/95 text-white">
-      <div className="text-center">
-        <div className="inline-block w-16 h-16 relative">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-[#FFCA40]" />
-          <div className="absolute top-0 left-0 w-full h-full flex items-center justify-center">
-            <Image src="/UGM_Lambang.png" alt="UGM" width={32} height={32} />
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex h-screen w-screen items-center justify-center bg-[#001D58] text-[#F8FAFC]"
+    >
+      <div className="flex flex-col items-center gap-4 text-center">
+        <div className="relative h-16 w-16">
+          <div className="h-16 w-16 animate-spin rounded-full border-2 border-white/10 border-t-[#FFCA40] motion-reduce:animate-none" />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <Image src="/UGM_Lambang.png" alt="UGM" width={30} height={30} />
           </div>
         </div>
-        <p className="mt-4 text-lg">Loading Aika...</p>
+        <p className="text-sm font-medium text-slate-300">{t('aika.loading.label')}</p>
       </div>
     </div>
   );

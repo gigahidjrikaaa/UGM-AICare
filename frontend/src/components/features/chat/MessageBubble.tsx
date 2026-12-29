@@ -7,7 +7,11 @@ import { Copy, Check, RotateCcw, Clock } from 'lucide-react';
 import type { Message } from '@/types/chat';
 import { cn } from '@/lib/utils';
 import { LoadingDots } from '@/components/ui/LoadingDots';
-import { FOCUS_RING } from '@/components/ui/a11y';
+import {
+  FOCUS_RING,
+  SANCTUARY_EASING,
+  SANCTUARY_MOTION,
+} from '@/lib/designSystem';
 import { useLiveTalkStore } from '@/store/useLiveTalkStore';
 import { AikaThinkingCompact } from './AikaThinkingIndicator';
 import { MarkdownContent } from './messageBubble/MarkdownContent';
@@ -28,8 +32,8 @@ interface MessageBubbleProps {
 }
 
 const BUBBLE_VARIANTS: Variants = {
-  hidden: { opacity: 0, y: 8 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.25, ease: 'easeOut' } },
+  hidden: { opacity: 0, y: 6 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.22, ease: SANCTUARY_EASING } },
 };
 
 const SCHEDULING_KEYWORDS = [
@@ -76,7 +80,7 @@ export const MessageBubble = React.memo(function MessageBubble({
   const isContinuation = message.isContinuation;
 
   const [countdownSecs, setCountdownSecs] = useState(
-    message.retryAfterMs ? Math.ceil(message.retryAfterMs / 1000) : 0
+    message.retryAfterMs ? Math.ceil(message.retryAfterMs / 1000) : 0,
   );
   useEffect(() => {
     if (countdownSecs <= 0) return;
@@ -86,7 +90,7 @@ export const MessageBubble = React.memo(function MessageBubble({
 
   const canShowActions = !isUser && !isSystem && !message.isLoading && !message.isStreaming;
   const canRegenerate = Boolean(
-    retryText && onRegenerate && (!isError || message.retryAfterMs !== undefined)
+    retryText && onRegenerate && (!isError || message.retryAfterMs !== undefined),
   );
 
   const handleCopy = useCallback(async () => {
@@ -127,17 +131,17 @@ export const MessageBubble = React.memo(function MessageBubble({
   if (isSystem) {
     return (
       <motion.div
-        initial={{ opacity: 0, y: 10 }}
+        initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="my-3 text-center text-xs text-gray-300/80 italic px-4"
+        transition={{ duration: 0.22, ease: SANCTUARY_EASING }}
+        className="my-3 px-4 text-center text-xs italic text-slate-400"
       >
         {message.content}
       </motion.div>
     );
   }
 
-  const senderName = isUser ? userDisplayName?.trim() || 'You' : 'Aika';
+  const senderName = isUser ? userDisplayName?.trim() || 'Kamu' : 'Aika';
   const normalizedUserImageUrl =
     typeof userImageUrl === 'string' &&
     userImageUrl.trim() &&
@@ -151,9 +155,9 @@ export const MessageBubble = React.memo(function MessageBubble({
   return (
     <motion.div
       className={cn(
-        'flex items-start gap-2',
-        isContinuation ? 'my-0.5' : 'my-1.5',
-        isUser ? 'justify-end' : 'justify-start'
+        'flex items-start gap-2.5',
+        isContinuation ? 'my-0.5' : 'my-2',
+        isUser ? 'justify-end' : 'justify-start',
       )}
       variants={BUBBLE_VARIANTS}
       initial="hidden"
@@ -161,7 +165,7 @@ export const MessageBubble = React.memo(function MessageBubble({
     >
       {!isUser &&
         (isContinuation ? (
-          <div className="shrink-0 w-8 h-8" />
+          <div className="h-8 w-8 shrink-0" />
         ) : (
           <MessageAvatar
             isUser={false}
@@ -171,27 +175,41 @@ export const MessageBubble = React.memo(function MessageBubble({
             onUserAvatarError={handleUserAvatarError}
           />
         ))}
-      <div className={cn('group flex flex-col', isUser ? 'items-end' : 'items-start')}>
+      <div
+        className={cn(
+          'group flex max-w-[85%] flex-col sm:max-w-[78%] md:max-w-xl',
+          isUser ? 'items-end' : 'items-start',
+        )}
+      >
+        {!isContinuation && (
+          <div
+            className={cn(
+              'mb-1 flex items-center gap-1.5 text-[11px] font-medium leading-none text-slate-400',
+              isUser ? 'mr-1 text-right' : 'ml-1 text-left',
+            )}
+          >
+            {!isUser && (
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-[#6EC4A7]"
+                aria-hidden="true"
+              />
+            )}
+            <span>{senderName}</span>
+          </div>
+        )}
+
         <div
           className={cn(
-            'mb-1 text-[11px] leading-none text-white/60',
-            isUser ? 'mr-1 text-right' : 'ml-1 text-left'
-          )}
-        >
-          {senderName}
-        </div>
-        <div
-          className={cn(
-            'px-3 py-2 rounded-2xl max-w-xs md:max-w-md lg:max-w-lg text-sm relative',
+            'relative rounded-2xl border px-4 py-3 text-sm leading-relaxed',
             isUser
-              ? 'bg-ugm-blue text-white rounded-br-sm'
+              ? 'rounded-br-md border-white/12 bg-[#071A42] text-[#F8FAFC]'
               : isError && message.fallbackType === 'rate_limit'
-                ? 'bg-amber-500/15 backdrop-blur-sm text-amber-200 rounded-bl-sm border border-amber-500/30'
+                ? 'rounded-bl-md border-[#FFCA40]/30 bg-[#FFCA40]/12 text-[#FFCA40]'
                 : isError
-                  ? 'bg-red-500/20 backdrop-blur-sm text-red-200 rounded-bl-sm border border-red-500/30'
-                  : 'bg-white/10 backdrop-blur-sm text-white/90 border border-white/10',
-            !isUser && isContinuation ? 'rounded-tl-lg rounded-bl-sm' : !isUser && 'rounded-bl-sm',
-            message.isLoading && 'p-0 bg-white/10 backdrop-blur-sm w-35'
+                  ? 'rounded-bl-md border-[#E88D72]/35 bg-[#E88D72]/13 text-[#F7C6B6]'
+                  : 'rounded-bl-md border-white/10 bg-[#04112E]/95 text-[#EFE6D5]',
+            !isUser && isContinuation && 'rounded-tl-lg rounded-bl-md',
+            message.isLoading && 'w-44 bg-[#04112E]/95 p-0',
           )}
         >
           {message.isLoading && !message.isStreaming ? (
@@ -199,11 +217,11 @@ export const MessageBubble = React.memo(function MessageBubble({
               {message.toolIndicator ? (
                 <AikaThinkingCompact message={message.toolIndicator} />
               ) : (
-                <div className="flex items-center justify-start h-full px-3 py-2 text-[#FFCA40]">
+                <div className="flex h-full items-center justify-start px-3.5 py-2.5 text-[#6EC4A7]">
                   <LoadingDots
                     text="Aika sedang mengetik..."
-                    dotClassName="bg-[#FFCA40]"
-                    textClassName="text-xs font-medium text-[#FFCA40]/90"
+                    dotClassName="bg-[#6EC4A7]"
+                    textClassName="text-xs font-medium text-[#EFE6D5]"
                   />
                 </div>
               )}
@@ -212,15 +230,21 @@ export const MessageBubble = React.memo(function MessageBubble({
             <>
               <div
                 className={cn(
-                  'max-w-none text-sm',
-                  isUser ? 'text-white' : isError ? 'text-red-200' : 'text-white/90'
+                  'max-w-[65ch] text-sm leading-relaxed',
+                  isUser
+                    ? 'text-[#F8FAFC]'
+                    : isError && message.fallbackType === 'rate_limit'
+                      ? 'text-[#FFCA40]'
+                      : isError
+                        ? 'text-[#F7C6B6]'
+                        : 'text-[#EFE6D5]',
                 )}
               >
                 <MarkdownContent content={displayContent} />
               </div>
               {isError && countdownSecs > 0 && (
-                <p className="mt-1 flex items-center gap-1 text-xs text-amber-300/80">
-                  <Clock className="h-3 w-3 shrink-0" />
+                <p className="mt-1.5 flex items-center gap-1.5 font-mono text-xs tabular-nums text-[#FFCA40]">
+                  <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   Coba lagi dalam {countdownSecs} detik...
                 </p>
               )}
@@ -243,27 +267,29 @@ export const MessageBubble = React.memo(function MessageBubble({
         {!message.isLoading && isLastInGroup && (
           <div
             className={cn(
-              'mt-1 flex items-center gap-2 text-[10px] text-white/40',
-              isUser ? 'mr-1 justify-end' : 'ml-1 justify-start'
+              'mt-1.5 flex items-center gap-2 font-mono text-[10px] tabular-nums text-slate-400',
+              isUser ? 'mr-1 justify-end' : 'ml-1 justify-start',
             )}
           >
             <span>{format(message.timestamp, 'HH:mm', { locale: id })}</span>
 
             {canShowActions && (
-              <div className="flex items-center gap-1.5 opacity-100 transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-focus-within:opacity-100">
+              <div className="flex items-center gap-1 opacity-100 transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-focus-within:opacity-100">
                 <button
                   type="button"
                   onClick={handleCopy}
                   className={cn(
-                    'inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/25 text-white/75 backdrop-blur transition-[background-color,color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-white/30 hover:bg-black/40 hover:text-white',
-                    FOCUS_RING
+                    'inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#021029]/90 text-slate-300 [@media(hover:hover)_and_(pointer:fine)]:hover:border-white/25 [@media(hover:hover)_and_(pointer:fine)]:hover:text-white',
+                    SANCTUARY_MOTION.control,
+                    SANCTUARY_MOTION.press,
+                    FOCUS_RING,
                   )}
                   aria-label="Salin pesan"
                 >
                   {copied ? (
-                    <Check className="h-4 w-4 text-ugm-gold" aria-hidden="true" />
+                    <Check className="h-3.5 w-3.5 text-[#6EC4A7]" aria-hidden="true" />
                   ) : (
-                    <Copy className="h-4 w-4" aria-hidden="true" />
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                   )}
                 </button>
                 <button
@@ -273,13 +299,15 @@ export const MessageBubble = React.memo(function MessageBubble({
                   }}
                   disabled={!canRegenerate}
                   className={cn(
-                    'inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/25 text-white/75 backdrop-blur transition-[background-color,color,border-color,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-white/30 hover:bg-black/40 hover:text-white',
+                    'inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#021029]/90 text-slate-300 [@media(hover:hover)_and_(pointer:fine)]:hover:border-white/25 [@media(hover:hover)_and_(pointer:fine)]:hover:text-white',
+                    SANCTUARY_MOTION.control,
+                    SANCTUARY_MOTION.press,
                     FOCUS_RING,
-                    !canRegenerate && 'cursor-not-allowed opacity-40'
+                    !canRegenerate && 'cursor-not-allowed opacity-40',
                   )}
                   aria-label="Ulangi jawaban"
                 >
-                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </div>
             )}
@@ -288,7 +316,7 @@ export const MessageBubble = React.memo(function MessageBubble({
       </div>
       {isUser &&
         (isContinuation ? (
-          <div className="shrink-0 w-8 h-8" />
+          <div className="h-8 w-8 shrink-0" />
         ) : (
           <MessageAvatar
             isUser={true}

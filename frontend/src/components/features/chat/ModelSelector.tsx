@@ -1,8 +1,12 @@
-
 // src/components/features/chat/ModelSelector.tsx
 import React, { useState } from 'react';
-import { motion, AnimatePresence, Variants } from 'framer-motion';
+import { motion, AnimatePresence, type Variants } from 'framer-motion';
 import { ChevronDown, Check } from 'lucide-react';
+import {
+  FOCUS_RING,
+  SANCTUARY_EASING,
+  SANCTUARY_MOTION,
+} from '@/lib/designSystem';
 import { cn } from '@/lib/utils';
 
 interface ModelOption {
@@ -17,67 +21,90 @@ interface ModelSelectorProps {
   className?: string;
 }
 
-export default function ModelSelector({ model, setModel, options, className }: ModelSelectorProps) {
-  const [isOpen, setIsOpen] = useState(false);
+const DROPDOWN_VARIANTS: Variants = {
+  hidden: { opacity: 0, y: -6, scale: 0.98 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.18, ease: SANCTUARY_EASING },
+  },
+  exit: {
+    opacity: 0,
+    y: -6,
+    scale: 0.98,
+    transition: { duration: 0.15, ease: SANCTUARY_EASING },
+  },
+};
 
-  const selectedOption = options.find(opt => opt.value === model);
+export default function ModelSelector({
+  model,
+  setModel,
+  options,
+  className,
+}: ModelSelectorProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const selectedOption = options.find((opt) => opt.value === model);
 
   const handleSelect = (value: string) => {
     setModel(value);
     setIsOpen(false);
   };
 
-  const dropdownVariants: Variants = {
-    hidden: { opacity: 0, y: -10, scale: 0.95 },
-    visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.2, ease: 'easeOut' } },
-    exit: { opacity: 0, y: -10, scale: 0.95, transition: { duration: 0.15, ease: 'easeIn' } },
-  };
-
   return (
-    <div className={cn("relative inline-block w-full text-left sm:w-auto", className)}>
-      {/* Button */}
+    <div className={cn('relative inline-block w-full text-left sm:w-auto', className)}>
       <button
-        onClick={() => setIsOpen(!isOpen)}
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        aria-expanded={isOpen}
+        aria-haspopup="listbox"
         className={cn(
-          "flex w-full items-center justify-between px-3 py-2 text-sm font-medium text-white sm:w-56",
-          "bg-white/10 backdrop-blur-md border border-white/20 rounded-lg shadow-sm",
-          "hover:bg-white/20 transition-colors focus:outline-none focus:ring-2 focus:ring-ugm-gold/50"
+          'flex min-h-11 w-full items-center justify-between rounded-xl border border-white/12 bg-[#071A42]/90 px-3.5 py-2 text-sm font-medium text-[#F8FAFC] sm:w-56 [@media(hover:hover)_and_(pointer:fine)]:hover:border-white/25',
+          SANCTUARY_MOTION.control,
+          SANCTUARY_MOTION.press,
+          FOCUS_RING,
         )}
       >
-        <span>{selectedOption ? selectedOption.label : 'Select Model'}</span>
+        <span className="truncate">
+          {selectedOption ? selectedOption.label : 'Select Model'}
+        </span>
         <ChevronDown
           className={cn(
-            "w-4 h-4 ml-2 transition-transform duration-200",
-            isOpen && "transform rotate-180"
+            'ml-2 h-4 w-4 shrink-0 text-slate-400 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none',
+            isOpen && 'rotate-180',
           )}
+          aria-hidden="true"
         />
       </button>
 
-      {/* Dropdown Menu */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            variants={dropdownVariants}
+            role="listbox"
+            variants={DROPDOWN_VARIANTS}
             initial="hidden"
             animate="visible"
             exit="exit"
-            className={cn(
-              "absolute right-0 mt-2 w-full origin-top-right overflow-hidden sm:w-56",
-              "bg-black/50 backdrop-blur-xl border border-white/10 rounded-lg shadow-lg z-20"
-            )}
+            className="absolute right-0 z-20 mt-2 w-full origin-top-right overflow-hidden rounded-xl border border-white/10 bg-[#04112E] shadow-[0_20px_48px_-16px_rgba(0,0,0,0.8)] sm:w-56"
           >
             <ul className="py-1">
               {options.map((option) => (
                 <li key={option.value}>
                   <button
+                    type="button"
+                    role="option"
+                    aria-selected={model === option.value}
                     onClick={() => handleSelect(option.value)}
                     className={cn(
-                      "flex items-center justify-between w-full px-3 py-2 text-sm text-left",
-                      "text-white hover:bg-white/10 transition-colors"
+                      'flex min-h-10 w-full items-center justify-between px-3.5 py-2 text-left text-sm text-slate-200 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#071A42] [@media(hover:hover)_and_(pointer:fine)]:hover:text-white',
+                      SANCTUARY_MOTION.control,
+                      FOCUS_RING,
                     )}
                   >
                     <span>{option.label}</span>
-                    {model === option.value && <Check className="w-4 h-4 text-ugm-gold" />}
+                    {model === option.value && (
+                      <Check className="h-4 w-4 text-[#FFCA40]" aria-hidden="true" />
+                    )}
                   </button>
                 </li>
               ))}

@@ -1,9 +1,11 @@
-"use client";
+'use client';
 
-import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { FiAlertTriangle, FiPhone, FiChevronUp, FiX } from "react-icons/fi";
-import { CRISIS_HOTLINE_LIST } from "@/lib/crisisContacts";
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { AlertTriangle, Phone, ChevronUp, X } from 'lucide-react';
+import { CRISIS_HOTLINE_LIST } from '@/lib/crisisContacts';
+import { FOCUS_RING, SANCTUARY_MOTION } from '@/lib/designSystem';
+import { useI18n } from '@/i18n/I18nProvider';
 
 /**
  * Persistent in-chat emergency affordance. Crisis support must never depend
@@ -11,6 +13,7 @@ import { CRISIS_HOTLINE_LIST } from "@/lib/crisisContacts";
  * always visible near the composer and opens the canonical hotline list.
  */
 export function CrisisHelpButton() {
+  const { t, locale } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -22,13 +25,13 @@ export function CrisisHelpButton() {
       }
     };
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsOpen(false);
+      if (event.key === 'Escape') setIsOpen(false);
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleEscape);
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleEscape);
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
     };
   }, [isOpen]);
 
@@ -39,36 +42,38 @@ export function CrisisHelpButton() {
         onClick={() => setIsOpen((open) => !open)}
         aria-expanded={isOpen}
         aria-haspopup="dialog"
-        className="flex items-center gap-1.5 rounded-full border border-red-400/30 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-300 transition hover:bg-red-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400/60"
+        className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#E88D72]/35 bg-[#E88D72]/13 px-3.5 py-2 text-xs font-semibold text-[#F7C6B6] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#E88D72]/55 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#E88D72]/20 ${SANCTUARY_MOTION.control} ${SANCTUARY_MOTION.press} ${FOCUS_RING}`}
       >
-        <FiAlertTriangle className="h-3.5 w-3.5" aria-hidden />
-        Bantuan Darurat
-        <FiChevronUp
-          className={`h-3 w-3 transition-transform ${isOpen ? "rotate-180" : ""}`}
-          aria-hidden
+        <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#E88D72]" aria-hidden="true" />
+        <span>{t('aika.crisis.button')}</span>
+        <ChevronUp
+          className={`h-3.5 w-3.5 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${isOpen ? 'rotate-180' : ''}`}
+          aria-hidden="true"
         />
       </button>
 
       {isOpen && (
         <div
           role="dialog"
-          aria-label="Nomor darurat"
-          className="absolute bottom-full left-0 z-40 mb-3 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-white/10 bg-[#001D58]/95 p-4 shadow-2xl backdrop-blur-xl"
+          aria-label={t('aika.crisis.title')}
+          className="absolute bottom-full left-0 z-40 mb-3 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-[#E88D72]/30 bg-[#04112E] p-4 shadow-[0_24px_64px_-20px_rgba(0,0,0,0.85)]"
         >
           <div className="mb-3 flex items-start justify-between gap-3">
             <div>
-              <p className="text-sm font-bold text-white">Butuh bantuan sekarang?</p>
-              <p className="mt-0.5 text-xs text-white/60">
-                Kalau kamu atau orang di sekitarmu dalam bahaya, hubungi salah satu nomor ini.
+              <p className="text-sm font-semibold text-[#F8FAFC]">
+                {t('aika.crisis.title')}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                {t('aika.crisis.subtitle')}
               </p>
             </div>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              aria-label="Tutup"
-              className="rounded-lg p-1 text-white/50 transition hover:bg-white/10 hover:text-white"
+              aria-label={t('aika.crisis.close_aria')}
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/[0.06] [@media(hover:hover)_and_(pointer:fine)]:hover:text-white ${SANCTUARY_MOTION.control} ${FOCUS_RING}`}
             >
-              <FiX className="h-4 w-4" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
@@ -77,15 +82,21 @@ export function CrisisHelpButton() {
               <li key={resource.id}>
                 <a
                   href={resource.telHref}
-                  className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/5 p-3 transition-[border-color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-white/25 hover:bg-white/10"
+                  className={`flex min-h-11 items-start gap-3 rounded-xl border border-white/10 bg-[#021029]/85 p-3 [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#E88D72]/50 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#071A42] ${SANCTUARY_MOTION.surface} ${SANCTUARY_MOTION.hoverLift} ${FOCUS_RING}`}
                 >
-                  <FiPhone className="mt-0.5 h-4 w-4 shrink-0 text-[#FFCA40]" aria-hidden />
+                  <Phone
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#E88D72]"
+                    aria-hidden="true"
+                  />
                   <span className="min-w-0">
-                    <span className="block text-sm font-semibold text-white">
-                      {resource.title} · {resource.displayPhone}
+                    <span className="block text-sm font-semibold text-[#F8FAFC]">
+                      {resource.title}
                     </span>
-                    <span className="mt-0.5 block text-xs text-white/70">
-                      {resource.descriptionId}
+                    <span className="mt-0.5 block font-mono text-xs tabular-nums text-[#F7C6B6]">
+                      {resource.displayPhone}
+                    </span>
+                    <span className="mt-1 block text-xs leading-relaxed text-slate-300">
+                      {locale === 'en' ? resource.descriptionEn : resource.descriptionId}
                     </span>
                   </span>
                 </a>
@@ -95,10 +106,10 @@ export function CrisisHelpButton() {
 
           <Link
             href="/resources"
-            className="mt-3 block rounded-xl border border-[#FFCA40]/30 bg-[#FFCA40]/10 px-3 py-2 text-center text-xs font-semibold text-[#FFCA40] transition hover:bg-[#FFCA40]/20"
+            className={`mt-3 flex min-h-10 items-center justify-center rounded-xl border border-[#FFCA40]/30 bg-[#FFCA40]/12 px-3 py-2 text-xs font-semibold text-[#FFCA40] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#FFCA40]/55 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#FFCA40]/20 ${SANCTUARY_MOTION.control} ${SANCTUARY_MOTION.press} ${FOCUS_RING}`}
             onClick={() => setIsOpen(false)}
           >
-            Lihat semua layanan dukungan
+            {t('aika.crisis.view_all')}
           </Link>
         </div>
       )}

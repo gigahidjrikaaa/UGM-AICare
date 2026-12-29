@@ -19,13 +19,13 @@ export const MessageAvatar = React.memo(function MessageAvatar({
   if (isUser) {
     if (normalizedUserImageUrl && !userAvatarFailed) {
       return (
-        <div className="shrink-0 w-8 h-8 rounded-full overflow-hidden border border-white/20 bg-black/20 shadow-sm backdrop-blur-sm">
+        <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full border border-white/15 bg-[#021029]">
           <Image
             src={normalizedUserImageUrl}
             alt={senderName}
             width={32}
             height={32}
-            className="object-cover w-full h-full"
+            className="h-full w-full object-cover"
             onError={onUserAvatarError}
           />
         </div>
@@ -33,25 +33,25 @@ export const MessageAvatar = React.memo(function MessageAvatar({
     }
 
     return (
-      <div className="shrink-0 w-8 h-8 rounded-full border border-white/20 bg-white/10 text-white/85 backdrop-blur-sm flex items-center justify-center font-semibold text-[11px] shadow-sm">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-[#071A42] text-[11px] font-semibold text-[#F8FAFC]">
         {senderName
           .split(' ')
           .filter(Boolean)
           .slice(0, 2)
           .map((s) => s[0]?.toUpperCase())
-          .join('') || 'U'}
+          .join('') || 'K'}
       </div>
     );
   }
 
   return (
-    <div className="shrink-0 w-8 h-8 rounded-full overflow-hidden border border-white/20 bg-black/20 shadow-sm backdrop-blur-sm">
+    <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full border border-[#6EC4A7]/30 bg-[#021029]">
       <Image
         src="/aika-human.webp"
         alt="Aika"
-        width={28}
-        height={28}
-        className="object-cover w-full h-full"
+        width={32}
+        height={32}
+        className="h-full w-full object-cover"
       />
     </div>
   );

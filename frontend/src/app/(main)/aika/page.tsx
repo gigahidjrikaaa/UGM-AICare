@@ -14,6 +14,7 @@ import { useRouter } from 'next/navigation';
 import { useAikaChat } from '@/hooks/useAikaChat';
 import { useProfilePicture } from '@/hooks/useProfilePicture';
 import { InterventionPlansSidebar } from '@/components/features/chat/InterventionPlansSidebar';
+import { SANCTUARY_EASING } from '@/lib/designSystem';
 import { AikaLoadingState } from './components/AikaLoadingState';
 import { AikaChatStage } from './components/AikaChatStage';
 import { AikaSidebarPanel } from './components/AikaSidebarPanel';
@@ -111,7 +112,7 @@ export default function AikaEnhancedPage() {
     <div className="fixed inset-0 top-18 md:top-20 w-full text-white flex flex-col">
       <motion.div
         layout
-        transition={{ type: 'spring', damping: 28, stiffness: 220, mass: 0.9 }}
+        transition={{ duration: 0.22, ease: SANCTUARY_EASING }}
         className="w-full flex-1 flex overflow-hidden min-w-0"
       >
         <AikaChatStage

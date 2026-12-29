@@ -12,31 +12,31 @@ import {
 import type { ActivityType } from '@/types/activity';
 
 export const AGENT_COLORS: Record<string, string> = {
-  STA: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-  TCA: 'bg-green-500/20 text-green-400 border-green-500/30',
-  CMA: 'bg-orange-500/20 text-orange-400 border-orange-500/30',
-  IA: 'bg-[#75BFFF]/20 text-[#75BFFF] border-[#75BFFF]/30',
-  AIKA: 'bg-ugm-gold/20 text-ugm-gold border-ugm-gold/30',
-  Aika: 'bg-ugm-gold/20 text-ugm-gold border-ugm-gold/30',
+  STA: 'bg-[#E88D72]/13 text-[#E88D72] border-[#E88D72]/32',
+  TCA: 'bg-[#8BB8E8]/12 text-[#8BB8E8] border-[#8BB8E8]/28',
+  CMA: 'bg-[#FFCA40]/12 text-[#FFCA40] border-[#FFCA40]/30',
+  IA: 'bg-[#8BB8E8]/12 text-[#8BB8E8] border-[#8BB8E8]/28',
+  AIKA: 'bg-[#6EC4A7]/12 text-[#6EC4A7] border-[#6EC4A7]/30',
+  Aika: 'bg-[#6EC4A7]/12 text-[#6EC4A7] border-[#6EC4A7]/30',
 };
 
 export const EVENT_CONFIG: Record<ActivityType, { icon: React.ElementType; color: string }> = {
-  agent_start: { icon: Activity, color: 'text-blue-400' },
-  agent_complete: { icon: CheckCircle, color: 'text-green-400' },
-  agent_error: { icon: XCircle, color: 'text-red-400' },
-  node_start: { icon: Sparkles, color: 'text-cyan-400' },
-  node_complete: { icon: CheckCircle, color: 'text-cyan-400' },
+  agent_start: { icon: Activity, color: 'text-[#8BB8E8]' },
+  agent_complete: { icon: CheckCircle, color: 'text-[#6EC4A7]' },
+  agent_error: { icon: XCircle, color: 'text-[#E88D72]' },
+  node_start: { icon: Sparkles, color: 'text-[#8BB8E8]' },
+  node_complete: { icon: CheckCircle, color: 'text-[#6EC4A7]' },
   routing_decision: { icon: Info, color: 'text-[#FFCA40]' },
-  risk_assessment: { icon: AlertTriangle, color: 'text-orange-400' },
-  intervention_created: { icon: Sparkles, color: 'text-green-400' },
-  case_created: { icon: AlertTriangle, color: 'text-red-400' },
-  llm_call: { icon: Cpu, color: 'text-[#38BDF8]' },
-  tool_start: { icon: Zap, color: 'text-blue-400' },
-  tool_use: { icon: Zap, color: 'text-ugm-gold' },
-  tool_end: { icon: CheckCircle, color: 'text-green-400' },
-  reasoning_trace: { icon: Cpu, color: 'text-ugm-gold' },
-  info: { icon: Info, color: 'text-gray-300' },
-  warning: { icon: AlertTriangle, color: 'text-yellow-400' },
+  risk_assessment: { icon: AlertTriangle, color: 'text-[#E88D72]' },
+  intervention_created: { icon: Sparkles, color: 'text-[#6EC4A7]' },
+  case_created: { icon: AlertTriangle, color: 'text-[#E88D72]' },
+  llm_call: { icon: Cpu, color: 'text-[#8BB8E8]' },
+  tool_start: { icon: Zap, color: 'text-[#8BB8E8]' },
+  tool_use: { icon: Zap, color: 'text-[#FFCA40]' },
+  tool_end: { icon: CheckCircle, color: 'text-[#6EC4A7]' },
+  reasoning_trace: { icon: Cpu, color: 'text-[#FFCA40]' },
+  info: { icon: Info, color: 'text-slate-300' },
+  warning: { icon: AlertTriangle, color: 'text-[#FFCA40]' },
 };
 
 export function formatTime(timestamp: string): string {

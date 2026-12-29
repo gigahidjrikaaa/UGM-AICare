@@ -3,10 +3,17 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
-import { 
-  Brain, Shield, ListChecks, GitBranch, Search, Sparkles, 
-  CheckCircle2, Loader2 
+import {
+  Brain,
+  Shield,
+  ListChecks,
+  GitBranch,
+  Search,
+  Sparkles,
+  CheckCircle2,
+  Loader2,
 } from 'lucide-react';
+import { SANCTUARY_EASING } from '@/lib/designSystem';
 import type { ThinkingStep } from '@/types/thinking';
 
 interface AgentThinkingBubbleProps {
@@ -17,12 +24,40 @@ interface AgentThinkingBubbleProps {
   className?: string;
 }
 
-const AGENT_CONFIG: Record<string, { color: string; bgColor: string; borderColor: string; label: string }> = {
-  STA:  { color: 'text-red-400',    bgColor: 'bg-red-500/20',    borderColor: 'border-red-500/30',    label: 'STA' },
-  TCA:  { color: 'text-blue-400',   bgColor: 'bg-blue-500/20',   borderColor: 'border-blue-500/30',   label: 'TCA' },
-  CMA:  { color: 'text-amber-400',  bgColor: 'bg-amber-500/20',  borderColor: 'border-amber-500/30',  label: 'CMA' },
-  IA:   { color: 'text-emerald-400', bgColor: 'bg-emerald-500/20', borderColor: 'border-emerald-500/30', label: 'IA'  },
-  AIKA: { color: 'text-ugm-gold',   bgColor: 'bg-ugm-gold/20',   borderColor: 'border-ugm-gold/30',   label: 'AIKA'},
+const AGENT_CONFIG: Record<
+  string,
+  { color: string; bgColor: string; borderColor: string; label: string }
+> = {
+  STA: {
+    color: 'text-[#E88D72]',
+    bgColor: 'bg-[#E88D72]/13',
+    borderColor: 'border-[#E88D72]/32',
+    label: 'STA',
+  },
+  TCA: {
+    color: 'text-[#8BB8E8]',
+    bgColor: 'bg-[#8BB8E8]/12',
+    borderColor: 'border-[#8BB8E8]/28',
+    label: 'TCA',
+  },
+  CMA: {
+    color: 'text-[#FFCA40]',
+    bgColor: 'bg-[#FFCA40]/12',
+    borderColor: 'border-[#FFCA40]/30',
+    label: 'CMA',
+  },
+  IA: {
+    color: 'text-[#8BB8E8]',
+    bgColor: 'bg-[#8BB8E8]/12',
+    borderColor: 'border-[#8BB8E8]/28',
+    label: 'IA',
+  },
+  AIKA: {
+    color: 'text-[#6EC4A7]',
+    bgColor: 'bg-[#6EC4A7]/12',
+    borderColor: 'border-[#6EC4A7]/30',
+    label: 'AIKA',
+  },
 };
 
 const KIND_ICONS = {
@@ -34,66 +69,66 @@ const KIND_ICONS = {
   synthesizing: Sparkles,
 };
 
-export function AgentThinkingBubble({ 
-  steps, 
-  activeAgents, 
-  isActive, 
+export function AgentThinkingBubble({
+  steps,
+  activeAgents,
+  isActive,
   elapsedSeconds,
-  className = '' 
+  className = '',
 }: AgentThinkingBubbleProps) {
   const stepsContainerRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll to bottom when new steps are added
   useEffect(() => {
     if (stepsContainerRef.current) {
       stepsContainerRef.current.scrollTop = stepsContainerRef.current.scrollHeight;
     }
   }, [steps]);
 
-  // Fallback step if none provided but we are active
-  const displaySteps = steps.length > 0 ? steps : [
-    {
-      id: 'fallback-processing',
-      kind: 'analyzing' as const,
-      agent: 'AIKA',
-      label: 'Processing...',
-      timestamp: new Date().toISOString()
-    }
-  ];
+  const displaySteps =
+    steps.length > 0
+      ? steps
+      : [
+          {
+            id: 'fallback-processing',
+            kind: 'analyzing' as const,
+            agent: 'AIKA',
+            label: 'Memproses pesanmu...',
+            timestamp: new Date().toISOString(),
+          },
+        ];
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      role="status"
+      aria-live="polite"
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      className={`flex items-start gap-2 ${className}`}
+      exit={{ opacity: 0, y: -6 }}
+      transition={{ duration: 0.2, ease: SANCTUARY_EASING }}
+      className={`flex items-start gap-2.5 ${className}`}
     >
-      {/* Aika Avatar */}
-      <div className="shrink-0 w-8 h-8 rounded-full overflow-hidden shadow-sm border border-white/20 bg-black/20 backdrop-blur-sm">
+      <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full border border-white/15 bg-[#021029]">
         <Image
           src="/aika-human.webp"
           alt="Aika"
           width={32}
           height={32}
-          className="object-cover w-full h-full"
+          className="h-full w-full object-cover"
         />
       </div>
 
-      {/* Message Bubble - Glass style */}
-      <div className="flex flex-col items-start max-w-[85%] sm:max-w-[75%]">
-        <div className="bg-white/10 backdrop-blur-sm rounded-2xl rounded-bl-sm border border-white/10 flex flex-col overflow-hidden min-w-[280px]">
-          
-          {/* Header Row */}
-          <div className="px-3 py-2 border-b border-white/10 flex items-center justify-between bg-black/20">
-            <div className="flex items-center gap-1.5">
+      <div className="flex max-w-[85%] flex-col items-start sm:max-w-[75%]">
+        <div className="flex min-w-[260px] flex-col overflow-hidden rounded-2xl rounded-bl-md border border-white/10 bg-[#04112E]/95">
+          <div className="flex items-center justify-between border-b border-white/10 bg-[#021029]/70 px-3 py-2">
+            <div className="flex items-center gap-2">
               {activeAgents.length > 0 ? (
                 <div className="flex -space-x-1">
                   {activeAgents.map((agent, i) => {
                     const conf = AGENT_CONFIG[agent.toUpperCase()] || AGENT_CONFIG.AIKA;
                     return (
-                      <div 
+                      <div
                         key={`${agent}-${i}`}
-                        className={`w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold border border-black ${conf.bgColor} ${conf.color}`}
+                        className={`flex h-4.5 w-4.5 items-center justify-center rounded-full border border-[#021029] text-[8px] font-bold ${conf.bgColor} ${conf.color}`}
                         title={conf.label}
                       >
                         {conf.label.charAt(0)}
@@ -102,19 +137,23 @@ export function AgentThinkingBubble({
                   })}
                 </div>
               ) : (
-                <div className="w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold border border-black bg-ugm-gold/20 text-ugm-gold">
-                  A
-                </div>
+                <span
+                  className="h-2 w-2 rounded-full bg-[#6EC4A7]"
+                  aria-hidden="true"
+                />
               )}
-              <span className="text-xs text-white/70 font-medium">Agents thinking</span>
+              <span className="text-xs font-medium text-slate-200">
+                Aika sedang berpikir
+              </span>
             </div>
-            <span className="text-xs text-white/50 font-mono">{elapsedSeconds}s</span>
+            <span className="font-mono text-xs tabular-nums text-slate-400">
+              {elapsedSeconds}s
+            </span>
           </div>
 
-          {/* Steps Feed */}
-          <div 
+          <div
             ref={stepsContainerRef}
-            className="flex flex-col p-2 max-h-[180px] overflow-y-auto scrollbar-thin scrollbar-thumb-white/10"
+            className="flex max-h-[180px] flex-col overflow-y-auto p-2 scrollbar-thin scrollbar-thumb-white/10"
           >
             <AnimatePresence initial={false}>
               {displaySteps.map((step, index) => {
@@ -125,40 +164,54 @@ export function AgentThinkingBubble({
                 return (
                   <motion.div
                     key={step.id}
-                    initial={{ opacity: 0, height: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, height: 'auto', scale: 1 }}
-                    className="flex items-start gap-2.5 py-1.5 px-1 rounded-md"
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.18, ease: SANCTUARY_EASING }}
+                    className="flex items-start gap-2.5 rounded-lg px-1.5 py-1.5"
                   >
-                    <div className="shrink-0 mt-0.5">
+                    <div className="mt-0.5 shrink-0">
                       {isLast ? (
-                        <Loader2 className={`w-3.5 h-3.5 animate-spin ${conf.color}`} />
+                        <Loader2
+                          className={`h-3.5 w-3.5 animate-spin motion-reduce:animate-none ${conf.color}`}
+                          aria-hidden="true"
+                        />
                       ) : (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400/80" />
+                        <CheckCircle2
+                          className="h-3.5 w-3.5 text-[#6EC4A7]"
+                          aria-hidden="true"
+                        />
                       )}
                     </div>
-                    
-                    <div className="flex-1 min-w-0 flex flex-col">
+
+                    <div className="flex min-w-0 flex-1 flex-col">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5">
-                          <Icon className={`w-3 h-3 ${isLast ? 'text-white/80' : 'text-white/50'}`} />
-                          <span className={`text-xs ${isLast ? 'text-white/90 font-medium' : 'text-white/60'}`}>
+                          <Icon
+                            className={`h-3 w-3 shrink-0 ${isLast ? 'text-slate-200' : 'text-slate-400'}`}
+                            aria-hidden="true"
+                          />
+                          <span
+                            className={`text-xs ${isLast ? 'font-medium text-[#EFE6D5]' : 'text-slate-400'}`}
+                          >
                             {step.label}
                           </span>
                         </div>
-                        <span className={`shrink-0 text-[9px] px-1.5 py-0.5 rounded-sm border ${conf.bgColor} ${conf.borderColor} ${conf.color}`}>
+                        <span
+                          className={`shrink-0 rounded-lg border px-1.5 py-0.5 text-[9px] font-medium ${conf.bgColor} ${conf.borderColor} ${conf.color}`}
+                        >
                           {conf.label}
                         </span>
                       </div>
-                      
+
                       {(step.detail || step.resultSummary) && (
-                        <div className="flex items-center justify-between gap-2 mt-0.5 pl-4.5">
+                        <div className="mt-0.5 flex items-center justify-between gap-2 pl-4.5">
                           {step.detail && (
-                            <span className="text-[10px] text-white/40 italic truncate max-w-[180px]">
-                              "{step.detail}"
+                            <span className="max-w-[180px] truncate text-[10px] italic text-slate-400">
+                              &ldquo;{step.detail}&rdquo;
                             </span>
                           )}
                           {step.resultSummary && (
-                            <span className="text-[9px] text-white/50 font-medium whitespace-nowrap ml-auto">
+                            <span className="ml-auto whitespace-nowrap text-[9px] font-medium text-slate-300">
                               {step.resultSummary}
                             </span>
                           )}
@@ -172,8 +225,8 @@ export function AgentThinkingBubble({
           </div>
         </div>
 
-        <div className="text-[10px] text-white/40 ml-1 mt-1">
-          {isActive ? 'Sedang mengetik...' : 'Selesai'}
+        <div className="ml-1 mt-1 text-[10px] text-slate-400">
+          {isActive ? 'Sedang menyusun jawaban...' : 'Selesai'}
         </div>
       </div>
     </motion.div>

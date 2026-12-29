@@ -1,19 +1,16 @@
 /**
  * Aika UI Components
- * 
+ *
  * Reusable components for displaying Aika Meta-Agent activity,
  * risk assessments, and escalation notifications.
  */
 
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Brain, AlertTriangle, CheckCircle, Activity, Cpu } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Brain, AlertTriangle, CheckCircle, Activity, Cpu, X } from 'lucide-react';
+import { FOCUS_RING, SANCTUARY_EASING, SANCTUARY_MOTION } from '@/lib/designSystem';
 import type { AikaRiskAssessment, AikaMetadata } from '@/hooks/useAika';
 
-/**
- * Agent Activity Badge
- * Shows which agents Aika consulted for this response
- */
 interface AgentActivityBadgeProps {
   agents: string[];
   processingTime?: number;
@@ -31,65 +28,69 @@ export function AgentActivityBadge({ agents, processingTime }: AgentActivityBadg
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: -10 }}
+      initial={{ opacity: 0, y: -6 }}
       animate={{ opacity: 1, y: 0 }}
-      className="flex items-center gap-2 text-xs text-white/70 bg-white/5 backdrop-blur-sm rounded-lg px-3 py-1.5 border border-white/10"
+      transition={{ duration: 0.2, ease: SANCTUARY_EASING }}
+      className="inline-flex items-center gap-2 rounded-lg border border-[#8BB8E8]/28 bg-[#8BB8E8]/12 px-2.5 py-1 text-xs text-[#8BB8E8]"
     >
-      <Activity className="h-3.5 w-3.5 text-[#75BFFF]" />
-      <span>
-        Consulted: {agents.map(a => agentNames[a] || a).join(', ')}
-      </span>
-      {processingTime && (
-        <span className="text-white/50">• {processingTime}ms</span>
+      <Activity className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <span>Consulted: {agents.map((a) => agentNames[a] || a).join(', ')}</span>
+      {processingTime !== undefined && (
+        <span className="font-mono tabular-nums text-slate-300">
+          • {processingTime}ms
+        </span>
       )}
     </motion.div>
   );
 }
 
-/**
- * Risk Level Indicator
- * Visual indicator for safety risk assessment
- */
 interface RiskLevelIndicatorProps {
   assessment: AikaRiskAssessment;
   showFactors?: boolean;
 }
 
-export function RiskLevelIndicator({ assessment, showFactors = false }: RiskLevelIndicatorProps) {
-  const { risk_level, risk_score, confidence, risk_factors } = assessment;
+export function RiskLevelIndicator({
+  assessment,
+  showFactors = false,
+}: RiskLevelIndicatorProps) {
+  const { risk_level, confidence, risk_factors } = assessment;
 
   const riskConfig = {
     critical: {
-      label: 'Critical Risk',
-      color: 'text-red-500',
-      bg: 'bg-red-500/10',
-      border: 'border-red-500/30',
+      label: 'Risiko Kritis',
+      color: 'text-[#F7C6B6]',
+      iconColor: 'text-[#E88D72]',
+      bg: 'bg-[#E88D72]/13',
+      border: 'border-[#E88D72]/40',
       icon: AlertTriangle,
-      pulseClass: 'animate-pulse',
+      urgent: true,
     },
     high: {
-      label: 'High Risk',
-      color: 'text-orange-500',
-      bg: 'bg-orange-500/10',
-      border: 'border-orange-500/30',
+      label: 'Risiko Tinggi',
+      color: 'text-[#F7C6B6]',
+      iconColor: 'text-[#E88D72]',
+      bg: 'bg-[#E88D72]/13',
+      border: 'border-[#E88D72]/35',
       icon: AlertTriangle,
-      pulseClass: '',
+      urgent: true,
     },
     moderate: {
-      label: 'Moderate Risk',
-      color: 'text-yellow-500',
-      bg: 'bg-yellow-500/10',
-      border: 'border-yellow-500/30',
+      label: 'Risiko Sedang',
+      color: 'text-[#FFCA40]',
+      iconColor: 'text-[#FFCA40]',
+      bg: 'bg-[#FFCA40]/12',
+      border: 'border-[#FFCA40]/30',
       icon: AlertTriangle,
-      pulseClass: '',
+      urgent: false,
     },
     low: {
-      label: 'Low Risk',
-      color: 'text-green-500',
-      bg: 'bg-green-500/10',
-      border: 'border-green-500/30',
+      label: 'Risiko Rendah',
+      color: 'text-[#B8E6D6]',
+      iconColor: 'text-[#6EC4A7]',
+      bg: 'bg-[#6EC4A7]/12',
+      border: 'border-[#6EC4A7]/30',
       icon: CheckCircle,
-      pulseClass: '',
+      urgent: false,
     },
   };
 
@@ -98,24 +99,27 @@ export function RiskLevelIndicator({ assessment, showFactors = false }: RiskLeve
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      className={`rounded-lg border ${config.border} ${config.bg} p-3 space-y-2`}
+      role={config.urgent ? 'alert' : 'status'}
+      aria-live={config.urgent ? 'assertive' : 'polite'}
+      initial={{ opacity: 0, y: -4 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2, ease: SANCTUARY_EASING }}
+      className={`space-y-2 rounded-xl border p-3.5 ${config.border} ${config.bg}`}
     >
-      <div className="flex items-center gap-2">
-        <Icon className={`h-4 w-4 ${config.color} ${config.pulseClass}`} />
-        <span className={`text-sm font-medium ${config.color}`}>
+      <div className="flex flex-wrap items-center gap-2">
+        <Icon className={`h-4 w-4 shrink-0 ${config.iconColor}`} aria-hidden="true" />
+        <span className={`text-sm font-semibold ${config.color}`}>
           {config.label}
         </span>
-        <span className="text-xs text-white/50">
-          (Confidence: {Math.round(confidence * 100)}%)
+        <span className="font-mono text-xs tabular-nums text-slate-300">
+          ({Math.round(confidence * 100)}%)
         </span>
       </div>
 
       {showFactors && risk_factors.length > 0 && (
-        <div className="text-xs text-white/70 space-y-1">
-          <div className="font-medium">Risk Factors:</div>
-          <ul className="list-disc list-inside space-y-0.5 pl-2">
+        <div className="space-y-1 text-xs text-slate-200">
+          <div className="font-medium text-[#EFE6D5]">Faktor yang terdeteksi:</div>
+          <ul className="list-inside list-disc space-y-0.5 pl-1 leading-relaxed text-slate-300">
             {risk_factors.map((factor, idx) => (
               <li key={idx}>{factor}</li>
             ))}
@@ -126,46 +130,50 @@ export function RiskLevelIndicator({ assessment, showFactors = false }: RiskLeve
   );
 }
 
-/**
- * Escalation Notification
- * Shows when a case has been escalated to counselors
- */
 interface EscalationNotificationProps {
   caseId: string;
   onDismiss?: () => void;
 }
 
-export function EscalationNotification({ caseId, onDismiss }: EscalationNotificationProps) {
+export function EscalationNotification({
+  caseId,
+  onDismiss,
+}: EscalationNotificationProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      role="status"
+      aria-live="polite"
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -20 }}
-      className="bg-teal-500/10 border border-teal-500/30 rounded-lg p-4 space-y-2"
+      exit={{ opacity: 0, y: -6 }}
+      transition={{ duration: 0.22, ease: SANCTUARY_EASING }}
+      className="rounded-xl border border-[#6EC4A7]/30 bg-[#6EC4A7]/12 p-4"
     >
       <div className="flex items-start gap-3">
-        <div className="shrink-0 mt-0.5">
-          <CheckCircle className="h-5 w-5 text-teal-500" />
-        </div>
+        <CheckCircle
+          className="mt-0.5 h-5 w-5 shrink-0 text-[#6EC4A7]"
+          aria-hidden="true"
+        />
         <div className="flex-1 space-y-1">
-          <h4 className="text-sm font-medium text-teal-400">
-            Kasus Telah Disampaikan
+          <h4 className="text-sm font-semibold text-[#B8E6D6]">
+            Kasus Telah Diteruskan
           </h4>
-          <p className="text-xs text-white/70">
-            Tim konselor profesional kami telah dihubungi dan akan segera menghubungi Anda.
-            Keselamatan Anda adalah prioritas kami.
+          <p className="text-xs leading-relaxed text-slate-200">
+            Tim konselor profesional kami telah diberi tahu dan akan segera menghubungimu.
+            Keselamatanmu adalah prioritas kami.
           </p>
-          <div className="text-xs text-white/50">
+          <div className="font-mono text-[11px] tabular-nums text-slate-400">
             Case ID: {caseId.slice(0, 8)}...
           </div>
         </div>
         {onDismiss && (
           <button
+            type="button"
             onClick={onDismiss}
-            className="text-white/50 hover:text-white/80 transition-colors"
-            aria-label="Dismiss notification"
+            className={`flex h-8 w-8 items-center justify-center rounded-lg text-slate-300 ${SANCTUARY_MOTION.control} ${FOCUS_RING} [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/10 [@media(hover:hover)_and_(pointer:fine)]:hover:text-white`}
+            aria-label="Tutup pemberitahuan"
           >
-            ×
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         )}
       </div>
@@ -173,52 +181,27 @@ export function EscalationNotification({ caseId, onDismiss }: EscalationNotifica
   );
 }
 
-/**
- * Aika Avatar
- * Branded avatar for Aika messages
- */
 export function AikaAvatar() {
   return (
-    <motion.div
-      initial={{ scale: 0 }}
-      animate={{ scale: 1 }}
-      className="relative shrink-0 w-8 h-8 rounded-full bg-linear-to-br from-[#38BDF8] to-[#00308F] flex items-center justify-center shadow-lg"
-    >
-      <Brain className="h-4 w-4 text-white" />
-      <motion.div
-        animate={{
-          scale: [1, 1.2, 1],
-          opacity: [0.5, 0.2, 0.5],
-        }}
-        transition={{
-          duration: 2,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-        className="absolute inset-0 rounded-full bg-[#75BFFF]/30"
+    <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#6EC4A7]/35 bg-[#04112E]">
+      <Brain className="h-4 w-4 text-[#6EC4A7]" aria-hidden="true" />
+      <span
+        className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#001D58] bg-[#6EC4A7]"
+        aria-hidden="true"
       />
-    </motion.div>
-  );
-}
-
-/**
- * Aika Powered Badge
- * Shows "Powered by Aika" branding
- */
-export function AikaPoweredBadge() {
-  return (
-    <div className="flex items-center gap-1.5 text-xs text-white/60">
-      <Brain className="h-3.5 w-3.5 text-[#75BFFF]" />
-      <span>Powered by Aika 💙</span>
     </div>
   );
 }
 
-/**
- * Metadata Display
- * Shows detailed metadata from Aika response (for debugging/admin)
- * Enhanced with cleaner, more organized presentation
- */
+export function AikaPoweredBadge() {
+  return (
+    <div className="inline-flex items-center gap-1.5 text-xs text-slate-400">
+      <Brain className="h-3.5 w-3.5 text-[#6EC4A7]" aria-hidden="true" />
+      <span>Ditenagai oleh Aika</span>
+    </div>
+  );
+}
+
 interface MetadataDisplayProps {
   metadata: AikaMetadata;
 }
@@ -226,121 +209,147 @@ interface MetadataDisplayProps {
 export function MetadataDisplay({ metadata }: MetadataDisplayProps) {
   const hasMonitoring =
     typeof metadata.llm_request_count === 'number' ||
-    (metadata.llm_requests_by_model && Object.keys(metadata.llm_requests_by_model).length > 0) ||
+    (metadata.llm_requests_by_model &&
+      Object.keys(metadata.llm_requests_by_model).length > 0) ||
     (metadata.tools_used && metadata.tools_used.length > 0) ||
     typeof metadata.llm_prompt_id === 'string';
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: -5 }}
+      initial={{ opacity: 0, y: -4 }}
       animate={{ opacity: 1, y: 0 }}
-      className="text-xs bg-linear-to-br from-[#75BFFF]/10 to-[#38BDF8]/10 rounded-xl border border-[#75BFFF]/20 p-4 mt-2"
+      transition={{ duration: 0.2, ease: SANCTUARY_EASING }}
+      className="mt-2 rounded-xl border border-white/10 bg-[#04112E]/90 p-4 text-xs"
     >
-      {/* Header */}
-      <div className="flex items-center gap-2 mb-3 pb-2 border-b border-white/10">
-        <Cpu className="h-4 w-4 text-[#75BFFF]" />
-        <span className="font-semibold text-white/80">Technical Details</span>
-        <span className="ml-auto text-[10px] text-white/40 font-mono">
+      <div className="mb-3 flex items-center gap-2 border-b border-white/10 pb-2">
+        <Cpu className="h-4 w-4 text-[#8BB8E8]" aria-hidden="true" />
+        <span className="font-semibold text-[#F8FAFC]">Detail Teknis</span>
+        <span className="ml-auto font-mono text-[10px] tabular-nums text-slate-400">
           {metadata.processing_time_ms}ms
         </span>
       </div>
-      
-      {/* Content Grid */}
-      <div className="grid grid-cols-2 gap-x-4 gap-y-2">
-        <div className="text-white/40">Session</div>
-        <div className="text-white/70 font-mono text-[10px] truncate" title={metadata.session_id}>
+
+      <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+        <div className="text-slate-400">Session</div>
+        <div
+          className="truncate font-mono text-[10px] tabular-nums text-slate-200"
+          title={metadata.session_id}
+        >
           {metadata.session_id.slice(0, 20)}...
         </div>
-        
-        <div className="text-white/40">User Role</div>
-        <div className="text-white/70 capitalize">{metadata.user_role}</div>
-        
-        <div className="text-white/40">Intent</div>
-        <div className="text-white/70">{metadata.intent}</div>
-        
-        <div className="text-white/40">Agents</div>
+
+        <div className="text-slate-400">User Role</div>
+        <div className="capitalize text-slate-200">{metadata.user_role}</div>
+
+        <div className="text-slate-400">Intent</div>
+        <div className="text-slate-200">{metadata.intent}</div>
+
+        <div className="text-slate-400">Agents</div>
         <div className="flex flex-wrap gap-1">
           {metadata.agents_invoked.length > 0 ? (
             metadata.agents_invoked.map((agent) => (
-              <span key={agent} className="px-1.5 py-0.5 rounded bg-ugm-gold/20 text-ugm-gold text-[10px] font-medium">
+              <span
+                key={agent}
+                className="rounded-lg border border-[#FFCA40]/30 bg-[#FFCA40]/12 px-1.5 py-0.5 text-[10px] font-medium text-[#FFCA40]"
+              >
                 {agent}
               </span>
             ))
           ) : (
-            <span className="text-white/40">None</span>
+            <span className="text-slate-400">None</span>
           )}
         </div>
-        
-        <div className="text-white/40">Actions</div>
+
+        <div className="text-slate-400">Actions</div>
         <div className="flex flex-wrap gap-1">
           {metadata.actions_taken.length > 0 ? (
             metadata.actions_taken.map((action, i) => (
-              <span key={i} className="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 text-[10px]">
+              <span
+                key={i}
+                className="rounded-lg border border-[#8BB8E8]/28 bg-[#8BB8E8]/12 px-1.5 py-0.5 text-[10px] text-[#8BB8E8]"
+              >
                 {action}
               </span>
             ))
           ) : (
-            <span className="text-white/40">None</span>
+            <span className="text-slate-400">None</span>
           )}
         </div>
 
         {hasMonitoring && (
           <>
-            <div className="col-span-2 mt-1 pt-2 border-t border-white/10" />
+            <div className="col-span-2 mt-1 border-t border-white/10 pt-2" />
 
-            <div className="text-white/40">LLM Requests</div>
-            <div className="text-white/70">
-              {typeof metadata.llm_request_count === 'number' ? metadata.llm_request_count : '—'}
+            <div className="text-slate-400">LLM Requests</div>
+            <div className="font-mono tabular-nums text-slate-200">
+              {typeof metadata.llm_request_count === 'number'
+                ? metadata.llm_request_count
+                : '—'}
             </div>
 
-            <div className="text-white/40">Requests by Model</div>
-            <div className="text-white/70">
-              {metadata.llm_requests_by_model && Object.keys(metadata.llm_requests_by_model).length > 0 ? (
+            <div className="text-slate-400">By Model</div>
+            <div className="text-slate-200">
+              {metadata.llm_requests_by_model &&
+              Object.keys(metadata.llm_requests_by_model).length > 0 ? (
                 <div className="flex flex-wrap gap-1">
-                  {Object.entries(metadata.llm_requests_by_model).map(([model, count]) => (
-                    <span
-                      key={model}
-                      className="px-1.5 py-0.5 rounded bg-white/10 text-white/80 text-[10px] font-mono"
-                      title={model}
-                    >
-                      {model}: {count}
-                    </span>
-                  ))}
+                  {Object.entries(metadata.llm_requests_by_model).map(
+                    ([model, count]) => (
+                      <span
+                        key={model}
+                        className="rounded-lg border border-white/10 bg-[#021029] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-slate-200"
+                        title={model}
+                      >
+                        {model}: {count}
+                      </span>
+                    ),
+                  )}
                 </div>
               ) : (
-                <span className="text-white/40">—</span>
+                <span className="text-slate-400">—</span>
               )}
             </div>
 
-            <div className="text-white/40">Tools Used</div>
-            <div className="text-white/70">
+            <div className="text-slate-400">Tools Used</div>
+            <div className="text-slate-200">
               {metadata.tools_used && metadata.tools_used.length > 0 ? (
                 <div className="flex flex-wrap gap-1">
                   {metadata.tools_used.map((tool) => (
-                    <span key={tool} className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px]">
+                    <span
+                      key={tool}
+                      className="rounded-lg border border-[#8BB8E8]/28 bg-[#8BB8E8]/12 px-1.5 py-0.5 text-[10px] text-[#8BB8E8]"
+                    >
                       {tool}
                     </span>
                   ))}
                 </div>
               ) : (
-                <span className="text-white/40">—</span>
+                <span className="text-slate-400">—</span>
               )}
             </div>
 
-            <div className="text-white/40">Prompt ID</div>
-            <div className="text-white/70 font-mono text-[10px] truncate" title={metadata.llm_prompt_id}>
-              {metadata.llm_prompt_id ? `${metadata.llm_prompt_id.slice(0, 20)}...` : '—'}
+            <div className="text-slate-400">Prompt ID</div>
+            <div
+              className="truncate font-mono text-[10px] tabular-nums text-slate-200"
+              title={metadata.llm_prompt_id}
+            >
+              {metadata.llm_prompt_id
+                ? `${metadata.llm_prompt_id.slice(0, 20)}...`
+                : '—'}
             </div>
           </>
         )}
       </div>
-      
-      {/* Escalation info if triggered */}
+
       {metadata.escalation_triggered && (
-        <div className="mt-3 pt-2 border-t border-white/10 flex items-center gap-2">
-          <AlertTriangle className="h-3.5 w-3.5 text-red-400" />
-          <span className="text-red-400 font-medium">Escalated</span>
-          <span className="text-white/50 font-mono text-[10px]">Case: {metadata.case_id}</span>
+        <div className="mt-3 flex items-center gap-2 border-t border-white/10 pt-2">
+          <AlertTriangle
+            className="h-3.5 w-3.5 shrink-0 text-[#E88D72]"
+            aria-hidden="true"
+          />
+          <span className="font-medium text-[#E88D72]">Escalated</span>
+          <span className="font-mono text-[10px] tabular-nums text-slate-400">
+            Case: {metadata.case_id}
+          </span>
         </div>
       )}
     </motion.div>
