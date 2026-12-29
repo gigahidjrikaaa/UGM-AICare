@@ -9,8 +9,8 @@ export default function CounselorFooter() {
   const year = formatYear(new Date(), locale);
 
   return (
-    <footer className="bg-white/5 border-t border-white/10 px-6 py-4">
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/50">
+    <footer className="bg-[#021029] border-t border-white/10 px-6 py-4">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
         <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-3">
           <p>
             {t('counselor.footer.copyright', '© {year} Portal Konselor UGM AICare').replace(
@@ -18,7 +18,7 @@ export default function CounselorFooter() {
               year,
             )}
           </p>
-          <span className="hidden sm:inline text-white/25" aria-hidden="true">
+          <span className="hidden sm:inline text-white/20" aria-hidden="true">
             •
           </span>
           <p>{t('counselor.footer.platform', 'Platform Layanan Klinis v1.0')}</p>

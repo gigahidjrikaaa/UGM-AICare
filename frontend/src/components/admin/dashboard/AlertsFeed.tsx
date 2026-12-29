@@ -1,10 +1,9 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import { ExclamationTriangleIcon, FireIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
+import { FOCUS_RING, SANCTUARY_MOTION } from '@/lib/designSystem';
 import type { AlertItem } from '@/types/admin/dashboard';
-import { EASE } from './primitives';
 
 interface AlertsFeedProps {
   alerts: AlertItem[];
@@ -14,21 +13,24 @@ interface AlertsFeedProps {
 const severityConfig = {
   critical: {
     icon: FireIcon,
-    chip: 'bg-red-500/10 text-red-300 ring-red-500/20',
+    chip: 'border-[#E88D72]/40 bg-[#E88D72]/15 text-[#F7C6B6]',
+    labelClass: 'text-[#E88D72]',
     label: 'Critical',
-    dot: 'bg-red-400',
+    dot: 'bg-[#E88D72]',
   },
   high: {
     icon: ExclamationTriangleIcon,
-    chip: 'bg-orange-500/10 text-orange-300 ring-orange-500/20',
+    chip: 'border-[#E88D72]/30 bg-[#E88D72]/12 text-[#E88D72]',
+    labelClass: 'text-[#E88D72]',
     label: 'High',
-    dot: 'bg-orange-400',
+    dot: 'bg-[#E88D72]/80',
   },
   medium: {
     icon: ExclamationTriangleIcon,
-    chip: 'bg-amber-400/10 text-amber-300 ring-amber-400/20',
+    chip: 'border-[#FFCA40]/30 bg-[#FFCA40]/12 text-[#FFCA40]',
+    labelClass: 'text-[#FFCA40]',
     label: 'Medium',
-    dot: 'bg-amber-400',
+    dot: 'bg-[#FFCA40]',
   },
 };
 
@@ -37,112 +39,94 @@ export function AlertsFeed({ alerts, maxItems = 10 }: AlertsFeedProps) {
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      {/* Header */}
-      <div className="flex items-center justify-between px-6 pb-4 pt-5">
+      <div className="flex items-center justify-between border-b border-white/10 px-5 sm:px-6 py-4">
         <div className="flex items-center gap-2.5">
-          <h3 className="text-sm font-semibold tracking-tight text-white">Critical Alerts</h3>
+          <h3 className="text-sm font-semibold tracking-tight text-[#F8FAFC]">Critical Alerts</h3>
           {alerts.length > 0 && (
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-red-400" />
-            </span>
+            <span className="h-2 w-2 rounded-full bg-[#E88D72]" aria-hidden="true" />
           )}
         </div>
-        <span className="rounded-full bg-white/[0.06] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-white/55 ring-1 ring-white/10">
+        <span className="rounded-lg border border-white/10 bg-[#071A42]/80 px-2.5 py-1 text-[11px] font-medium tabular-nums text-slate-300">
           {alerts.length} active
         </span>
       </div>
 
-      {/* Alerts List */}
-      <div className="flex-1 divide-y divide-white/[0.06]">
+      <div className="flex-1 divide-y divide-white/10">
         {displayAlerts.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-2 px-6 py-12 text-center">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-400/10 text-emerald-300 ring-1 ring-emerald-400/20">
-              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#6EC4A7]/30 bg-[#6EC4A7]/12 text-[#6EC4A7]">
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <p className="text-sm text-white/60">No active critical alerts</p>
-            <p className="text-xs text-white/35">All systems running smoothly</p>
+            <p className="text-sm text-slate-200">No active critical alerts</p>
+            <p className="text-xs text-slate-400">All systems running smoothly</p>
           </div>
         ) : (
-          displayAlerts.map((alert, index) => {
-            const config = severityConfig[alert.severity as keyof typeof severityConfig] || severityConfig.medium;
+          displayAlerts.map((alert) => {
+            const config =
+              severityConfig[alert.severity as keyof typeof severityConfig] ||
+              severityConfig.medium;
             const Icon = config.icon;
             const timeAgo = getTimeAgo(new Date(alert.created_at));
 
             return (
-              <motion.div
+              <Link
                 key={alert.case_id}
-                initial={{ opacity: 0, x: -16, filter: 'blur(4px)' }}
-                animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
-                transition={{ duration: 0.7, ease: EASE, delay: 0.15 + index * 0.06 }}
+                href={`/admin/cases?case_id=${alert.case_id}`}
+                className={`group flex items-start gap-3.5 px-5 sm:px-6 py-4 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/[0.03] ${SANCTUARY_MOTION.control} ${FOCUS_RING}`}
               >
-                <Link
-                  href={`/admin/cases?case_id=${alert.case_id}`}
-                  className="group flex items-start gap-4 px-6 py-4 transition-colors duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/[0.04]"
+                <div
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${config.chip}`}
                 >
-                  {/* Icon chip */}
-                  <div
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-1 transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-105 ${config.chip}`}
-                  >
-                    <Icon className="h-4 w-4" />
-                  </div>
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </div>
 
-                  {/* Content */}
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-1 flex items-start justify-between gap-4">
-                      <div className="space-y-0.5">
-                        <div className="flex items-center gap-2">
-                          <span className={`h-1.5 w-1.5 rounded-full ${config.dot}`} />
-                          <span className={`text-[10px] font-semibold uppercase tracking-[0.15em] ${config.chip.split(' ')[1]}`}>
-                            {config.label}
-                          </span>
-                          <span className="text-xs tabular-nums text-white/35">{timeAgo}</span>
-                        </div>
-                        {alert.summary && (
-                          <p className="line-clamp-2 text-sm leading-snug text-white/70">
-                            {alert.summary}
-                          </p>
-                        )}
+                <div className="min-w-0 flex-1">
+                  <div className="mb-1 flex items-start justify-between gap-4">
+                    <div className="space-y-0.5">
+                      <div className="flex items-center gap-2">
+                        <span className={`h-1.5 w-1.5 rounded-full ${config.dot}`} aria-hidden="true" />
+                        <span className={`text-[11px] font-medium uppercase tracking-wider ${config.labelClass}`}>
+                          {config.label}
+                        </span>
+                        <span className="text-xs tabular-nums text-slate-400">{timeAgo}</span>
                       </div>
-
-                      <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-[#FFCA40]/80 transition-[color,transform] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:text-[#FFCA40]">
-                        View
-                        <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" aria-hidden>
-                          <path d="M3 9L9 3M9 3H4.5M9 3v4.5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                      </span>
-                    </div>
-
-                    <div className="mt-2 flex items-center gap-2.5 text-xs tabular-nums text-white/35">
-                      <span>Case #{alert.case_id.slice(0, 8)}</span>
-                      {alert.session_id && (
-                        <>
-                          <span className="h-0.5 w-0.5 rounded-full bg-white/25" />
-                          <span>Session {alert.session_id.slice(0, 8)}</span>
-                        </>
+                      {alert.summary && (
+                        <p className="line-clamp-2 text-sm leading-snug text-slate-200">
+                          {alert.summary}
+                        </p>
                       )}
                     </div>
+
+                    <span className="shrink-0 text-xs font-medium text-[#FFCA40] [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-[#FFD770]">
+                      View
+                    </span>
                   </div>
-                </Link>
-              </motion.div>
+
+                  <div className="mt-1.5 flex items-center gap-2 text-xs tabular-nums text-slate-400">
+                    <span>Case #{alert.case_id.slice(0, 8)}</span>
+                    {alert.session_id && (
+                      <>
+                        <span className="h-0.5 w-0.5 rounded-full bg-white/25" aria-hidden="true" />
+                        <span>Session {alert.session_id.slice(0, 8)}</span>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </Link>
             );
           })
         )}
       </div>
 
-      {/* View All Link */}
       {alerts.length > maxItems && (
-        <div className="border-t border-white/[0.06] px-6 py-3">
+        <div className="border-t border-white/10 px-5 sm:px-6 py-3">
           <Link
             href="/admin/cases?filter=critical"
-            className="group inline-flex items-center gap-1.5 text-xs font-medium text-white/55 transition-colors duration-500 hover:text-[#FFCA40]"
+            className={`inline-flex items-center gap-1.5 rounded text-xs font-medium text-slate-300 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#FFCA40] ${SANCTUARY_MOTION.control} ${FOCUS_RING}`}
           >
             View all {alerts.length} alerts
-            <svg viewBox="0 0 12 12" className="h-3 w-3 transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5" fill="none" aria-hidden>
-              <path d="M3 6h6M6.5 3.5L9 6l-2.5 2.5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
           </Link>
         </div>
       )}

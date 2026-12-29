@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo } from 'react';
-import { motion } from 'framer-motion';
 import {
   AreaChart,
   Area,
@@ -25,61 +24,48 @@ interface TrendChartProps {
 
 const colorConfig = {
   blue: {
-    stroke: '#3b82f6',
-    fill: '#3b82f6',
-    gradient: 'from-blue-500 to-cyan-500',
-    bgGlow: 'shadow-blue-500/20',
+    stroke: '#8BB8E8',
+    fill: '#8BB8E8',
   },
   green: {
-    stroke: '#22c55e',
-    fill: '#22c55e',
-    gradient: 'from-green-500 to-emerald-500',
-    bgGlow: 'shadow-green-500/20',
+    stroke: '#6EC4A7',
+    fill: '#6EC4A7',
   },
   purple: {
     stroke: '#FFCA40',
     fill: '#FFCA40',
-    gradient: 'from-[#FFCA40] to-amber-400',
-    bgGlow: 'shadow-[#FFCA40]/20',
   },
   orange: {
-    stroke: '#f97316',
-    fill: '#f97316',
-    gradient: 'from-orange-500 to-yellow-500',
-    bgGlow: 'shadow-orange-500/20',
+    stroke: '#E88D72',
+    fill: '#E88D72',
   },
   red: {
-    stroke: '#ef4444',
-    fill: '#ef4444',
-    gradient: 'from-red-500 to-rose-500',
-    bgGlow: 'shadow-red-500/20',
+    stroke: '#E88D72',
+    fill: '#E88D72',
   },
   cyan: {
-    stroke: '#06b6d4',
-    fill: '#06b6d4',
-    gradient: 'from-cyan-500 to-teal-500',
-    bgGlow: 'shadow-cyan-500/20',
+    stroke: '#6EC4A7',
+    fill: '#6EC4A7',
   },
 };
 
-// Custom tooltip component with glassmorphism
-function CustomTooltip({ 
-  active, 
-  payload, 
-  label, 
-  suffix 
-}: { 
-  active?: boolean; 
-  payload?: Array<{ value: number }>; 
+function CustomTooltip({
+  active,
+  payload,
+  label,
+  suffix,
+}: {
+  active?: boolean;
+  payload?: Array<{ value: number }>;
   label?: string;
   suffix?: string;
 }) {
   if (!active || !payload || !payload.length) return null;
 
   return (
-    <div className="bg-[#001a47]/90 backdrop-blur-md border border-white/20 rounded-lg px-3 py-2 shadow-xl">
-      <p className="text-xs text-white/60 mb-1">{label}</p>
-      <p className="text-sm font-bold text-white">
+    <div className="rounded-lg border border-white/15 bg-[#04112E] px-3 py-2 shadow-lg">
+      <p className="text-xs text-slate-400 mb-0.5">{label}</p>
+      <p className="text-sm font-semibold tabular-nums text-[#F8FAFC]">
         {payload[0].value.toFixed(1)}{suffix}
       </p>
     </div>
@@ -138,45 +124,38 @@ export function TrendChart({
   // No data state
   if (!stats || chartData.length === 0) {
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm p-6"
-      >
-        <h4 className="text-sm font-medium text-white/80 mb-4">{title}</h4>
-        <div className="flex items-center justify-center h-32 text-white/40 text-sm">
+      <div className="rounded-2xl border border-white/10 bg-[#04112E]/90 p-5 sm:p-6">
+        <h4 className="text-sm font-medium text-slate-200 mb-4">{title}</h4>
+        <div className="flex items-center justify-center h-32 text-slate-400 text-sm">
           No data available
         </div>
-      </motion.div>
+      </div>
     );
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
-      className={`rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm overflow-hidden shadow-lg ${config.bgGlow}`}
-    >
+    <div className="rounded-2xl border border-white/10 bg-[#04112E]/90 overflow-hidden shadow-[0_24px_64px_-24px_rgba(0,0,0,0.65)]">
       {/* Header with stats */}
       <div className="px-5 py-4 border-b border-white/10">
         <div className="flex items-start justify-between">
           <div>
-            <h4 className="text-sm font-medium text-white/70 mb-1">{title}</h4>
+            <h4 className="text-sm font-medium text-slate-300 mb-1">{title}</h4>
             <div className="flex items-baseline gap-3">
-              <span className="text-2xl font-bold text-[#FFCA40]">
+              <span className="text-2xl font-semibold tabular-nums text-[#FFCA40]">
                 {stats.current.toFixed(1)}{suffix}
               </span>
               {stats.change !== 0 && (
-                <div className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${
-                  stats.isUp
-                    ? 'bg-green-500/15 text-green-400'
-                    : 'bg-red-500/15 text-red-400'
-                }`}>
+                <div
+                  className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-lg border tabular-nums ${
+                    stats.isUp
+                      ? 'border-[#6EC4A7]/30 bg-[#6EC4A7]/12 text-[#6EC4A7]'
+                      : 'border-[#E88D72]/32 bg-[#E88D72]/13 text-[#E88D72]'
+                  }`}
+                >
                   {stats.isUp ? (
-                    <ArrowTrendingUpIcon className="w-3 h-3" />
+                    <ArrowTrendingUpIcon className="w-3 h-3" aria-hidden="true" />
                   ) : (
-                    <ArrowTrendingDownIcon className="w-3 h-3" />
+                    <ArrowTrendingDownIcon className="w-3 h-3" aria-hidden="true" />
                   )}
                   <span className="font-medium">
                     {stats.isUp ? '+' : ''}{stats.change.toFixed(1)}%
@@ -185,12 +164,11 @@ export function TrendChart({
               )}
             </div>
           </div>
-          
-          {/* Min/Max/Avg summary */}
-          <div className="text-right text-xs text-white/50 space-y-0.5">
-            <div>Max: <span className="text-white/70">{stats.max.toFixed(1)}{suffix}</span></div>
-            <div>Avg: <span className="text-white/70">{stats.avg.toFixed(1)}{suffix}</span></div>
-            <div>Min: <span className="text-white/70">{stats.min.toFixed(1)}{suffix}</span></div>
+
+          <div className="text-right text-xs tabular-nums text-slate-400 space-y-0.5">
+            <div>Max: <span className="text-slate-200">{stats.max.toFixed(1)}{suffix}</span></div>
+            <div>Avg: <span className="text-slate-200">{stats.avg.toFixed(1)}{suffix}</span></div>
+            <div>Min: <span className="text-slate-200">{stats.min.toFixed(1)}{suffix}</span></div>
           </div>
         </div>
       </div>
@@ -201,54 +179,53 @@ export function TrendChart({
           <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
             <defs>
               <linearGradient id={`gradient-${color}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor={config.fill} stopOpacity={0.3} />
+                <stop offset="5%" stopColor={config.fill} stopOpacity={0.24} />
                 <stop offset="95%" stopColor={config.fill} stopOpacity={0} />
               </linearGradient>
             </defs>
-            
+
             {showGrid && (
               <CartesianGrid
                 strokeDasharray="3 3"
-                stroke="rgba(255,255,255,0.05)"
+                stroke="rgba(255,255,255,0.06)"
                 vertical={false}
               />
             )}
-            
+
             <XAxis
               dataKey="date"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 10 }}
+              tick={{ fill: 'rgba(148,163,184,0.85)', fontSize: 10 }}
               tickMargin={8}
               interval="preserveStartEnd"
             />
-            
+
             <YAxis
               axisLine={false}
               tickLine={false}
-              tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 10 }}
+              tick={{ fill: 'rgba(148,163,184,0.85)', fontSize: 10 }}
               tickFormatter={(value) => `${value}${suffix}`}
               domain={['dataMin - 5', 'dataMax + 5']}
               width={50}
             />
-            
+
             <Tooltip
               content={<CustomTooltip suffix={suffix} />}
-              cursor={{ stroke: 'rgba(255,255,255,0.1)', strokeWidth: 1 }}
+              cursor={{ stroke: 'rgba(255,255,255,0.12)', strokeWidth: 1 }}
             />
-            
+
             <Area
               type="monotone"
               dataKey="value"
               stroke={config.stroke}
               strokeWidth={2}
               fill={`url(#gradient-${color})`}
-              animationDuration={1000}
-              animationEasing="ease-out"
+              isAnimationActive={false}
             />
           </AreaChart>
         </ResponsiveContainer>
       </div>
-    </motion.div>
+    </div>
   );
 }

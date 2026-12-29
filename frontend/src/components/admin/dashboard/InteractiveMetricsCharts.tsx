@@ -20,7 +20,7 @@ import {
 import type { DashboardOverview, TrendsResponse } from '@/types/admin/dashboard';
 import { EASE } from './primitives';
 
-const PIE_COLORS = ['#34D399', '#FFCA40', '#FB923C', '#F87171'];
+const PIE_COLORS = ['#6EC4A7', '#FFCA40', '#8BB8E8', '#E88D72'];
 const LINE_MUTED = 'rgba(255,255,255,0.22)';
 
 function NumberTooltip({ active, payload, label }: { active?: boolean; payload?: Array<{ value: number; name?: string }>; label?: string }) {
@@ -29,11 +29,11 @@ function NumberTooltip({ active, payload, label }: { active?: boolean; payload?:
   }
 
   return (
-    <div className="rounded-2xl bg-white/[0.08] px-3.5 py-2.5 text-xs text-white ring-1 ring-white/15 backdrop-blur-md">
-      {label && <p className="mb-1 text-white/55">{label}</p>}
+    <div className="rounded-xl border border-white/15 bg-[#04112E] px-3.5 py-2.5 text-xs text-[#F8FAFC] shadow-lg">
+      {label && <p className="mb-1 text-slate-400">{label}</p>}
       {payload.map((item, index) => (
         <p key={`${item.name ?? 'metric'}-${index}`} className="tabular-nums">
-          <span className="text-white/60">{item.name ?? 'Value'}</span> · {item.value.toFixed(1)}
+          <span className="text-slate-400">{item.name ?? 'Value'}</span> · {item.value.toFixed(1)}
         </p>
       ))}
     </div>
@@ -85,26 +85,27 @@ export function InteractiveMetricsCharts({ overview, trends }: InteractiveMetric
   return (
     <section className="grid grid-cols-1 gap-5 xl:grid-cols-3" aria-label="Interactive dashboard charts">
       {/* Case Lifecycle */}
-      <article className="rounded-[2rem] bg-white/[0.04] p-1.5 ring-1 ring-white/10 xl:col-span-2">
-        <div className="rounded-[calc(2rem-0.375rem)] bg-[#020b22]/80 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)] md:p-6">
+      <article className="rounded-2xl border border-white/10 bg-[#04112E]/90 p-5 sm:p-6 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.65)] xl:col-span-2">
+        <div>
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-sm font-semibold tracking-tight text-white">Case Lifecycle Trend</h3>
-            {/* Fluid island toggle */}
-            <div className="flex items-center rounded-full bg-white/[0.05] p-1 ring-1 ring-white/10">
+            <h3 className="text-sm font-semibold tracking-tight text-[#F8FAFC]">Case Lifecycle Trend</h3>
+            <div className="flex items-center rounded-xl border border-white/10 bg-[#071A42]/90 p-1">
               {(['opened', 'closed'] as const).map((mode) => (
                 <button
                   key={mode}
                   type="button"
                   onClick={() => setCaseMode(mode)}
-                  className={`relative rounded-full px-4 py-1.5 text-xs font-medium capitalize transition-colors duration-500 ${
-                    caseMode === mode ? 'text-[#001D58]' : 'text-white/55 hover:text-white'
+                  className={`relative rounded-lg px-3.5 py-1.5 text-xs font-medium capitalize transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] ${
+                    caseMode === mode
+                      ? 'text-[#000B1F]'
+                      : 'text-slate-300 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F8FAFC]'
                   }`}
                 >
                   {caseMode === mode && (
                     <motion.span
                       layoutId="case-mode-pill"
-                      transition={{ duration: 0.6, ease: EASE }}
-                      className="absolute inset-0 rounded-full bg-[#FFCA40]"
+                      transition={{ duration: 0.2, ease: EASE }}
+                      className="absolute inset-0 rounded-lg bg-[#FFCA40]"
                     />
                   )}
                   <span className="relative">{mode}</span>
@@ -116,10 +117,10 @@ export function InteractiveMetricsCharts({ overview, trends }: InteractiveMetric
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={lifecycleData}>
                 <CartesianGrid stroke="rgba(255,255,255,0.06)" strokeDasharray="3 6" vertical={false} />
-                <XAxis dataKey="date" stroke="rgba(255,255,255,0.35)" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
-                <YAxis stroke="rgba(255,255,255,0.35)" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={32} />
+                <XAxis dataKey="date" stroke="rgba(148,163,184,0.85)" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
+                <YAxis stroke="rgba(148,163,184,0.85)" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={32} />
                 <Tooltip content={<NumberTooltip />} cursor={{ stroke: 'rgba(255,255,255,0.15)' }} />
-                <Legend wrapperStyle={{ color: 'rgba(255,255,255,0.6)', fontSize: 12 }} iconType="plainline" />
+                <Legend wrapperStyle={{ color: 'rgba(203,213,225,0.85)', fontSize: 12 }} iconType="plainline" />
                 <Line type="monotone" dataKey="opened" stroke={LINE_MUTED} strokeWidth={1.5} dot={false} name="Opened" />
                 <Line type="monotone" dataKey="closed" stroke={LINE_MUTED} strokeWidth={1.5} dot={false} name="Closed" />
                 <Line
@@ -128,7 +129,7 @@ export function InteractiveMetricsCharts({ overview, trends }: InteractiveMetric
                   stroke="#FFCA40"
                   strokeWidth={2.5}
                   dot={false}
-                  activeDot={{ r: 4, fill: '#FFCA40', stroke: '#020b22', strokeWidth: 2 }}
+                  activeDot={{ r: 4, fill: '#FFCA40', stroke: '#04112E', strokeWidth: 2 }}
                   name={caseMode === 'opened' ? 'Selected Opened' : 'Selected Closed'}
                 />
               </LineChart>
@@ -138,9 +139,9 @@ export function InteractiveMetricsCharts({ overview, trends }: InteractiveMetric
       </article>
 
       {/* Risk Severity Mix */}
-      <article className="rounded-[2rem] bg-white/[0.04] p-1.5 ring-1 ring-white/10">
-        <div className="h-full rounded-[calc(2rem-0.375rem)] bg-[#020b22]/80 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)] md:p-6">
-          <h3 className="mb-4 text-sm font-semibold tracking-tight text-white">Risk Severity Mix</h3>
+      <article className="rounded-2xl border border-white/10 bg-[#04112E]/90 p-5 sm:p-6 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.65)]">
+        <div className="h-full">
+          <h3 className="mb-4 text-sm font-semibold tracking-tight text-[#F8FAFC]">Risk Severity Mix</h3>
           <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -166,44 +167,44 @@ export function InteractiveMetricsCharts({ overview, trends }: InteractiveMetric
             {severityData.length > 0 ? (
               severityData.map((item, index) => (
                 <li key={item.name} className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-2 text-white/65">
-                    <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: PIE_COLORS[index % PIE_COLORS.length] }} />
+                  <span className="inline-flex items-center gap-2 text-slate-300">
+                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: PIE_COLORS[index % PIE_COLORS.length] }} />
                     {item.name}
                   </span>
-                  <span className="tabular-nums text-white/45">{item.value}</span>
+                  <span className="tabular-nums text-slate-400">{item.value}</span>
                 </li>
               ))
             ) : (
-              <li className="text-white/40">No severity data available</li>
+              <li className="text-slate-400">No severity data available</li>
             )}
           </ul>
         </div>
       </article>
 
       {/* Top Stressor Topics */}
-      <article className="rounded-[2rem] bg-white/[0.04] p-1.5 ring-1 ring-white/10 xl:col-span-3">
-        <div className="rounded-[calc(2rem-0.375rem)] bg-[#020b22]/80 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)] md:p-6">
-          <h3 className="mb-4 text-sm font-semibold tracking-tight text-white">Top Stressor Topics</h3>
+      <article className="rounded-2xl border border-white/10 bg-[#04112E]/90 p-5 sm:p-6 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.65)] xl:col-span-3">
+        <div>
+          <h3 className="mb-4 text-sm font-semibold tracking-tight text-[#F8FAFC]">Top Stressor Topics</h3>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={topicData} layout="vertical" margin={{ left: 24 }}>
                 <CartesianGrid stroke="rgba(255,255,255,0.06)" strokeDasharray="3 6" horizontal={false} />
-                <XAxis type="number" stroke="rgba(255,255,255,0.35)" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
+                <XAxis type="number" stroke="rgba(148,163,184,0.85)" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
                 <YAxis
                   dataKey="topic"
                   type="category"
-                  stroke="rgba(255,255,255,0.55)"
+                  stroke="rgba(203,213,225,0.85)"
                   tick={{ fontSize: 11 }}
                   tickLine={false}
                   axisLine={false}
                   width={130}
                 />
                 <Tooltip content={<NumberTooltip />} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
-                <Bar dataKey="count" radius={[0, 10, 10, 0]} name="Mentions">
+                <Bar dataKey="count" radius={[0, 8, 8, 0]} name="Mentions">
                   {topicData.map((_, index) => (
                     <Cell
                       key={index}
-                      fill={index === 0 ? '#FFCA40' : 'rgba(91,141,239,0.55)'}
+                      fill={index === 0 ? '#FFCA40' : '#8BB8E8'}
                     />
                   ))}
                 </Bar>

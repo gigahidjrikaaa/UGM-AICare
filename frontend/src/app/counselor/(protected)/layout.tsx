@@ -34,10 +34,12 @@ export default function CounselorLayout({ children }: { children: ReactNode }) {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-linear-to-b from-[#001D58] to-[#00308F] flex items-center justify-center">
-        <div className="animate-pulse flex flex-col items-center">
-          <div className="h-12 w-12 rounded-full bg-white/20 mb-4 animate-bounce"></div>
-          <div className="text-white text-lg">{t('counselor.layout.loading', 'Memuat Portal Konselor...')}</div>
+      <div className="min-h-screen bg-[#001D58] flex items-center justify-center">
+        <div role="status" aria-live="polite" className="flex flex-col items-center gap-4">
+          <div className="h-10 w-10 rounded-full border-2 border-white/15 border-t-[#FFCA40] animate-spin motion-reduce:animate-none" />
+          <p className="text-sm font-medium text-slate-300 animate-pulse motion-reduce:animate-none">
+            {t('counselor.layout.loading', 'Memuat Portal Konselor...')}
+          </p>
         </div>
       </div>
     );
@@ -49,11 +51,11 @@ export default function CounselorLayout({ children }: { children: ReactNode }) {
 
   return (
     <CounselorAlertsProvider>
-      <div className="min-h-screen bg-linear-to-b from-[#001D58] to-[#00308F] text-white flex">
+      <div className="min-h-screen bg-[#001D58] text-[#F8FAFC] flex">
         <CounselorSidebar isMobileOpen={mobileNavOpen} onMobileClose={() => setMobileNavOpen(false)} />
         <div className="flex-1 flex flex-col min-h-screen overflow-x-hidden relative">
           <CounselorHeader onMenuToggle={() => setMobileNavOpen(!mobileNavOpen)} />
-          <main className="flex-1 overflow-y-auto bg-[#001030]/30 p-4 md:p-6 lg:p-8">
+          <main className="flex-1 overflow-y-auto bg-[#021029] p-4 md:p-6 lg:p-8">
             {children}
           </main>
           <CounselorFooter />

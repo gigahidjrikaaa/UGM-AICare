@@ -38,11 +38,11 @@ export const MAX_COUNSELOR_ALERTS = 10;
 const RELATIVE_TIME_FORMATTER = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
 
 export const severityDotClass: Record<CounselorAlertItem['severity'], string> = {
-  critical: 'bg-red-500',
-  high: 'bg-orange-400',
-  medium: 'bg-yellow-400',
-  low: 'bg-emerald-400',
-  info: 'bg-sky-400',
+  critical: 'bg-[#E88D72]',
+  high: 'bg-[#E88D72]/80',
+  medium: 'bg-[#FFCA40]',
+  low: 'bg-[#6EC4A7]',
+  info: 'bg-[#8BB8E8]',
 };
 
 export const formatAlertTime = (value: string): string => {

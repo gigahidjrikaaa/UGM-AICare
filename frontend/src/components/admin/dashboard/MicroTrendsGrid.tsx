@@ -40,7 +40,7 @@ export function MicroTrendsGrid({ trends, sentimentValue, avgResolutionHours, ac
         subtitle={dauSub}
         data={[]}
         color="cyan"
-        icon={<UsersIcon className="h-5 w-5 text-cyan-400" />}
+        icon={<UsersIcon className="h-5 w-5 text-[#6EC4A7]" />}
       />
 
       <MicroTrendCard

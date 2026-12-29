@@ -27,13 +27,17 @@ function AdminSectionNav({ label, views }: { label: string; views: typeof careVi
   const pathname = usePathname();
 
   return (
-    <nav aria-label={label} className="flex flex-wrap gap-x-4 gap-y-1 border-b border-white/15">
+    <nav aria-label={label} className="flex flex-wrap gap-x-4 gap-y-1 border-b border-white/10">
       {views.map(({ href, label }) => (
         <Link
           key={href}
           href={href}
           aria-current={pathname === href ? "page" : undefined}
-          className={`inline-flex min-h-11 items-center border-b-2 px-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-[#FFCA40] ${pathname === href ? "border-[#FFCA40] text-[#FFCA40]" : "border-transparent text-white/75 hover:text-white"}`}
+          className={`inline-flex min-h-11 items-center border-b-2 px-2 text-sm font-medium transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] ${
+            pathname === href
+              ? "border-[#FFCA40] text-[#FFCA40]"
+              : "border-transparent text-slate-400 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F8FAFC]"
+          }`}
         >
           {label}
         </Link>

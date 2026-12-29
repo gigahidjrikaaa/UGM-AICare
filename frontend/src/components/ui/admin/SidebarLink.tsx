@@ -28,18 +28,20 @@ export default function SidebarLink({ href, icon, label, groupId = 'default', re
       <Link
         href={href}
         aria-current={pathname === href ? "page" : isActive ? "location" : undefined}
-        className={`relative flex min-h-11 items-center rounded-xl px-3 focus-visible:outline-2 focus-visible:outline-[#FFCA40] py-2.5 text-sm font-medium transition-colors duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group ${
-          isActive ? 'text-[#FFCA40]' : 'text-white/65 hover:text-white'
+        className={`relative flex min-h-10 items-center rounded-xl px-3 py-2 text-sm font-medium transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] group ${
+          isActive
+            ? 'text-[#FFCA40]'
+            : 'text-slate-300 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/[0.04] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F8FAFC]'
         }`}
       >
         {isActive && (
           <motion.span
             layoutId={`nav-active-pill-${groupId}`}
-            transition={{ duration: 0.55, ease: EASE }}
-            className="absolute inset-0 rounded-2xl bg-[#FFCA40]/12 ring-1 ring-[#FFCA40]/20"
+            transition={{ duration: 0.2, ease: EASE }}
+            className="absolute inset-0 rounded-xl border border-[#FFCA40]/28 bg-[#FFCA40]/12"
           />
         )}
-        <span className={`relative mr-3 shrink-0 transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 ${isActive ? 'text-[#FFCA40]' : 'text-white/50 group-hover:text-white/85'}`}>
+        <span className={`relative mr-3 shrink-0 ${isActive ? 'text-[#FFCA40]' : 'text-slate-400 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-slate-200'}`}>
           {icon}
         </span>
         <span className="relative truncate">{label}</span>

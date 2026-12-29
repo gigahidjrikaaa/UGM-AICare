@@ -201,29 +201,29 @@ export default function CounselorHeader({ onMenuToggle }: { onMenuToggle?: () =>
   }, []);
 
   return (
-    <header className="h-16 bg-white/5 backdrop-blur-sm border-b border-white/10 px-4 md:px-6 flex items-center justify-between sticky top-0 z-10">
+    <header className="h-16 bg-[#021029]/95 border-b border-white/10 px-4 md:px-6 flex items-center justify-between sticky top-0 z-10">
       <div className="flex items-center gap-4 min-w-0">
         <button
           type="button"
           onClick={onMenuToggle}
-          className="md:hidden min-h-11 min-w-11 inline-flex items-center justify-center text-white/80 hover:text-white rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] focus-visible:ring-offset-2 focus-visible:ring-offset-[#001D58]"
+          className="md:hidden min-h-11 min-w-11 inline-flex items-center justify-center text-slate-300 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F8FAFC] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/[0.05] rounded-xl transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40] focus-visible:ring-offset-2 focus-visible:ring-offset-[#021029]"
           aria-label={t('counselor.header.open_menu', 'Buka menu samping')}
           title={t('counselor.header.open_menu', 'Buka menu samping')}
         >
-          <FiMenu size={24} />
+          <FiMenu size={22} />
           <span className="sr-only">{t('counselor.header.open_menu', 'Buka menu samping')}</span>
         </button>
         <div className="hidden lg:block">
-          <h1 className="text-sm font-medium text-white/60">
+          <h1 className="text-xs font-medium text-slate-400">
             {t('counselor.header.welcome_back', 'Selamat datang kembali,')}
           </h1>
-          <p className="text-lg font-semibold text-white">
+          <p className="text-base font-semibold text-[#F8FAFC] leading-tight">
             {session?.user?.name || t('counselor.header.default_name', 'Konselor')}
           </p>
         </div>
 
-        <div className="relative hidden md:flex items-center w-72 lg:w-96">
-          <FiSearch className="absolute left-3 text-white/50" size={16} />
+        <div className="relative hidden md:flex items-center w-72 lg:w-96 group">
+          <FiSearch className="absolute left-3.5 text-white/40 group-focus-within:text-[#FFCA40] transition-colors duration-150" size={15} />
           <input
             type="text"
             value={searchQuery}
@@ -231,12 +231,12 @@ export default function CounselorHeader({ onMenuToggle }: { onMenuToggle?: () =>
             onKeyDown={onSearchKeyDown}
             placeholder={t('counselor.header.search_placeholder', 'Cari kasus...')}
             aria-label={t('counselor.header.search_aria', 'Cari kasus')}
-            className="w-full bg-white/10 border border-white/15 rounded-lg pl-9 pr-14 py-2 text-sm text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFCA40]/40 focus:border-[#FFCA40]/40"
+            className="w-full min-h-10 bg-[#071A42]/90 border border-white/12 rounded-xl pl-9 pr-14 py-2 text-sm text-[#F8FAFC] placeholder:text-white/40 outline-none focus:border-[#FFCA40] focus:ring-2 focus:ring-[#FFCA40]/25 [@media(hover:hover)_and_(pointer:fine)]:hover:border-white/25 transition-[border-color,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
           />
           <button
             type="button"
             onClick={submitSearch}
-            className="absolute right-2 rounded-md px-2 py-1 text-xs bg-[#FFCA40]/20 text-[#FFCA40] hover:bg-[#FFCA40]/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]"
+            className="absolute right-1.5 rounded-lg px-2.5 py-1 text-xs font-medium bg-[#FFCA40]/12 border border-[#FFCA40]/30 text-[#FFCA40] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#FFCA40]/20 transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCA40]"
           >
             {t('counselor.header.go', 'Cari')}
           </button>
