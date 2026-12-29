@@ -60,7 +60,7 @@ export default function HeroAikaWorkspace() {
             <p className="text-sm font-semibold leading-none text-white">Aika</p>
             <p className="mt-1.5 flex items-center gap-1.5 truncate text-[11px] text-slate-300">
               <span
-                className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400"
+                className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#6EC4A7]"
                 aria-hidden="true"
               />
               <span className="truncate">
@@ -81,7 +81,7 @@ export default function HeroAikaWorkspace() {
               className="h-5 w-5 object-contain"
             />
           </span>
-          <span className="whitespace-nowrap rounded-lg border border-[#75BFFF]/25 bg-[#75BFFF]/10 px-2.5 py-1 text-[11px] font-medium text-[#75BFFF]">
+          <span className="whitespace-nowrap rounded-lg border border-[#8BB8E8]/28 bg-[#8BB8E8]/12 px-2.5 py-1 text-[11px] font-medium text-[#8BB8E8]">
             {t(scenario.toolTagKey, scenario.toolTagFallback)}
           </span>
         </div>
@@ -137,7 +137,7 @@ export default function HeroAikaWorkspace() {
 
         <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#071A42]/70 px-3.5 py-3">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#021029]/80 text-[#75BFFF]">
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#021029]/80 text-[#8BB8E8]">
               <CompassGlyph className="h-4 w-4" />
             </span>
             <div className="min-w-0">

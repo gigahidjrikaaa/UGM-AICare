@@ -168,7 +168,7 @@ export default function SignupStep1({
               <li
                 key={rule.key}
                 className={`flex items-center gap-1.5 text-[11px] transition-colors duration-200 ${
-                  rule.met ? "text-emerald-300" : "text-white/45"
+                  rule.met ? "text-[#6EC4A7]" : "text-white/45"
                 }`}
               >
                 <FiCheckCircle

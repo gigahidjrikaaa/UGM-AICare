@@ -197,7 +197,7 @@ function drawObservatoryArcs(
   const innerCy = primaryY + motionState.parallaxY * 0.64;
 
   ctx.setLineDash?.([2, 10]);
-  ctx.strokeStyle = `rgba(117, 191, 255, ${(0.08 * policy.arcAlphaScale).toFixed(4)})`;
+  ctx.strokeStyle = `rgba(139, 184, 232, ${(0.08 * policy.arcAlphaScale).toFixed(4)})`;
   ctx.beginPath();
   ctx.arc(innerCx, innerCy, innerR, innerStart, innerStart + 1.68);
   ctx.stroke();
@@ -225,7 +225,7 @@ function drawObservatoryArcs(
   ctx.save();
   ctx.lineWidth = 1;
   ctx.lineCap = 'round';
-  ctx.strokeStyle = `rgba(117, 191, 255, ${(0.065 * policy.arcAlphaScale).toFixed(4)})`;
+  ctx.strokeStyle = `rgba(139, 184, 232, ${(0.065 * policy.arcAlphaScale).toFixed(4)})`;
   ctx.beginPath();
   ctx.arc(secondaryX, secondaryY, secondaryR, secondaryStart, secondaryStart + 1.88);
   ctx.stroke();

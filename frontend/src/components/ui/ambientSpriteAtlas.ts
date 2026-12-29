@@ -111,25 +111,25 @@ export function createRibbonGradients(
   halo1.addColorStop(0.0, 'rgba(255, 202, 64, 0)');
   halo1.addColorStop(0.22, 'rgba(255, 202, 64, 0.022)');
   halo1.addColorStop(0.55, 'rgba(255, 224, 140, 0.042)');
-  halo1.addColorStop(0.82, 'rgba(117, 191, 255, 0.018)');
-  halo1.addColorStop(1.0, 'rgba(117, 191, 255, 0)');
+  halo1.addColorStop(0.82, 'rgba(139, 184, 232, 0.018)');
+  halo1.addColorStop(1.0, 'rgba(139, 184, 232, 0)');
 
   const core1 = ctx.createLinearGradient(0, 0, safeWidth, 0);
   core1.addColorStop(0.0, 'rgba(255, 224, 140, 0)');
   core1.addColorStop(0.25, 'rgba(255, 224, 140, 0.065)');
   core1.addColorStop(0.58, 'rgba(255, 202, 64, 0.11)');
-  core1.addColorStop(0.85, 'rgba(117, 191, 255, 0.045)');
-  core1.addColorStop(1.0, 'rgba(117, 191, 255, 0)');
+  core1.addColorStop(0.85, 'rgba(139, 184, 232, 0.045)');
+  core1.addColorStop(1.0, 'rgba(139, 184, 232, 0)');
 
   const halo2 = ctx.createLinearGradient(0, 0, safeWidth, 0);
   halo2.addColorStop(0.0, 'rgba(106, 152, 240, 0)');
   halo2.addColorStop(0.28, 'rgba(106, 152, 240, 0.032)');
-  halo2.addColorStop(0.68, 'rgba(117, 191, 255, 0.036)');
-  halo2.addColorStop(1.0, 'rgba(117, 191, 255, 0)');
+  halo2.addColorStop(0.68, 'rgba(139, 184, 232, 0.036)');
+  halo2.addColorStop(1.0, 'rgba(139, 184, 232, 0)');
 
   const core2 = ctx.createLinearGradient(0, 0, safeWidth, 0);
-  core2.addColorStop(0.0, 'rgba(117, 191, 255, 0)');
-  core2.addColorStop(0.3, 'rgba(117, 191, 255, 0.075)');
+  core2.addColorStop(0.0, 'rgba(139, 184, 232, 0)');
+  core2.addColorStop(0.3, 'rgba(139, 184, 232, 0.075)');
   core2.addColorStop(0.72, 'rgba(255, 224, 140, 0.055)');
   core2.addColorStop(1.0, 'rgba(255, 224, 140, 0)');
 
