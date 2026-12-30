@@ -6,7 +6,7 @@ import secrets
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_async_db
@@ -149,44 +149,37 @@ async def delete_test_data(
             messages_deleted=0,
         )
 
-    screening_result = await db.execute(
-        select(UserScreeningProfile).where(
+    await db.execute(
+        delete(UserScreeningProfile).where(
             UserScreeningProfile.user_id.in_(user_ids_to_delete)
         )
     )
-    for profile in screening_result.scalars().all():
-        await db.delete(profile)
 
     if request.delete_conversations:
-        for user_id in user_ids_to_delete:
-            conv_result = await db.execute(
-                select(Conversation.session_id)
-                .where(Conversation.user_id == user_id)
-                .distinct()
+        conv_result = await db.execute(
+            select(Conversation.session_id)
+            .where(Conversation.user_id.in_(user_ids_to_delete))
+            .distinct()
+        )
+        session_ids = [row[0] for row in conv_result.fetchall() if row[0] is not None]
+
+        if session_ids:
+            msg_del = await db.execute(
+                delete(Message).where(Message.session_id.in_(session_ids))
             )
-            session_ids = [row[0] for row in conv_result.fetchall()]
+            messages_deleted = int(msg_del.rowcount or 0)
 
-            conv_delete_result = await db.execute(
-                select(Conversation).where(Conversation.user_id == user_id)
-            )
-            for conv in conv_delete_result.scalars().all():
-                await db.delete(conv)
-                conversations_deleted += 1
+        conv_del = await db.execute(
+            delete(Conversation).where(Conversation.user_id.in_(user_ids_to_delete))
+        )
+        conversations_deleted = int(conv_del.rowcount or 0)
 
-            for session_id in session_ids:
-                msg_delete_result = await db.execute(
-                    select(Message).where(Message.session_id == session_id)
-                )
-                for msg in msg_delete_result.scalars().all():
-                    await db.delete(msg)
-                    messages_deleted += 1
-
-    for user_id in user_ids_to_delete:
-        result = await db.execute(select(User).where(User.id == user_id))
-        user = result.scalar_one_or_none()
-        if user:
-            await db.delete(user)
-            users_deleted += 1
+    users_to_delete = (
+        await db.execute(select(User).where(User.id.in_(user_ids_to_delete)))
+    ).scalars().all()
+    for user in users_to_delete:
+        await db.delete(user)
+        users_deleted += 1
 
     await db.commit()
 

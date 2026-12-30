@@ -147,13 +147,17 @@ async def list_screening_profiles(
     result = await db.execute(query)
     profiles = result.scalars().all()
     
+    # Batch-fetch users for all profiles on this page
+    user_ids = list({p.user_id for p in profiles if p.user_id is not None})
+    users_by_id: dict[int, User] = {}
+    if user_ids:
+        users_result = await db.execute(select(User).where(User.id.in_(user_ids)))
+        users_by_id = {u.id: u for u in users_result.scalars().all()}
+
     # Build response
     profile_responses = []
     for profile in profiles:
-        # Get user info
-        user_query = select(User).where(User.id == profile.user_id)
-        user_result = await db.execute(user_query)
-        user = user_result.scalar_one_or_none()
+        user = users_by_id.get(profile.user_id)
         
         profile_data = profile.profile_data or {}
         
@@ -313,11 +317,15 @@ async def get_screening_dashboard(
     high_risk_result = await db.execute(high_risk_query)
     high_risk_profiles = high_risk_result.scalars().all()
     
+    high_risk_user_ids = list({p.user_id for p in high_risk_profiles if p.user_id is not None})
+    high_risk_users_by_id: dict[int, User] = {}
+    if high_risk_user_ids:
+        users_result = await db.execute(select(User).where(User.id.in_(high_risk_user_ids)))
+        high_risk_users_by_id = {u.id: u for u in users_result.scalars().all()}
+
     recent_high_risk = []
     for profile in high_risk_profiles:
-        user_query = select(User).where(User.id == profile.user_id)
-        user_result = await db.execute(user_query)
-        user = user_result.scalar_one_or_none()
+        user = high_risk_users_by_id.get(profile.user_id)
         
         profile_data = profile.profile_data or {}
         

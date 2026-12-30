@@ -166,15 +166,24 @@ async def auto_assign_node(state: CMAState, config: RunnableConfig) -> CMAState:
             status_enum.waiting,
         ]
 
-        counsellor_workload = {}
-        for counsellor in counsellors:
-            counsellor_id_str = str(counsellor.id)
-            workload_stmt = select(func.count(case_cls.id)).where(
-                case_cls.assigned_to == counsellor_id_str,
+        counsellor_id_strs = [str(c.id) for c in counsellors]
+        workload_stmt = (
+            select(case_cls.assigned_to, func.count(case_cls.id))
+            .where(
+                case_cls.assigned_to.in_(counsellor_id_strs),
                 case_cls.status.in_(active_statuses),
             )
-            workload_result = await db.execute(workload_stmt)
-            counsellor_workload[counsellor.id] = workload_result.scalar_one()
+            .group_by(case_cls.assigned_to)
+        )
+        workload_rows = (await db.execute(workload_stmt)).all()
+        workload_by_id_str = {
+            str(assigned_to): int(cnt or 0)
+            for assigned_to, cnt in workload_rows
+            if assigned_to is not None
+        }
+        counsellor_workload = {
+            c.id: workload_by_id_str.get(str(c.id), 0) for c in counsellors
+        }
 
         assigned_counsellor_id = min(
             counsellor_workload.keys(),

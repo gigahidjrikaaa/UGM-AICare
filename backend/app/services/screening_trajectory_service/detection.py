@@ -129,20 +129,49 @@ async def detect_risk_trajectory_declines(
         "checkins_sent": 0,
     }
 
+    from . import queries as _default_queries
+
+    use_batch_points = _pkg._collect_points is _default_queries._collect_points
+    points_by_user: Dict[int, list] = (
+        await _default_queries._collect_points_batch(db, user_ids, since)
+        if use_batch_points
+        else {}
+    )
+
+    deteriorating_entries: list[tuple[int, Dict[str, Any]]] = []
     for user_id in user_ids:
         try:
-            points = await _pkg._collect_points(db, user_id, since)
+            points = (
+                points_by_user.get(user_id, [])
+                if use_batch_points
+                else await _pkg._collect_points(db, user_id, since)
+            )
             trajectory = _pkg.compute_trajectory(points)
-            if trajectory["direction"] != "worsening":
-                continue
+            if trajectory["direction"] == "worsening":
+                deteriorating_entries.append((user_id, trajectory))
+        except Exception as exc:
+            logger.error(
+                "trajectory detection failed for user %s: %s", user_id, exc, exc_info=True
+            )
+            continue
 
-            profile_row = (
-                await db.execute(
-                    select(UserScreeningProfile).where(
-                        UserScreeningProfile.user_id == user_id
-                    )
+    deteriorating_ids = [uid for uid, _ in deteriorating_entries]
+    profiles_by_user: Dict[int, UserScreeningProfile] = {}
+    if deteriorating_ids:
+        profile_rows = (
+            await db.execute(
+                select(UserScreeningProfile).where(
+                    UserScreeningProfile.user_id.in_(deteriorating_ids)
                 )
-            ).scalar_one_or_none()
+            )
+        ).scalars().all()
+        profiles_by_user = {int(row.user_id): row for row in profile_rows}
+
+    alerted_entries: list[tuple[int, Dict[str, Any]]] = []
+    now_iso = now.isoformat()
+    for user_id, trajectory in deteriorating_entries:
+        try:
+            profile_row = profiles_by_user.get(user_id)
 
             existing_trend: Optional[Dict[str, Any]] = None
             if profile_row is not None and profile_row.profile_data:
@@ -151,7 +180,6 @@ async def detect_risk_trajectory_declines(
             summary["deteriorating"] += 1
             should_alert = alert and not _pkg._has_recent_alert(existing_trend)
 
-            now_iso = now.isoformat()
             trend_record = {
                 "direction": trajectory["direction"],
                 "delta": trajectory["delta"],
@@ -184,11 +212,58 @@ async def detect_risk_trajectory_declines(
                         requires_attention=should_alert,
                     )
                 )
-            await db.flush()
 
-            if not should_alert:
-                continue
+            if should_alert:
+                alerted_entries.append((user_id, trajectory))
+        except Exception as exc:
+            logger.error(
+                "trajectory profile update failed for user %s: %s", user_id, exc, exc_info=True
+            )
+            continue
 
+    if deteriorating_entries:
+        await db.flush()
+
+    alerted_user_ids = [uid for uid, _ in alerted_entries]
+    use_batch_checkin = _pkg._send_proactive_checkin is _send_proactive_checkin
+    consented_ids: set[int] = set()
+    capped_ids: set[int] = set()
+    if use_batch_checkin and alerted_user_ids:
+        from app.models.proactive_message import (
+            ProactiveMessage,
+            ProactiveMessageStatus,
+        )
+
+        consented_rows = (
+            await db.execute(
+                select(User.id).where(
+                    User.id.in_(alerted_user_ids),
+                    User.consent_proactive_chat == True,  # noqa: E712
+                )
+            )
+        ).scalars().all()
+        consented_ids = {int(uid) for uid in consented_rows if uid is not None}
+
+        if consented_ids:
+            cap_cutoff = datetime.now(timezone.utc) - timedelta(days=PROACTIVE_CAP_DAYS)
+            capped_rows = (
+                await db.execute(
+                    select(ProactiveMessage.user_id)
+                    .where(
+                        ProactiveMessage.user_id.in_(list(consented_ids)),
+                        ProactiveMessage.created_at >= cap_cutoff,
+                        ProactiveMessage.status.in_(
+                            [ProactiveMessageStatus.pending, ProactiveMessageStatus.read]
+                        ),
+                    )
+                    .distinct()
+                )
+            ).scalars().all()
+            capped_ids = {int(uid) for uid in capped_rows if uid is not None}
+
+    pending_checkins: list[tuple[int, Any]] = []
+    for user_id, trajectory in alerted_entries:
+        try:
             summary["alerts_sent"] += 1
             if alert:
                 try:
@@ -217,14 +292,67 @@ async def detect_risk_trajectory_declines(
                         exc_info=True,
                     )
 
-            if await _pkg._send_proactive_checkin(db, user_id):
-                summary["checkins_sent"] += 1
+            if use_batch_checkin:
+                if user_id in consented_ids and user_id not in capped_ids:
+                    from app.models.proactive_message import (
+                        ProactiveMessage,
+                        ProactiveMessageSource,
+                        ProactiveMessageStatus,
+                    )
 
+                    msg_now = datetime.now(timezone.utc)
+                    message = ProactiveMessage(
+                        id=str(uuid4()),
+                        user_id=user_id,
+                        source=ProactiveMessageSource.trajectory_checkin,
+                        source_entity_id=None,
+                        session_id=f"proactive-trajectory-{user_id}",
+                        content_redacted=TRAJECTORY_CHECKIN_TEXT,
+                        status=ProactiveMessageStatus.pending,
+                        due_at=msg_now,
+                        delivered_at=msg_now,
+                    )
+                    db.add(message)
+                    pending_checkins.append((user_id, message))
+                    summary["checkins_sent"] += 1
+            elif await _pkg._send_proactive_checkin(db, user_id):
+                summary["checkins_sent"] += 1
         except Exception as exc:
             logger.error(
-                "trajectory detection failed for user %s: %s", user_id, exc, exc_info=True
+                "trajectory alert/checkin failed for user %s: %s", user_id, exc, exc_info=True
             )
             continue
+
+    if pending_checkins:
+        from app.models.proactive_message import ProactiveMessageSource
+
+        await db.flush()
+        try:
+            from app.services.sse_broadcaster import get_broadcaster
+
+            broadcaster = get_broadcaster()
+            for uid, message in pending_checkins:
+                try:
+                    await broadcaster.broadcast(
+                        "proactive_message",
+                        {
+                            "id": message.id,
+                            "session_id": message.session_id,
+                            "content": message.content_redacted,
+                            "source": ProactiveMessageSource.trajectory_checkin.value,
+                            "source_entity_id": None,
+                            "created_at": message.created_at.isoformat() if message.created_at else None,
+                        },
+                        user_id=uid,
+                    )
+                except Exception as exc:
+                    logger.warning(
+                        "trajectory_checkin SSE broadcast failed for user %s (row persisted): %s",
+                        uid,
+                        exc,
+                    )
+        except Exception as exc:
+            logger.warning("trajectory_checkin broadcaster unavailable: %s", exc)
 
     logger.info("Trajectory detection summary: %s", summary)
     return summary

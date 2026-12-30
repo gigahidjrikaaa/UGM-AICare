@@ -2,9 +2,9 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from typing import Optional
+from typing import Optional, Sequence
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.domains.mental_health.models import Conversation
@@ -106,3 +106,94 @@ async def _quest_engaged_recently(
         .limit(1)
     )
     return result.scalar_one_or_none() is not None
+
+
+async def _users_with_recent_proactive(
+    db: AsyncSession, user_ids: Sequence[int], *, hours: int = GLOBAL_CAP_HOURS
+) -> set[int]:
+    """Batch version of _has_recent_proactive."""
+    if not user_ids:
+        return set()
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=hours)
+    rows = (
+        await db.execute(
+            select(ProactiveMessage.user_id)
+            .where(
+                ProactiveMessage.user_id.in_(list(user_ids)),
+                ProactiveMessage.created_at >= cutoff,
+                ProactiveMessage.status.in_(
+                    [ProactiveMessageStatus.pending, ProactiveMessageStatus.read]
+                ),
+            )
+            .distinct()
+        )
+    ).scalars().all()
+    return {int(uid) for uid in rows if uid is not None}
+
+
+async def _users_with_recent_source(
+    db: AsyncSession,
+    user_ids: Sequence[int],
+    source: ProactiveMessageSource,
+    *,
+    days: int,
+) -> set[int]:
+    """Batch version of _has_recent_source."""
+    if not user_ids:
+        return set()
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+    rows = (
+        await db.execute(
+            select(ProactiveMessage.user_id)
+            .where(
+                ProactiveMessage.user_id.in_(list(user_ids)),
+                ProactiveMessage.source == source,
+                ProactiveMessage.created_at >= cutoff,
+            )
+            .distinct()
+        )
+    ).scalars().all()
+    return {int(uid) for uid in rows if uid is not None}
+
+
+async def _last_chat_timestamps_batch(
+    db: AsyncSession, user_ids: Sequence[int]
+) -> dict[int, datetime]:
+    """Batch version of _last_chat_timestamp."""
+    if not user_ids:
+        return {}
+    rows = (
+        await db.execute(
+            select(Conversation.user_id, func.max(Conversation.timestamp))
+            .where(Conversation.user_id.in_(list(user_ids)))
+            .group_by(Conversation.user_id)
+        )
+    ).all()
+    out: dict[int, datetime] = {}
+    for uid, ts in rows:
+        if uid is None or ts is None:
+            continue
+        if ts.tzinfo is None:
+            ts = ts.replace(tzinfo=timezone.utc)
+        out[int(uid)] = ts
+    return out
+
+
+async def _users_quest_engaged_recently(
+    db: AsyncSession, user_ids: Sequence[int], *, days: int
+) -> set[int]:
+    """Batch version of _quest_engaged_recently."""
+    if not user_ids:
+        return set()
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+    rows = (
+        await db.execute(
+            select(QuestInstance.user_id)
+            .where(
+                QuestInstance.user_id.in_(list(user_ids)),
+                QuestInstance.issued_at >= cutoff,
+            )
+            .distinct()
+        )
+    ).scalars().all()
+    return {int(uid) for uid in rows if uid is not None}

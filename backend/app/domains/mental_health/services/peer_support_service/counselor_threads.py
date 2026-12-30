@@ -6,7 +6,7 @@ import hashlib
 import logging
 from typing import List, Optional
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.domains.mental_health.models import (
@@ -16,6 +16,8 @@ from app.domains.mental_health.models import (
     CounselorThread,
 )
 from app.models.user import User
+
+from .pairings import _pick_least_loaded_counselor
 
 logger = logging.getLogger(__name__)
 
@@ -34,26 +36,7 @@ async def select_counselor_for_thread(db: AsyncSession) -> Optional[int]:
         )
     ).scalars().all()
 
-    if not rows:
-        return None
-
-    open_statuses = (CaseStatusEnum.new, CaseStatusEnum.in_progress, CaseStatusEnum.waiting)
-    best_id: Optional[int] = None
-    best_load: Optional[int] = None
-    for counselor_profile_id in rows:
-        load = int(
-            await db.scalar(
-                select(func.count(Case.id)).where(
-                    Case.assigned_to == str(counselor_profile_id),
-                    Case.status.in_(open_statuses),
-                )
-            )
-            or 0
-        )
-        if best_load is None or load < best_load:
-            best_id = int(counselor_profile_id)
-            best_load = load
-    return best_id
+    return await _pick_least_loaded_counselor(db, rows)
 
 
 async def get_counselor_thread_for_student(

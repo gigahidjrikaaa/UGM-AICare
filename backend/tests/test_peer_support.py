@@ -83,6 +83,9 @@ class _FakeResult:
     def scalars(self):
         return SimpleNamespace(all=lambda: self._rows)
 
+    def all(self):
+        return list(self._rows)
+
 
 class _FakeDB:
     """Sequential execute results + scalar counter (load queries return 0)."""
@@ -129,9 +132,17 @@ async def test_create_pairing_picks_supporter_and_supervisor() -> None:
     from app.domains.mental_health.services import peer_support_service as pss
 
     supporter_profile = SimpleNamespace(id=5, user_id=9)
-    # execute queue: 1) active-pairing lookup → None, 2) supporter candidates → [5],
-    # 3) supervisor candidates → [7]
-    db = _FakeDB(results=[_FakeResult(), _FakeResult(rows=[5]), _FakeResult(rows=[7])])
+    # execute queue: 1) active-pairing lookup -> None, 2) supporter candidates -> [5],
+    # 3) supporter workloads -> [], 4) supervisor candidates -> [7], 5) supervisor workloads -> []
+    db = _FakeDB(
+        results=[
+            _FakeResult(),
+            _FakeResult(rows=[5]),
+            _FakeResult(rows=[]),
+            _FakeResult(rows=[7]),
+            _FakeResult(rows=[]),
+        ]
+    )
 
     pairing = await pss.create_pairing(db, student=_student(consent=True))
 

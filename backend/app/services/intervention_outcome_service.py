@@ -18,7 +18,7 @@ import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.domains.mental_health.models import (
@@ -147,6 +147,38 @@ async def _primary_concerns(db: AsyncSession, user_id: int) -> List[str]:
     return []
 
 
+def _as_utc(dt: Optional[datetime]) -> Optional[datetime]:
+    if dt is None:
+        return None
+    return dt if dt.tzinfo is not None else dt.replace(tzinfo=timezone.utc)
+
+
+def _latest_scores_from_samples(
+    samples: List[ScreeningDimensionSample],
+    dimensions: List[str],
+    *,
+    after: Optional[datetime] = None,
+    before: Optional[datetime] = None,
+) -> Dict[str, Dict[str, float]]:
+    """Pick the latest sample per dimension from samples ordered newest-first."""
+    dim_set = set(dimensions)
+    after_utc = _as_utc(after)
+    before_utc = _as_utc(before)
+    scores: Dict[str, Dict[str, float]] = {}
+    for sample in samples:
+        if sample.dimension not in dim_set or sample.dimension in scores:
+            continue
+        created_utc = _as_utc(sample.created_at)
+        if after_utc is not None and (created_utc is None or created_utc < after_utc):
+            continue
+        if before_utc is not None and (created_utc is None or created_utc > before_utc):
+            continue
+        scores[sample.dimension] = _sample_to_scores(sample)
+        if len(scores) == len(dim_set):
+            break
+    return scores
+
+
 async def _latest_scores(
     db: AsyncSession,
     user_id: int,
@@ -155,25 +187,41 @@ async def _latest_scores(
     after: Optional[datetime] = None,
     before: Optional[datetime] = None,
 ) -> Dict[str, Dict[str, float]]:
-    scores: Dict[str, Dict[str, float]] = {}
-    for dim in dimensions:
-        stmt = (
-            select(ScreeningDimensionSample)
-            .where(
-                ScreeningDimensionSample.user_id == user_id,
-                ScreeningDimensionSample.dimension == dim,
+    if not dimensions:
+        return {}
+    filters = [
+        ScreeningDimensionSample.user_id == user_id,
+        ScreeningDimensionSample.dimension.in_(list(set(dimensions))),
+    ]
+    if after is not None:
+        filters.append(ScreeningDimensionSample.created_at >= after)
+    if before is not None:
+        filters.append(ScreeningDimensionSample.created_at <= before)
+
+    ranked = (
+        select(
+            ScreeningDimensionSample.id.label("sample_id"),
+            func.row_number()
+            .over(
+                partition_by=ScreeningDimensionSample.dimension,
+                order_by=(
+                    ScreeningDimensionSample.created_at.desc(),
+                    ScreeningDimensionSample.id.desc(),
+                ),
             )
-            .order_by(ScreeningDimensionSample.created_at.desc())
-            .limit(1)
+            .label("rn"),
         )
-        if after is not None:
-            stmt = stmt.where(ScreeningDimensionSample.created_at >= after)
-        if before is not None:
-            stmt = stmt.where(ScreeningDimensionSample.created_at <= before)
-        sample = (await db.execute(stmt)).scalar_one_or_none()
-        if sample is not None:
-            scores[dim] = _sample_to_scores(sample)
-    return scores
+        .where(*filters)
+        .subquery()
+    )
+    rows = (
+        await db.execute(
+            select(ScreeningDimensionSample)
+            .join(ranked, ScreeningDimensionSample.id == ranked.c.sample_id)
+            .where(ranked.c.rn == 1)
+        )
+    ).scalars().all()
+    return {sample.dimension: _sample_to_scores(sample) for sample in rows}
 
 
 async def ensure_assignment_for_plan(
@@ -245,7 +293,11 @@ async def ensure_assignment_for_plan(
 
 
 async def _measure_one(
-    db: AsyncSession, assignment: InterventionAssignment, now: datetime
+    db: AsyncSession,
+    assignment: InterventionAssignment,
+    now: datetime,
+    *,
+    prefetched_samples: Optional[List[ScreeningDimensionSample]] = None,
 ) -> bool:
     """Attempt to measure one assignment. Returns True if its status changed."""
     dimensions = list(assignment.target_dimensions or [])
@@ -256,12 +308,18 @@ async def _measure_one(
 
     after = assignment.measure_after or assignment.assigned_at
     deadline = assignment.assigned_at + MEASURE_MAX_WINDOW
-    post = await _latest_scores(
-        db, assignment.user_id, dimensions, after=after, before=min(deadline, now)
-    )
+    upper = min(_as_utc(deadline), _as_utc(now))
+    if prefetched_samples is not None:
+        post = _latest_scores_from_samples(
+            prefetched_samples, dimensions, after=after, before=upper
+        )
+    else:
+        post = await _latest_scores(
+            db, assignment.user_id, dimensions, after=after, before=min(deadline, now)
+        )
 
     if not post:
-        if now >= deadline:
+        if _as_utc(now) >= _as_utc(deadline):
             assignment.status = "unmeasured"
             assignment.unmeasured_reason = "no_post_sample"
             return True
@@ -297,10 +355,43 @@ async def measure_open_assignments_for_user(
         )
     ).scalars().all()
 
+    if not rows:
+        return 0
+
+    all_dimensions = sorted(
+        {dim for assignment in rows for dim in (assignment.target_dimensions or []) if dim}
+    )
+    prefetched_samples: List[ScreeningDimensionSample] = []
+    if all_dimensions:
+        min_after = min(
+            (_as_utc(a.measure_after or a.assigned_at) for a in rows if (a.measure_after or a.assigned_at) is not None),
+            default=None,
+        )
+        max_before = max(
+            (min(_as_utc(a.assigned_at + MEASURE_MAX_WINDOW), _as_utc(now)) for a in rows if a.assigned_at is not None),
+            default=_as_utc(now),
+        )
+        sample_stmt = (
+            select(ScreeningDimensionSample)
+            .where(
+                ScreeningDimensionSample.user_id == user_id,
+                ScreeningDimensionSample.dimension.in_(all_dimensions),
+            )
+            .order_by(
+                ScreeningDimensionSample.created_at.desc(),
+                ScreeningDimensionSample.id.desc(),
+            )
+        )
+        if min_after is not None:
+            sample_stmt = sample_stmt.where(ScreeningDimensionSample.created_at >= min_after)
+        if max_before is not None:
+            sample_stmt = sample_stmt.where(ScreeningDimensionSample.created_at <= max_before)
+        prefetched_samples = list((await db.execute(sample_stmt)).scalars().all())
+
     changed = 0
     for assignment in rows:
         try:
-            if await _measure_one(db, assignment, now):
+            if await _measure_one(db, assignment, now, prefetched_samples=prefetched_samples):
                 changed += 1
         except Exception as exc:  # one bad row must not block the rest
             logger.warning("Outcome measurement failed for assignment %s: %s", assignment.id, exc)

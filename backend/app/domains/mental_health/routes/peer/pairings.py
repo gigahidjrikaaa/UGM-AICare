@@ -111,14 +111,21 @@ async def _pairing_recipients(
     recipients: List[int] = []
     if pairing.student_id != sender.id:
         recipients.append(pairing.student_id)
-    for profile_id in (pairing.supporter_id, pairing.supervisor_id):
-        if profile_id is None:
-            continue
-        profile = (
-            await db.execute(select(Counselor).where(Counselor.id == profile_id))
-        ).scalar_one_or_none()
-        if profile and profile.user_id and profile.user_id != sender.id:
-            recipients.append(int(profile.user_id))
+    profile_ids = [
+        pid for pid in (pairing.supporter_id, pairing.supervisor_id) if pid is not None
+    ]
+    if profile_ids:
+        rows = (
+            await db.execute(
+                select(Counselor.user_id).where(
+                    Counselor.id.in_(profile_ids),
+                    Counselor.user_id.is_not(None),
+                )
+            )
+        ).scalars().all()
+        for uid in rows:
+            if uid is not None and int(uid) != sender.id:
+                recipients.append(int(uid))
     return recipients
 
 

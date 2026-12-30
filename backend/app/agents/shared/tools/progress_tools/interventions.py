@@ -4,7 +4,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Dict, Optional
 
-from sqlalchemy import desc, select
+from sqlalchemy import desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.shared.tools.registry import register_tool
@@ -64,37 +64,56 @@ async def get_intervention_plan_progress(
                 select(InterventionPlanRecord)
                 .where(
                     InterventionPlanRecord.user_id == user_id,
-                    InterventionPlanRecord.completed_at.is_(None),
+                    InterventionPlanRecord.is_active == True,  # noqa: E712
+                    InterventionPlanRecord.status != "completed",
                 )
                 .order_by(desc(InterventionPlanRecord.created_at))
             )
             plans = result.scalars().all()
 
+        valid_plans = [plan for plan in plans if plan is not None]
+        plan_ids = [plan.id for plan in valid_plans]
+        completions_by_plan: dict[int, int] = {}
+        if plan_ids:
+            completions_rows = (
+                await db.execute(
+                    select(
+                        InterventionPlanStepCompletion.plan_id,
+                        func.count(InterventionPlanStepCompletion.id),
+                    )
+                    .where(
+                        InterventionPlanStepCompletion.plan_id.in_(plan_ids),
+                        InterventionPlanStepCompletion.completed == True,  # noqa: E712
+                    )
+                    .group_by(InterventionPlanStepCompletion.plan_id)
+                )
+            ).all()
+            completions_by_plan = {
+                int(plan_id_val): int(cnt or 0)
+                for plan_id_val, cnt in completions_rows
+            }
+
         plan_data = []
-        for plan in plans:
-            if plan is None:
-                continue
-
-            completions_result = await db.execute(
-                select(InterventionPlanStepCompletion)
-                .where(InterventionPlanStepCompletion.plan_record_id == plan.id)
-            )
-            completions = completions_result.scalars().all()
-
-            total_steps = len(plan.plan_steps) if plan.plan_steps else 0
-            completed_steps = len(completions)
+        for plan in valid_plans:
+            plan_data_dict = plan.plan_data if isinstance(plan.plan_data, dict) else {}
+            total_steps = int(plan.total_steps or len(plan_data_dict.get("plan_steps") or []))
+            completed_steps = completions_by_plan.get(int(plan.id), 0)
             progress_pct = (completed_steps / total_steps * 100) if total_steps > 0 else 0
+            is_complete = plan.status == "completed"
+            plan_type = plan_data_dict.get("plan_type") or plan.plan_title
 
             created_at_str = plan.created_at.isoformat() if plan.created_at else None
-            completed_at_str = plan.completed_at.isoformat() if plan.completed_at else None
+            completed_at_str = (
+                plan.updated_at.isoformat() if (is_complete and plan.updated_at) else None
+            )
 
             plan_data.append({
                 "plan_id": plan.id,
-                "plan_type": plan.plan_type,
+                "plan_type": plan_type,
                 "total_steps": total_steps,
                 "completed_steps": completed_steps,
                 "progress_percentage": progress_pct,
-                "is_complete": plan.completed_at is not None,
+                "is_complete": is_complete,
                 "created_at": created_at_str,
                 "completed_at": completed_at_str,
             })

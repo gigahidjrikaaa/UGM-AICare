@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from hashlib import sha256
-from typing import List, Optional
+from typing import List, Optional, Sequence
 
 from fastapi import HTTPException
 from sqlalchemy import select
@@ -42,12 +42,11 @@ async def _load_pairing_or_404(
     return pairing
 
 
-async def _serialize_pairing(
-    db: AsyncSession, pairing: PeerSupportPairing, viewer: User
+def _build_pairing_out(
+    pairing: PeerSupportPairing,
+    supporter: Optional[Counselor],
+    viewer: User,
 ) -> PairingOut:
-    supporter = (
-        await db.execute(select(Counselor).where(Counselor.id == pairing.supporter_id))
-    ).scalar_one_or_none()
     supporter_out = (
         SupporterOut(
             profile_id=supporter.id,
@@ -72,6 +71,40 @@ async def _serialize_pairing(
         case_id=pairing.case_id,
         close_reason=pairing.close_reason,
     )
+
+
+async def _serialize_pairing(
+    db: AsyncSession, pairing: PeerSupportPairing, viewer: User
+) -> PairingOut:
+    supporter = (
+        await db.execute(select(Counselor).where(Counselor.id == pairing.supporter_id))
+    ).scalar_one_or_none()
+    return _build_pairing_out(pairing, supporter, viewer)
+
+
+async def _serialize_pairings_batch(
+    db: AsyncSession, pairings: Sequence[PeerSupportPairing], viewer: User
+) -> List[PairingOut]:
+    """Serialize multiple pairings with a single Counselor lookup query."""
+    if not pairings:
+        return []
+    supporter_ids = list(
+        {p.supporter_id for p in pairings if p.supporter_id is not None}
+    )
+    supporters_by_id: dict[int, Counselor] = {}
+    if supporter_ids:
+        rows = (
+            await db.execute(select(Counselor).where(Counselor.id.in_(supporter_ids)))
+        ).scalars().all()
+        supporters_by_id = {int(c.id): c for c in rows}
+    return [
+        _build_pairing_out(
+            p,
+            supporters_by_id.get(int(p.supporter_id)) if p.supporter_id is not None else None,
+            viewer,
+        )
+        for p in pairings
+    ]
 
 
 def _serialize_message(msg: PeerMessage, viewer_id: int) -> MessageOut:

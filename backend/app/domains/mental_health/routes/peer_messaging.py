@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime, timezone
-from typing import List, Optional
+from typing import List, Optional, Sequence
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -92,30 +92,53 @@ async def _load_thread_or_404(
     return thread
 
 
+async def _serialize_threads_batch(
+    db: AsyncSession,
+    threads: Sequence[CounselorThread],
+    *,
+    reader_is_student: bool,
+) -> List[CounselorThreadOut]:
+    if not threads:
+        return []
+    counselor_ids = list({t.counselor_id for t in threads if t.counselor_id is not None})
+    counselors_by_id: dict[int, Counselor] = {}
+    if counselor_ids:
+        c_rows = (
+            await db.execute(select(Counselor).where(Counselor.id.in_(counselor_ids)))
+        ).scalars().all()
+        counselors_by_id = {int(c.id): c for c in c_rows}
+
+    unread_by_thread = await peer_support_service.count_unread_messages_batch(
+        db,
+        thread_type="counseling",
+        threads=threads,
+        reader_is_student=reader_is_student,
+    )
+    return [
+        CounselorThreadOut(
+            id=thread.id,
+            counselor_id=thread.counselor_id,
+            counselor_name=(
+                counselors_by_id[int(thread.counselor_id)].name
+                if thread.counselor_id is not None and int(thread.counselor_id) in counselors_by_id
+                else None
+            ),
+            status=thread.status,
+            subject=thread.subject,
+            created_at=thread.created_at,
+            last_message_at=thread.last_message_at,
+            unread_for_me=unread_by_thread.get(int(thread.id), 0),
+        )
+        for thread in threads
+    ]
+
+
 async def _serialize_thread(
     db: AsyncSession, thread: CounselorThread, *, reader_is_student: bool
 ) -> CounselorThreadOut:
-    counselor = (
-        await db.execute(select(Counselor).where(Counselor.id == thread.counselor_id))
-    ).scalar_one_or_none()
-    unread = await peer_support_service.count_unread_messages(
-        db,
-        thread_type="counseling",
-        thread_id=thread.id,
-        reader_is_student=reader_is_student,
-        student_id=thread.student_id,
-        after=thread.student_read_at if reader_is_student else thread.staff_read_at,
-    )
-    return CounselorThreadOut(
-        id=thread.id,
-        counselor_id=thread.counselor_id,
-        counselor_name=counselor.name if counselor else None,
-        status=thread.status,
-        subject=thread.subject,
-        created_at=thread.created_at,
-        last_message_at=thread.last_message_at,
-        unread_for_me=unread,
-    )
+    return (
+        await _serialize_threads_batch(db, [thread], reader_is_student=reader_is_student)
+    )[0]
 
 
 def _serialize_message(msg: PeerMessage) -> MessageOut:
@@ -194,7 +217,7 @@ async def list_my_counselor_threads(
 ):
     rows = await peer_support_service.list_counselor_threads_for_student(db, current_user.id)
     return CounselorThreadListResponse(
-        threads=[await _serialize_thread(db, r, reader_is_student=True) for r in rows]
+        threads=await _serialize_threads_batch(db, rows, reader_is_student=True)
     )
 
 
@@ -218,20 +241,23 @@ async def get_my_unread_counts(
             after=pairing_row.student_read_at,
         )
 
-    counseling_unread = 0
-    for thread in await peer_support_service.list_counselor_threads_for_student(
-        db, current_user.id
-    ):
-        if thread.status != "active":
-            continue
-        counseling_unread += await peer_support_service.count_unread_messages(
-            db,
-            thread_type="counseling",
-            thread_id=thread.id,
-            reader_is_student=True,
-            student_id=current_user.id,
-            after=thread.student_read_at,
+    active_threads = [
+        t
+        for t in await peer_support_service.list_counselor_threads_for_student(
+            db, current_user.id
         )
+        if t.status == "active"
+    ]
+    counseling_unread = sum(
+        (
+            await peer_support_service.count_unread_messages_batch(
+                db,
+                thread_type="counseling",
+                threads=active_threads,
+                reader_is_student=True,
+            )
+        ).values()
+    )
     return UnreadCounts(pairing=pairing_unread, counseling=counseling_unread)
 
 
@@ -337,7 +363,7 @@ async def list_counselor_inbox(
         db, profile.id
     )
     return CounselorThreadListResponse(
-        threads=[await _serialize_thread(db, r, reader_is_student=False) for r in rows],
+        threads=await _serialize_threads_batch(db, rows, reader_is_student=False),
         me=current_user.id,
     )
 
@@ -352,31 +378,37 @@ async def get_counselor_inbox_unread(
         raise HTTPException(status_code=403, detail="Counselor access required")
     profile = await _counselor_profile_or_404(db, current_user)
 
-    counseling_unread = 0
-    for thread in await peer_support_service.list_counselor_threads_for_counselor(
-        db, profile.id
-    ):
-        if thread.status != "active":
-            continue
-        counseling_unread += await peer_support_service.count_unread_messages(
-            db,
-            thread_type="counseling",
-            thread_id=thread.id,
-            reader_is_student=False,
-            student_id=thread.student_id,
-            after=thread.staff_read_at,
+    active_threads = [
+        t
+        for t in await peer_support_service.list_counselor_threads_for_counselor(
+            db, profile.id
         )
+        if t.status == "active"
+    ]
+    counseling_unread = sum(
+        (
+            await peer_support_service.count_unread_messages_batch(
+                db,
+                thread_type="counseling",
+                threads=active_threads,
+                reader_is_student=False,
+            )
+        ).values()
+    )
 
-    peer_unread = 0
-    for pairing in await peer_support_service.list_pairings_for_supporter(db, profile.id):
-        if pairing.status != "active":
-            continue
-        peer_unread += await peer_support_service.count_unread_messages(
-            db,
-            thread_type="pairing",
-            thread_id=pairing.id,
-            reader_is_student=False,
-            student_id=pairing.student_id,
-            after=pairing.staff_read_at,
-        )
+    active_pairings = [
+        p
+        for p in await peer_support_service.list_pairings_for_supporter(db, profile.id)
+        if p.status == "active"
+    ]
+    peer_unread = sum(
+        (
+            await peer_support_service.count_unread_messages_batch(
+                db,
+                thread_type="pairing",
+                threads=active_pairings,
+                reader_is_student=False,
+            )
+        ).values()
+    )
     return UnreadCounts(counseling=counseling_unread, pairing=peer_unread)

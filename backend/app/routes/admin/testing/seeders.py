@@ -250,6 +250,17 @@ async def seed_screening_profiles(
         "critical": 0,
     }
     details: List[str] = []
+    selected_user_ids = [user.id for user in selected_users]
+    existing_by_user_id: Dict[int, UserScreeningProfile] = {}
+    if selected_user_ids:
+        existing_rows = (
+            await db.execute(
+                select(UserScreeningProfile).where(
+                    UserScreeningProfile.user_id.in_(selected_user_ids)
+                )
+            )
+        ).scalars().all()
+        existing_by_user_id = {int(row.user_id): row for row in existing_rows}
 
     for user in selected_users:
         risk = random.choice(risk_levels)
@@ -308,10 +319,7 @@ async def seed_screening_profiles(
             },
         }
 
-        existing_result = await db.execute(
-            select(UserScreeningProfile).where(UserScreeningProfile.user_id == user.id)
-        )
-        existing_profile = existing_result.scalar_one_or_none()
+        existing_profile = existing_by_user_id.get(int(user.id))
 
         if existing_profile:
             existing_profile.profile_data = profile_data

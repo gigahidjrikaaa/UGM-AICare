@@ -91,47 +91,98 @@ async def list_cases(
         result = await db.execute(stmt)
         cases = result.scalars().all()
 
+        case_ids = [case.id for case in cases]
+        notes_count_map: dict[object, int] = {}
+        assignments_count_map: dict[object, int] = {}
+        session_to_user_id: dict[str, int] = {}
+        triage_by_user: dict[int, TriageAssessment] = {}
+
+        if case_ids:
+            notes_rows = (
+                await db.execute(
+                    select(CaseNote.case_id, func.count())
+                    .where(CaseNote.case_id.in_(case_ids))
+                    .group_by(CaseNote.case_id)
+                )
+            ).all()
+            notes_count_map = {case_id: int(count or 0) for case_id, count in notes_rows}
+
+            assignments_rows = (
+                await db.execute(
+                    select(CaseAssignment.case_id, func.count())
+                    .where(CaseAssignment.case_id.in_(case_ids))
+                    .group_by(CaseAssignment.case_id)
+                )
+            ).all()
+            assignments_count_map = {
+                case_id: int(count or 0) for case_id, count in assignments_rows
+            }
+
+            session_ids = list({case.session_id for case in cases if case.session_id})
+            if session_ids:
+                conv_rows = (
+                    await db.execute(
+                        select(Conversation.session_id, func.min(Conversation.user_id))
+                        .where(
+                            Conversation.session_id.in_(session_ids),
+                            Conversation.user_id.is_not(None),
+                        )
+                        .group_by(Conversation.session_id)
+                    )
+                ).all()
+                session_to_user_id = {
+                    str(session_id): int(user_id)
+                    for session_id, user_id in conv_rows
+                    if session_id is not None and user_id is not None
+                }
+
+            user_ids = list(set(session_to_user_id.values()))
+            if user_ids:
+                ranked = (
+                    select(
+                        TriageAssessment.id.label("triage_id"),
+                        func.row_number()
+                        .over(
+                            partition_by=TriageAssessment.user_id,
+                            order_by=(
+                                TriageAssessment.created_at.desc(),
+                                TriageAssessment.id.desc(),
+                            ),
+                        )
+                        .label("rn"),
+                    )
+                    .where(TriageAssessment.user_id.in_(user_ids))
+                    .subquery()
+                )
+                triage_rows = (
+                    await db.execute(
+                        select(TriageAssessment)
+                        .join(ranked, TriageAssessment.id == ranked.c.triage_id)
+                        .where(ranked.c.rn == 1)
+                    )
+                ).scalars().all()
+                triage_by_user = {int(t.user_id): t for t in triage_rows if t.user_id is not None}
+
         case_items = []
         for case in cases:
             is_breached, minutes_until, sla_status = _calculate_sla_status(case.sla_breach_at)  # type: ignore[arg-type]
 
-            notes_count = (
-                await db.execute(select(func.count()).where(CaseNote.case_id == case.id))
-            ).scalar() or 0
-
-            assignments_count = (
-                await db.execute(select(func.count()).where(CaseAssignment.case_id == case.id))
-            ).scalar() or 0
+            notes_count = notes_count_map.get(case.id, 0)
+            assignments_count = assignments_count_map.get(case.id, 0)
 
             latest_triage = None
             if case.session_id:  # type: ignore[truthy-bool]
-                user_id = (
-                    await db.execute(
-                        select(Conversation.user_id)
-                        .where(Conversation.session_id == case.session_id)
-                        .limit(1)
+                user_id = session_to_user_id.get(str(case.session_id))
+                triage = triage_by_user.get(user_id) if user_id is not None else None
+                if triage:
+                    latest_triage = TriageAssessmentSummary(  # type: ignore[call-arg]
+                        id=triage.id,
+                        risk_score=triage.risk_score,
+                        severity_level=triage.severity_level,
+                        confidence_score=triage.confidence_score,
+                        risk_factors=triage.risk_factors,
+                        created_at=triage.created_at,
                     )
-                ).scalar_one_or_none()
-
-                if user_id:
-                    triage = (
-                        await db.execute(
-                            select(TriageAssessment)
-                            .where(TriageAssessment.user_id == user_id)
-                            .order_by(TriageAssessment.created_at.desc())
-                            .limit(1)
-                        )
-                    ).scalar_one_or_none()
-
-                    if triage:
-                        latest_triage = TriageAssessmentSummary(  # type: ignore[call-arg]
-                            id=triage.id,
-                            risk_score=triage.risk_score,
-                            severity_level=triage.severity_level,
-                            confidence_score=triage.confidence_score,
-                            risk_factors=triage.risk_factors,
-                            created_at=triage.created_at,
-                        )
 
             case_items.append(
                 CaseListItem(  # type: ignore[call-arg]

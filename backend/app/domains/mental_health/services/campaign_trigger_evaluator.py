@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from collections import defaultdict
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 from uuid import UUID
@@ -98,9 +99,17 @@ class TriggerEvaluator:
         )
         active_campaigns = list(result.scalars().all())
         
+        campaign_ids = [campaign.id for campaign in active_campaigns]
+        triggers_by_campaign: Dict[UUID, List[CampaignTrigger]] = defaultdict(list)
+        if campaign_ids:
+            trigger_result = await db.execute(
+                select(CampaignTrigger).where(CampaignTrigger.campaign_id.in_(campaign_ids))
+            )
+            for trigger in trigger_result.scalars().all():
+                triggers_by_campaign[trigger.campaign_id].append(trigger)
+
         for campaign in active_campaigns:
-            # Get triggers for this campaign
-            triggers = await TriggerEvaluator.get_triggers_for_campaign(db, campaign.id)
+            triggers = triggers_by_campaign.get(campaign.id, [])
             
             for trigger in triggers:
                 # Update last_evaluated_at

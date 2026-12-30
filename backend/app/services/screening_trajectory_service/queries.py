@@ -1,8 +1,9 @@
 """Async queries and series projection for risk trajectory charts and scoring."""
 from __future__ import annotations
 
+from collections import defaultdict
 from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Sequence, Tuple
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -44,6 +45,57 @@ async def _collect_points(
     points = _pkg._assessment_points(assessments) + _pkg._submission_points(submissions)
     points.sort(key=lambda p: p[0])
     return points
+
+
+async def _collect_points_batch(
+    db: AsyncSession, user_ids: Sequence[int], since: datetime
+) -> Dict[int, List[Tuple[datetime, float]]]:
+    """Batch-collect trajectory points for all users in 2 queries total."""
+    import app.services.screening_trajectory_service as _pkg
+
+    unique_ids = list({int(uid) for uid in user_ids if uid is not None})
+    if not unique_ids:
+        return {}
+
+    assessments = (
+        await db.execute(
+            select(ConversationRiskAssessment)
+            .where(
+                ConversationRiskAssessment.user_id.in_(unique_ids),
+                ConversationRiskAssessment.created_at >= since,
+            )
+            .order_by(ConversationRiskAssessment.created_at.asc())
+        )
+    ).scalars().all()
+
+    submissions = (
+        await db.execute(
+            select(FormalScreeningSubmission)
+            .where(
+                FormalScreeningSubmission.user_id.in_(unique_ids),
+                FormalScreeningSubmission.created_at >= since,
+            )
+        )
+    ).scalars().all()
+
+    assessments_by_user: Dict[int, List[ConversationRiskAssessment]] = defaultdict(list)
+    for row in assessments:
+        if row.user_id is not None:
+            assessments_by_user[int(row.user_id)].append(row)
+
+    submissions_by_user: Dict[int, List[FormalScreeningSubmission]] = defaultdict(list)
+    for row in submissions:
+        if row.user_id is not None:
+            submissions_by_user[int(row.user_id)].append(row)
+
+    points_by_user: Dict[int, List[Tuple[datetime, float]]] = {}
+    for uid in unique_ids:
+        pts = _pkg._assessment_points(assessments_by_user.get(uid, [])) + _pkg._submission_points(
+            submissions_by_user.get(uid, [])
+        )
+        pts.sort(key=lambda p: p[0])
+        points_by_user[uid] = pts
+    return points_by_user
 
 
 async def build_trajectory_series(

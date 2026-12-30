@@ -66,12 +66,23 @@ async def get_user_appointments(
         result = await db.execute(query)
         appointments = result.scalars().all()
 
+        counselor_ids = list(
+            {appt.counselor_id for appt in appointments if appt.counselor_id is not None}
+        )
+        counselors_by_id: dict[int, Counselor] = {}
+        if counselor_ids:
+            psych_result = await db.execute(
+                select(Counselor).where(Counselor.id.in_(counselor_ids))
+            )
+            counselors_by_id = {c.id: c for c in psych_result.scalars().all()}
+
         appt_list = []
         for appt in appointments:
-            psych_result = await db.execute(
-                select(Counselor).where(Counselor.id == appt.counselor_id)
+            psych = (
+                counselors_by_id.get(appt.counselor_id)
+                if appt.counselor_id is not None
+                else None
             )
-            psych = psych_result.scalar_one_or_none()
 
             appt_list.append({
                 "id": appt.id,

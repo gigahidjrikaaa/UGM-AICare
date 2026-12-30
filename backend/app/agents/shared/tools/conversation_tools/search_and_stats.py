@@ -107,16 +107,34 @@ async def search_conversations(
         result = await db.execute(msg_query)
         conversation_matches = result.all()
 
+        conv_ids = [conv_id for conv_id, _ in conversation_matches]
+        latest_by_conv_id: dict[str, Conversation] = {}
+        if conv_ids:
+            ranked = (
+                select(
+                    Conversation.id.label("row_id"),
+                    func.row_number()
+                    .over(
+                        partition_by=Conversation.conversation_id,
+                        order_by=(desc(Conversation.timestamp), desc(Conversation.id)),
+                    )
+                    .label("rn"),
+                )
+                .where(Conversation.conversation_id.in_(conv_ids))
+                .subquery()
+            )
+            conv_result = await db.execute(
+                select(Conversation)
+                .join(ranked, Conversation.id == ranked.c.row_id)
+                .where(ranked.c.rn == 1)
+            )
+            latest_by_conv_id = {
+                conv.conversation_id: conv for conv in conv_result.scalars().all()
+            }
+
         search_results = []
         for conv_id, match_count in conversation_matches:
-            conv_query = (
-                select(Conversation)
-                .where(Conversation.conversation_id == conv_id)
-                .order_by(desc(Conversation.timestamp))
-                .limit(1)
-            )
-            conv_result = await db.execute(conv_query)
-            conversation = conv_result.scalar_one_or_none()
+            conversation = latest_by_conv_id.get(conv_id)
 
             if conversation:
                 preview_source = conversation.message or conversation.response or ""

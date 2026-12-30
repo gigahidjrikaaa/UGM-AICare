@@ -71,15 +71,36 @@ async def send_counselor_reminders() -> None:
             reminders_sent = 0
             alert_service = get_alert_service(db)
 
+            counselor_ids: set[int] = set()
             for case in stale_cases:
                 try:
-                    psych_stmt = (
-                        select(Counselor)
-                        .options(joinedload(Counselor.user))
-                        .where(Counselor.id == int(case.assigned_to))
+                    counselor_ids.add(int(case.assigned_to))
+                except (TypeError, ValueError):
+                    continue
+
+            counselors_by_id: dict[int, Counselor] = {}
+            if counselor_ids:
+                psych_stmt = (
+                    select(Counselor)
+                    .options(joinedload(Counselor.user))
+                    .where(Counselor.id.in_(list(counselor_ids)))
+                )
+                psych_result = await db.execute(psych_stmt)
+                counselors_by_id = {
+                    int(c.id): c for c in psych_result.scalars().all()
+                }
+
+            for case in stale_cases:
+                try:
+                    try:
+                        counselor_id = int(case.assigned_to)
+                    except (TypeError, ValueError):
+                        counselor_id = None
+                    counselor = (
+                        counselors_by_id.get(counselor_id)
+                        if counselor_id is not None
+                        else None
                     )
-                    psych_result = await db.execute(psych_stmt)
-                    counselor = psych_result.scalar_one_or_none()
 
                     if not counselor or not counselor.user:
                         logger.warning(
@@ -182,6 +203,7 @@ async def check_sla_breaches() -> None:
         if not rows:
             return
 
+        notified_case_ids = []
         for case_id, assigned_to, breach_at in rows:
             try:
                 await publish_event(
@@ -193,11 +215,7 @@ async def check_sla_breaches() -> None:
                         "breach_time": breach_at.isoformat() if breach_at else None,
                     },
                 )
-                await db.execute(
-                    _update(Case)
-                    .where(Case.id == case_id)
-                    .values(sla_breach_notified_at=now)
-                )
+                notified_case_ids.append(case_id)
                 logger.warning(
                     "SLA breach detected: case=%s, assigned_to=%s, breach_at=%s",
                     case_id,
@@ -206,6 +224,13 @@ async def check_sla_breaches() -> None:
                 )
             except Exception as row_exc:
                 logger.error("SLA breach handling failed for case %s: %s", case_id, row_exc)
+
+        if notified_case_ids:
+            await db.execute(
+                _update(Case)
+                .where(Case.id.in_(notified_case_ids))
+                .values(sla_breach_notified_at=now)
+            )
 
         await db.commit()
 

@@ -23,7 +23,11 @@ from app.schemas.admin import (
     ConversationRiskAssessmentResponse,
 )
 
-from .helpers import _build_assessment_response, _fetch_latest_journal_entry
+from .helpers import (
+    _build_assessment_response,
+    _fetch_latest_journal_entries_map,
+    _fetch_latest_journal_entry,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -67,10 +71,16 @@ async def list_conversation_assessments(
         )
     ).scalars().all()
 
-    enriched_records: List[ConversationRiskAssessmentResponse] = []
-    for record in records:
-        latest_journal = await _fetch_latest_journal_entry(db, record.user_id)
-        enriched_records.append(_build_assessment_response(record, latest_journal))
+    latest_journals_by_user = await _fetch_latest_journal_entries_map(
+        db, [record.user_id for record in records if record.user_id is not None]
+    )
+    enriched_records: List[ConversationRiskAssessmentResponse] = [
+        _build_assessment_response(
+            record,
+            latest_journals_by_user.get(record.user_id) if record.user_id is not None else None,
+        )
+        for record in records
+    ]
 
     return ConversationRiskAssessmentListResponse(
         assessments=enriched_records,

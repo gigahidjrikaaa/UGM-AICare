@@ -118,20 +118,74 @@ async def run_proactive_trigger_scan(
         "skipped_quiet_hours": 0,
     }
 
+    from . import queries as _default_queries
+
+    eligible_users: list[User] = []
     for user in users:
         summary["users_checked"] += 1
-
         if await _pkg._user_in_quiet_hours(user, now):
             summary["skipped_quiet_hours"] += 1
             continue
+        eligible_users.append(user)
 
-        global_cap = await _pkg._has_recent_proactive(db, user.id)
+    eligible_ids = [user.id for user in eligible_users]
+    use_batch_proactive = _pkg._has_recent_proactive is _default_queries._has_recent_proactive
+    use_batch_source = _pkg._has_recent_source is _default_queries._has_recent_source
+    use_batch_chat = _pkg._last_chat_timestamp is _default_queries._last_chat_timestamp
+    use_batch_quest = _pkg._quest_engaged_recently is _default_queries._quest_engaged_recently
 
-        nudge_recent = await _pkg._has_recent_source(
-            db, user.id, ProactiveMessageSource.no_activity_nudge, days=NUDGE_COOLDOWN_DAYS
+    recent_proactive_ids = (
+        await _default_queries._users_with_recent_proactive(db, eligible_ids)
+        if use_batch_proactive
+        else set()
+    )
+    recent_nudge_ids = (
+        await _default_queries._users_with_recent_source(
+            db, eligible_ids, ProactiveMessageSource.no_activity_nudge, days=NUDGE_COOLDOWN_DAYS
+        )
+        if use_batch_source
+        else set()
+    )
+    recent_quests_ids = (
+        await _default_queries._users_with_recent_source(
+            db, eligible_ids, ProactiveMessageSource.quests_ready, days=QUESTS_READY_COOLDOWN_DAYS
+        )
+        if use_batch_source
+        else set()
+    )
+    last_chat_by_user = (
+        await _default_queries._last_chat_timestamps_batch(db, eligible_ids)
+        if use_batch_chat
+        else {}
+    )
+    quest_engaged_ids = (
+        await _default_queries._users_quest_engaged_recently(
+            db, eligible_ids, days=QUESTS_ACTIVE_WINDOW_DAYS
+        )
+        if use_batch_quest
+        else set()
+    )
+
+    for user in eligible_users:
+        global_cap = (
+            user.id in recent_proactive_ids
+            if use_batch_proactive
+            else await _pkg._has_recent_proactive(db, user.id)
+        )
+
+        nudge_recent = (
+            user.id in recent_nudge_ids
+            if use_batch_source
+            else await _pkg._has_recent_source(
+                db, user.id, ProactiveMessageSource.no_activity_nudge, days=NUDGE_COOLDOWN_DAYS
+            )
         )
         last_activity = await _pkg._last_activity(user)
-        chat_ts = await _pkg._last_chat_timestamp(db, user.id)
+        chat_ts = (
+            last_chat_by_user.get(user.id)
+            if use_batch_chat
+            else await _pkg._last_chat_timestamp(db, user.id)
+        )
         if chat_ts is not None and (last_activity is None or chat_ts > last_activity):
             last_activity = chat_ts
 
@@ -153,11 +207,19 @@ async def run_proactive_trigger_scan(
 
         if global_cap:
             continue
-        quests_recent = await _pkg._has_recent_source(
-            db, user.id, ProactiveMessageSource.quests_ready, days=QUESTS_READY_COOLDOWN_DAYS
+        quests_recent = (
+            user.id in recent_quests_ids
+            if use_batch_source
+            else await _pkg._has_recent_source(
+                db, user.id, ProactiveMessageSource.quests_ready, days=QUESTS_READY_COOLDOWN_DAYS
+            )
         )
-        quest_engaged = await _pkg._quest_engaged_recently(
-            db, user.id, days=QUESTS_ACTIVE_WINDOW_DAYS
+        quest_engaged = (
+            user.id in quest_engaged_ids
+            if use_batch_quest
+            else await _pkg._quest_engaged_recently(
+                db, user.id, days=QUESTS_ACTIVE_WINDOW_DAYS
+            )
         )
         if _pkg.should_send_quests_ready(
             quest_engaged=quest_engaged,

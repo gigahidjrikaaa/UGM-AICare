@@ -5,12 +5,12 @@ import logging
 from typing import Dict, List, Set
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import desc, select, update
+from sqlalchemy import delete, desc, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.database import get_async_db
-from app.domains.mental_health.models import Survey, SurveyQuestion
+from app.domains.mental_health.models import Survey, SurveyAnswer, SurveyQuestion
 
 from .schemas import (
     SurveyCreate,
@@ -148,9 +148,16 @@ async def upsert_survey_questions(
 
     incoming_ids: Set[int] = set(q.id for q in questions if q.id is not None)  # type: ignore
 
-    for q in existing_list:
-        if q.id not in incoming_ids:
-            await db.delete(q)
+    delete_ids = [
+        q.id for q in existing_list if q.id is not None and q.id not in incoming_ids
+    ]
+    if delete_ids:
+        await db.execute(
+            delete(SurveyAnswer).where(SurveyAnswer.question_id.in_(delete_ids))
+        )
+        await db.execute(
+            delete(SurveyQuestion).where(SurveyQuestion.id.in_(delete_ids))
+        )
 
     for item in questions:
         normalized_options = _normalize_options(item.question_type, item.options)
