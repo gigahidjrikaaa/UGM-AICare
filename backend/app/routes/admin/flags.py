@@ -137,10 +137,14 @@ async def bulk_close_flags(
 
     await db.commit()
 
-    for flag in flags:
-        await db.refresh(flag)
-
-    return list(flags)
+    flag_ids = [flag.id for flag in flags]
+    if not flag_ids:
+        return []
+    refreshed = (
+        await db.execute(select(FlaggedSession).where(FlaggedSession.id.in_(flag_ids)))
+    ).scalars().all()
+    refreshed_by_id = {f.id: f for f in refreshed}
+    return [refreshed_by_id[fid] for fid in flag_ids if fid in refreshed_by_id]
 
 
 @router.post("/flags/bulk-tag", response_model=List[FlagResponse])
@@ -177,7 +181,11 @@ async def bulk_tag_flags(
 
     await db.commit()
 
-    for flag in flags:
-        await db.refresh(flag)
-
-    return list(flags)
+    flag_ids = [flag.id for flag in flags]
+    if not flag_ids:
+        return []
+    refreshed = (
+        await db.execute(select(FlaggedSession).where(FlaggedSession.id.in_(flag_ids)))
+    ).scalars().all()
+    refreshed_by_id = {f.id: f for f in refreshed}
+    return [refreshed_by_id[fid] for fid in flag_ids if fid in refreshed_by_id]

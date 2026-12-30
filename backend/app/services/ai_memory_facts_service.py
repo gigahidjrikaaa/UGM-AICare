@@ -162,62 +162,70 @@ async def upsert_facts(
     source: Optional[str] = None,
 ) -> int:
     """Insert facts if missing (dedup via (user_id, fact_hash)). Returns inserted count."""
-    inserted = 0
+    now = datetime.utcnow()
+    rows_by_hash: dict[str, dict[str, Any]] = {}
     for fact in facts:
         normalized = _normalize_fact_text(fact.text)
         fact_hash = _hash_fact(user_id, normalized)
+        rows_by_hash[fact_hash] = {
+            "user_id": user_id,
+            "fact_encrypted": _encrypt_fact(fact.text),
+            "fact_hash": fact_hash,
+            "category": fact.category,
+            "source": source,
+            "created_at": now,
+            "updated_at": now,
+        }
 
-        # Postgres fast-path: ON CONFLICT DO UPDATE to bump updated_at.
+    if not rows_by_hash:
+        return 0
+
+    rows = list(rows_by_hash.values())
+
+    # Postgres fast-path: single multi-row ON CONFLICT DO UPDATE.
+    try:
+        stmt = insert(UserAIMemoryFact).values(rows)
+        stmt = stmt.on_conflict_do_update(
+            constraint="uq_user_ai_memory_fact_hash",
+            set_={
+                "updated_at": stmt.excluded.updated_at,
+                "source": stmt.excluded.source,
+                "category": stmt.excluded.category,
+            },
+        )
+        result = cast(CursorResult[Any], await db.execute(stmt))
+        return int(result.rowcount or 0)
+    except Exception:
+        # Fallback for non-Postgres (or if dialect insert isn't supported): batched select + add_all.
         try:
-            stmt = (
-                insert(UserAIMemoryFact)
-                .values(
-                    user_id=user_id,
-                    fact_encrypted=_encrypt_fact(fact.text),
-                    fact_hash=fact_hash,
-                    category=fact.category,
-                    source=source,
-                    created_at=datetime.utcnow(),
-                    updated_at=datetime.utcnow(),
-                )
-                .on_conflict_do_update(
-                    constraint="uq_user_ai_memory_fact_hash",
-                    set_={
-                        "updated_at": datetime.utcnow(),
-                        "source": source,
-                        "category": fact.category,
-                    },
-                )
-            )
-            result = cast(CursorResult[Any], await db.execute(stmt))
-            # rowcount is 1 on insert or update; we treat only insert as unknown.
-            # We keep it simple and count attempts as inserted=+1 if succeeded.
-            if result.rowcount:
-                inserted += 1
-        except Exception:
-            # Fallback for non-Postgres (or if dialect insert isn't supported): do a select + insert
-            try:
-                exists_stmt = select(UserAIMemoryFact.id).where(
-                    UserAIMemoryFact.user_id == user_id,
-                    UserAIMemoryFact.fact_hash == fact_hash,
-                )
-                exists = (await db.execute(exists_stmt)).scalar_one_or_none()
-                if exists:
-                    continue
-                db.add(
-                    UserAIMemoryFact(
-                        user_id=user_id,
-                        fact_encrypted=_encrypt_fact(fact.text),
-                        fact_hash=fact_hash,
-                        category=fact.category,
-                        source=source,
+            hashes = list(rows_by_hash.keys())
+            existing_rows = (
+                await db.execute(
+                    select(UserAIMemoryFact.fact_hash).where(
+                        UserAIMemoryFact.user_id == user_id,
+                        UserAIMemoryFact.fact_hash.in_(hashes),
                     )
                 )
-                inserted += 1
-            except Exception as exc:
-                logger.warning("Failed to upsert AI memory fact", exc_info=True)
+            ).scalars().all()
+            existing_hashes = set(existing_rows)
 
-    return inserted
+            new_facts = [
+                UserAIMemoryFact(
+                    user_id=row["user_id"],
+                    fact_encrypted=row["fact_encrypted"],
+                    fact_hash=row["fact_hash"],
+                    category=row["category"],
+                    source=row["source"],
+                )
+                for row in rows
+                if row["fact_hash"] not in existing_hashes
+            ]
+            if new_facts:
+                db.add_all(new_facts)
+            return len(new_facts)
+        except Exception:
+            logger.warning("Failed to upsert AI memory facts", exc_info=True)
+            return 0
 
 
 async def remember_from_user_message(

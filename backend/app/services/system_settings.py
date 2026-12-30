@@ -70,6 +70,40 @@ class SystemSettingsService:
             
         return overrides
         
+    async def _upsert_overrides_batch(
+        self,
+        db: AsyncSession,
+        items: Dict[str, Any],
+        category: str,
+        admin_id: int,
+    ) -> None:
+        """Upsert multiple setting overrides in a single SQL statement."""
+        if not items:
+            return
+        now = datetime.now(timezone.utc)
+        rows = [
+            {
+                "key": key,
+                "value": {"value": value},
+                "category": category,
+                "updated_by": admin_id,
+                "updated_at": now,
+            }
+            for key, value in items.items()
+        ]
+        stmt = insert(SystemSettings).values(rows)
+        stmt = stmt.on_conflict_do_update(
+            index_elements=["key"],
+            set_={
+                "value": stmt.excluded.value,
+                "category": stmt.excluded.category,
+                "updated_by": stmt.excluded.updated_by,
+                "updated_at": stmt.excluded.updated_at,
+            },
+        )
+        await db.execute(stmt)
+        await db.commit()
+
     async def update_category_settings(
         self, 
         db: AsyncSession, 
@@ -79,8 +113,7 @@ class SystemSettingsService:
     ) -> bool:
         """Update multiple settings for a category."""
         try:
-            for key, value in settings_dict.items():
-                await self.set_override(db, key, value, category, admin_id)
+            await self._upsert_overrides_batch(db, settings_dict, category, admin_id)
             return True
         except Exception as e:
             logger.error(f"Error updating category settings: {e}")
@@ -121,12 +154,10 @@ class SystemSettingsService:
             return {"success": [], "errors": ["No overrides found in import data"]}
             
         try:
-            for key, value in overrides.items():
-                # We don't have category info in the simple export mapping easily accessible,
-                # but we can look it up or default to "imported"
-                await self.set_override(db, key, value, "imported", admin_id)
-                results["success"].append(key)
+            await self._upsert_overrides_batch(db, overrides, "imported", admin_id)
+            results["success"] = list(overrides.keys())
         except Exception as e:
+            await db.rollback()
             logger.error(f"Error importing settings: {e}")
             results["errors"].append(str(e))
             

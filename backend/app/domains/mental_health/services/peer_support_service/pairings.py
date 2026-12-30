@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime, timezone
-from typing import List, Optional
+from typing import List, Optional, Sequence
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -25,6 +25,32 @@ CLOSE_REASON_SUPPORTER = "closed_by_supporter"
 CLOSE_REASON_ESCALATED = "escalated_to_counselor"
 
 
+async def _pick_least_loaded_counselor(
+    db: AsyncSession, candidate_ids: Sequence[int]
+) -> Optional[int]:
+    """Return the candidate counselor/supporter ID with the fewest open cases."""
+    if not candidate_ids:
+        return None
+    open_statuses = (CaseStatusEnum.new, CaseStatusEnum.in_progress, CaseStatusEnum.waiting)
+    candidate_id_strs = [str(cid) for cid in candidate_ids]
+    load_rows = (
+        await db.execute(
+            select(Case.assigned_to, func.count(Case.id))
+            .where(
+                Case.assigned_to.in_(candidate_id_strs),
+                Case.status.in_(open_statuses),
+            )
+            .group_by(Case.assigned_to)
+        )
+    ).all()
+    loads = {
+        str(assigned_to): int(cnt or 0)
+        for assigned_to, cnt in load_rows
+        if assigned_to is not None
+    }
+    return int(min(candidate_ids, key=lambda cid: loads.get(str(cid), 0)))
+
+
 async def select_supporter_for_assignment(db: AsyncSession) -> Optional[int]:
     """Pick the least-loaded accepting peer supporter (CMA peer pool)."""
     rows = (
@@ -40,26 +66,7 @@ async def select_supporter_for_assignment(db: AsyncSession) -> Optional[int]:
         )
     ).scalars().all()
 
-    if not rows:
-        return None
-
-    open_statuses = (CaseStatusEnum.new, CaseStatusEnum.in_progress, CaseStatusEnum.waiting)
-    best_id: Optional[int] = None
-    best_load: Optional[int] = None
-    for supporter_profile_id in rows:
-        load = int(
-            await db.scalar(
-                select(func.count(Case.id)).where(
-                    Case.assigned_to == str(supporter_profile_id),
-                    Case.status.in_(open_statuses),
-                )
-            )
-            or 0
-        )
-        if best_load is None or load < best_load:
-            best_id = int(supporter_profile_id)
-            best_load = load
-    return best_id
+    return await _pick_least_loaded_counselor(db, rows)
 
 
 async def select_supervisor_for_supporter(
@@ -79,26 +86,7 @@ async def select_supervisor_for_supporter(
         )
     ).scalars().all()
 
-    if not rows:
-        return None
-
-    open_statuses = (CaseStatusEnum.new, CaseStatusEnum.in_progress, CaseStatusEnum.waiting)
-    best_id: Optional[int] = None
-    best_load: Optional[int] = None
-    for supervisor_profile_id in rows:
-        load = int(
-            await db.scalar(
-                select(func.count(Case.id)).where(
-                    Case.assigned_to == str(supervisor_profile_id),
-                    Case.status.in_(open_statuses),
-                )
-            )
-            or 0
-        )
-        if best_load is None or load < best_load:
-            best_id = int(supervisor_profile_id)
-            best_load = load
-    return best_id
+    return await _pick_least_loaded_counselor(db, rows)
 
 
 async def get_active_pairing_for_student(

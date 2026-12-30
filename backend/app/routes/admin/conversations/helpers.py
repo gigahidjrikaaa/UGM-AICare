@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 from datetime import datetime, timedelta
-from typing import Optional
+from typing import Optional, Sequence
 
 from sqlalchemy import desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -105,6 +105,42 @@ async def _fetch_latest_journal_entry(
         .limit(1)
     )
     return result.scalars().first()
+
+
+async def _fetch_latest_journal_entries_map(
+    db: AsyncSession,
+    user_ids: Sequence[int],
+) -> dict[int, JournalEntry]:
+    """Fetch the latest journal entry per user in a single query."""
+    unique_ids = list({int(uid) for uid in user_ids if uid is not None})
+    if not unique_ids:
+        return {}
+
+    ranked = (
+        select(
+            JournalEntry.id.label("journal_id"),
+            func.row_number()
+            .over(
+                partition_by=JournalEntry.user_id,
+                order_by=(
+                    desc(JournalEntry.entry_date),
+                    desc(JournalEntry.created_at),
+                    desc(JournalEntry.id),
+                ),
+            )
+            .label("rn"),
+        )
+        .where(JournalEntry.user_id.in_(unique_ids))
+        .subquery()
+    )
+    rows = (
+        await db.execute(
+            select(JournalEntry)
+            .join(ranked, JournalEntry.id == ranked.c.journal_id)
+            .where(ranked.c.rn == 1)
+        )
+    ).scalars().all()
+    return {int(entry.user_id): entry for entry in rows if entry.user_id is not None}
 
 
 def _build_assessment_response(

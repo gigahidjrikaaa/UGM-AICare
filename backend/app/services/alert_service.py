@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 from typing import Optional
 from uuid import UUID, uuid4
 
-from sqlalchemy import select, and_, or_
+from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.alerts import Alert, AlertType, AlertSeverity
@@ -171,20 +171,24 @@ class AlertService:
         return alert
     
     async def mark_multiple_as_seen(self, alert_ids: list[UUID]) -> int:
-        """Mark multiple alerts as seen.
-        
+        """Mark multiple alerts as seen in a single UPDATE statement.
+
         Args:
             alert_ids: List of alert UUIDs
-            
+
         Returns:
             Number of alerts updated
         """
-        count = 0
-        for alert_id in alert_ids:
-            alert = await self.mark_as_seen(alert_id)
-            if alert:
-                count += 1
-        
+        if not alert_ids:
+            return 0
+        stmt = (
+            update(Alert)
+            .where(Alert.id.in_(alert_ids), Alert.is_seen == False)
+            .values(is_seen=True, seen_at=datetime.utcnow())
+        )
+        result = await self.db.execute(stmt)
+        await self.db.commit()
+        count = int(result.rowcount or 0)
         logger.info(f"Marked {count} alerts as seen")
         return count
     
@@ -210,34 +214,28 @@ class AlertService:
         return True
     
     async def cleanup_expired_alerts(self, older_than_hours: int = 24) -> int:
-        """Clean up expired alerts.
-        
+        """Clean up expired alerts in a single DELETE statement.
+
         Args:
             older_than_hours: Delete alerts expired longer than this many hours
-            
+
         Returns:
             Number of alerts deleted
         """
         cutoff_time = datetime.utcnow() - timedelta(hours=older_than_hours)
-        
-        stmt = select(Alert).where(
+
+        stmt = delete(Alert).where(
             and_(
                 Alert.expires_at.isnot(None),
                 Alert.expires_at < cutoff_time
             )
         )
-        
+
         result = await self.db.execute(stmt)
-        alerts = result.scalars().all()
-        
-        count = 0
-        for alert in alerts:
-            await self.db.delete(alert)
-            count += 1
-        
         await self.db.commit()
+        count = int(result.rowcount or 0)
         logger.info(f"Cleaned up {count} expired alerts")
-        
+
         return count
     
     async def get_unread_count(
@@ -263,11 +261,9 @@ class AlertService:
         if severity:
             filters.append(Alert.severity == severity)
         
-        stmt = select(Alert).where(and_(*filters))
+        stmt = select(func.count(Alert.id)).where(and_(*filters))
         result = await self.db.execute(stmt)
-        alerts = result.scalars().all()
-        
-        return len(alerts)
+        return int(result.scalar() or 0)
 
 
 def get_alert_service(db: AsyncSession) -> AlertService:

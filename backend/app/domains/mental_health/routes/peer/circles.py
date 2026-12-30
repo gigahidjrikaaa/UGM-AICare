@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import defaultdict
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -79,9 +80,22 @@ async def list_circles(
         )
     ).scalars().all()
 
+    circle_ids = [circle.id for circle in circles]
+    members_by_circle: dict[int, set[int]] = defaultdict(set)
+    if circle_ids:
+        member_rows = (
+            await db.execute(
+                select(PeerCircleMember.circle_id, PeerCircleMember.user_id).where(
+                    PeerCircleMember.circle_id.in_(circle_ids)
+                )
+            )
+        ).all()
+        for circle_id, user_id in member_rows:
+            members_by_circle[int(circle_id)].add(int(user_id))
+
     out: List[CircleOut] = []
     for circle in circles:
-        member_ids = await _circle_member_ids(db, circle.id)
+        member_ids = members_by_circle.get(int(circle.id), set())
         out.append(
             CircleOut(
                 id=circle.id,

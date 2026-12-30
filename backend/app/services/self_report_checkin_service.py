@@ -114,10 +114,40 @@ async def run_weekly_self_report_checkins(
 
     sent = 0
     skipped = 0
+    user_ids = [user.id for user in users]
+    recent_prompt_user_ids: set[int] = set()
+    recent_report_user_ids: set[int] = set()
+
+    if user_ids:
+        prompt_rows = (
+            await db.execute(
+                select(ProactiveMessage.user_id)
+                .where(
+                    ProactiveMessage.user_id.in_(user_ids),
+                    ProactiveMessage.source == ProactiveMessageSource.self_report_checkin,
+                    ProactiveMessage.created_at >= cutoff,
+                )
+                .distinct()
+            )
+        ).scalars().all()
+        recent_prompt_user_ids = {int(uid) for uid in prompt_rows if uid is not None}
+
+        report_rows = (
+            await db.execute(
+                select(ScreeningDimensionSample.user_id)
+                .where(
+                    ScreeningDimensionSample.user_id.in_(user_ids),
+                    ScreeningDimensionSample.source == "self_report",
+                    ScreeningDimensionSample.created_at >= cutoff,
+                )
+                .distinct()
+            )
+        ).scalars().all()
+        recent_report_user_ids = {int(uid) for uid in report_rows if uid is not None}
 
     for user in users:
-        has_recent_prompt = await _has_recent_prompt(db, user.id, cutoff)
-        has_recent_self_report = await _has_recent_self_report(db, user.id, cutoff)
+        has_recent_prompt = user.id in recent_prompt_user_ids
+        has_recent_self_report = user.id in recent_report_user_ids
 
         if not should_send_checkin(
             consent=True,

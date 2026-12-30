@@ -128,16 +128,24 @@ async def resolve_counselors_for_user(user_id: int) -> list[int]:
                 .limit(10)
             )
         ).scalars().all()
+        counselor_ids: list[int] = []
         for case in cases:
             try:
-                counselor_id = int(str(case.assigned_to))
+                counselor_ids.append(int(str(case.assigned_to)))
             except ValueError:
                 continue
-            profile = (
-                await db.execute(select(Counselor).where(Counselor.id == counselor_id))
-            ).scalar_one_or_none()
-            if profile and profile.user_id is not None:
-                recipient_ids.add(int(profile.user_id))
+        if counselor_ids:
+            profile_user_ids = (
+                await db.execute(
+                    select(Counselor.user_id).where(
+                        Counselor.id.in_(list(set(counselor_ids))),
+                        Counselor.user_id.is_not(None),
+                    )
+                )
+            ).scalars().all()
+            for uid in profile_user_ids:
+                if uid is not None:
+                    recipient_ids.add(int(uid))
 
         if not recipient_ids:
             cutoff = (datetime.now(timezone.utc) - timedelta(days=90)).date()

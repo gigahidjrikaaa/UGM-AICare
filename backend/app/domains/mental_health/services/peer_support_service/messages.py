@@ -5,9 +5,9 @@ from __future__ import annotations
 import hashlib
 import logging
 from datetime import datetime, timedelta, timezone
-from typing import List, Literal, Optional
+from typing import List, Literal, Optional, Sequence
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.redaction import sanitize_text
@@ -207,6 +207,52 @@ async def count_unread_messages(
     if after is not None:
         query = query.where(PeerMessage.created_at > after)
     return int(await db.scalar(query) or 0)
+
+
+async def count_unread_messages_batch(
+    db: AsyncSession,
+    *,
+    thread_type: str,
+    threads: Sequence[CounselorThread | PeerSupportPairing],
+    reader_is_student: bool,
+) -> dict[int, int]:
+    """Count unread messages for many threads in batched GROUP BY queries."""
+    if not threads:
+        return {}
+
+    counts: dict[int, int] = {}
+    chunk_size = 200
+    for idx in range(0, len(threads), chunk_size):
+        chunk = threads[idx : idx + chunk_size]
+        predicates = []
+        for t in chunk:
+            after = t.student_read_at if reader_is_student else t.staff_read_at
+            clauses = [
+                PeerMessage.thread_id == t.id,
+                (
+                    PeerMessage.sender_id != t.student_id
+                    if reader_is_student
+                    else PeerMessage.sender_id == t.student_id
+                ),
+            ]
+            if after is not None:
+                clauses.append(PeerMessage.created_at > after)
+            predicates.append(and_(*clauses))
+
+        rows = (
+            await db.execute(
+                select(PeerMessage.thread_id, func.count(PeerMessage.id))
+                .where(
+                    PeerMessage.thread_type == thread_type,
+                    or_(*predicates),
+                )
+                .group_by(PeerMessage.thread_id)
+            )
+        ).all()
+        for tid, cnt in rows:
+            counts[int(tid)] = int(cnt or 0)
+
+    return counts
 
 
 async def mark_thread_read(

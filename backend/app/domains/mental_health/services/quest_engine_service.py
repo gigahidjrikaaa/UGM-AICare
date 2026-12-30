@@ -144,6 +144,7 @@ class QuestEngineService:
 
         issued: List[QuestInstance] = []
         required_codes = [tpl["code"] for tpl in DEFAULT_DAILY_TEMPLATES]
+        wellness_state = await self.get_or_create_wellness_state(user.id)
 
         missing_codes = [
             code for code in required_codes if code not in {quest.template.code for quest in existing if quest.template}
@@ -154,13 +155,13 @@ class QuestEngineService:
             if not template:
                 logger.warning("Template %s not found, skipping issuance", code)
                 continue
-            issued.append(await self._create_instance(user, template))
+            issued.append(await self._create_instance(user, template, state=wellness_state))
 
         # Fill remaining slots with rotated templates
         available_templates = [tpl for tpl in templates if tpl.code not in required_codes]
         while len(existing) + len(issued) < self.DAILY_QUEST_COUNT and available_templates:
             template = available_templates.pop(0)
-            issued.append(await self._create_instance(user, template))
+            issued.append(await self._create_instance(user, template, state=wellness_state))
 
         await self.session.flush()
         for quest in issued:
@@ -173,10 +174,17 @@ class QuestEngineService:
             )
         return QuestIssueResult(issued=issued, existing=existing)
 
-    async def _create_instance(self, user: User, template: QuestTemplate) -> QuestInstance:
+    async def _create_instance(
+        self,
+        user: User,
+        template: QuestTemplate,
+        *,
+        state: Optional[PlayerWellnessState] = None,
+    ) -> QuestInstance:
         now = datetime.utcnow()
         expires_at = now + timedelta(hours=self.DAILY_EXPIRATION_HOURS)
-        state = await self.get_or_create_wellness_state(user.id)
+        if state is None:
+            state = await self.get_or_create_wellness_state(user.id)
         instance = QuestInstance(
             user_id=user.id,
             template_id=template.id,

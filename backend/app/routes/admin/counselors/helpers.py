@@ -106,18 +106,27 @@ async def _ensure_counselor_profiles(db: AsyncSession) -> None:
             ).all()
             role_by_user = {row.id: row.role for row in role_rows}
 
+        agent_ids = [str(profile.id) for profile in linked_profiles]
+        existing_agent_ids: set[str] = set()
+        if agent_ids:
+            existing_agent_ids = set(
+                (
+                    await db.execute(
+                        select(AgentUser.id).where(AgentUser.id.in_(agent_ids))
+                    )
+                ).scalars().all()
+            )
+
         for profile in linked_profiles:
             agent_id = str(profile.id)
-            existing_agent = (
-                await db.execute(select(AgentUser).where(AgentUser.id == agent_id))
-            ).scalar_one_or_none()
-            if existing_agent is None:
+            if agent_id not in existing_agent_ids:
                 shadow_role = (
                     AgentRoleEnum.peer_supporter
                     if role_by_user.get(profile.user_id) == "peer_supporter"
                     else AgentRoleEnum.counselor
                 )
                 db.add(AgentUser(id=agent_id, role=shadow_role))
+                existing_agent_ids.add(agent_id)
 
         await db.commit()
     except IntegrityError:

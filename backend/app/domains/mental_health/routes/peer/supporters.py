@@ -14,7 +14,12 @@ from app.domains.mental_health.models import PeerSupportPairing
 from app.domains.mental_health.services import peer_support_service
 from app.models.user import User
 
-from .helpers import _load_pairing_or_404, _serialize_pairing, _supporter_profile_for
+from .helpers import (
+    _load_pairing_or_404,
+    _serialize_pairing,
+    _serialize_pairings_batch,
+    _supporter_profile_for,
+)
 from .schemas import PairingOut, PairingRequestResponse
 
 router = APIRouter()
@@ -52,7 +57,7 @@ async def list_my_assignments(
     else:
         raise HTTPException(status_code=403, detail="Supporter access required")
 
-    return [await _serialize_pairing(db, row, current_user) for row in rows]
+    return await _serialize_pairings_batch(db, rows, current_user)
 
 
 @router.get("/supervision", response_model=List[PairingOut])
@@ -74,7 +79,7 @@ async def list_supervised_pairings(
             .limit(100)
         )
     ).scalars().all()
-    return [await _serialize_pairing(db, row, current_user) for row in rows]
+    return await _serialize_pairings_batch(db, rows, current_user)
 
 
 @router.post("/threads/pairing/{pairing_id}/escalate", response_model=PairingRequestResponse)

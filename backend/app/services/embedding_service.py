@@ -84,7 +84,18 @@ async def process_embedding(resource_id: int) -> None:
                 text("DELETE FROM content_resource_chunks WHERE resource_id = :rid"),
                 {"rid": resource_id},
             )
-            for chunk, vector in zip(chunks, embeddings):
+            chunk_params = [
+                {
+                    "rid": resource_id,
+                    "idx": chunk.index,
+                    "section": chunk.section,
+                    "content": chunk.content,
+                    "meta": json.dumps({"title": resource.title}),
+                    "embedding": _vector_literal(vector),
+                }
+                for chunk, vector in zip(chunks, embeddings)
+            ]
+            if chunk_params:
                 await db.execute(
                     text(
                         "INSERT INTO content_resource_chunks "
@@ -92,14 +103,7 @@ async def process_embedding(resource_id: int) -> None:
                         "VALUES (:rid, :idx, :section, :content, "
                         "CAST(:meta AS jsonb), CAST(:embedding AS vector))"
                     ),
-                    {
-                        "rid": resource_id,
-                        "idx": chunk.index,
-                        "section": chunk.section,
-                        "content": chunk.content,
-                        "meta": json.dumps({"title": resource.title}),
-                        "embedding": _vector_literal(vector),
-                    },
+                    chunk_params,
                 )
 
             resource.embedding_status = "succeeded"

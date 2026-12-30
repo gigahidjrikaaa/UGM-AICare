@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 import csv
+from collections import defaultdict
 from io import StringIO
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import desc, func, select
@@ -31,30 +32,37 @@ async def get_survey_responses(survey_id: int, db: AsyncSession = Depends(get_as
     )
     responses = result.scalars().all()
 
-    response_models = []
-    for response in responses:
+    response_ids = [response.id for response in responses]
+    answers_by_response: Dict[int, List[SurveyAnswerResponse]] = defaultdict(list)
+    if response_ids:
         ans_result = await db.execute(
-            select(SurveyAnswer.id, SurveyQuestion.question_text, SurveyAnswer.answer_text)
-            .join(SurveyQuestion)
-            .filter(SurveyAnswer.response_id == response.id)
-        )
-        answers = ans_result.all()
-        response_models.append(
-            SurveySubmissionResponse(
-                id=response.id,
-                user_id=response.user_id,
-                created_at=response.created_at,
-                answers=[
-                    SurveyAnswerResponse(
-                        id=a.id,
-                        question_text=a.question_text,
-                        answer_text=a.answer_text,
-                    )
-                    for a in answers
-                ],
+            select(
+                SurveyAnswer.response_id,
+                SurveyAnswer.id,
+                SurveyQuestion.question_text,
+                SurveyAnswer.answer_text,
             )
+            .join(SurveyQuestion, SurveyAnswer.question_id == SurveyQuestion.id)
+            .filter(SurveyAnswer.response_id.in_(response_ids))
         )
-    return response_models
+        for row in ans_result.all():
+            answers_by_response[row.response_id].append(
+                SurveyAnswerResponse(
+                    id=row.id,
+                    question_text=row.question_text,
+                    answer_text=row.answer_text,
+                )
+            )
+
+    return [
+        SurveySubmissionResponse(
+            id=response.id,
+            user_id=response.user_id,
+            created_at=response.created_at,
+            answers=answers_by_response.get(response.id, []),
+        )
+        for response in responses
+    ]
 
 
 @router.get("/{survey_id}/analytics")
@@ -71,14 +79,19 @@ async def get_survey_analytics(
     qres = await db.execute(select(SurveyQuestion).filter(SurveyQuestion.survey_id == survey_id))
     questions: List[SurveyQuestion] = list(qres.scalars().all())
 
+    answers_by_question: Dict[int, List[Optional[str]]] = defaultdict(list)
+    if questions:
+        ares = await db.execute(
+            select(SurveyAnswer.question_id, SurveyAnswer.answer_text)
+            .join(SurveyResponse, SurveyAnswer.response_id == SurveyResponse.id)
+            .filter(SurveyResponse.survey_id == survey_id)
+        )
+        for question_id, answer_text in ares.all():
+            answers_by_question[question_id].append(answer_text)
+
     per_question: List[Dict[str, Any]] = []
     for q in questions:
-        ares = await db.execute(
-            select(SurveyAnswer.answer_text)
-            .join(SurveyResponse, SurveyAnswer.response_id == SurveyResponse.id)
-            .filter(SurveyResponse.survey_id == survey_id, SurveyAnswer.question_id == q.id)
-        )
-        answers = [row[0] for row in ares.all()]
+        answers = answers_by_question.get(q.id, [])
 
         summary: Dict[str, Any] = {
             "question_id": q.id,

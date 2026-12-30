@@ -14,7 +14,7 @@ Privacy: Treatment data is SENSITIVE and requires consent.
 
 from typing import Dict, Any, Optional, List
 from datetime import datetime
-from sqlalchemy import select, desc, and_
+from sqlalchemy import select, desc, and_, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.domains.mental_health.models import (
@@ -79,13 +79,20 @@ async def get_available_cbt_modules(
         result = await db.execute(query)
         modules = result.scalars().all()
         
+        module_ids = [module.id for module in modules]
+        step_counts: dict[object, int] = {}
+        if module_ids:
+            step_rows = (
+                await db.execute(
+                    select(CbtModuleStep.module_id, func.count(CbtModuleStep.id))
+                    .where(CbtModuleStep.module_id.in_(module_ids))
+                    .group_by(CbtModuleStep.module_id)
+                )
+            ).all()
+            step_counts = {module_id: int(cnt or 0) for module_id, cnt in step_rows}
+
         module_list = []
         for module in modules:
-            # Count steps
-            step_query = select(CbtModuleStep).where(CbtModuleStep.module_id == module.id)
-            step_result = await db.execute(step_query)
-            steps = step_result.scalars().all()
-            
             module_list.append({
                 "module_id": str(module.id),
                 "name": module.name,
@@ -93,7 +100,7 @@ async def get_available_cbt_modules(
                 "category": module.category,
                 "difficulty_level": module.difficulty_level,
                 "estimated_duration_minutes": module.estimated_duration_minutes,
-                "total_steps": len(steps),
+                "total_steps": step_counts.get(module.id, 0),
                 "is_active": module.is_active
             })
             
